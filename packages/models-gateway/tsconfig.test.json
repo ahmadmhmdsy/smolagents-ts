@@ -5,7 +5,15 @@
       "node"
     ],
     "noEmit": true,
-    "rootDir": "../.."
+    "rootDir": "../..",
+    "paths": {
+      "@smolagents-ts/core": [
+        "../core/src/index.ts"
+      ],
+      "@smolagents-ts/models": [
+        "../models/src/index.ts"
+      ]
+    }
   },
   "include": [
     "src",
