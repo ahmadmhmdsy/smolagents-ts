@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "paths": {
+      "@smolagents-ts/core": ["../../packages/core/src/index.ts"],
+      "@smolagents-ts/models": ["../../packages/models/src/index.ts"],
+      "@smolagents-ts/tools": ["../../packages/tools/src/index.ts"],
+      "@smolagents-ts/exec-quickjs": ["../../packages/exec-quickjs/src/index.ts"],
+      "@smolagents-ts/exec-remote": ["../../packages/exec-remote/src/index.ts"],
+      "@smolagents-ts/mcp": ["../../packages/mcp/src/index.ts"],
+      "@smolagents-ts/mcp/stdio": ["../../packages/mcp/src/transports/stdio.ts"],
+      "@smolagents-ts/retrieval": ["../../packages/retrieval/src/index.ts"]
+    }
+  },
+  "include": ["src", "test", "vitest.config.ts"]
+}

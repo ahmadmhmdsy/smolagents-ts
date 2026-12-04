@@ -35,6 +35,22 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-04T23:50:00+03:00 — nine competitor examples recreated, measured, and one MCP claim corrected
+
+**State.** T-84 is done: nine of the eighteen examples counted from `huggingface/smolagents` at 96f33fa are recreated under `examples/upstream-parity/` and run offline. The comparison verdict is written and honest: parity on the agent loop, behind on ecosystem breadth, ahead on determinism, default isolation and typing. T-85 and T-86 remain owner/calendar gated.
+
+**Did.** New private example project with nine files and a shared scripted-model helper: multiple-tools, text-to-SQL (node:sqlite), three-provider swap, MCP structured output, managed-agent inspection, async run/stream, BM25 RAG, sandboxed execution, planning (partial — no plan-edit seam). Fixed `packages/mcp/src/parameters.ts`: the structured-output comment claimed validation that the normal tool path does not perform; the pass-through is now asserted instead. README for the example project and the dated report written.
+
+**Verified.** `pnpm vitest run --project example-upstream-parity`: 9 files, 25 tests, exit 0. Project typecheck, ESLint and Prettier clean. Reproduced gaps as assertions: QuickJS one-run dispose blocks a second `agent.run`; schema-violating `structuredContent` passes through unchanged.
+
+**Unverified / open.** Full `pnpm gate` and CI on the commit are not run yet at this entry's time. No live model, MCP server or benchmark traffic was used, so no latency, cost or answer-quality claim is made.
+
+**Next.** Run `pnpm gate`, commit and push the parity work, read CI.
+
+**Blockers.** T-85 owner accounts and posting yes; T-86 calendar.
+
+**Artifacts.** `docs/reports/2026-12-04-example-parity.md`; `examples/upstream-parity/README.md`; `packages/mcp/src/parameters.ts:59`.
+
 ## 2026-12-04T23:20:00+03:00 — the owner round landed and the example-parity work started
 
 **State.** The executable half of the owner's 2026-12-04 round is done: decisions 0044-0047, coverage floors in the gate, the 64 KiB bundle ratchet, Prettier over the whole tree, provenance pre-registered. T-85 (owner accounts and posting) and T-86 (baseline on 2026-12-09) remain owner-gated; the competitor-example recreations are the only live work (T-84).
@@ -86,24 +102,6 @@ The first attempt of CI run 47370987941 on 9d8e587 failed one test in the window
 **Blockers.** None engineering.
 
 **Artifacts.** `docs/reports/2026-12-04-close-out-addendum.md`.
-
----
-
-## 2026-12-04T17:50:00+03:00 — the review is closed: all four tracks landed, the gate is green
-
-**State.** The 2026-12-04 review's tracks are done and 0.2.0 is live. The closing tree's gate is exit 0 (1698 tests passed, 7 skipped), the validator reports 0 errors and 23 warnings, and `rotate --check` and the selftest are clean.
-
-**Did.** Three writers worked disjoint scopes. Truth: D-01 to D-14, Q-08, Q-09, Q-12, six new validator checks, decisions 0042 and 0043 (`docs/reports/2026-12-04-context-pack-truth-pass.md`). Durability: the 12-stage format gate, coverage measured at 90.27% statements, the bundle ratchet, SSRF DNS pinning plus a real local-server test, hosted-tool refusal under approval, and the digest cadence. Adoption: `typedoc` rendered inside `site:build` (626 pages), five guides and the migration page, community files, README refresh, and the adoption baseline. The Lead installed typedoc, kept the record, and ran the final gate.
-
-**Verified.** `pnpm gate` exit 0 (`.dsh/gate-2026-12-04-close.txt`): `format:check` clean, 1698/1705 tests, build, publint, attw, pack-smoke (13 tarballs), docs site 259 pages and typedoc 626. `pnpm install --frozen-lockfile` passes. Validator 0 errors / 23 warnings; `rotate --check` exit 0; `selftest.py` 33/33.
-
-**Unverified / open.** CI on the closing commit is the next reading, not yet taken. Owner-gated: T-70's E2B key, the announcement (O-15), repo settings (O-10), O-14 and O-08. Deliberately deferred: the 406-file formatting pass, A-03/A-06/A-07, a coverage threshold, and the bundle target (59.6 KiB gzip vs "<10 kB", recorded as a residual).
-
-**Next.** Commit the four tracks, push, wait for CI and the context workflow on the final sha, then mark T-82 done and complete the goal.
-
-**Blockers.** Only the owner-held items above; no engineering work blocks the close.
-
-**Artifacts.** `docs/reports/2026-12-04-close-out-addendum.md`, `docs/reports/2026-12-04-context-pack-truth-pass.md`, `docs/reports/2026-12-04-adoption-baseline.md`, `.dsh/gate-2026-12-04-close.txt`.
 
 ---
 

@@ -58,8 +58,10 @@ export interface MCPClientOptions {
   readonly maxListPages?: number;
   /**
    * Upstream's structured-output switch. Defaults to false, with upstream's notice
-   * routed through the logger; when true, a tool's output schema is validated and the
-   * response's structuredContent is returned instead of the joined text.
+   * routed through the logger; when true, the response's structuredContent is returned
+   * instead of the joined text, and the server's output schema is carried on the adapted
+   * tool. Validation is not performed on this path: a caller that needs it validates the
+   * value itself (a managed-agent child validates its own report).
    */
   readonly structuredOutput?: boolean;
   /** Receives every typed notification; client.onNotification registers more later. */

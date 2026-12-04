@@ -1,0 +1,18 @@
+{
+  "name": "example-upstream-parity",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@smolagents-ts/core": "workspace:*",
+    "@smolagents-ts/exec-quickjs": "workspace:*",
+    "@smolagents-ts/mcp": "workspace:*",
+    "@smolagents-ts/models": "workspace:*",
+    "@smolagents-ts/retrieval": "workspace:*",
+    "@smolagents-ts/tools": "workspace:*",
+    "zod": "^4.0.0"
+  }
+}

@@ -323,6 +323,30 @@ importers:
         specifier: ^4.0.0
         version: 4.6.6
 
+  examples/upstream-parity:
+    dependencies:
+      "@smolagents-ts/core":
+        specifier: workspace:*
+        version: link:../../packages/core
+      "@smolagents-ts/exec-quickjs":
+        specifier: workspace:*
+        version: link:../../packages/exec-quickjs
+      "@smolagents-ts/mcp":
+        specifier: workspace:*
+        version: link:../../packages/mcp
+      "@smolagents-ts/models":
+        specifier: workspace:*
+        version: link:../../packages/models
+      "@smolagents-ts/retrieval":
+        specifier: workspace:*
+        version: link:../../packages/retrieval
+      "@smolagents-ts/tools":
+        specifier: workspace:*
+        version: link:../../packages/tools
+      zod:
+        specifier: ^4.0.0
+        version: 4.6.6
+
   examples/vision:
     dependencies:
       smolagents-ts:
