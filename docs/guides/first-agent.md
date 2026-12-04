@@ -1,6 +1,7 @@
 # Guide — build your first agent
 
 **Contract**
+
 - **Role:** the smallest complete run: one install, one tool, one agent, one real sandbox, and the answer read back from the result.
 - **Mutability:** rewrite in place.
 - **Read when:** you have not run this library yet, or you are checking what a first run costs in moving parts.
@@ -13,12 +14,12 @@
 
 A run needs four things, and then one cleanup.
 
-| piece | what it is | in this guide |
-|---|---|---|
-| model | a `Model` adapter: turns messages into a reply | `MockModel`, a scripted double, so no key and no network are needed |
-| executor | where a `CodeAgent`'s program runs | `QuickJSExecutor`, the real QuickJS-WASM sandbox |
-| tools | functions the program may call, each with a Zod input schema | `greet` |
-| agent | the loop that asks, executes, observes and repeats | `CodeAgent` |
+| piece    | what it is                                                   | in this guide                                                       |
+| -------- | ------------------------------------------------------------ | ------------------------------------------------------------------- |
+| model    | a `Model` adapter: turns messages into a reply               | `MockModel`, a scripted double, so no key and no network are needed |
+| executor | where a `CodeAgent`'s program runs                           | `QuickJSExecutor`, the real QuickJS-WASM sandbox                    |
+| tools    | functions the program may call, each with a Zod input schema | `greet`                                                             |
+| agent    | the loop that asks, executes, observes and repeats           | `CodeAgent`                                                         |
 
 `agent.run(task)` resolves with the run's result, and `result.output` is the answer. One
 executor serves one run: call `dispose()` in a `finally`, even when the run threw.
@@ -48,10 +49,9 @@ const greet = tool({
   execute: ({ name }) => "Hello, " + name + "!",
 });
 
-const program = [
-  'const message = await greet({ name: "world" });',
-  "final_answer(message);",
-].join("\n");
+const program = ['const message = await greet({ name: "world" });', "final_answer(message);"].join(
+  "\n",
+);
 
 const model = new MockModel([
   "Thought: greet the caller, then answer with the greeting.\nCode:\n" +

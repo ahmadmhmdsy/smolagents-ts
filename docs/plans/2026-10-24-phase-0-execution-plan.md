@@ -1,6 +1,7 @@
 # Plan — Phase 0 execution: the correction pass
 
 **Contract**
+
 - **Role:** the execution plan for Phase 0 of the 2026-10-22 research plan; item by item, with a pre-registered acceptance test and a rollback for each.
 - **Mutability:** item order and acceptance criteria are fixed once work starts; a change is a new entry in this file's `## Changes` section, not a quiet rewrite.
 - **Read when:** starting or resuming Phase 0.
@@ -25,11 +26,11 @@ Make the record honest before anything is built on it: an approval that names wh
 
 ## Waves
 
-| wave | items | writers | why together |
-|---|---|---|---|
-| 1 | 0.1, 0.2, 0.5 | one loop writer | each touches the loop's one commit surface: approval at the tool seam, the schema at the final answer, the record shape |
-| 1 beside | 0.4 | one `exec-remote` writer | disjoint package; the egress axis meets 0.1 only at the deny-only stage's shape, not its files |
-| 2 | 0.3, 0.6, 0.7, 0.8, 0.9, 0.10 | one loop writer | all ride the loop surface and the Phase 0 record; 0.8's suite is the gate they each satisfy |
+| wave     | items                         | writers                  | why together                                                                                                            |
+| -------- | ----------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| 1        | 0.1, 0.2, 0.5                 | one loop writer          | each touches the loop's one commit surface: approval at the tool seam, the schema at the final answer, the record shape |
+| 1 beside | 0.4                           | one `exec-remote` writer | disjoint package; the egress axis meets 0.1 only at the deny-only stage's shape, not its files                          |
+| 2        | 0.3, 0.6, 0.7, 0.8, 0.9, 0.10 | one loop writer          | all ride the loop surface and the Phase 0 record; 0.8's suite is the gate they each satisfy                             |
 
 Each item ends at one commit with `pnpm gate` green. A wave ends with the core surface projection refreshed when the core surface moved.
 
@@ -93,14 +94,14 @@ Each item ends at one commit with `pnpm gate` green. A wave ends with the core s
 
 ## Wave 2
 
-| # | change | acceptance | scope |
-|---|---|---|---|
-| 0.3 | one repair attempt: a schema failure returns as a history message, has its own budget, and never follows a length finish | a scripted model fails twice then returns valid; two attempts recorded | `packages/core/src/agent/` |
-| 0.6 | a written and tested rule for a tripped guardrail: blocked output is absent from every persisted artifact and the trace says redacted | the fixture's store contains no blocked text; the trace event says redacted | `packages/core/src/agent/guardrail.ts`, `packages/core/src/monitoring/trace.ts` |
-| 0.7 | a finite default deadline per tool, an around-wrapper that replaces a result only when its own timer fired, one typed timeout code, cancellation classified separately | a hanging tool fails the step with `ToolTimeoutError` naming the limit | `packages/core/src/tool/`, `packages/core/src/agent/multi-step-agent.ts` |
-| 0.8 | the conformance suite over the ten failure modes, written against the store interface, each refusal with a rejecting counterexample | the memory store and the file store (1.5) pass the same file | `packages/core/test/contract/` |
-| 0.9 | turn, output-token and total-token limits as fields on the record, clamped by a deployment ceiling, a typed terminal reason, a handle that continues the budget | a second call with the handle keeps counting and reports `limitTotalTokens`; a resume does not reset | `packages/core/src/agent/multi-step-agent.ts`, `packages/core/src/session/` |
-| 0.10 | structured output on a model that cannot call tools: the bound schema plus the repair turn, not a forced tool | a `toolCalls: false` scripted model ends schema-valid inside the attempt bound | `packages/core/src/agent/`, `packages/models/src/` |
+| #    | change                                                                                                                                                                 | acceptance                                                                                           | scope                                                                           |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 0.3  | one repair attempt: a schema failure returns as a history message, has its own budget, and never follows a length finish                                               | a scripted model fails twice then returns valid; two attempts recorded                               | `packages/core/src/agent/`                                                      |
+| 0.6  | a written and tested rule for a tripped guardrail: blocked output is absent from every persisted artifact and the trace says redacted                                  | the fixture's store contains no blocked text; the trace event says redacted                          | `packages/core/src/agent/guardrail.ts`, `packages/core/src/monitoring/trace.ts` |
+| 0.7  | a finite default deadline per tool, an around-wrapper that replaces a result only when its own timer fired, one typed timeout code, cancellation classified separately | a hanging tool fails the step with `ToolTimeoutError` naming the limit                               | `packages/core/src/tool/`, `packages/core/src/agent/multi-step-agent.ts`        |
+| 0.8  | the conformance suite over the ten failure modes, written against the store interface, each refusal with a rejecting counterexample                                    | the memory store and the file store (1.5) pass the same file                                         | `packages/core/test/contract/`                                                  |
+| 0.9  | turn, output-token and total-token limits as fields on the record, clamped by a deployment ceiling, a typed terminal reason, a handle that continues the budget        | a second call with the handle keeps counting and reports `limitTotalTokens`; a resume does not reset | `packages/core/src/agent/multi-step-agent.ts`, `packages/core/src/session/`     |
+| 0.10 | structured output on a model that cannot call tools: the bound schema plus the repair turn, not a forced tool                                                          | a `toolCalls: false` scripted model ends schema-valid inside the attempt bound                       | `packages/core/src/agent/`, `packages/models/src/`                              |
 
 ## Verification per item
 

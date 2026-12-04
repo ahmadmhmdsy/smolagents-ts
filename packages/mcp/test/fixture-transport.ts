@@ -12,7 +12,9 @@ export interface FixtureExpectation {
 /** The server's reply to one step: exactly one of result or error. */
 export type FixtureReply =
   | { readonly result: Record<string, unknown> }
-  | { readonly error: { readonly code: number; readonly message: string; readonly data?: unknown } };
+  | {
+      readonly error: { readonly code: number; readonly message: string; readonly data?: unknown };
+    };
 
 export interface FixtureStep {
   readonly expect: FixtureExpectation;

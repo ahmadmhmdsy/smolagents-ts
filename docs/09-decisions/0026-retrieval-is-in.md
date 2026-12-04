@@ -1,6 +1,7 @@
 # 0026 — retrieval is in, as an opt-in seam for a later phase
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -56,12 +57,12 @@ Three constraints bound the design, and they come from records already accepted:
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| **Keep it out** | The owner's answer, and the plan default, was out until a caller asked. The owner asked: retrieval is the capability a team reaches for after the first agent works. |
-| **A full RAG platform in core** | Ingestion, chunking, a hosted store and an index lifecycle are a product, and [`0018`](0018-post-0.1.0-scope-boundary.md) refuses exactly that drift. |
-| **Embeddings only, no retriever** | An embedding function alone gives a caller vectors and no use for them; the retriever is the seam that turns them into a transcript turn, so shipping one without the other would be half a feature. |
-| **The retriever inside the core loop** | It would make the loop know a store and a query strategy, which is the special case the plan's third rule forbids. |
+| Alternative                            | Why it was not chosen                                                                                                                                                                                |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Keep it out**                        | The owner's answer, and the plan default, was out until a caller asked. The owner asked: retrieval is the capability a team reaches for after the first agent works.                                 |
+| **A full RAG platform in core**        | Ingestion, chunking, a hosted store and an index lifecycle are a product, and [`0018`](0018-post-0.1.0-scope-boundary.md) refuses exactly that drift.                                                |
+| **Embeddings only, no retriever**      | An embedding function alone gives a caller vectors and no use for them; the retriever is the seam that turns them into a transcript turn, so shipping one without the other would be half a feature. |
+| **The retriever inside the core loop** | It would make the loop know a store and a query strategy, which is the special case the plan's third rule forbids.                                                                                   |
 
 ## Consequences
 
@@ -89,8 +90,8 @@ first release and a deprecation window after it.
 ## Follow-up
 
 - [ ] **Phase 6.4** is closed by this record: the parent plan's open question is
-  answered and the item is marked done with this link.
+      answered and the item is marked done with this link.
 - [ ] **The parent plan's non-goals** no longer list retrieval as gated; they
-  point here instead.
+      point here instead.
 - [ ] **A future execution plan** decides the seam's package shape and its
-  acceptance tests. No code is written before that plan is opened.
+      acceptance tests. No code is written before that plan is opened.

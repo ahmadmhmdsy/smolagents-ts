@@ -64,7 +64,9 @@ export interface AnthropicProviderOptions {
 }
 
 /** The options this adapter accepts: the core's, with its own typed passthrough. */
-export type AnthropicGenerateOptions = GenerateOptions & { providerOptions?: AnthropicProviderOptions };
+export type AnthropicGenerateOptions = GenerateOptions & {
+  providerOptions?: AnthropicProviderOptions;
+};
 
 /** Anthropic's cache breakpoint marker. */
 type CacheMarker = { type: "ephemeral"; ttl?: "5m" | "1h" };
@@ -158,7 +160,9 @@ function toWireBlocks(parts: readonly ContentPart[]): WireBlock[] {
   const blocks: WireBlock[] = [];
   for (const part of parts) {
     if (part.type === "audio") {
-      throw new UnsupportedContentError("The Messages API takes no audio", { mediaType: part.mediaType });
+      throw new UnsupportedContentError("The Messages API takes no audio", {
+        mediaType: part.mediaType,
+      });
     }
     if (part.type === "image") {
       blocks.push({
@@ -326,7 +330,12 @@ export class AnthropicModel implements ModelAdapterV2 {
     this.id = options.model;
     this.provider = options.provider ?? "anthropic";
     // Audio comes last because no override can make this wire carry it.
-    this.capabilities = modelCapabilities({ toolCalls: true, images: true, ...options.capabilities, audio: false });
+    this.capabilities = modelCapabilities({
+      toolCalls: true,
+      images: true,
+      ...options.capabilities,
+      audio: false,
+    });
     this.baseUrl = options.baseUrl ?? DEFAULT_BASE_URL;
     this.apiKey = options.apiKey;
     this.headers = options.headers;
@@ -447,7 +456,8 @@ export class AnthropicModel implements ModelAdapterV2 {
     checkMessageMedia(messages, this.capabilities);
     const providerOptions = options.providerOptions;
     const cache = providerOptions?.cache;
-    const marker: CacheMarker | undefined = cache === undefined ? undefined : cacheMarker(cache.ttl);
+    const marker: CacheMarker | undefined =
+      cache === undefined ? undefined : cacheMarker(cache.ttl);
     const transcript = toWireMessages(messages, options.systemPrompt ?? this.systemPrompt);
     const tools = options.tools;
     const temperature = options.temperature ?? this.temperature;
@@ -484,11 +494,7 @@ export class AnthropicModel implements ModelAdapterV2 {
     };
   }
 
-  private async post(
-    body: unknown,
-    signal?: AbortSignal,
-    accept?: string,
-  ): Promise<Response> {
+  private async post(body: unknown, signal?: AbortSignal, accept?: string): Promise<Response> {
     const url = joinUrl(this.baseUrl, "/v1/messages");
     return postJson(
       this.fetchImpl,

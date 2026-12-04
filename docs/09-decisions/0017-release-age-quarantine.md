@@ -1,6 +1,7 @@
 # 0017 — the release-age quarantine stays on, with three vendor versions excluded by name
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -43,11 +44,11 @@ inheriting whatever a transitive dependency asks for.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| **A — set `minimumReleaseAge` to zero** | It buys the same install by removing the protection from every dependency in the tree, including ones added later. Three named exceptions can be reviewed one by one; a global zero cannot. |
-| **B — wait a day for the three to age out** | The wait is not reproducible. The next peer bump re-opens it, and a contributor meeting it sees a resolution failure with no explanation of why waiting is the fix. |
-| **C — install neither vendor client** | The two subpaths are most of the reason the package exists. Their suites would fall back to doubles, and no live path could be run at all. |
+| Alternative                                     | Why it was not chosen                                                                                                                                                                                |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A — set `minimumReleaseAge` to zero**         | It buys the same install by removing the protection from every dependency in the tree, including ones added later. Three named exceptions can be reviewed one by one; a global zero cannot.          |
+| **B — wait a day for the three to age out**     | The wait is not reproducible. The next peer bump re-opens it, and a contributor meeting it sees a resolution failure with no explanation of why waiting is the fix.                                  |
+| **C — install neither vendor client**           | The two subpaths are most of the reason the package exists. Their suites would fall back to doubles, and no live path could be run at all.                                                           |
 | **D — exclude the whole scope with a wildcard** | A wildcard would exempt every future `@e2b/*` package and every future `e2b` release from the quarantine, which is the same loss as option A for the one scope that is most likely to publish often. |
 
 ## Consequences

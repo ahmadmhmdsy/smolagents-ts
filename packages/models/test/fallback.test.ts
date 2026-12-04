@@ -1,12 +1,22 @@
 import { describe, expect, it } from "vitest";
 import type { ChatCompletion, ChatCompletionChunk, Model } from "@smolagents-ts/core";
-import { CustomModel, FallbackModel, isRetryableModelError, type FallbackEvent } from "../src/index.js";
+import {
+  CustomModel,
+  FallbackModel,
+  isRetryableModelError,
+  type FallbackEvent,
+} from "../src/index.js";
 import { HttpError } from "../src/transport.js";
 
 const USER = [{ role: "user" as const, content: "hi" }];
 
 function answer(text: string): ChatCompletion {
-  return { content: text, toolCalls: [], usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 }, finishReason: "stop" };
+  return {
+    content: text,
+    toolCalls: [],
+    usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+    finishReason: "stop",
+  };
 }
 
 function failing(id: string, error: unknown, calls: string[]): CustomModel {
@@ -62,7 +72,9 @@ describe("isRetryableModelError", () => {
 
   it("moves on a network failure and a timeout", () => {
     expect(isRetryableModelError(networkError())).toBe(true);
-    expect(isRetryableModelError(Object.assign(new Error("reset"), { code: "ECONNRESET" }))).toBe(true);
+    expect(isRetryableModelError(Object.assign(new Error("reset"), { code: "ECONNRESET" }))).toBe(
+      true,
+    );
     expect(isRetryableModelError(new DOMException("timed out", "TimeoutError"))).toBe(true);
   });
 
@@ -91,7 +103,10 @@ describe("FallbackModel", () => {
     const events: FallbackEvent[] = [];
     const first = failing("a", new HttpError(503, "busy", "https://a"), calls);
     const second = working("b", calls);
-    const model = new FallbackModel({ models: [first, second], onFallback: (event) => events.push(event) });
+    const model = new FallbackModel({
+      models: [first, second],
+      onFallback: (event) => events.push(event),
+    });
     expect((await model.generate(USER)).content).toBe("from b");
     expect(calls).toEqual(["a", "b"]);
     expect(events).toHaveLength(1);
@@ -130,7 +145,9 @@ describe("FallbackModel", () => {
     const calls: string[] = [];
     const one = new HttpError(429, "", "https://a");
     const two = networkError();
-    const model = new FallbackModel({ models: [failing("a", one, calls), failing("b", two, calls)] });
+    const model = new FallbackModel({
+      models: [failing("a", one, calls), failing("b", two, calls)],
+    });
     const caught = await model.generate(USER).catch((error: unknown) => error);
     expect(caught).toBeInstanceOf(AggregateError);
     expect((caught as AggregateError).errors).toEqual([one, two]);
@@ -141,7 +158,11 @@ describe("FallbackModel", () => {
     const calls: string[] = [];
     const fatal = new HttpError(400, "bad request", "https://b");
     const model = new FallbackModel({
-      models: [failing("a", new HttpError(500, "", "https://a"), calls), failing("b", fatal, calls), working("c", calls)],
+      models: [
+        failing("a", new HttpError(500, "", "https://a"), calls),
+        failing("b", fatal, calls),
+        working("c", calls),
+      ],
     });
     await expect(model.generate(USER)).rejects.toBe(fatal);
     expect(calls).toEqual(["a", "b"]);
@@ -199,7 +220,12 @@ describe("FallbackModel", () => {
       async *generateStream() {},
     });
     const model = new FallbackModel({ models: [vision, working("b", calls)] });
-    expect(model.capabilities).toEqual({ streaming: true, toolCalls: true, images: false, audio: false });
+    expect(model.capabilities).toEqual({
+      streaming: true,
+      toolCalls: true,
+      images: false,
+      audio: false,
+    });
 
     const noStream = new CustomModel({ id: "n", generate: () => Promise.resolve(answer("")) });
     const blocking = new FallbackModel({ models: [working("b", calls), noStream] });

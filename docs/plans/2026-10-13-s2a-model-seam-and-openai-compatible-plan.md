@@ -1,6 +1,7 @@
 # S2a — Model Seam and OpenAI-Compatible Adapter Implementation Plan
 
 **Contract**
+
 - **Role:** plan — the task-by-task route to one milestone slice, written before the work.
 - **Mutability:** append-only in practice. Tasks are checked off as they land; a step is
   never rewritten after it has been executed.
@@ -88,24 +89,25 @@ packages/models/
 
 ## Spec coverage
 
-| design spec section | implemented by |
-|---|---|
-| 7 Model layer — the interface | already in core (S1 Task 9); Task 1 extends `ChatMessage` for assistant tool calls |
-| 7 Coverage strategy — tier 1 OpenAI-compatible | Task 7, Task 8 |
-| 7 Coverage strategy — tier 2 CustomModel | Task 8 |
-| 7.1 tier 1 Anthropic, Gemini, HuggingFace | deliberately S2b, a separate plan |
-| 7.1 tier 3 models-gateway | deliberately later; the OpenAI-compatible adapter is the wire format it needs |
-| 6.2 The agent loop — tools advertised | Task 3 |
-| 6.4 Memory and steps — the transcript | Task 2 |
-| 6.7 AgentSession | Task 4 |
-| 5.4 Runtime constraints — isomorphic | Task 5 (transport is injected; no `node:` import), guarded by the existing architecture test |
-| 11 Testing and validation | Task 7/8 (recorded fixtures, no network), Task 9 (end-to-end over a fixture) |
+| design spec section                            | implemented by                                                                               |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 7 Model layer — the interface                  | already in core (S1 Task 9); Task 1 extends `ChatMessage` for assistant tool calls           |
+| 7 Coverage strategy — tier 1 OpenAI-compatible | Task 7, Task 8                                                                               |
+| 7 Coverage strategy — tier 2 CustomModel       | Task 8                                                                                       |
+| 7.1 tier 1 Anthropic, Gemini, HuggingFace      | deliberately S2b, a separate plan                                                            |
+| 7.1 tier 3 models-gateway                      | deliberately later; the OpenAI-compatible adapter is the wire format it needs                |
+| 6.2 The agent loop — tools advertised          | Task 3                                                                                       |
+| 6.4 Memory and steps — the transcript          | Task 2                                                                                       |
+| 6.7 AgentSession                               | Task 4                                                                                       |
+| 5.4 Runtime constraints — isomorphic           | Task 5 (transport is injected; no `node:` import), guarded by the existing architecture test |
+| 11 Testing and validation                      | Task 7/8 (recorded fixtures, no network), Task 9 (end-to-end over a fixture)                 |
 
 ---
 
 ## Task 1: An assistant message can carry the tool calls it asked for
 
 **Files:**
+
 - Modify: `packages/core/src/types.ts`
 - Modify: `packages/core/src/model.ts` (delete lines 11-16, import the type)
 - Modify: `packages/core/src/agent/action.ts:2`
@@ -205,6 +207,7 @@ git commit -m "feat(core): let an assistant ChatMessage carry its tool calls"
 ## Task 2: `toMessages()` renders a tool-calling transcript
 
 **Files:**
+
 - Modify: `packages/core/src/memory/memory.ts:10-13, 74-81`
 - Modify: `packages/core/src/agent/multi-step-agent.ts:217, 338, 399`
 - Modify: `packages/core/src/agent/code-agent.ts`, `packages/core/src/agent/tool-calling-agent.ts`
@@ -377,6 +380,7 @@ git commit -m "feat(core): render a tool-calling transcript for the tool-calling
 ## Task 3: advertise the tools, and keep tool calls and usage on the streaming path
 
 **Files:**
+
 - Modify: `packages/core/src/model.ts` (`ChatCompletionChunk`, `collectCompletion`, new accumulator)
 - Modify: `packages/core/src/agent/multi-step-agent.ts:356-392`
 - Modify: `packages/core/src/agent/tool-calling-agent.ts`
@@ -425,7 +429,14 @@ it("advertises the tool schemas on the request", async () => {
   });
   const agent = new ToolCallingAgent({
     model,
-    tools: [tool({ name: "add", description: "add", inputSchema: z.object({ a: z.number() }), execute: () => 3 })],
+    tools: [
+      tool({
+        name: "add",
+        description: "add",
+        inputSchema: z.object({ a: z.number() }),
+        execute: () => 3,
+      }),
+    ],
   });
   await agent.run("sum");
 
@@ -544,7 +555,12 @@ if (this.prefersStreaming && this.model.capabilities.streaming) {
     context.usage = addTokenUsage(context.usage, streamUsage);
   }
   yield this.emit({ type: "usage.updated", usage: context.usage });
-  return { content: text, toolCalls: accumulator.finish(), usage: streamUsage ?? EMPTY_TOKEN_USAGE, finishReason };
+  return {
+    content: text,
+    toolCalls: accumulator.finish(),
+    usage: streamUsage ?? EMPTY_TOKEN_USAGE,
+    finishReason,
+  };
 }
 ```
 
@@ -578,6 +594,7 @@ git commit -m "feat(core): advertise tools and keep streamed tool calls and usag
 ## Task 4: the session records a tool call whichever event arrives first
 
 **Files:**
+
 - Modify: `packages/core/src/session/agent-session.ts:240-262`
 - Test: `packages/core/test/agent-session-toolcalls.test.ts`
 
@@ -711,6 +728,7 @@ git commit -m "fix(core): record tool calls in any arrival order"
 ## Task 5: the `models` package gets a transport it cannot bypass
 
 **Files:**
+
 - Modify: `packages/models/package.json`
 - Modify: `packages/models/tsup.config.ts`, `packages/models/vitest.config.ts`
 - Modify: `tsconfig.base.json`
@@ -854,6 +872,7 @@ git commit -m "feat(models): add the injected HTTP transport"
 ## Task 6: an SSE reader that does not buffer the whole answer
 
 **Files:**
+
 - Create: `packages/models/src/sse.ts`
 - Test: `packages/models/test/sse.test.ts`
 
@@ -883,7 +902,9 @@ async function collect(stream: ReadableStream<Uint8Array>): Promise<string[]> {
 
 describe("parseSse", () => {
   it("yields one event per data line", async () => {
-    const events = await collect(body('data: {"a":1}\n\n', 'data: {"a":2}\n\n', "data: [DONE]\n\n"));
+    const events = await collect(
+      body('data: {"a":1}\n\n', 'data: {"a":2}\n\n', "data: [DONE]\n\n"),
+    );
     expect(events).toEqual(['{"a":1}', '{"a":2}', "[DONE]"]);
   });
 
@@ -992,6 +1013,7 @@ git commit -m "feat(models): add an incremental SSE reader"
 ## Task 7: `OpenAICompatibleModel.generate()`
 
 **Files:**
+
 - Create: `packages/models/src/openai-compatible.ts`
 - Create: `packages/models/test/fixtures/openai/completion.json`, `completion-tools.json`, `completion-usage.json`, `error-401.json`
 - Test: `packages/models/test/openai-compatible.test.ts`
@@ -1005,7 +1027,9 @@ git commit -m "feat(models): add an incremental SSE reader"
   "id": "chatcmpl-1",
   "object": "chat.completion",
   "model": "test-model",
-  "choices": [{ "index": 0, "message": { "role": "assistant", "content": "hello" }, "finish_reason": "stop" }],
+  "choices": [
+    { "index": 0, "message": { "role": "assistant", "content": "hello" }, "finish_reason": "stop" }
+  ],
   "usage": { "prompt_tokens": 11, "completion_tokens": 2, "total_tokens": 13 }
 }
 ```
@@ -1030,11 +1054,16 @@ import { OpenAICompatibleModel } from "../src/openai-compatible.ts";
 const fixture = (name: string): string =>
   readFileSync(new URL("./fixtures/openai/" + name, import.meta.url), "utf8");
 
-function respondWith(body: string, status = 200): { calls: Array<{ url: string; init: RequestInit }>; fetch: typeof fetch } {
+function respondWith(
+  body: string,
+  status = 200,
+): { calls: Array<{ url: string; init: RequestInit }>; fetch: typeof fetch } {
   const calls: Array<{ url: string; init: RequestInit }> = [];
   const fetchImpl = ((url: string, init: RequestInit) => {
     calls.push({ url, init });
-    return Promise.resolve(new Response(body, { status, headers: { "content-type": "application/json" } }));
+    return Promise.resolve(
+      new Response(body, { status, headers: { "content-type": "application/json" } }),
+    );
   }) as unknown as typeof fetch;
   return { calls, fetch: fetchImpl };
 }
@@ -1068,7 +1097,13 @@ describe("OpenAICompatibleModel.generate", () => {
     const model = new OpenAICompatibleModel({ model: "test-model", fetch });
 
     const completion = await model.generate([{ role: "user", content: "add" }], {
-      tools: [{ name: "add", description: "add two numbers", inputSchema: { type: "object", properties: { a: { type: "number" } } } }],
+      tools: [
+        {
+          name: "add",
+          description: "add two numbers",
+          inputSchema: { type: "object", properties: { a: { type: "number" } } },
+        },
+      ],
     });
 
     const sent = JSON.parse(String(calls[0]?.init.body));
@@ -1084,7 +1119,9 @@ describe("OpenAICompatibleModel.generate", () => {
     ]);
     expect(sent.tool_choice).toBe("auto");
     expect(completion.finishReason).toBe("tool_calls");
-    expect(completion.toolCalls).toEqual([{ id: "call_a", name: "add", arguments: '{"a":2,"b":3}' }]);
+    expect(completion.toolCalls).toEqual([
+      { id: "call_a", name: "add", arguments: '{"a":2,"b":3}' },
+    ]);
   });
 
   it("falls back to an empty usage", async () => {
@@ -1148,11 +1185,21 @@ interface WireMessage {
   content: string | null;
   tool_call_id?: string;
   name?: string;
-  tool_calls?: Array<{ id: string; type: "function"; function: { name: string; arguments: string } }>;
+  tool_calls?: Array<{
+    id: string;
+    type: "function";
+    function: { name: string; arguments: string };
+  }>;
 }
 
 interface WireCompletion {
-  choices?: Array<{ message?: { content?: string | null; tool_calls?: Array<{ id?: string; function?: { name?: string; arguments?: string } }> }; finish_reason?: string }>;
+  choices?: Array<{
+    message?: {
+      content?: string | null;
+      tool_calls?: Array<{ id?: string; function?: { name?: string; arguments?: string } }>;
+    };
+    finish_reason?: string;
+  }>;
   usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
 }
 
@@ -1177,7 +1224,10 @@ export class OpenAICompatibleModel implements Model {
     this.capabilities = modelCapabilities({ toolCalls: true, ...options.capabilities });
   }
 
-  async generate(messages: readonly ChatMessage[], options: GenerateOptions = {}): Promise<ChatCompletion> {
+  async generate(
+    messages: readonly ChatMessage[],
+    options: GenerateOptions = {},
+  ): Promise<ChatCompletion> {
     const body = this.buildBody(messages, options, false);
     const response = await this.fetchImpl(joinUrl(this.baseUrl, "/chat/completions"), {
       method: "POST",
@@ -1186,7 +1236,8 @@ export class OpenAICompatibleModel implements Model {
       ...(options.signal === undefined ? {} : { signal: options.signal }),
     });
     const text = await response.text();
-    if (!response.ok) throw new HttpError(response.status, text, joinUrl(this.baseUrl, "/chat/completions"));
+    if (!response.ok)
+      throw new HttpError(response.status, text, joinUrl(this.baseUrl, "/chat/completions"));
     return toCompletion(JSON.parse(text) as WireCompletion);
   }
 
@@ -1203,13 +1254,19 @@ export class OpenAICompatibleModel implements Model {
 Also write, in the same file:
 
 ```ts
-function requestHeaders(key: string | undefined, extra: Readonly<Record<string, string>>): Record<string, string> {
+function requestHeaders(
+  key: string | undefined,
+  extra: Readonly<Record<string, string>>,
+): Record<string, string> {
   const headers: Record<string, string> = { "content-type": "application/json", ...extra };
   if (key !== undefined) headers.authorization = "Bearer " + key;
   return headers;
 }
 
-function toWireMessages(messages: readonly ChatMessage[], systemPrompt: string | undefined): WireMessage[] {
+function toWireMessages(
+  messages: readonly ChatMessage[],
+  systemPrompt: string | undefined,
+): WireMessage[] {
   const out: WireMessage[] = [];
   if (systemPrompt !== undefined) out.push({ role: "system", content: systemPrompt });
   for (const message of messages) {
@@ -1288,6 +1345,7 @@ git commit -m "feat(models): map the OpenAI-compatible chat completion wire form
 ## Task 8: streaming, and the `CustomModel` escape hatch
 
 **Files:**
+
 - Modify: `packages/models/src/openai-compatible.ts`
 - Create: `packages/models/src/custom.ts`
 - Create: `packages/models/test/fixtures/openai/stream.sse`, `stream-tools.sse`
@@ -1324,11 +1382,15 @@ Test, appended to `openai-compatible.test.ts`:
 ```ts
 it("streams deltas, the streamed tool call and the final usage", async () => {
   const body = fixture("stream-tools.sse");
-  const fetchImpl = (() => Promise.resolve(new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } }))) as unknown as typeof fetch;
+  const fetchImpl = (() =>
+    Promise.resolve(
+      new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } }),
+    )) as unknown as typeof fetch;
   const model = new OpenAICompatibleModel({ model: "test-model", fetch: fetchImpl });
 
   const chunks: ChatCompletionChunk[] = [];
-  for await (const chunk of model.generateStream([{ role: "user", content: "add" }])) chunks.push(chunk);
+  for await (const chunk of model.generateStream([{ role: "user", content: "add" }]))
+    chunks.push(chunk);
 
   expect(chunks.filter((c) => c.delta !== "").length).toBe(0);
   expect(chunks.at(-1)?.finishReason).toBe("tool_calls");
@@ -1352,7 +1414,12 @@ describe("CustomModel", () => {
       id: "mine",
       generate: (messages) => {
         seen.push(messages.at(-1)?.content ?? "");
-        return Promise.resolve({ content: "ok", toolCalls: [], usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 }, finishReason: "stop" as const });
+        return Promise.resolve({
+          content: "ok",
+          toolCalls: [],
+          usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+          finishReason: "stop" as const,
+        });
       },
     });
 
@@ -1402,7 +1469,14 @@ with, in the same file:
 ```ts
 interface WireStreamChunk {
   choices?: Array<{
-    delta?: { content?: string | null; tool_calls?: Array<{ index?: number; id?: string; function?: { name?: string; arguments?: string } }> };
+    delta?: {
+      content?: string | null;
+      tool_calls?: Array<{
+        index?: number;
+        id?: string;
+        function?: { name?: string; arguments?: string };
+      }>;
+    };
     finish_reason?: string | null;
   }>;
   usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
@@ -1471,7 +1545,10 @@ export class CustomModel implements Model {
     this.generateImpl = options.generate;
   }
 
-  generate(messages: readonly ChatMessage[], options: GenerateOptions = {}): Promise<ChatCompletion> {
+  generate(
+    messages: readonly ChatMessage[],
+    options: GenerateOptions = {},
+  ): Promise<ChatCompletion> {
     return this.generateImpl(messages, options);
   }
 
@@ -1498,6 +1575,7 @@ git commit -m "feat(models): stream OpenAI-compatible responses and add the cust
 ## Task 9: end to end over a recorded provider, then the surface and the docs
 
 **Files:**
+
 - Create: `packages/models/test/e2e.test.ts`, `packages/models/test/public-surface.test.ts`
 - Modify: `packages/models/src/index.ts`, `packages/models/AGENTS.md`, `README.md`
 - Modify: `docs/01-project.md` (milestone S2 note), `docs/03-handoff.md`, `docs/04-tasks.md`, `docs/05-memory.md` + shard
@@ -1514,13 +1592,22 @@ const responses = [fixture("turn-1-tool-call.json"), fixture("turn-2-final.json"
 const fetchImpl = (() => {
   const next = responses.shift();
   if (next === undefined) throw new Error("the agent asked for more turns than the fixture has");
-  return Promise.resolve(new Response(next, { status: 200, headers: { "content-type": "application/json" } }));
+  return Promise.resolve(
+    new Response(next, { status: 200, headers: { "content-type": "application/json" } }),
+  );
 }) as unknown as typeof fetch;
 
 const model = new OpenAICompatibleModel({ model: "test-model", fetch: fetchImpl });
 const agent = new ToolCallingAgent({
   model,
-  tools: [tool({ name: "add", description: "add", inputSchema: z.object({ a: z.number(), b: z.number() }), execute: ({ a, b }) => a + b })],
+  tools: [
+    tool({
+      name: "add",
+      description: "add",
+      inputSchema: z.object({ a: z.number(), b: z.number() }),
+      execute: ({ a, b }) => a + b,
+    }),
+  ],
 });
 const result = await agent.run("add 2 and 3");
 

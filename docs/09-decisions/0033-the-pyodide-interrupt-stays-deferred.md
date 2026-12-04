@@ -1,6 +1,7 @@
 # 0033 — the Pyodide interrupt stays deferred, and the worker path is pre-registered
 
 **Contract**
+
 - **Role:** the correction of decision 0016's two cost premises, plus the pre-registered shape of the worker path it left as a follow-up.
 - **Mutability:** frozen once accepted. A reversal is a new record that supersedes this one; this file is never edited after acceptance.
 - **Read when:** before building or pricing a Pyodide worker, or before promising a caller a hard wall-clock timeout from the Python executor.
@@ -31,13 +32,13 @@ The measurements are unchanged: a 200 ms timer never fired during a 3.9 s guest 
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| Ship the terminate-based worker now | L, a second executor to keep in conformance, and its headline behaviour cannot be proven by the gate the project measures itself by; the portfolio already isolates untrusted or unbounded Python in `exec-remote` and bounds browser code in QuickJS |
-| Worker plus a shared interrupt buffer | needs COOP/COEP on every host, and the published demo is on GitHub Pages, which cannot set headers; it also interrupts at an arbitrary line in guest code |
-| A cooperative in-process watchdog (`sys.settrace`) | fires per Python line, slows the guest by an order of magnitude, is blind to C-level loops, and a guest can disable it |
-| A fresh worker per `execute()` | breaks the seam's "globals persist across steps" contract, which the system prompt's rule 10 promises the model |
-| A worker as an example and runbook only | every user copies it, and the capability gap stays unnamed |
+| Alternative                                        | Why it was not chosen                                                                                                                                                                                                                                 |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ship the terminate-based worker now                | L, a second executor to keep in conformance, and its headline behaviour cannot be proven by the gate the project measures itself by; the portfolio already isolates untrusted or unbounded Python in `exec-remote` and bounds browser code in QuickJS |
+| Worker plus a shared interrupt buffer              | needs COOP/COEP on every host, and the published demo is on GitHub Pages, which cannot set headers; it also interrupts at an arbitrary line in guest code                                                                                             |
+| A cooperative in-process watchdog (`sys.settrace`) | fires per Python line, slows the guest by an order of magnitude, is blind to C-level loops, and a guest can disable it                                                                                                                                |
+| A fresh worker per `execute()`                     | breaks the seam's "globals persist across steps" contract, which the system prompt's rule 10 promises the model                                                                                                                                       |
+| A worker as an example and runbook only            | every user copies it, and the capability gap stays unnamed                                                                                                                                                                                            |
 
 ## Consequences
 

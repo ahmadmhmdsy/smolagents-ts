@@ -57,7 +57,8 @@ export async function main() {
 function stepLines(step) {
   if (step.kind !== "action") return [step.kind];
   const calls = step.toolCalls.map(
-    (call) => call.name + "(" + JSON.stringify(call.arguments) + ") -> " + JSON.stringify(call.result),
+    (call) =>
+      call.name + "(" + JSON.stringify(call.arguments) + ") -> " + JSON.stringify(call.result),
   );
   return [
     "action",

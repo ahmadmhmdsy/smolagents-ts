@@ -1,6 +1,7 @@
 # Register corrections after the filed dives
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -76,31 +77,31 @@ That keeps the register honest about scope without importing fourteen more rows.
 
 Copy-paste table. Commits are the first seven characters of the read commit; "files" is the number of Markdown files in the dive folder; A to E are gap rows in `03-gap-and-lessons.md`. No dive uses bucket E except the upstream one, where E counts parity rows.
 
-| slug | depth | commit | licence | files | A | B | C | D | E |
-|---|---|---|---|---|---|---|---|---|---|
-| `adk-js` | D3 | `df491a9` | Apache-2.0 | 5 | 13 | 5 | 8 | 5 | – |
-| `agent-framework` | D2 | `0200599` | MIT | 4 | 7 | 3 | 7 | 7 | – |
-| `agno` | D2 | `7a4febf` | Apache-2.0 | 4 | 2 | 4 | 6 | 12 | – |
-| `autogen` | D2 | `004749e` | CC-BY-4.0 + MIT | 4 | 8 | 4 | 8 | 4 | – |
-| `beeai-framework` | D3 | `2a1069c` | Apache-2.0 | 5 | 9 | 3 | 3 | 3 | – |
-| `claude-agent-sdk` | D2 | `9c59e06` | none, commercial terms | 4 | 7 | 6 | 7 | 4 | – |
-| `cloudflare-agents` | D3 | `4e89125` | MIT | 5 | 8 | 6 | 6 | 4 | – |
-| `crewai` | D2 | `af4efdc` | MIT | 4 | 6 | 0 | 5 | 3 | – |
-| `e2b` | D2 | `7433b8c` | Apache-2.0, root | 4 | 3 | 2 | 3 | 4 | – |
-| `huggingface-smolagents` | D3 | `96f33fa` | Apache-2.0 | 5 | 1 | 1 | 5 | 4 | 5 |
-| `inngest-agent-kit` | D2 | `6c9802f` | Apache-2.0 | 4 | 5 | 3 | 5 | 7 | – |
-| `langchainjs` | D2 | `6c79aa9` | MIT | 4 | 10 | 3 | 5 | 5 | – |
-| `langgraphjs` | D3 | `6e84570` | MIT | 5 | 13 | 1 | 1 | 8 | – |
-| `mastra` | D3 | `b2d8623` | Apache-2.0 plus `ee/` | 5 | 15 | 5 | 8 | 7 | – |
-| `mcp-typescript-sdk` | D3 | `c05225a` | Apache-2.0 code, CC-BY-4.0 docs | 5 | 14 | 7 | 8 | 4 | – |
-| `openai-agents-js` | D3 | `304e436` | MIT | 5 | 10 | 7 | 16 | 8 | – |
-| `openhands` | D3 | `9cb22f5` / `b70dd46` | MIT, both | 5 | 12 | 2 | 10 | 1 | – |
-| `pydantic-ai` | D3 | `1d79209` | MIT | 5 | 15 | 4 | 4 | 6 | – |
-| `vercel-ai-sdk` | D3 | `e741656` | Apache-2.0, notice | 5 | 9 | 3 | 6 | 7 | – |
-| `vercel-eve` | D3 | `c543585` | Apache-2.0 | 5 | 4 | 2 | 11 | 7 | – |
-| `voltagent` | D3 | `72a46c7` | MIT | 5 | 15 | 8 | 7 | 5 | – |
-| `strands-agents` | D2 | pending | Apache-2.0 | 4, expected | – | – | – | – | – |
-| **total** | | | | | **186** | **79** | **139** | **115** | **5** |
+| slug                     | depth | commit                | licence                         | files       | A       | B      | C       | D       | E     |
+| ------------------------ | ----- | --------------------- | ------------------------------- | ----------- | ------- | ------ | ------- | ------- | ----- |
+| `adk-js`                 | D3    | `df491a9`             | Apache-2.0                      | 5           | 13      | 5      | 8       | 5       | –     |
+| `agent-framework`        | D2    | `0200599`             | MIT                             | 4           | 7       | 3      | 7       | 7       | –     |
+| `agno`                   | D2    | `7a4febf`             | Apache-2.0                      | 4           | 2       | 4      | 6       | 12      | –     |
+| `autogen`                | D2    | `004749e`             | CC-BY-4.0 + MIT                 | 4           | 8       | 4      | 8       | 4       | –     |
+| `beeai-framework`        | D3    | `2a1069c`             | Apache-2.0                      | 5           | 9       | 3      | 3       | 3       | –     |
+| `claude-agent-sdk`       | D2    | `9c59e06`             | none, commercial terms          | 4           | 7       | 6      | 7       | 4       | –     |
+| `cloudflare-agents`      | D3    | `4e89125`             | MIT                             | 5           | 8       | 6      | 6       | 4       | –     |
+| `crewai`                 | D2    | `af4efdc`             | MIT                             | 4           | 6       | 0      | 5       | 3       | –     |
+| `e2b`                    | D2    | `7433b8c`             | Apache-2.0, root                | 4           | 3       | 2      | 3       | 4       | –     |
+| `huggingface-smolagents` | D3    | `96f33fa`             | Apache-2.0                      | 5           | 1       | 1      | 5       | 4       | 5     |
+| `inngest-agent-kit`      | D2    | `6c9802f`             | Apache-2.0                      | 4           | 5       | 3      | 5       | 7       | –     |
+| `langchainjs`            | D2    | `6c79aa9`             | MIT                             | 4           | 10      | 3      | 5       | 5       | –     |
+| `langgraphjs`            | D3    | `6e84570`             | MIT                             | 5           | 13      | 1      | 1       | 8       | –     |
+| `mastra`                 | D3    | `b2d8623`             | Apache-2.0 plus `ee/`           | 5           | 15      | 5      | 8       | 7       | –     |
+| `mcp-typescript-sdk`     | D3    | `c05225a`             | Apache-2.0 code, CC-BY-4.0 docs | 5           | 14      | 7      | 8       | 4       | –     |
+| `openai-agents-js`       | D3    | `304e436`             | MIT                             | 5           | 10      | 7      | 16      | 8       | –     |
+| `openhands`              | D3    | `9cb22f5` / `b70dd46` | MIT, both                       | 5           | 12      | 2      | 10      | 1       | –     |
+| `pydantic-ai`            | D3    | `1d79209`             | MIT                             | 5           | 15      | 4      | 4       | 6       | –     |
+| `vercel-ai-sdk`          | D3    | `e741656`             | Apache-2.0, notice              | 5           | 9       | 3      | 6       | 7       | –     |
+| `vercel-eve`             | D3    | `c543585`             | Apache-2.0                      | 5           | 4       | 2      | 11      | 7       | –     |
+| `voltagent`              | D3    | `72a46c7`             | MIT                             | 5           | 15      | 8      | 7       | 5       | –     |
+| `strands-agents`         | D2    | pending               | Apache-2.0                      | 4, expected | –       | –      | –       | –       | –     |
+| **total**                |       |                       |                                 |             | **186** | **79** | **139** | **115** | **5** |
 
 Notes. `cloudflare-agents` has six rows in its B table and one of them is labelled "not a gap" under decision 0019; all six are counted, so its B is six and only five are queued non-goals. The 524 total is the sum of the bucket rows, not a count of unique capabilities, because many rows cite the same baseline id. The `strands-agents` row is the only one not measured from a folder.
 

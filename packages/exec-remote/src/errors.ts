@@ -28,7 +28,7 @@ export class ToolRoundTripUnsupportedError extends Error {
 
   constructor(tool: string, backend: string) {
     super(
-      'The ' +
+      "The " +
         backend +
         ' backend runs code in one shot and has no mid-run call channel, so the guest cannot call the tool "' +
         tool +
@@ -74,7 +74,7 @@ export class EgressUnsupportedError extends Error {
 
   constructor(backend: string, egress: string) {
     super(
-      'The ' +
+      "The " +
         backend +
         ' backend cannot enforce the egress policy "' +
         egress +
@@ -93,7 +93,7 @@ export class UnsupportedOptionError extends Error {
 
   constructor(backend: string, option: string, remedy: string) {
     super(
-      'The ' +
+      "The " +
         backend +
         ' backend cannot honour the option "' +
         option +
@@ -115,7 +115,7 @@ export class UnsupportedNodeVersionError extends Error {
 
   constructor(backend: string, required: string, actual: string) {
     super(
-      'The ' +
+      "The " +
         backend +
         " backend requires Node >= " +
         required +

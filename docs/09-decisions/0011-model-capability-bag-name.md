@@ -1,6 +1,7 @@
 # 0011 — the model's capability bag is capabilities
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -32,11 +33,11 @@ this record is the live answer.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| **Rename the code to `supports`** | The design already names the executor seam's bag `ExecutorCapabilities`, so `supports` contradicts the spec's own vocabulary; renaming would touch four adapters, their tests and the public surface to match the weaker of two names the spec uses inconsistently. |
-| **Leave the drift unrecorded** | It was carried through four milestones and rediscovered by this session; a reader diffing spec against code pays that cost every time. |
-| **Correct the design record in place** | The design tree holds history, not a live answer. |
+| Alternative                            | Why it was not chosen                                                                                                                                                                                                                                               |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Rename the code to `supports`**      | The design already names the executor seam's bag `ExecutorCapabilities`, so `supports` contradicts the spec's own vocabulary; renaming would touch four adapters, their tests and the public surface to match the weaker of two names the spec uses inconsistently. |
+| **Leave the drift unrecorded**         | It was carried through four milestones and rediscovered by this session; a reader diffing spec against code pays that cost every time.                                                                                                                              |
+| **Correct the design record in place** | The design tree holds history, not a live answer.                                                                                                                                                                                                                   |
 
 ## Consequences
 

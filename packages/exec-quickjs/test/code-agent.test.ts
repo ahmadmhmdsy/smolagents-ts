@@ -69,9 +69,11 @@ describe("QuickJSExecutor under a CodeAgent", () => {
       const firstAction = result?.steps.find((step) => step.kind === "action");
       expect(firstAction).toMatchObject({
         kind: "action",
-        toolCalls: [{ name: "get_weather", arguments: { city: "Paris" }, result: "sunny in Paris" }],
+        toolCalls: [
+          { name: "get_weather", arguments: { city: "Paris" }, result: "sunny in Paris" },
+        ],
       });
-      expect(firstAction?.observations).toBe('weather sunny in Paris');
+      expect(firstAction?.observations).toBe("weather sunny in Paris");
     } finally {
       await executor.dispose();
     }

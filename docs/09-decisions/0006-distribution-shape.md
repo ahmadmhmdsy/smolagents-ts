@@ -1,6 +1,7 @@
 # 0006 — the distribution shape
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -40,12 +41,12 @@ waits on the owner.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| Publish the umbrella with a bundled runtime and bundled declarations | tsup cannot inline the workspace declarations with any `dts` setting, and a hand-written `.d.ts` would be a second copy of every signature, free to drift. |
-| Publish the umbrella and leave the internal packages private | Its declarations name packages that are not on the registry, so a consumer's type checker fails on the first import. |
-| Keep the per-adapter `./models/<provider>` subpaths | The models barrel is already tree-shakeable, and the subpaths would multiply the exports map and the surface test for no measured benefit. |
-| Wait for a toolchain that inlines declarations | The design's section 14 puts the public publish in v1; deferring it leaves the project uninstallable. |
+| Alternative                                                                     | Why it was not chosen                                                                                                                                                                |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Publish the umbrella with a bundled runtime and bundled declarations            | tsup cannot inline the workspace declarations with any `dts` setting, and a hand-written `.d.ts` would be a second copy of every signature, free to drift.                           |
+| Publish the umbrella and leave the internal packages private                    | Its declarations name packages that are not on the registry, so a consumer's type checker fails on the first import.                                                                 |
+| Keep the per-adapter `./models/<provider>` subpaths                             | The models barrel is already tree-shakeable, and the subpaths would multiply the exports map and the surface test for no measured benefit.                                           |
+| Wait for a toolchain that inlines declarations                                  | The design's section 14 puts the public publish in v1; deferring it leaves the project uninstallable.                                                                                |
 | Hand-pin the facade's dependency ranges instead of using the workspace protocol | `pnpm pack` rewrites the workspace protocol to the version being packed, which is exactly what the fixed group guarantees; hand-pinned ranges can drift from the version that ships. |
 
 ## Consequences

@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { AgentSession, type AgentSessionSnapshot, type AudioPart, type ImagePart } from "@smolagents-ts/core";
+import {
+  AgentSession,
+  type AgentSessionSnapshot,
+  type AudioPart,
+  type ImagePart,
+} from "@smolagents-ts/core";
 import { AgentRun } from "../src/agent-run.js";
 import { ChatSurface } from "../src/chat-surface.js";
 import { AgentRunProvider, type AgentRunContextValue } from "../src/context.js";
@@ -41,7 +46,11 @@ describe("ChatSurface media", () => {
         messages={[
           {
             role: "user",
-            content: [{ type: "text", text: "What is this?" }, { ...PNG, alt: "a red square" }, WAV],
+            content: [
+              { type: "text", text: "What is this?" },
+              { ...PNG, alt: "a red square" },
+              WAV,
+            ],
           },
         ]}
         onSubmit={() => undefined}
@@ -56,7 +65,11 @@ describe("ChatSurface media", () => {
     expect(audio.hasAttribute("controls")).toBe(true);
     expect(audio.getAttribute("src")).toBe("data:audio/wav;base64,UklGRgAAAABXQVZF");
     const body = container.querySelector("li > div");
-    expect([...(body?.children ?? [])].map((node) => node.tagName)).toEqual(["P", "FIGURE", "AUDIO"]);
+    expect([...(body?.children ?? [])].map((node) => node.tagName)).toEqual([
+      "P",
+      "FIGURE",
+      "AUDIO",
+    ]);
   });
 
   it.each([
@@ -118,9 +131,12 @@ describe("ChatSurface", () => {
   });
 
   it("renders an explicit transcript instead of the snapshot's when one is passed", () => {
-    wrap(<ChatSurface messages={[{ role: "user", content: "explicit" }]} onSubmit={() => undefined} />, {
-      messages: [{ role: "user", content: "from the snapshot" }],
-    });
+    wrap(
+      <ChatSurface messages={[{ role: "user", content: "explicit" }]} onSubmit={() => undefined} />,
+      {
+        messages: [{ role: "user", content: "from the snapshot" }],
+      },
+    );
     const items = screen.getAllByRole("listitem");
     expect(items).toHaveLength(1);
     expect(items[0]?.textContent).toContain("explicit");
@@ -150,9 +166,7 @@ describe("ChatSurface", () => {
 
   it("submits the trimmed text through a real form and ignores blank input", () => {
     const seen: string[] = [];
-    const { container } = wrap(
-      <ChatSurface messages={[]} onSubmit={(text) => seen.push(text)} />,
-    );
+    const { container } = wrap(<ChatSurface messages={[]} onSubmit={(text) => seen.push(text)} />);
     const form = container.querySelector("form");
     expect(form?.tagName).toBe("FORM");
     const input = screen.getByLabelText("Message") as HTMLInputElement;
@@ -180,6 +194,8 @@ describe("ChatSurface", () => {
     const input = screen.getByLabelText("Message");
     expect(input.hasAttribute("disabled")).toBe(true);
     const reasonId = input.getAttribute("aria-describedby");
-    expect(document.getElementById(reasonId ?? "")?.textContent).toBe("A run is already in flight.");
+    expect(document.getElementById(reasonId ?? "")?.textContent).toBe(
+      "A run is already in flight.",
+    );
   });
 });

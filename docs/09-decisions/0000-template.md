@@ -19,8 +19,8 @@ hedging.
 ## Alternatives considered
 
 | Alternative | Why it was not chosen |
-|---|---|
-| **ADAPT** | |
+| ----------- | --------------------- |
+| **ADAPT**   |                       |
 
 ## Consequences
 

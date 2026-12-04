@@ -1,6 +1,7 @@
 # Guide — make a run durable and resume it
 
 **Contract**
+
 - **Role:** park a run on an approval instead of guessing, and finish it from another process by
   settling that request once.
 - **Mutability:** rewrite in place.
@@ -17,12 +18,12 @@
 
 ## The short answer
 
-| piece | what it does |
-|---|---|
-| `store` in the agent's options | where the record lives: `MemoryRunStore` for one process, `FileRunStore` over a filesystem binding for files |
-| `approve` returning `{ outcome: "pending" }` | parks the run instead of deciding; the record keeps the request id, its digest and the step |
-| `run(task, { runId })` | names the record; without a `runId` the run is not durable |
-| `run(task, { runId, resume: { requestId, outcome } })` | settles that request once and re-enters the unfinished step |
+| piece                                                  | what it does                                                                                                 |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `store` in the agent's options                         | where the record lives: `MemoryRunStore` for one process, `FileRunStore` over a filesystem binding for files |
+| `approve` returning `{ outcome: "pending" }`           | parks the run instead of deciding; the record keeps the request id, its digest and the step                  |
+| `run(task, { runId })`                                 | names the record; without a `runId` the run is not durable                                                   |
+| `run(task, { runId, resume: { requestId, outcome } })` | settles that request once and re-enters the unfinished step                                                  |
 
 A parked run is not a failed run: it ended with the waiting state, its effects that completed
 before the unfinished step are in the record, and the unfinished step is not. The resume
@@ -33,7 +34,13 @@ re-enters that step with the settlement, so the gated tool runs once — not twi
 From `packages/core/test/session-resume.test.ts`, with the fixture's scripted turn inlined:
 
 ```ts
-import { FINAL_ANSWER_TOOL_NAME, MemoryRunStore, MockModel, ToolCallingAgent, tool } from "smolagents-ts";
+import {
+  FINAL_ANSWER_TOOL_NAME,
+  MemoryRunStore,
+  MockModel,
+  ToolCallingAgent,
+  tool,
+} from "smolagents-ts";
 import type { ApprovalHandler } from "smolagents-ts";
 import { z } from "zod";
 
@@ -83,7 +90,11 @@ From the same test, which also asserts that the resumed run never asks for a dec
 ```ts
 const second = new ToolCallingAgent({
   model: new MockModel([
-    { content: "", finishReason: "tool_calls" as const, toolCalls: [call("secret", { value: 1 }, "call-9")] },
+    {
+      content: "",
+      finishReason: "tool_calls" as const,
+      toolCalls: [call("secret", { value: 1 }, "call-9")],
+    },
     {
       content: "",
       finishReason: "tool_calls" as const,
@@ -107,8 +118,7 @@ sticky grant, and a second settlement of the same request is refused.
 
 ## Finish a parked CLI run
 
-The CLI parks a headless run instead of prompting, prints `Run waiting on request …` and exits
-3. Start the run with an id and a state directory, then resume it:
+The CLI parks a headless run instead of prompting, prints `Run waiting on request …` and exits 3. Start the run with an id and a state directory, then resume it:
 
     npx @smolagents-ts/cli --run-id demo-1 --state-dir .smolagents "Double 21, then answer."
 
@@ -140,14 +150,14 @@ to hand the store to the agent.
 
 ## What is refused, and why
 
-| error | when |
-|---|---|
-| `RunRequestMismatchError` | the resume names another request than the record's pending one |
-| `RunAlreadySettledError` | the same request is settled a second time |
-| `RunApprovalMismatchError` | the settlement is bound to other arguments than the ones the tool would receive |
-| `RunRequestExpiredError` | the request is past its expiry |
-| `RunNotWaitingError` | the record has no pending request to settle |
-| `RunNotFoundError` | the store holds no record for that id |
+| error                                 | when                                                                             |
+| ------------------------------------- | -------------------------------------------------------------------------------- |
+| `RunRequestMismatchError`             | the resume names another request than the record's pending one                   |
+| `RunAlreadySettledError`              | the same request is settled a second time                                        |
+| `RunApprovalMismatchError`            | the settlement is bound to other arguments than the ones the tool would receive  |
+| `RunRequestExpiredError`              | the request is past its expiry                                                   |
+| `RunNotWaitingError`                  | the record has no pending request to settle                                      |
+| `RunNotFoundError`                    | the store holds no record for that id                                            |
 | `StaleWriterError`, `RunClaimedError` | two writers commit or claim the same record; the fence refuses the overtaken one |
 
 ## Limits

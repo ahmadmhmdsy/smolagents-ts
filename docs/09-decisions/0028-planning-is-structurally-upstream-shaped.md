@@ -1,6 +1,7 @@
 # 0028 — the planning lane is structurally upstream-shaped, and its prompt text is ours
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is recorded as a new file that supersedes this one; this file is not edited.
 - **Read when:** implementing, testing or documenting planning, or comparing this port with upstream's planning behaviour.
@@ -33,10 +34,10 @@ The cost is one extra planning model call before the first action of a planning-
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| Fix the cadence only | Leaves the planner's input growing with the transcript — the scale defect the lane exists to avoid — and leaves plan quality dependent on text upstream never shows its planner. |
-| Keep the port's lane and document it | Enshrines an accident of transcription as a choice, and leaves a future reader to rediscover it against upstream's source. |
+| Alternative                          | Why it was not chosen                                                                                                                                                                                                                      |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Fix the cadence only                 | Leaves the planner's input growing with the transcript — the scale defect the lane exists to avoid — and leaves plan quality dependent on text upstream never shows its planner.                                                           |
+| Keep the port's lane and document it | Enshrines an accident of transcription as a choice, and leaves a future reader to rediscover it against upstream's source.                                                                                                                 |
 | Copy upstream's prompt text verbatim | Legally available under the notice this repository already carries, but it conflicts with the re-expression stance every other prompt here follows and would drift on upstream's next prompt rewrite. It is a separate record if demanded. |
 
 ## Consequences

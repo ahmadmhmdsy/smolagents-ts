@@ -1,6 +1,7 @@
 # 0027 — a run that runs out of room throws a typed error
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -28,11 +29,11 @@ Two details are part of the record: the new error carries the stop reason only, 
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
+| Alternative                                                                  | Why it was not chosen                                                                                                                                                                                                                                |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Return a result shaped like a finished run, as upstream does after a ceiling | The returned text would have passed neither the guardrails nor the bound output schema, and the extra call would run outside the ceiling it reports reached. It also changes `.run()`'s return contract, which is a major version after publication. |
-| Keep throwing by default and add an opt-in partial-result option | Two contracts to test, document and support before a caller has asked for the second. The partial data is already available through `.stream()`. |
-| Keep the status quo and document it | Ships a public state value nothing produces and a misleading error for a normal ending. |
+| Keep throwing by default and add an opt-in partial-result option             | Two contracts to test, document and support before a caller has asked for the second. The partial data is already available through `.stream()`.                                                                                                     |
+| Keep the status quo and document it                                          | Ships a public state value nothing produces and a misleading error for a normal ending.                                                                                                                                                              |
 
 ## Consequences
 

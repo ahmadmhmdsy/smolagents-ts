@@ -53,28 +53,28 @@ Four classes over one base, exported at line 42: `E2BExecutor`,
 `DockerExecutor`, `ModalExecutor`, `BlaxelExecutor`. `RemotePythonExecutor`
 `(PythonExecutor)` defines the lifecycle.
 
-| member | line | what it does |
-|---|---|---|
-| `__init__` | 70 | stores imports, logger, `allow_pickle`; no I/O |
-| `run_code_raise_errors` | 82 | **abstract**; raises `NotImplementedError` |
-| `send_tools` | 94 | patches `final_answer`, installs each tool's `requirements` (PIL→pillow), then runs `get_tools_definition_code` in the sandbox |
-| `send_variables` | 115 | serializes with `SafeSerializer`, runs a `_deserialize` + `locals().update` snippet |
-| `__call__` | 133 | delegates straight to `run_code_raise_errors` |
-| `install_packages` | 137 | runs the remote magic `!pip install ...` |
-| `_patch_final_answer_with_exception` | 143 | rewrites `FinalAnswerTool.forward` to raise a `BaseException` subclass carrying the serialized value (279–283) |
-| `_deserialize_final_answer` | 306 | parses the `safe:` / `pickle:` prefix |
+| member                               | line | what it does                                                                                                                   |
+| ------------------------------------ | ---- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `__init__`                           | 70   | stores imports, logger, `allow_pickle`; no I/O                                                                                 |
+| `run_code_raise_errors`              | 82   | **abstract**; raises `NotImplementedError`                                                                                     |
+| `send_tools`                         | 94   | patches `final_answer`, installs each tool's `requirements` (PIL→pillow), then runs `get_tools_definition_code` in the sandbox |
+| `send_variables`                     | 115  | serializes with `SafeSerializer`, runs a `_deserialize` + `locals().update` snippet                                            |
+| `__call__`                           | 133  | delegates straight to `run_code_raise_errors`                                                                                  |
+| `install_packages`                   | 137  | runs the remote magic `!pip install ...`                                                                                       |
+| `_patch_final_answer_with_exception` | 143  | rewrites `FinalAnswerTool.forward` to raise a `BaseException` subclass carrying the serialized value (279–283)                 |
+| `_deserialize_final_answer`          | 306  | parses the `safe:` / `pickle:` prefix                                                                                          |
 
 `cleanup`, `delete` and `_wait_for_server` are **not** on the base; each backend
 defines them. No timeout or abort logic exists anywhere in the file.
 
 ### What each backend does differently
 
-| backend | construct | execution | teardown | notes |
-|---|---|---|---|---|
-| E2B (335) | `Sandbox.create(**kwargs)`, falling back to `Sandbox(**kwargs)` for v1 (367–370) | vendor `sandbox.run_code(code)` (384); reads `logs.stdout`, `execution.error`, image/table results (408–436) | `sandbox.kill()` (438–447) | no `delete` or readiness poll; error name matched against `FinalAnswerException` (390) |
-| Docker (551) | builds an image from the inline Dockerfile (595–604), `docker.from_env()` (608), `containers.run(detach=True, ports={8888/tcp: (host, port)})` (639–652) | WebSocket to the Jupyter kernel (689–692) | `container.stop()` + `remove()` (694–704); `delete` calls cleanup (706) | polls container status (654–659), waits on `/api/kernelspecs` (710–723) |
-| Modal (726) | `modal.Image.debian_slim().uv_pip_install(...)` (770), `modal.Sandbox.create` (799) | WebSocket over an encrypted tunnel (804–810, 823–826) | `sandbox.terminate()` (828–831); `delete` calls cleanup (833) | up to 60 readiness retries (837–851); token via `modal.Secret` (783–789) |
-| Blaxel (859) | `create_sandbox.sync` (953–961) | WebSocket with vendor auth headers (976–980) | `delete_sandbox.sync` (1041–1047), idempotent via a flag (1049–1065) | overrides `install_packages` to POST a process and poll it (982–1039); has `__del__` (1071) |
+| backend      | construct                                                                                                                                                | execution                                                                                                    | teardown                                                                | notes                                                                                       |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| E2B (335)    | `Sandbox.create(**kwargs)`, falling back to `Sandbox(**kwargs)` for v1 (367–370)                                                                         | vendor `sandbox.run_code(code)` (384); reads `logs.stdout`, `execution.error`, image/table results (408–436) | `sandbox.kill()` (438–447)                                              | no `delete` or readiness poll; error name matched against `FinalAnswerException` (390)      |
+| Docker (551) | builds an image from the inline Dockerfile (595–604), `docker.from_env()` (608), `containers.run(detach=True, ports={8888/tcp: (host, port)})` (639–652) | WebSocket to the Jupyter kernel (689–692)                                                                    | `container.stop()` + `remove()` (694–704); `delete` calls cleanup (706) | polls container status (654–659), waits on `/api/kernelspecs` (710–723)                     |
+| Modal (726)  | `modal.Image.debian_slim().uv_pip_install(...)` (770), `modal.Sandbox.create` (799)                                                                      | WebSocket over an encrypted tunnel (804–810, 823–826)                                                        | `sandbox.terminate()` (828–831); `delete` calls cleanup (833)           | up to 60 readiness retries (837–851); token via `modal.Secret` (783–789)                    |
+| Blaxel (859) | `create_sandbox.sync` (953–961)                                                                                                                          | WebSocket with vendor auth headers (976–980)                                                                 | `delete_sandbox.sync` (1041–1047), idempotent via a flag (1049–1065)    | overrides `install_packages` to POST a process and poll it (982–1039); has `__del__` (1071) |
 
 Docker, Modal and Blaxel share the Jupyter Kernel Gateway protocol:
 `_create_kernel_http` (532–548) POSTs to `/api/kernels?token=...` expecting 201
@@ -101,14 +101,14 @@ Run in the scratch directory:
     $ npm view <pkg> version license engines time.modified dist.unpackedSize dist.fileCount type main exports browser
     $ npm view <pkg> dependencies --json
 
-| package | version | licence | engines | deps | unpacked | files | last publish |
-|---|---|---|---|---|---|---|---|
-| `dockerode` | 5.0.1 | Apache-2.0 | node >=14.17 | 6 | 165,022 B | 27 | 2026-06-24 |
-| `@e2b/code-interpreter` | 2.9.0 | MIT | node >=22.19.0 | 1 | 158,626 B | 9 | 2026-10-13 |
-| `e2b` | 2.56.0 | MIT | node >=22.19.0 | 11 | 2,746,204 B | 9 | 2026-10-13 |
-| `modal` | 0.11.0 | Apache-2.0 | *(none)* | 6 | 5,511,411 B | 6 | 2026-09-29 |
-| `@blaxel/core` | 0.3.29 | MIT | node >=18 | 13 | 4,012,072 B | 616 | 2026-10-13 |
-| `ws` | 8.22.0 | MIT | node >=10 | 0 | 151,410 B | 19 | 2026-09-26 |
+| package                 | version | licence    | engines        | deps | unpacked    | files | last publish |
+| ----------------------- | ------- | ---------- | -------------- | ---- | ----------- | ----- | ------------ |
+| `dockerode`             | 5.0.1   | Apache-2.0 | node >=14.17   | 6    | 165,022 B   | 27    | 2026-06-24   |
+| `@e2b/code-interpreter` | 2.9.0   | MIT        | node >=22.19.0 | 1    | 158,626 B   | 9     | 2026-10-13   |
+| `e2b`                   | 2.56.0  | MIT        | node >=22.19.0 | 11   | 2,746,204 B | 9     | 2026-10-13   |
+| `modal`                 | 0.11.0  | Apache-2.0 | _(none)_       | 6    | 5,511,411 B | 6     | 2026-09-29   |
+| `@blaxel/core`          | 0.3.29  | MIT        | node >=18      | 13   | 4,012,072 B | 616   | 2026-10-13   |
+| `ws`                    | 8.22.0  | MIT        | node >=10      | 0    | 151,410 B   | 19    | 2026-09-26   |
 
 `modal` is the **official** Modal Labs JavaScript SDK (repository
 `modal-labs/modal-client`, maintainers at `modal.com`); no `@modal-labs/modal`
@@ -123,13 +123,13 @@ accept a dependency demanding a newer Node than the repo advertises.
 
 ## Node-only or browser-safe
 
-| package | `browser` field | node builtins imported | verdict |
-|---|---|---|---|
-| `dockerode` | absent | `crypto, events, fs, path, util, zlib` | Node-only |
-| `@e2b/code-interpreter` | absent | none in its own files | Node-only via `e2b` |
-| `e2b` | absent | `node:crypto, node:fs, node:os, node:path, node:stream, node:url` | Node-only |
-| `modal` | absent | `node:console, node:crypto, node:fs, node:fs/promises, node:os, node:path, node:stream` | Node-only |
-| `@blaxel/core` | `./dist/esm-browser/index.js` | `node:crypto, node:fs, node:http, node:os, node:path, node:tls`, plus `http2` | hybrid; server paths reach Node builtins |
+| package                 | `browser` field               | node builtins imported                                                                  | verdict                                  |
+| ----------------------- | ----------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `dockerode`             | absent                        | `crypto, events, fs, path, util, zlib`                                                  | Node-only                                |
+| `@e2b/code-interpreter` | absent                        | none in its own files                                                                   | Node-only via `e2b`                      |
+| `e2b`                   | absent                        | `node:crypto, node:fs, node:os, node:path, node:stream, node:url`                       | Node-only                                |
+| `modal`                 | absent                        | `node:console, node:crypto, node:fs, node:fs/promises, node:os, node:path, node:stream` | Node-only                                |
+| `@blaxel/core`          | `./dist/esm-browser/index.js` | `node:crypto, node:fs, node:http, node:os, node:path, node:tls`, plus `http2`           | hybrid; server paths reach Node builtins |
 
 Every backend must therefore live behind its own package or subpath, so a browser
 consumer that imports the core never pulls one of these.
@@ -183,16 +183,16 @@ browser and default builds free of all of them.
 
 ## Risks and unknowns
 
-| # | the plan must decide | evidence |
-|---|---|---|
-| 1 | the Node engine floor: `e2b` wants >=22.19.0, the repo declares >=22.12 | measured |
-| 2 | whether every backend is its own package or a subpath, so no browser bundle pulls one | measured |
-| 3 | how a timeout and `AbortSignal` are added when upstream has neither | source |
-| 4 | how the final answer crosses: a thrown remote exception plus a deserializer, or a return value | source |
-| 5 | whether `allow_pickle` ships at all, given that it is an arbitrary-code path | source |
-| 6 | which doubles the tests drive (Engine API vs Jupyter vs vendor RPC) | reasoned, not exercised |
-| 7 | how host tools are exposed, if `asyncToolCalls` is to be true | not measured |
-| 8 | how much of a 5.5 MB Modal or 4 MB Blaxel client a consumer accepts | measured |
+| #   | the plan must decide                                                                           | evidence                |
+| --- | ---------------------------------------------------------------------------------------------- | ----------------------- |
+| 1   | the Node engine floor: `e2b` wants >=22.19.0, the repo declares >=22.12                        | measured                |
+| 2   | whether every backend is its own package or a subpath, so no browser bundle pulls one          | measured                |
+| 3   | how a timeout and `AbortSignal` are added when upstream has neither                            | source                  |
+| 4   | how the final answer crosses: a thrown remote exception plus a deserializer, or a return value | source                  |
+| 5   | whether `allow_pickle` ships at all, given that it is an arbitrary-code path                   | source                  |
+| 6   | which doubles the tests drive (Engine API vs Jupyter vs vendor RPC)                            | reasoned, not exercised |
+| 7   | how host tools are exposed, if `asyncToolCalls` is to be true                                  | not measured            |
+| 8   | how much of a 5.5 MB Modal or 4 MB Blaxel client a consumer accepts                            | measured                |
 
 ## Not measured
 

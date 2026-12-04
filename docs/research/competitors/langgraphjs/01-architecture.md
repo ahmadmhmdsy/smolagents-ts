@@ -1,6 +1,7 @@
 # LangGraph.js — architecture of the runtime, state model and persistence
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,46 +9,46 @@
 
 **Repository layout**
 
-| path | package at read commit | role |
-|---|---|---|
-| `libs/langgraph-core` | `@langchain/langgraph@1.5.1` | the engine: graph, pregel, channels, streaming, prebuilt agents |
-| `libs/langgraph` | `langgraph@1.0.47` | private facade that re-exports the core |
-| `libs/checkpoint` | `@langchain/langgraph-checkpoint@1.2.0` | checkpoint record, saver and store interfaces, serde, memory savers |
-| `libs/checkpoint-sqlite` | `1.1.0` | SQLite saver |
-| `libs/checkpoint-postgres` | `1.1.0` | Postgres saver and store |
-| `libs/checkpoint-mongodb` | `1.5.0` | MongoDB saver and store |
-| `libs/checkpoint-redis` | `1.1.0` | Redis saver |
-| `libs/checkpoint-validation` | `1.2.0` | conformance harness for third-party savers |
-| `libs/langgraph-api` | `@langchain/langgraph-api@1.5.4` | the server: HTTP API, queue, storage, webhooks, cron |
-| `libs/langgraph-cli` | `1.5.4` | dev/build/deploy CLI |
-| `libs/langgraph-ui` | `1.5.4` | Studio front end |
-| `libs/sdk` | `@langchain/langgraph-sdk@1.12.5` | typed HTTP client |
-| `libs/sdk-react`, `sdk-vue`, `sdk-svelte`, `sdk-angular` | `1.2.5` each | framework clients |
-| `libs/langgraph-supervisor` | `1.1.3` | supervisor topology as a package |
-| `libs/langgraph-swarm` | `1.0.4` | swarm topology and handoff tools |
-| `libs/langgraph-cua` | `1.0.4` | computer-use loop |
-| `libs/create-langgraph` | `1.1.5` | project generator |
+| path                                                     | package at read commit                  | role                                                                |
+| -------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------- |
+| `libs/langgraph-core`                                    | `@langchain/langgraph@1.5.1`            | the engine: graph, pregel, channels, streaming, prebuilt agents     |
+| `libs/langgraph`                                         | `langgraph@1.0.47`                      | private facade that re-exports the core                             |
+| `libs/checkpoint`                                        | `@langchain/langgraph-checkpoint@1.2.0` | checkpoint record, saver and store interfaces, serde, memory savers |
+| `libs/checkpoint-sqlite`                                 | `1.1.0`                                 | SQLite saver                                                        |
+| `libs/checkpoint-postgres`                               | `1.1.0`                                 | Postgres saver and store                                            |
+| `libs/checkpoint-mongodb`                                | `1.5.0`                                 | MongoDB saver and store                                             |
+| `libs/checkpoint-redis`                                  | `1.1.0`                                 | Redis saver                                                         |
+| `libs/checkpoint-validation`                             | `1.2.0`                                 | conformance harness for third-party savers                          |
+| `libs/langgraph-api`                                     | `@langchain/langgraph-api@1.5.4`        | the server: HTTP API, queue, storage, webhooks, cron                |
+| `libs/langgraph-cli`                                     | `1.5.4`                                 | dev/build/deploy CLI                                                |
+| `libs/langgraph-ui`                                      | `1.5.4`                                 | Studio front end                                                    |
+| `libs/sdk`                                               | `@langchain/langgraph-sdk@1.12.5`       | typed HTTP client                                                   |
+| `libs/sdk-react`, `sdk-vue`, `sdk-svelte`, `sdk-angular` | `1.2.5` each                            | framework clients                                                   |
+| `libs/langgraph-supervisor`                              | `1.1.3`                                 | supervisor topology as a package                                    |
+| `libs/langgraph-swarm`                                   | `1.0.4`                                 | swarm topology and handoff tools                                    |
+| `libs/langgraph-cua`                                     | `1.0.4`                                 | computer-use loop                                                   |
+| `libs/create-langgraph`                                  | `1.1.5`                                 | project generator                                                   |
 
 Version numbers are the workspace manifests at the pinned commit; every row
 was read from its package manifest name and version fields.
 
 **Core abstractions**
 
-| abstraction | home | what it owns |
-|---|---|---|
-| `StateGraph` | `libs/langgraph-core/src/graph/state.ts:404` | schema normalisation, nodes, edges, branches, compile |
-| `Annotation` | `libs/langgraph-core/src/graph/annotation.ts:62` | a channel per state key, reducer or last value |
-| `CompiledStateGraph` | `libs/langgraph-core/src/graph/state.ts:1689` | a `Pregel` with resolved channels and hidden bookkeeping nodes |
-| `Pregel` | `libs/langgraph-core/src/pregel/index.ts` | public run surface: invoke, stream, state reads, updates |
-| `PregelLoop` | `libs/langgraph-core/src/pregel/loop.ts:400` | superstep state machine, checkpoint writes, interrupt bookkeeping |
-| `PregelRunner` | `libs/langgraph-core/src/pregel/runner.ts` | task dispatch, retry, timeout, write commit |
-| `BaseChannel` | `libs/langgraph-core/src/channels/base.ts:45` | update, checkpoint, get, consume, finish, availability |
-| `Command` | `libs/langgraph-core/src/constants.ts:558` | resume value, state update, goto routing, parent graph target |
-| `Send` | `libs/langgraph-core/src/constants.ts:263` | map-reduce: push a node with an explicit argument |
-| `interrupt` | `libs/langgraph-core/src/interrupt.ts:126` | throw a resumable pause from inside a node |
-| `BaseCheckpointSaver` | `libs/checkpoint/src/base.ts:180` | getTuple, list, put, putWrites, deleteThread, delta history |
-| `BaseStore` | `libs/checkpoint/src/store/base.ts` | namespaced key-value memory with filter/vector search |
-| `ReplayState` | `libs/langgraph-core/src/pregel/replay.ts:16` | subgraph checkpoint cursor during a parent replay |
+| abstraction           | home                                             | what it owns                                                      |
+| --------------------- | ------------------------------------------------ | ----------------------------------------------------------------- |
+| `StateGraph`          | `libs/langgraph-core/src/graph/state.ts:404`     | schema normalisation, nodes, edges, branches, compile             |
+| `Annotation`          | `libs/langgraph-core/src/graph/annotation.ts:62` | a channel per state key, reducer or last value                    |
+| `CompiledStateGraph`  | `libs/langgraph-core/src/graph/state.ts:1689`    | a `Pregel` with resolved channels and hidden bookkeeping nodes    |
+| `Pregel`              | `libs/langgraph-core/src/pregel/index.ts`        | public run surface: invoke, stream, state reads, updates          |
+| `PregelLoop`          | `libs/langgraph-core/src/pregel/loop.ts:400`     | superstep state machine, checkpoint writes, interrupt bookkeeping |
+| `PregelRunner`        | `libs/langgraph-core/src/pregel/runner.ts`       | task dispatch, retry, timeout, write commit                       |
+| `BaseChannel`         | `libs/langgraph-core/src/channels/base.ts:45`    | update, checkpoint, get, consume, finish, availability            |
+| `Command`             | `libs/langgraph-core/src/constants.ts:558`       | resume value, state update, goto routing, parent graph target     |
+| `Send`                | `libs/langgraph-core/src/constants.ts:263`       | map-reduce: push a node with an explicit argument                 |
+| `interrupt`           | `libs/langgraph-core/src/interrupt.ts:126`       | throw a resumable pause from inside a node                        |
+| `BaseCheckpointSaver` | `libs/checkpoint/src/base.ts:180`                | getTuple, list, put, putWrites, deleteThread, delta history       |
+| `BaseStore`           | `libs/checkpoint/src/store/base.ts`              | namespaced key-value memory with filter/vector search             |
+| `ReplayState`         | `libs/langgraph-core/src/pregel/replay.ts:16`    | subgraph checkpoint cursor during a parent replay                 |
 
 The public entry is deliberately split: `src/index.ts` initialises the
 AsyncLocalStorage singleton and re-exports `web.ts`, while the manifest maps
@@ -119,12 +120,12 @@ Subgraph state is isolated by `checkpoint_ns`, a pipe-joined path of node and
 task segments, so one thread holds the parent and every nested graph
 (`libs/langgraph-core/src/constants.ts:147-148`).
 
-| saver | storage shape | evidence |
-|---|---|---|
-| memory | nested null-prototype objects; writes keyed `taskId,idx` | `libs/checkpoint/src/memory.ts:106-128` |
-| SQLite | `checkpoints` and `writes` tables, WAL, replace-vs-ignore write policy | `libs/checkpoint-sqlite/src/index.ts:185-228`, `:529-594` |
-| Postgres | JSONB checkpoints, per-channel-version blobs, bytea writes, migration table | `libs/checkpoint-postgres/src/migrations.ts:7-47` |
-| MongoDB, Redis | declared savers; internals not read | `libs/checkpoint-mongodb/package.json:2`, `libs/checkpoint-redis/package.json:2` |
+| saver          | storage shape                                                               | evidence                                                                         |
+| -------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| memory         | nested null-prototype objects; writes keyed `taskId,idx`                    | `libs/checkpoint/src/memory.ts:106-128`                                          |
+| SQLite         | `checkpoints` and `writes` tables, WAL, replace-vs-ignore write policy      | `libs/checkpoint-sqlite/src/index.ts:185-228`, `:529-594`                        |
+| Postgres       | JSONB checkpoints, per-channel-version blobs, bytea writes, migration table | `libs/checkpoint-postgres/src/migrations.ts:7-47`                                |
+| MongoDB, Redis | declared savers; internals not read                                         | `libs/checkpoint-mongodb/package.json:2`, `libs/checkpoint-redis/package.json:2` |
 
 The Postgres layout is the informative one: channel values are normalised
 into `checkpoint_blobs` keyed by channel and version, so an unchanged channel
@@ -152,11 +153,11 @@ sweeping and HNSW/IVFFlat index configuration
 
 **Durability model**
 
-| mode | behaviour | evidence |
-|---|---|---|
-| `sync` | awaits pending writes and the superstep checkpoint before the next node runs | `libs/langgraph-core/src/pregel/loop.ts:1284-1289`; `libs/langgraph-core/src/tests/durability.sync.test.ts:1-7` |
-| `async` | schedules persistence and continues; default when nothing is configured | `libs/langgraph-core/src/pregel/index.ts:2168-2172` |
-| `exit` | no per-superstep checkpoint; one terminal checkpoint at the end | `libs/langgraph-core/src/pregel/loop.ts:2209-2353` |
+| mode    | behaviour                                                                    | evidence                                                                                                        |
+| ------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `sync`  | awaits pending writes and the superstep checkpoint before the next node runs | `libs/langgraph-core/src/pregel/loop.ts:1284-1289`; `libs/langgraph-core/src/tests/durability.sync.test.ts:1-7` |
+| `async` | schedules persistence and continues; default when nothing is configured      | `libs/langgraph-core/src/pregel/index.ts:2168-2172`                                                             |
+| `exit`  | no per-superstep checkpoint; one terminal checkpoint at the end              | `libs/langgraph-core/src/pregel/loop.ts:2209-2353`                                                              |
 
 The deprecated `checkpointDuring` flag maps false to `exit` and true to
 `async`, and setting both options is an error

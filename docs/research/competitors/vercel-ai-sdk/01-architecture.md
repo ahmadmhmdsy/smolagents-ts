@@ -1,6 +1,7 @@
 # vercel/ai — architecture
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,31 +9,31 @@
 
 ## Repository layout
 
-| path | contents |
-|---|---|
-| `packages/provider/` | the specification package: model interfaces, stream parts, prompt shapes, middleware interfaces, error base classes. One runtime dependency (`packages/provider/package.json:34`) |
-| `packages/provider-utils/` | shared implementation used by both core and adapters: message types, tool definition helpers, schema conversion, retry, ID and response handlers |
-| `packages/ai/` | the application package `ai`: text, object, embed, image, speech, transcription, reranking, video, middleware, registry, UI streaming. 605 source files (`packages/ai/src`) |
-| `packages/gateway/` | a provider of providers, implementing `ProviderV4` for every model type (`packages/gateway/src/gateway-provider.ts:76`) |
-| about 45 `packages/<vendor>/` | one package per vendor or API family: `openai`, `anthropic`, `google`, `amazon-bedrock`, `azure`, `mistral`, `groq`, `deepseek`, `xai`, `openai-compatible`, and others |
-| `packages/react/`, `vue/`, `svelte/`, `angular/`, `rsc/` | framework bindings over the UI message protocol |
-| `packages/mcp/`, `sandbox-*`, `tool-bash/`, `harness*`, `tui/`, `devtools/`, `otel/` | adjacent capability packages: MCP client, sandboxes, harness adapters, terminal UI, observability |
-| `architecture/` | six short design notes, including provider abstraction, message layers and loop control |
-| `content/` | 546 documentation pages, the source of the published docs site |
-| `examples/` | 25 runnable example workspaces, one per integration or feature |
-| `contributing/decisions/` | a decision-record procedure plus a single adoption record; the file count is two, so this is not a rich ADR corpus |
-| `apps/` | internal apps such as the docs site and devtools |
+| path                                                                                 | contents                                                                                                                                                                          |
+| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/provider/`                                                                 | the specification package: model interfaces, stream parts, prompt shapes, middleware interfaces, error base classes. One runtime dependency (`packages/provider/package.json:34`) |
+| `packages/provider-utils/`                                                           | shared implementation used by both core and adapters: message types, tool definition helpers, schema conversion, retry, ID and response handlers                                  |
+| `packages/ai/`                                                                       | the application package `ai`: text, object, embed, image, speech, transcription, reranking, video, middleware, registry, UI streaming. 605 source files (`packages/ai/src`)       |
+| `packages/gateway/`                                                                  | a provider of providers, implementing `ProviderV4` for every model type (`packages/gateway/src/gateway-provider.ts:76`)                                                           |
+| about 45 `packages/<vendor>/`                                                        | one package per vendor or API family: `openai`, `anthropic`, `google`, `amazon-bedrock`, `azure`, `mistral`, `groq`, `deepseek`, `xai`, `openai-compatible`, and others           |
+| `packages/react/`, `vue/`, `svelte/`, `angular/`, `rsc/`                             | framework bindings over the UI message protocol                                                                                                                                   |
+| `packages/mcp/`, `sandbox-*`, `tool-bash/`, `harness*`, `tui/`, `devtools/`, `otel/` | adjacent capability packages: MCP client, sandboxes, harness adapters, terminal UI, observability                                                                                 |
+| `architecture/`                                                                      | six short design notes, including provider abstraction, message layers and loop control                                                                                           |
+| `content/`                                                                           | 546 documentation pages, the source of the published docs site                                                                                                                    |
+| `examples/`                                                                          | 25 runnable example workspaces, one per integration or feature                                                                                                                    |
+| `contributing/decisions/`                                                            | a decision-record procedure plus a single adoption record; the file count is two, so this is not a rich ADR corpus                                                                |
+| `apps/`                                                                              | internal apps such as the docs site and devtools                                                                                                                                  |
 
 ## The four layers
 
 The published architecture note names the pattern `clone:/architecture/provider-abstraction.md:1`: AI functions call a model specification, and provider implementations satisfy that specification.
 
-| layer | who owns it | what crosses the boundary |
-|---|---|---|
-| AI functions | `packages/ai/src` | user-facing prompts, tools, callbacks |
-| model specification | `packages/provider/src` | call options, stream parts, result shapes |
-| provider utilities | `packages/provider-utils/src` | shared parsing, schemas, retry, HTTP helpers |
-| adapters | `packages/<vendor>/src` | vendor wire format |
+| layer               | who owns it                   | what crosses the boundary                    |
+| ------------------- | ----------------------------- | -------------------------------------------- |
+| AI functions        | `packages/ai/src`             | user-facing prompts, tools, callbacks        |
+| model specification | `packages/provider/src`       | call options, stream parts, result shapes    |
+| provider utilities  | `packages/provider-utils/src` | shared parsing, schemas, retry, HTTP helpers |
+| adapters            | `packages/<vendor>/src`       | vendor wire format                           |
 
 Two consequences are visible in the type system rather than the prose.
 The core never imports a vendor package: `ai` depends on gateway, provider and provider-utils only (`packages/ai/package.json:58`).
@@ -40,19 +41,19 @@ And every model type repeats the same interface shape, so language, embedding, i
 
 ## Core abstractions
 
-| abstraction | pointer | shape and role |
-|---|---|---|
-| `LanguageModelV4` | `packages/provider/src/language-model/v4/language-model-v4.ts:8` | `specificationVersion`, `provider`, `modelId`, `supportedUrls`, `doGenerate`, `doStream` |
-| `LanguageModelV4CallOptions` | `packages/provider/src/language-model/v4/language-model-v4-call-options.ts:66` | one options object: prompt, sampling, `responseFormat`, tools, `toolChoice`, `reasoning`, `providerOptions`, abort |
-| stream part union | `packages/provider/src/language-model/v4/language-model-v4-stream-part.ts:56` | text, reasoning, tool input deltas, tool call, tool result, approval request, file, source, finish, error |
-| `ProviderV4` plus adapters | `packages/ai/src/model/as-language-model-v4.ts:1` | version admission: a V2 or V3 model is proxied up to V4 at the call boundary |
-| model resolution | `packages/ai/src/model/resolve-model.ts:35` | a string id, or a model object, resolved to a V4 model; unknown versions raise a typed error |
-| provider registry | `packages/ai/src/registry/provider-registry.ts:89` | typed `${provider}${separator}${model}` ids, per-model-type getters, provider-level middleware |
-| middleware | `packages/provider/src/language-model-middleware/v4/language-model-v4-middleware.ts:1` | `transformParams`, identity overrides, `wrapGenerate`, `wrapStream` |
-| tool definition | `packages/provider/src/language-model/v4/language-model-v4-function-tool.ts:1` | name, description, JSON Schema, input examples, strict flag, provider options |
-| Output specification | `packages/ai/src/generate-text/output.ts:23` | `responseFormat` plus complete and partial parsers for text, object, array, choice, json |
-| UI chunk protocol | `packages/ai/src/ui-message-stream/ui-message-chunks.ts:24` | schema and type union for about 30 chunk types consumed by clients |
-| UI message parts | `packages/ai/src/ui/ui-messages.ts:78` | the rendered conversation model, including a six-state tool invocation |
+| abstraction                  | pointer                                                                                | shape and role                                                                                                     |
+| ---------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `LanguageModelV4`            | `packages/provider/src/language-model/v4/language-model-v4.ts:8`                       | `specificationVersion`, `provider`, `modelId`, `supportedUrls`, `doGenerate`, `doStream`                           |
+| `LanguageModelV4CallOptions` | `packages/provider/src/language-model/v4/language-model-v4-call-options.ts:66`         | one options object: prompt, sampling, `responseFormat`, tools, `toolChoice`, `reasoning`, `providerOptions`, abort |
+| stream part union            | `packages/provider/src/language-model/v4/language-model-v4-stream-part.ts:56`          | text, reasoning, tool input deltas, tool call, tool result, approval request, file, source, finish, error          |
+| `ProviderV4` plus adapters   | `packages/ai/src/model/as-language-model-v4.ts:1`                                      | version admission: a V2 or V3 model is proxied up to V4 at the call boundary                                       |
+| model resolution             | `packages/ai/src/model/resolve-model.ts:35`                                            | a string id, or a model object, resolved to a V4 model; unknown versions raise a typed error                       |
+| provider registry            | `packages/ai/src/registry/provider-registry.ts:89`                                     | typed `${provider}${separator}${model}` ids, per-model-type getters, provider-level middleware                     |
+| middleware                   | `packages/provider/src/language-model-middleware/v4/language-model-v4-middleware.ts:1` | `transformParams`, identity overrides, `wrapGenerate`, `wrapStream`                                                |
+| tool definition              | `packages/provider/src/language-model/v4/language-model-v4-function-tool.ts:1`         | name, description, JSON Schema, input examples, strict flag, provider options                                      |
+| Output specification         | `packages/ai/src/generate-text/output.ts:23`                                           | `responseFormat` plus complete and partial parsers for text, object, array, choice, json                           |
+| UI chunk protocol            | `packages/ai/src/ui-message-stream/ui-message-chunks.ts:24`                            | schema and type union for about 30 chunk types consumed by clients                                                 |
+| UI message parts             | `packages/ai/src/ui/ui-messages.ts:78`                                                 | the rendered conversation model, including a six-state tool invocation                                             |
 
 ## One run, end to end
 
@@ -79,12 +80,12 @@ The walk below follows `streamText`, because it carries every mechanism; `genera
 
 ## Prompt and message layers
 
-| layer | owner | pointer |
-|---|---|---|
-| UI messages | `ai` | `packages/ai/src/ui/ui-messages.ts:78` |
-| model messages | `provider-utils` | `packages/provider-utils/src/types/model-message.ts:10` |
-| language-model messages | `provider` | `packages/provider/src/language-model/v4/language-model-v4-prompt.ts:18` |
-| vendor wire messages | adapter | per-package |
+| layer                   | owner            | pointer                                                                  |
+| ----------------------- | ---------------- | ------------------------------------------------------------------------ |
+| UI messages             | `ai`             | `packages/ai/src/ui/ui-messages.ts:78`                                   |
+| model messages          | `provider-utils` | `packages/provider-utils/src/types/model-message.ts:10`                  |
+| language-model messages | `provider`       | `packages/provider/src/language-model/v4/language-model-v4-prompt.ts:18` |
+| vendor wire messages    | adapter          | per-package                                                              |
 
 The four layers are deliberate (`clone:/architecture/message-layers.md:1`): the user-facing message shape can change without touching the spec, and the spec can change without touching vendors.
 Two details make the arrangement work in practice.

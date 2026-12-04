@@ -32,7 +32,8 @@ function fixtureInput(root: string, missingHeading = false, withExample = true):
   );
   write(root, "docs/beta.md", "# Beta\n\nBack to [home](../../README.md).\n");
   write(root, "docs/nested/gamma.md", "# Gamma\n\nUp to [alpha](../alpha.md).\n");
-  if (withExample) write(root, "examples/vite-app/index.html", "<!doctype html><title>example</title>");
+  if (withExample)
+    write(root, "examples/vite-app/index.html", "<!doctype html><title>example</title>");
   if (missingHeading) write(root, "docs/notes.md", "A file with no heading at all.\n");
   return {
     repoRoot: root,

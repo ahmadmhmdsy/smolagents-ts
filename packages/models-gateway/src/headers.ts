@@ -59,7 +59,9 @@ export function readGatewayHeaders(
     if (lowered.some((prefix) => key.startsWith(prefix))) matched[key] = value;
   });
 
-  const fields: { -readonly [K in keyof GatewayResponse]: GatewayResponse[K] } = { headers: matched };
+  const fields: { -readonly [K in keyof GatewayResponse]: GatewayResponse[K] } = {
+    headers: matched,
+  };
   const provider = text(headers.get("x-omniroute-provider"));
   if (provider !== undefined) fields.provider = provider;
   const model = text(headers.get("x-omniroute-model"));

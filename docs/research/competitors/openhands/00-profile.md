@@ -1,6 +1,7 @@
 # OpenHands — profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -22,18 +23,18 @@ part of the evidence, and every such row is tagged `canvas`.
 
 ## Identity
 
-| field | value |
-|---|---|
-| product name | OpenHands |
-| product shell repository | `OpenHands/OpenHands`, the Agent Canvas UI |
-| runtime repository | `OpenHands/software-agent-sdk`, Python packages plus a TypeScript client |
-| runtime read commit | `9cb22f553b6cf0de2475563916eead4089b8a6c0`, dated 2026-10-21T17:39:42+02:00 |
-| client read commit | `b70dd46bd04158f24ff3906895dcf7d5275ac2aa`, dated 2026-10-21T13:47:02Z |
-| runtime version | 1.57.0 for `openhands-sdk`, `openhands-tools`, `openhands-agent-server` |
-| client version | `@openhands/agent-canvas` 1.29.0 |
+| field                      | value                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| product name               | OpenHands                                                                               |
+| product shell repository   | `OpenHands/OpenHands`, the Agent Canvas UI                                              |
+| runtime repository         | `OpenHands/software-agent-sdk`, Python packages plus a TypeScript client                |
+| runtime read commit        | `9cb22f553b6cf0de2475563916eead4089b8a6c0`, dated 2026-10-21T17:39:42+02:00             |
+| client read commit         | `b70dd46bd04158f24ff3906895dcf7d5275ac2aa`, dated 2026-10-21T13:47:02Z                  |
+| runtime version            | 1.57.0 for `openhands-sdk`, `openhands-tools`, `openhands-agent-server`                 |
+| client version             | `@openhands/agent-canvas` 1.29.0                                                        |
 | licence, both repositories | MIT (`LICENSE` at each clone root, 17 lines, "Copyright © 2025 OpenHands contributors") |
-| language and toolchain | Python 3.12+ with `uv` workspace; TypeScript with npm and React for the client |
-| date read | 2026-10-21 |
+| language and toolchain     | Python 3.12+ with `uv` workspace; TypeScript with npm and React for the client          |
+| date read                  | 2026-10-21                                                                              |
 
 ## What the product is
 

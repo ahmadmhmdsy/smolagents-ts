@@ -4,13 +4,13 @@ Underscored files are outside the validator's Contract requirement; this one is 
 
 ## Depth contract
 
-| file | must contain | length guide |
-|---|---|---|
-| `00-profile.md` | identity table, what the project is, why it is in the register, how it is positioned against us, the limits of this read | 80 to 140 lines |
-| `01-architecture.md` | repository layout, core abstractions with pointers, one run's data flow as a numbered walk, state and persistence model, transport and streaming, build and test stack | 120 to 260 lines |
-| `02-features-inventory.md` | one row per capability: status, evidence, how it works, why it exists; then notable implementation notes | 150 to 400 lines |
-| `03-gap-and-lessons.md` | gap tables bucketed against the baseline, what we have that they lack, patterns worth copying, patterns to avoid, what it should change for us | 120 to 300 lines |
-| `04-sources.md` | repository URL, commit, licence file, documentation URLs with dates, files read, commands run, what was not verified, how to refresh | 40 to 90 lines |
+| file                       | must contain                                                                                                                                                           | length guide     |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `00-profile.md`            | identity table, what the project is, why it is in the register, how it is positioned against us, the limits of this read                                               | 80 to 140 lines  |
+| `01-architecture.md`       | repository layout, core abstractions with pointers, one run's data flow as a numbered walk, state and persistence model, transport and streaming, build and test stack | 120 to 260 lines |
+| `02-features-inventory.md` | one row per capability: status, evidence, how it works, why it exists; then notable implementation notes                                                               | 150 to 400 lines |
+| `03-gap-and-lessons.md`    | gap tables bucketed against the baseline, what we have that they lack, patterns worth copying, patterns to avoid, what it should change for us                         | 120 to 300 lines |
+| `04-sources.md`            | repository URL, commit, licence file, documentation URLs with dates, files read, commands run, what was not verified, how to refresh                                   | 40 to 90 lines   |
 
 Every file starts with a single H1 naming the repository and the file's subject. Every file after `00` opens with the four-line Contract block below, copied character for character, because each line stays under twelve words and therefore cannot collide with the validator's duplicate-sentence check.
 
@@ -50,13 +50,13 @@ Every file starts with a single H1 naming the repository and the file's subject.
 
 Every gap row is bucketed. The definitions live in the baseline; the short form:
 
-| bucket | meaning | action |
-|---|---|---|
-| **A — roadmap follow-on** | extends a shipped seam in the S7 to S11 spirit | priced, candidate for the backlog |
-| **B — non-goal** | decision 0018 or 0019 keeps it out | recorded, not queued |
-| **C — unconsidered** | absent from our vocabulary entirely | the most valuable finding; priced first |
-| **D — depth gap** | we ship something thinner than the neighbour | priced as an upgrade |
-| **E — upstream parity** | only meaningful for the upstream dive | routed to a parity task |
+| bucket                    | meaning                                        | action                                  |
+| ------------------------- | ---------------------------------------------- | --------------------------------------- |
+| **A — roadmap follow-on** | extends a shipped seam in the S7 to S11 spirit | priced, candidate for the backlog       |
+| **B — non-goal**          | decision 0018 or 0019 keeps it out             | recorded, not queued                    |
+| **C — unconsidered**      | absent from our vocabulary entirely            | the most valuable finding; priced first |
+| **D — depth gap**         | we ship something thinner than the neighbour   | priced as an upgrade                    |
+| **E — upstream parity**   | only meaningful for the upstream dive          | routed to a parity task                 |
 
 Effort is `S` (a day or less), `M` (two to three days), `L` (a week or more), `XL` (a product, needs a decision first). Fit names the seam a change would land behind, by baseline row id.
 

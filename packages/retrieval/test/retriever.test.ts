@@ -1,4 +1,9 @@
-import { FINAL_ANSWER_TOOL_NAME, MockModel, ToolCallingAgent, type ToolCallRequest } from "@smolagents-ts/core";
+import {
+  FINAL_ANSWER_TOOL_NAME,
+  MockModel,
+  ToolCallingAgent,
+  type ToolCallRequest,
+} from "@smolagents-ts/core";
 import { describe, expect, it } from "vitest";
 import {
   CONTEXT_HEADING,
@@ -10,12 +15,22 @@ import {
 } from "../src/index.js";
 
 const PASSAGES = [
-  { id: "refunds", text: "Refunds are issued within 30 days for damaged goods.", metadata: { topic: "billing" } },
+  {
+    id: "refunds",
+    text: "Refunds are issued within 30 days for damaged goods.",
+    metadata: { topic: "billing" },
+  },
   { id: "hours", text: "The office opens at nine on weekdays.", metadata: { topic: "office" } },
-  { id: "shipping", text: "Shipping is free on orders over 50 dollars.", metadata: { topic: "billing" } },
+  {
+    id: "shipping",
+    text: "Shipping is free on orders over 50 dollars.",
+    metadata: { topic: "billing" },
+  },
 ];
 
-async function filled(options: Partial<ConstructorParameters<typeof Retriever>[0]> = {}): Promise<Retriever> {
+async function filled(
+  options: Partial<ConstructorParameters<typeof Retriever>[0]> = {},
+): Promise<Retriever> {
   const retriever = new Retriever({ embedder: hashingEmbedder(), ...options });
   await retriever.add(PASSAGES);
   return retriever;
@@ -47,7 +62,9 @@ describe("Retriever", () => {
 
   it("passes the filter to the store and drops results under minScore", async () => {
     const retriever = await filled({ minScore: 0.2 });
-    const filtered = await retriever.retrieve("office hours weekdays", { filter: { topic: "billing" } });
+    const filtered = await retriever.retrieve("office hours weekdays", {
+      filter: { topic: "billing" },
+    });
     expect(filtered.every((result) => result.metadata?.["topic"] === "billing")).toBe(true);
     expect(filtered.every((result) => result.score >= 0.2)).toBe(true);
   });
@@ -70,7 +87,9 @@ describe("Retriever", () => {
     await expect(added).rejects.toBeInstanceOf(EmbeddingCountError);
     await expect(added).rejects.toThrow("Embedder short returned 1 vectors for 2 texts.");
     const none: Embedder = { id: "none", embed: () => Promise.resolve([]) };
-    await expect(new Retriever({ embedder: none }).retrieve("x")).rejects.toBeInstanceOf(EmbeddingCountError);
+    await expect(new Retriever({ embedder: none }).retrieve("x")).rejects.toBeInstanceOf(
+      EmbeddingCountError,
+    );
   });
 
   it("removes passages by id", async () => {
@@ -110,7 +129,9 @@ describe("Retriever", () => {
     expect(augmented as string).toContain("[1] refunds");
     expect((augmented as string).endsWith("Are refunds issued for damaged goods?")).toBe(true);
 
-    const parts = await retriever.augment([{ type: "text", text: "refund damaged goods" }], { k: 1 });
+    const parts = await retriever.augment([{ type: "text", text: "refund damaged goods" }], {
+      k: 1,
+    });
     expect(Array.isArray(parts)).toBe(true);
     expect(parts).toHaveLength(2);
     const lead = (parts as readonly { type: string; text?: string }[])[0];
@@ -125,7 +146,10 @@ describe("Retriever", () => {
 
   it("uses an explicit query for augment when given one", async () => {
     const retriever = await filled();
-    const augmented = (await retriever.augment("Answer briefly.", { query: "office opens weekdays", k: 1 })) as string;
+    const augmented = (await retriever.augment("Answer briefly.", {
+      query: "office opens weekdays",
+      k: 1,
+    })) as string;
     expect(augmented).toContain("[1] hours");
   });
 
@@ -133,7 +157,9 @@ describe("Retriever", () => {
     const retriever = await filled();
     const model = new MockModel([turn(call(FINAL_ANSWER_TOOL_NAME, { answer: "30 days" }, "a"))]);
     const agent = new ToolCallingAgent({ model });
-    const result = await agent.run(await retriever.augment("Are refunds issued for damaged goods?"));
+    const result = await agent.run(
+      await retriever.augment("Are refunds issued for damaged goods?"),
+    );
     expect(result.output).toBe("30 days");
     const sent = userText(model, 0);
     expect(sent).toContain(CONTEXT_HEADING);

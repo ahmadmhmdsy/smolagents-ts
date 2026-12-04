@@ -1,6 +1,7 @@
 # inngest/agent-kit — repository profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,23 +9,23 @@
 
 **Identity**
 
-| field | value |
-|---|---|
-| Repository | https://github.com/inngest/agent-kit |
-| Owner | Inngest Inc. |
-| Licence | Apache-2.0, SPDX id returned by the GitHub repository endpoint on 2026-10-21 |
-| Licence file | `LICENSE.md`, 10,932 bytes, Apache License Version 2.0; no `NOTICE` at the root |
-| Read commit | `6c9802fd79471bd77c0072a2978f45720dc1ca99` |
-| Commit date | 2026-04-29 18:36:04Z |
-| Commit subject | `Improve support for reasoning models (#287)` |
-| Upstream branch | `main`, last pushed 2026-04-29T18:37:00Z |
-| Version read | 0.13.2 in `packages/agent-kit/package.json`; the React package is 0.4.0 |
-| Language | TypeScript on Node; zod 4 and `inngest` 3.43.1 or newer as peer dependencies |
-| Packaging | pnpm monorepo: two published npm packages, an in-repo docs site, 20 example applications |
-| Scale | 708 tracked files at the pinned commit |
-| Repository description | AgentKit: Build multi-agent networks in TypeScript with deterministic routing and rich tooling via MCP |
-| Stars | 950 on 2026-10-21 |
-| Read on | 2026-10-21, depth D2 plus source spot-reads at the pinned commit; shallow clone kept at `reference/competitors/inngest-agent-kit` |
+| field                  | value                                                                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Repository             | https://github.com/inngest/agent-kit                                                                                              |
+| Owner                  | Inngest Inc.                                                                                                                      |
+| Licence                | Apache-2.0, SPDX id returned by the GitHub repository endpoint on 2026-10-21                                                      |
+| Licence file           | `LICENSE.md`, 10,932 bytes, Apache License Version 2.0; no `NOTICE` at the root                                                   |
+| Read commit            | `6c9802fd79471bd77c0072a2978f45720dc1ca99`                                                                                        |
+| Commit date            | 2026-04-29 18:36:04Z                                                                                                              |
+| Commit subject         | `Improve support for reasoning models (#287)`                                                                                     |
+| Upstream branch        | `main`, last pushed 2026-04-29T18:37:00Z                                                                                          |
+| Version read           | 0.13.2 in `packages/agent-kit/package.json`; the React package is 0.4.0                                                           |
+| Language               | TypeScript on Node; zod 4 and `inngest` 3.43.1 or newer as peer dependencies                                                      |
+| Packaging              | pnpm monorepo: two published npm packages, an in-repo docs site, 20 example applications                                          |
+| Scale                  | 708 tracked files at the pinned commit                                                                                            |
+| Repository description | AgentKit: Build multi-agent networks in TypeScript with deterministic routing and rich tooling via MCP                            |
+| Stars                  | 950 on 2026-10-21                                                                                                                 |
+| Read on                | 2026-10-21, depth D2 plus source spot-reads at the pinned commit; shallow clone kept at `reference/competitors/inngest-agent-kit` |
 
 **What the project is**
 
@@ -82,16 +83,16 @@ guarantee before we add a seam to our own loop.
 
 **Positioning against our baseline**
 
-| concern | AgentKit's answer | ours, per the baseline |
-|---|---|---|
-| the loop | a while loop inside a host function, replayed by the host | an in-process loop in `packages/core/src/agent/multi-step-agent.ts` (RT-02) |
-| durable state | the orchestrator memoises step outputs; `State` itself lasts one run | a checkpoint written after steps (HL-03) |
-| cross-run memory | a four-hook history adapter the caller implements | an `AgentSession` checkpoint across turns (RT-14, HL-08) |
-| human input | the tool waits on an event, with a timeout and a match field | approval before a tool (HL-01), with nothing that suspends (HL-02) |
-| observability | step-level traces in the platform, token usage per inference | a local span tree (OB-01) with no exporter (OB-02) |
-| deployment | Inngest Cloud plus a sync, or the dev server locally | deliberately absent (DS-05) |
-| code execution | not shipped; E2B, Daytona and Browserbase arrive as tools | three executors (EX-01 to EX-03) |
-| stance | a library paired with a platform partner | a library alone, per decision 0018 |
+| concern          | AgentKit's answer                                                    | ours, per the baseline                                                      |
+| ---------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| the loop         | a while loop inside a host function, replayed by the host            | an in-process loop in `packages/core/src/agent/multi-step-agent.ts` (RT-02) |
+| durable state    | the orchestrator memoises step outputs; `State` itself lasts one run | a checkpoint written after steps (HL-03)                                    |
+| cross-run memory | a four-hook history adapter the caller implements                    | an `AgentSession` checkpoint across turns (RT-14, HL-08)                    |
+| human input      | the tool waits on an event, with a timeout and a match field         | approval before a tool (HL-01), with nothing that suspends (HL-02)          |
+| observability    | step-level traces in the platform, token usage per inference         | a local span tree (OB-01) with no exporter (OB-02)                          |
+| deployment       | Inngest Cloud plus a sync, or the dev server locally                 | deliberately absent (DS-05)                                                 |
+| code execution   | not shipped; E2B, Daytona and Browserbase arrive as tools            | three executors (EX-01 to EX-03)                                            |
+| stance           | a library paired with a platform partner                             | a library alone, per decision 0018                                          |
 
 **Limits of this read**
 

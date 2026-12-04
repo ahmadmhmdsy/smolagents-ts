@@ -30,7 +30,11 @@ const greet = tool({
 const program = 'const message = await greet({ name: "world" });\nfinal_answer(message);';
 const model = new MockModel([
   "Thought: greet the caller, then answer with the greeting.\nCode:\n" +
-    CODE_FENCE + "\n" + program + "\n" + CODE_FENCE,
+    CODE_FENCE +
+    "\n" +
+    program +
+    "\n" +
+    CODE_FENCE,
 ]);
 
 const executor = new QuickJSExecutor();
@@ -55,13 +59,13 @@ that implements it, so a single install carries the runtime, the provider
 adapters, the built-in tools, the QuickJS sandbox and the headless React layer,
 and every declaration resolves:
 
-| entry | carries |
-|---|---|
-| `smolagents-ts` | the runtime: the agents, the loop, memory and typed steps, the event stream, the errors, the tool and executor interfaces |
-| `smolagents-ts/models` | the provider adapters |
-| `smolagents-ts/tools` | the built-in tools |
-| `smolagents-ts/exec/quickjs` | the sandbox the agent's programs run in |
-| `smolagents-ts/react` | the React layer over a run; React and react-dom are optional peers |
+| entry                        | carries                                                                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `smolagents-ts`              | the runtime: the agents, the loop, memory and typed steps, the event stream, the errors, the tool and executor interfaces |
+| `smolagents-ts/models`       | the provider adapters                                                                                                     |
+| `smolagents-ts/tools`        | the built-in tools                                                                                                        |
+| `smolagents-ts/exec/quickjs` | the sandbox the agent's programs run in                                                                                   |
+| `smolagents-ts/react`        | the React layer over a run; React and react-dom are optional peers                                                        |
 
 Everything else installs beside it: `@smolagents-ts/mcp`, `@smolagents-ts/retrieval`,
 `@smolagents-ts/models-gateway`, `@smolagents-ts/exec-pyodide`,

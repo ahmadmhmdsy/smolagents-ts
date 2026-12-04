@@ -1,6 +1,7 @@
 # 0038 — provider fallback and local runtimes are scheduled, ahead of retrieval
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -28,12 +29,12 @@ After multimodal input, the order is: provider fallback, then local runtimes, th
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
+| Alternative                                     | Why it was not chosen                                                                                                                                                     |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A router package with cost and latency policies | A routing product is the platform drift [0018](0018-post-0.1.0-scope-boundary.md) refuses, and it needs per-provider pricing data the library would have to keep current. |
-| Fallback inside the agent loop | It would make the loop know about providers, the special case 0019 forbids. |
-| A native adapter per local runtime | All four speak the OpenAI-compatible wire. Four adapters would copy one adapter and its fixtures four times. |
-| A loader that starts the local runtime | Process management is the caller's concern. The library would grow a daemon, which 0026 refuses for retrieval on the same grounds. |
+| Fallback inside the agent loop                  | It would make the loop know about providers, the special case 0019 forbids.                                                                                               |
+| A native adapter per local runtime              | All four speak the OpenAI-compatible wire. Four adapters would copy one adapter and its fixtures four times.                                                              |
+| A loader that starts the local runtime          | Process management is the caller's concern. The library would grow a daemon, which 0026 refuses for retrieval on the same grounds.                                        |
 
 ## Consequences
 

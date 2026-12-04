@@ -1,9 +1,4 @@
-import {
-  CodeBlock,
-  type CodeBlockProps,
-  ToolCall,
-  type ToolCallProps,
-} from "@smolagents-ts/react";
+import { CodeBlock, type CodeBlockProps, ToolCall, type ToolCallProps } from "@smolagents-ts/react";
 
 /** The caller's class composes with the wrapper's own; undefined and "" add nothing. */
 function withClassName(base: string, className: string | undefined): string {

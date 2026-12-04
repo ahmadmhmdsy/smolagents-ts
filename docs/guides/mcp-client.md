@@ -1,6 +1,7 @@
 # Guide — connect an MCP server
 
 **Contract**
+
 - **Role:** turn an MCP server's tools into this port's `Tool[]`, over Streamable HTTP or a
   subprocess, and know what trusting that server means.
 - **Mutability:** rewrite in place.
@@ -19,12 +20,12 @@ The package is not carried by the facade, because its stdio transport is Node-on
 
     npm install smolagents-ts @smolagents-ts/mcp
 
-| what you have | what you call | lifecycle |
-|---|---|---|
-| a Streamable HTTP server | `withMCPClient([{ url }], async (tools) => …)` | connects, runs your callback, disconnects even if it throws |
-| a subprocess server | `stdioClient({ command, args })` from `@smolagents-ts/mcp/stdio` | you call `disconnect()` in a `finally` |
-| several servers, or a long-lived client | `MCPClient.create([...])` | you own the lifecycle |
-| a one-shot listing | `mcpTools([...], { trustRemoteCode: true })` | connects, lists and disconnects before it returns |
+| what you have                           | what you call                                                    | lifecycle                                                   |
+| --------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------- |
+| a Streamable HTTP server                | `withMCPClient([{ url }], async (tools) => …)`                   | connects, runs your callback, disconnects even if it throws |
+| a subprocess server                     | `stdioClient({ command, args })` from `@smolagents-ts/mcp/stdio` | you call `disconnect()` in a `finally`                      |
+| several servers, or a long-lived client | `MCPClient.create([...])`                                        | you own the lifecycle                                       |
+| a one-shot listing                      | `mcpTools([...], { trustRemoteCode: true })`                     | connects, lists and disconnects before it returns           |
 
 Every server's tools execute code on the machine that runs your program — or on the server's,
 which you do not control. `mcpTools` therefore refuses to load anything until you pass
@@ -72,9 +73,21 @@ process.stdin.on("data", (chunk) => {
     if (!("id" in request)) continue;
     const result =
       request.method === "initialize"
-        ? { protocolVersion: "2025-11-25", capabilities: { tools: {} }, serverInfo: { name: "inline", version: "1" } }
+        ? {
+            protocolVersion: "2025-11-25",
+            capabilities: { tools: {} },
+            serverInfo: { name: "inline", version: "1" },
+          }
         : request.method === "tools/list"
-          ? { tools: [{ name: "echo", description: "Echo.", inputSchema: { type: "object", properties: { text: { type: "string" } } } }] }
+          ? {
+              tools: [
+                {
+                  name: "echo",
+                  description: "Echo.",
+                  inputSchema: { type: "object", properties: { text: { type: "string" } } },
+                },
+              ],
+            }
           : { content: [{ type: "text", text: "piped" }] };
     process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: request.id, result }) + "\n");
   }

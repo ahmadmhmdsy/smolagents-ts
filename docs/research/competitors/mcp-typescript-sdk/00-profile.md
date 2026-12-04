@@ -1,6 +1,7 @@
 # mcp-typescript-sdk — competitor profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,34 +9,34 @@
 
 ## Identity
 
-| field | value |
-|---|---|
-| repository | https://github.com/modelcontextprotocol/typescript-sdk |
-| register row | Tier 1, depth D3, slug `mcp-typescript-sdk`; recorded focus is the reference MCP client and server — resources, prompts, sampling, auth; wave 3 |
-| licence | the GitHub licence API answers SPDX `NOASSERTION` with name `Other`. The clone's `LICENSE` file states a transition: new code and specifications Apache-2.0, documentation contributions CC-BY-4.0, contributions that have not consented to relicensing still MIT. Every package manifest declares `Apache-2.0` (six at `2.3.1`, `core-internal` at `2.0.4`). No copyleft, so the read is full depth |
-| read commit | `c05225a636c679870b65f8ca4fe83a76ea1cf113`, committed 2026-10-21 01:09:57 +0300, subject `fix(server): preserve forwarded params and support modern low-level connections (#3057)` |
-| read date | 2026-10-21 |
-| clone | `reference/competitors/mcp-typescript-sdk`, shallow (`--depth 1`), worktree clean at the read |
-| published version | `2.3.1` in the client, server, core, codemod and server-legacy manifests; `core-internal` is private at `2.0.4`; the workspace root is private at `2.0.0-alpha.0` |
-| language and stack | TypeScript, pnpm workspaces at `10.26.1`, Node 20 or later; Vitest; tsc dual ESM and CJS output; ESLint and Prettier; nine published npm packages plus one private |
-| size signal | `client` 33 source files and 11,346 lines, `server` 47 and 9,961, `core` 11 and 3,095; 220 test files across the packages; the end-to-end suite has 42 scenario files over a manifest of 480 requirement entries; 36 runnable example projects |
-| surrounding material | 50 Markdown pages under `clone:/docs/`, a 17-file conformance harness under `test/conformance/`, and a pinned `@modelcontextprotocol/conformance` dependency |
-| documentation source | the pages ship in the clone and are published at https://ts.sdk.modelcontextprotocol.io/v2/ (read 2026-10-21) |
-| licence file | `LICENSE` in the clone root, 216 lines: the transition statement followed by the full Apache-2.0 text |
-| wire surface | one generated type file per revision under `packages/core-internal/src/types/`, each a verbatim transcription of the specification's schema |
-| test posture | unit suites per package, a 480-requirement end-to-end manifest, a pinned external conformance suite, and behaviour-surface pins |
+| field                | value                                                                                                                                                                                                                                                                                                                                                                                                 |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| repository           | https://github.com/modelcontextprotocol/typescript-sdk                                                                                                                                                                                                                                                                                                                                                |
+| register row         | Tier 1, depth D3, slug `mcp-typescript-sdk`; recorded focus is the reference MCP client and server — resources, prompts, sampling, auth; wave 3                                                                                                                                                                                                                                                       |
+| licence              | the GitHub licence API answers SPDX `NOASSERTION` with name `Other`. The clone's `LICENSE` file states a transition: new code and specifications Apache-2.0, documentation contributions CC-BY-4.0, contributions that have not consented to relicensing still MIT. Every package manifest declares `Apache-2.0` (six at `2.3.1`, `core-internal` at `2.0.4`). No copyleft, so the read is full depth |
+| read commit          | `c05225a636c679870b65f8ca4fe83a76ea1cf113`, committed 2026-10-21 01:09:57 +0300, subject `fix(server): preserve forwarded params and support modern low-level connections (#3057)`                                                                                                                                                                                                                    |
+| read date            | 2026-10-21                                                                                                                                                                                                                                                                                                                                                                                            |
+| clone                | `reference/competitors/mcp-typescript-sdk`, shallow (`--depth 1`), worktree clean at the read                                                                                                                                                                                                                                                                                                         |
+| published version    | `2.3.1` in the client, server, core, codemod and server-legacy manifests; `core-internal` is private at `2.0.4`; the workspace root is private at `2.0.0-alpha.0`                                                                                                                                                                                                                                     |
+| language and stack   | TypeScript, pnpm workspaces at `10.26.1`, Node 20 or later; Vitest; tsc dual ESM and CJS output; ESLint and Prettier; nine published npm packages plus one private                                                                                                                                                                                                                                    |
+| size signal          | `client` 33 source files and 11,346 lines, `server` 47 and 9,961, `core` 11 and 3,095; 220 test files across the packages; the end-to-end suite has 42 scenario files over a manifest of 480 requirement entries; 36 runnable example projects                                                                                                                                                        |
+| surrounding material | 50 Markdown pages under `clone:/docs/`, a 17-file conformance harness under `test/conformance/`, and a pinned `@modelcontextprotocol/conformance` dependency                                                                                                                                                                                                                                          |
+| documentation source | the pages ship in the clone and are published at https://ts.sdk.modelcontextprotocol.io/v2/ (read 2026-10-21)                                                                                                                                                                                                                                                                                         |
+| licence file         | `LICENSE` in the clone root, 216 lines: the transition statement followed by the full Apache-2.0 text                                                                                                                                                                                                                                                                                                 |
+| wire surface         | one generated type file per revision under `packages/core-internal/src/types/`, each a verbatim transcription of the specification's schema                                                                                                                                                                                                                                                           |
+| test posture         | unit suites per package, a 480-requirement end-to-end manifest, a pinned external conformance suite, and behaviour-surface pins                                                                                                                                                                                                                                                                       |
 
 ## The published set
 
-| package | role | weight |
-|---|---|---|
-| `@modelcontextprotocol/client` | the client: transports, verbs, auth, cache, middleware | 11,346 lines |
-| `@modelcontextprotocol/server` | the server: `McpServer`, low-level `Server`, both HTTP entries, stdio entry, auth helpers | 9,961 lines |
-| `@modelcontextprotocol/core` | the Zod wire schemas, exported for gateways and proxies | 3,095 lines |
-| `@modelcontextprotocol/core-internal` | private wire-revision codecs, registries, protocol core; bundled into both sides | not published |
-| `node`, `express`, `fastify`, `hono` | thin HTTP adapters over one handler; no MCP behaviour of their own | four packages |
-| `@modelcontextprotocol/server-legacy` | frozen copy of v1's SSE transport and authorisation-server helpers | migration only |
-| `@modelcontextprotocol/codemod` | rewrites v1 imports and call sites | migration only |
+| package                               | role                                                                                      | weight         |
+| ------------------------------------- | ----------------------------------------------------------------------------------------- | -------------- |
+| `@modelcontextprotocol/client`        | the client: transports, verbs, auth, cache, middleware                                    | 11,346 lines   |
+| `@modelcontextprotocol/server`        | the server: `McpServer`, low-level `Server`, both HTTP entries, stdio entry, auth helpers | 9,961 lines    |
+| `@modelcontextprotocol/core`          | the Zod wire schemas, exported for gateways and proxies                                   | 3,095 lines    |
+| `@modelcontextprotocol/core-internal` | private wire-revision codecs, registries, protocol core; bundled into both sides          | not published  |
+| `node`, `express`, `fastify`, `hono`  | thin HTTP adapters over one handler; no MCP behaviour of their own                        | four packages  |
+| `@modelcontextprotocol/server-legacy` | frozen copy of v1's SSE transport and authorisation-server helpers                        | migration only |
+| `@modelcontextprotocol/codemod`       | rewrites v1 imports and call sites                                                        | migration only |
 
 ## What it is
 

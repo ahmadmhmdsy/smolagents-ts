@@ -127,7 +127,9 @@ function toWireParts(parts: readonly ContentPart[]): WirePart[] {
       continue;
     }
     if (part.mediaType === "image/gif") {
-      throw new UnsupportedContentError("Gemini does not take image/gif", { mediaType: part.mediaType });
+      throw new UnsupportedContentError("Gemini does not take image/gif", {
+        mediaType: part.mediaType,
+      });
     }
     wire.push({ inlineData: { mimeType: part.mediaType, data: encodeBase64(part.bytes) } });
   }
@@ -325,7 +327,12 @@ export class GeminiModel implements ModelAdapterV2 {
     }
     this.id = options.model;
     this.provider = options.provider ?? "gemini";
-    this.capabilities = modelCapabilities({ toolCalls: true, images: true, audio: true, ...options.capabilities });
+    this.capabilities = modelCapabilities({
+      toolCalls: true,
+      images: true,
+      audio: true,
+      ...options.capabilities,
+    });
     this.baseUrl = options.baseUrl ?? DEFAULT_BASE_URL;
     this.apiKey = options.apiKey;
     this.headers = options.headers;
@@ -396,9 +403,7 @@ export class GeminiModel implements ModelAdapterV2 {
     const config: Record<string, unknown> = {
       ...(temperature === undefined ? {} : { temperature }),
       ...(maxTokens === undefined ? {} : { maxOutputTokens: maxTokens }),
-      ...(stopSequences === undefined || stopSequences.length === 0
-        ? {}
-        : { stopSequences }),
+      ...(stopSequences === undefined || stopSequences.length === 0 ? {} : { stopSequences }),
     };
     return {
       // The caller's extra fields come first, so the adapter's own keys win a collision.

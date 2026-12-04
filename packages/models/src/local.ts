@@ -22,10 +22,26 @@ interface Preset {
  * needs a flag to parse them. Claim more through `capabilities` once the server can do it.
  */
 const PRESETS = {
-  ollama: { provider: "ollama", baseUrl: "http://localhost:11434/v1", capabilities: { toolCalls: true } },
-  lmStudio: { provider: "lm-studio", baseUrl: "http://localhost:1234/v1", capabilities: { toolCalls: true } },
-  llamaCpp: { provider: "llama-cpp", baseUrl: "http://localhost:8080/v1", capabilities: { toolCalls: false } },
-  vllm: { provider: "vllm", baseUrl: "http://localhost:8000/v1", capabilities: { toolCalls: false } },
+  ollama: {
+    provider: "ollama",
+    baseUrl: "http://localhost:11434/v1",
+    capabilities: { toolCalls: true },
+  },
+  lmStudio: {
+    provider: "lm-studio",
+    baseUrl: "http://localhost:1234/v1",
+    capabilities: { toolCalls: true },
+  },
+  llamaCpp: {
+    provider: "llama-cpp",
+    baseUrl: "http://localhost:8080/v1",
+    capabilities: { toolCalls: false },
+  },
+  vllm: {
+    provider: "vllm",
+    baseUrl: "http://localhost:8000/v1",
+    capabilities: { toolCalls: false },
+  },
 } as const satisfies Record<string, Preset>;
 
 function preset(which: Preset, options: LocalModelOptions): OpenAICompatibleModel {

@@ -66,7 +66,7 @@ describe("the Phase 4 exit criterion, exec-remote half", () => {
     });
     try {
       const result = await executor.execute(
-        'final_answer(other_tool())',
+        "final_answer(other_tool())",
         options(new ToolRegistry([hostTool, otherTool])),
       );
       expect(result.isFinalAnswer).toBe(false);

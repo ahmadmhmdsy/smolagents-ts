@@ -46,7 +46,11 @@ function sentHeaders(calls: Recorded[]): Record<string, string> {
 describe("HuggingFaceModel", () => {
   it("defaults to the router and parses the completion it documents", async () => {
     const { fetch, calls } = recorder(completion);
-    const model = new HuggingFaceModel({ model: "openai/gpt-oss-120b:groq", apiKey: "hf_test", fetch });
+    const model = new HuggingFaceModel({
+      model: "openai/gpt-oss-120b:groq",
+      apiKey: "hf_test",
+      fetch,
+    });
 
     const result = await model.generate([{ role: "user", content: "Weather in Paris?" }]);
 

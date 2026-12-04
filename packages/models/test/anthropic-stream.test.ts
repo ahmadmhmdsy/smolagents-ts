@@ -143,7 +143,11 @@ describe("AnthropicModel stream errors", () => {
       'event: message_start\ndata: {"type":"message_start","message":{"usage":{"input_tokens":5}}}\n\n' +
       'event: content_block_delta\ndata: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Part"}}\n\n' +
       'event: error\ndata: {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}\n\n';
-    const model = new AnthropicModel({ model: "m", apiKey: "sk-ant-secret", fetch: recorder(body).fetch });
+    const model = new AnthropicModel({
+      model: "m",
+      apiKey: "sk-ant-secret",
+      fetch: recorder(body).fetch,
+    });
 
     const error = await collectCompletion(
       model.generateStream([{ role: "user", content: "hi" }]),

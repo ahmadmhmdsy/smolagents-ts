@@ -12,7 +12,10 @@ const IMPORT_PATTERN = /\bfrom\s*["']([^"']+)["']|\bimport\s*["']([^"']+)["']/g;
  * Every module the root entry reaches, transitively, following relative imports and
  * stopping at package specifiers. `node:` is not followed: it is a failure.
  */
-function rootEntryGraph(entry: string): { readonly files: string[]; readonly specifiers: string[] } {
+function rootEntryGraph(entry: string): {
+  readonly files: string[];
+  readonly specifiers: string[];
+} {
   const files: string[] = [];
   const specifiers: string[] = [];
   const seen = new Set<string>();
@@ -34,7 +37,9 @@ function rootEntryGraph(entry: string): { readonly files: string[]; readonly spe
         continue;
       }
       if (specifier.startsWith("node:")) {
-        throw new Error("the root entry graph reaches a Node builtin: " + specifier + " in " + file);
+        throw new Error(
+          "the root entry graph reaches a Node builtin: " + specifier + " in " + file,
+        );
       }
     }
   }

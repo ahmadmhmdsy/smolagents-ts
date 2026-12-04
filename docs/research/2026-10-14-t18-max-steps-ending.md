@@ -53,21 +53,21 @@ were read from the trees' own metadata.
 
 ## Results
 
-| Variant | Metric | Result | Source artifact | Notes |
-|---|---|---|---|---|
-| upstream v1.14.0 | model calls on exhaustion | the scripted turns plus one "get unstuck" call | upstream `agents.py` | the extra call is not bounded by the step budget |
-| upstream v1.14.0 | stored steps | task, action, action, synthetic action | upstream `agents.py` | the synthetic step carries the error and an empty tool-call list |
-| upstream v1.14.0 | reported answer | the extra call's text | upstream `agents.py` | a failed extra call is swallowed into an error string |
-| clone at 1.27.0.dev0 | the same three rows | the same shape | `smolagents/src/smolagents/agents.py` | the synthetic step also carries token usage, and the state it reports is `max_steps_error` |
-| this port | model calls, steps, answer | the scripted turns, two action steps, no answer | `packages/core/src/agent/multi-step-agent.ts` | the loop emits `run.maxStepsReached` and returns |
-| this port | `run()` | throws `AgentMaxStepsError` | `packages/core/src/agent/multi-step-agent.ts` | the terminal event is converted into a failure |
-| this port | the declared run state | `"max_steps_reached"`, never produced | `packages/core/src/agent/run-result.ts` | the result builder is only ever called with `"success"` |
-| recording | outcome, answer, steps | final answer, the third turn's raw text, three actions | `scripts/parity/recordings/step-budget.json` | the third action has an empty tool-call list and its error set |
+| Variant              | Metric                     | Result                                                 | Source artifact                               | Notes                                                                                      |
+| -------------------- | -------------------------- | ------------------------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| upstream v1.14.0     | model calls on exhaustion  | the scripted turns plus one "get unstuck" call         | upstream `agents.py`                          | the extra call is not bounded by the step budget                                           |
+| upstream v1.14.0     | stored steps               | task, action, action, synthetic action                 | upstream `agents.py`                          | the synthetic step carries the error and an empty tool-call list                           |
+| upstream v1.14.0     | reported answer            | the extra call's text                                  | upstream `agents.py`                          | a failed extra call is swallowed into an error string                                      |
+| clone at 1.27.0.dev0 | the same three rows        | the same shape                                         | `smolagents/src/smolagents/agents.py`         | the synthetic step also carries token usage, and the state it reports is `max_steps_error` |
+| this port            | model calls, steps, answer | the scripted turns, two action steps, no answer        | `packages/core/src/agent/multi-step-agent.ts` | the loop emits `run.maxStepsReached` and returns                                           |
+| this port            | `run()`                    | throws `AgentMaxStepsError`                            | `packages/core/src/agent/multi-step-agent.ts` | the terminal event is converted into a failure                                             |
+| this port            | the declared run state     | `"max_steps_reached"`, never produced                  | `packages/core/src/agent/run-result.ts`       | the result builder is only ever called with `"success"`                                    |
+| recording            | outcome, answer, steps     | final answer, the third turn's raw text, three actions | `scripts/parity/recordings/step-budget.json`  | the third action has an empty tool-call list and its error set                             |
 
 ## Gate verdict
 
-| Gate | Required | Actual | Verdict |
-|---|---|---|---|
+| Gate            | Required                                            | Actual                                                                           | Verdict                                |
+| --------------- | --------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------- |
 | F6's prediction | every compared field explained by a named mechanism | the three endings are as predicted, but F6's account of the stored step is wrong | FAIL (the prediction), PASS (the gate) |
 
 The gate passes: the difference is fully attributable. The preregistered
@@ -157,11 +157,11 @@ The record's `## Results` measures upstream as "the scripted turns plus one 'get
 
 ### The options
 
-| option | what changes | pros | cons | gaps |
-|---|---|---|---|---|
-| match upstream | post-budget `provide_final_answer` call, synthetic error `ActionStep`, return its text, no throw | the recorded divergence disappears at the source | one call lands outside `maxSteps`; overturns D8 | `packages/core/test/multi-step-agent.test.ts:160,173` pin the event and throw; `scripts/parity/scenarios/step-budget.json` must change; `scripts/parity/record.py:158` records the installed distribution, not the clone |
-| keep ours and document it | no loop change; the dead `RunState` at `run-result.ts:4` and the 14.1 row corrected | keeps D8 and the tested throw (`multi-step-agent.test.ts:173`) | a caller still gets no answer where upstream returns one | no test asserts `"max_steps_reached"` (`packages/core/test/events.test.ts:31`); `docs/04-tasks.md` and design 14.1 go stale |
-| a flag that selects either | an `AgentOptions` toggle branching at `multi-step-agent.ts:354` and in `run()` | a caller chooses without forking the loop | two terminal branches for a choice the project can state once | no recording covers the answer branch; a new public type must join `packages/core/test/public-surface.test.ts:16` |
+| option                     | what changes                                                                                     | pros                                                           | cons                                                          | gaps                                                                                                                                                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| match upstream             | post-budget `provide_final_answer` call, synthetic error `ActionStep`, return its text, no throw | the recorded divergence disappears at the source               | one call lands outside `maxSteps`; overturns D8               | `packages/core/test/multi-step-agent.test.ts:160,173` pin the event and throw; `scripts/parity/scenarios/step-budget.json` must change; `scripts/parity/record.py:158` records the installed distribution, not the clone |
+| keep ours and document it  | no loop change; the dead `RunState` at `run-result.ts:4` and the 14.1 row corrected              | keeps D8 and the tested throw (`multi-step-agent.test.ts:173`) | a caller still gets no answer where upstream returns one      | no test asserts `"max_steps_reached"` (`packages/core/test/events.test.ts:31`); `docs/04-tasks.md` and design 14.1 go stale                                                                                              |
+| a flag that selects either | an `AgentOptions` toggle branching at `multi-step-agent.ts:354` and in `run()`                   | a caller chooses without forking the loop                      | two terminal branches for a choice the project can state once | no recording covers the answer branch; a new public type must join `packages/core/test/public-surface.test.ts:16`                                                                                                        |
 
 ### Recommendation
 
@@ -171,4 +171,3 @@ Keep ours and document it: D8 already forbids the extra call, `run()` throws und
 
 Question: T-18 — should a run that spends its last step keep this port's thrown `AgentMaxStepsError`, or return upstream's extra model call and its reported text?
 Options: match upstream | keep ours and document it | a flag that selects either.
-

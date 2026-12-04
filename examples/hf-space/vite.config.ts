@@ -25,7 +25,10 @@ export default defineConfig(() => {
         { find: /^smolagents-ts$/, replacement: at("../../packages/core/src/index.ts") },
         { find: /^smolagents-ts\/models$/, replacement: at("../../packages/models/src/index.ts") },
         { find: /^smolagents-ts\/tools$/, replacement: at("../../packages/tools/src/index.ts") },
-        { find: /^smolagents-ts\/exec\/quickjs$/, replacement: at("../../packages/exec-quickjs/src/index.ts") },
+        {
+          find: /^smolagents-ts\/exec\/quickjs$/,
+          replacement: at("../../packages/exec-quickjs/src/index.ts"),
+        },
         { find: /^smolagents-ts\/react$/, replacement: at("../../packages/react/src/index.ts") },
         // The sources above import each other by package name, so the internal names need the
         // same mapping: without them the executor's first import resolves to a dist/ that a
@@ -33,10 +36,16 @@ export default defineConfig(() => {
         { find: /^@smolagents-ts\/core$/, replacement: at("../../packages/core/src/index.ts") },
         { find: /^@smolagents-ts\/models$/, replacement: at("../../packages/models/src/index.ts") },
         { find: /^@smolagents-ts\/tools$/, replacement: at("../../packages/tools/src/index.ts") },
-        { find: /^@smolagents-ts\/exec-quickjs$/, replacement: at("../../packages/exec-quickjs/src/index.ts") },
+        {
+          find: /^@smolagents-ts\/exec-quickjs$/,
+          replacement: at("../../packages/exec-quickjs/src/index.ts"),
+        },
         // The styled package's name extends the headless one, so its entry is written first:
         // the shorter prefix must not win the match.
-        { find: /^@smolagents-ts\/react-ui$/, replacement: at("../../packages/react-ui/src/index.ts") },
+        {
+          find: /^@smolagents-ts\/react-ui$/,
+          replacement: at("../../packages/react-ui/src/index.ts"),
+        },
         { find: /^@smolagents-ts\/react$/, replacement: at("../../packages/react/src/index.ts") },
       ],
     },

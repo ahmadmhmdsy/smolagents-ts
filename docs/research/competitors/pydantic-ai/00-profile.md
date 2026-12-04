@@ -1,22 +1,23 @@
 # pydantic-ai — repository profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
 - **Update when:** a newer read supersedes it; never edit.
 
-| field | value |
-|---|---|
-| repository | `pydantic/pydantic-ai` |
-| read commit | `1d79209267e81f41d98b70c637ff4dc26e6059e1` |
-| commit date | 2026-10-21T15:16:54+02:00 |
-| date read | 2026-10-21 |
-| licence | MIT, SPDX confirmed through the GitHub API before cloning |
-| licence file | `LICENSE`, 1,121 bytes, copyright Pydantic Services Inc. 2024 to present |
-| clone | `reference/competitors/pydantic-ai/`, shallow, worktree clean |
-| language | Python, `requires-python = ">=3.11"` (`pyproject.toml:48`) |
-| build | `uv` workspace, hatchling plus dynamic versioning from git tags |
+| field        | value                                                                                     |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| repository   | `pydantic/pydantic-ai`                                                                    |
+| read commit  | `1d79209267e81f41d98b70c637ff4dc26e6059e1`                                                |
+| commit date  | 2026-10-21T15:16:54+02:00                                                                 |
+| date read    | 2026-10-21                                                                                |
+| licence      | MIT, SPDX confirmed through the GitHub API before cloning                                 |
+| licence file | `LICENSE`, 1,121 bytes, copyright Pydantic Services Inc. 2024 to present                  |
+| clone        | `reference/competitors/pydantic-ai/`, shallow, worktree clean                             |
+| language     | Python, `requires-python = ">=3.11"` (`pyproject.toml:48`)                                |
+| build        | `uv` workspace, hatchling plus dynamic versioning from git tags                           |
 | register row | tier 1 deep dive, focus structured output, dependency injection, evals, durable execution |
 
 Version identity is not recoverable from a shallow clone: every package reads its version from a
@@ -34,15 +35,15 @@ primitives, general extension points rather than batteries (`AGENTS.md:54-56`).
 
 The workspace is split so each concern has an owner package:
 
-| package | role |
-|---|---|
-| `pydantic_ai_slim/pydantic_ai` | the framework: agent loop, tools, toolsets, output, models, providers, profiles, capabilities, durable execution |
-| `pydantic_graph/pydantic_graph` | typed graph runtime the agent loop is built on |
-| `pydantic_evals/pydantic_evals` | datasets, evaluators, reports |
-| `clai/clai` | terminal client for an agent |
-| `src/pydantic_ai_harness` | first-party capability library on top of the core |
-| `src/pydantic_clai2` | capability-aware terminal client built on the harness |
-| root `pydantic-ai` | metapackage aggregating the workspace and optional provider extras |
+| package                         | role                                                                                                             |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `pydantic_ai_slim/pydantic_ai`  | the framework: agent loop, tools, toolsets, output, models, providers, profiles, capabilities, durable execution |
+| `pydantic_graph/pydantic_graph` | typed graph runtime the agent loop is built on                                                                   |
+| `pydantic_evals/pydantic_evals` | datasets, evaluators, reports                                                                                    |
+| `clai/clai`                     | terminal client for an agent                                                                                     |
+| `src/pydantic_ai_harness`       | first-party capability library on top of the core                                                                |
+| `src/pydantic_clai2`            | capability-aware terminal client built on the harness                                                            |
+| root `pydantic-ai`              | metapackage aggregating the workspace and optional provider extras                                               |
 
 A `uv` workspace pins the packages together and resolves them locally. Documentation is a
 separate tree with a navigation file that owns routes and redirects, published by a shared

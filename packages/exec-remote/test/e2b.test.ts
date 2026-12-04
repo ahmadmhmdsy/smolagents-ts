@@ -43,29 +43,45 @@ function fakeClient(
   const sandbox: E2BSandboxLike = {
     sandboxId: "sbx-1",
     async runCode(code, runOptions) {
-      if (options.failRun === true && code !== "PRELUDE") throw new Error("the vendor sandbox died");
+      if (options.failRun === true && code !== "PRELUDE")
+        throw new Error("the vendor sandbox died");
       codes.push(code);
       if (options.emitToolCall === true && code.includes("REFUSE_TOOL")) {
         // The shim emits the request frame before refusing; the backend must type it.
         runOptions?.onStdout?.(
           FRAME_PREFIX +
-            JSON.stringify({ type: "tool_call", callId: "call-1", name: "echo", args: { text: "hi" } }) +
+            JSON.stringify({
+              type: "tool_call",
+              callId: "call-1",
+              name: "echo",
+              args: { text: "hi" },
+            }) +
             "\n",
         );
         runOptions?.onStdout?.(
-          FRAME_PREFIX + JSON.stringify({ type: "error", name: "RuntimeError", message: "no mid-run call channel" }) + "\n",
+          FRAME_PREFIX +
+            JSON.stringify({
+              type: "error",
+              name: "RuntimeError",
+              message: "no mid-run call channel",
+            }) +
+            "\n",
         );
         runOptions?.onStdout?.(FRAME_PREFIX + JSON.stringify({ type: "step_end" }) + "\n");
         return {};
       }
       if (options.chunked === true && (code.includes("print(") || code.startsWith("try:"))) {
         // The vendor delivers chunks: two lines in one chunk, then a frame split across chunks.
-        runOptions?.onStdout?.("the guest computed 42\n" + FRAME_PREFIX + '{"type": "final_answer", "va');
+        runOptions?.onStdout?.(
+          "the guest computed 42\n" + FRAME_PREFIX + '{"type": "final_answer", "va',
+        );
         runOptions?.onStdout?.('lue": 42}\nhello\n' + FRAME_PREFIX + '{"type": "step_end"}\n');
         return {};
       }
       if (code.includes("print(") || code.startsWith("try:")) {
-        runOptions?.onStdout?.(FRAME_PREFIX + JSON.stringify({ type: "final_answer", value: 42 }) + "\n");
+        runOptions?.onStdout?.(
+          FRAME_PREFIX + JSON.stringify({ type: "final_answer", value: 42 }) + "\n",
+        );
         runOptions?.onStdout?.("hello\n");
         runOptions?.onStdout?.(FRAME_PREFIX + JSON.stringify({ type: "step_end" }) + "\n");
       }
@@ -97,7 +113,9 @@ describe("the E2B backend", () => {
     expect(() => new E2BSandbox({ client: fakeClient(), nodeVersion: "22.12.0" })).toThrow(
       UnsupportedNodeVersionError,
     );
-    expect(() => new E2BSandbox({ client: fakeClient(), nodeVersion: E2B_NODE_FLOOR })).not.toThrow();
+    expect(
+      () => new E2BSandbox({ client: fakeClient(), nodeVersion: E2B_NODE_FLOOR }),
+    ).not.toThrow();
     expect(satisfiesNodeFloor("22.19.0", "22.19.0")).toBe(true);
     expect(satisfiesNodeFloor("22.18.1", "22.19.0")).toBe(false);
     expect(satisfiesNodeFloor("24.0.0", "22.19.0")).toBe(true);
@@ -140,7 +158,6 @@ describe("the E2B backend", () => {
     await sandbox.dispose();
     expect(client.kills).toEqual(["sbx-1"]);
   });
-
 
   it("splits vendor chunks into lines and keeps a frame split across chunks", async () => {
     const client = fakeClient({ chunked: true });
@@ -186,7 +203,9 @@ describe("the E2B backend", () => {
 
   it("lets a missing optional peer surface as the typed refusal", async () => {
     const sandbox = new E2BSandbox({ nodeVersion: "24.0.0" });
-    await expect(sandbox.start({ shimSource: "PRELUDE" })).rejects.toThrow(MissingPeerDependencyError);
+    await expect(sandbox.start({ shimSource: "PRELUDE" })).rejects.toThrow(
+      MissingPeerDependencyError,
+    );
   });
 
   it("resolves dispose even when the vendor kill fails, so teardown cannot mask a result", async () => {
@@ -207,8 +226,7 @@ describe("the E2B backend", () => {
       signal: new AbortController().signal,
     });
     const refusal = result.frames.find((frame) => frame.type === "error") as
-      | { name: string; message: string }
-      | undefined;
+      { name: string; message: string } | undefined;
     expect(refusal?.name).toBe("ToolRoundTripUnsupportedError");
     expect(refusal?.message).toContain('"echo"');
     await sandbox.dispose();

@@ -40,10 +40,7 @@ interface SdkJsonRpcError {
 }
 
 type SdkJsonRpcMessage =
-  | SdkJsonRpcRequest
-  | SdkJsonRpcNotification
-  | SdkJsonRpcResponse
-  | SdkJsonRpcError;
+  SdkJsonRpcRequest | SdkJsonRpcNotification | SdkJsonRpcResponse | SdkJsonRpcError;
 
 interface SdkTransport {
   start(): Promise<void>;

@@ -1,6 +1,7 @@
 # cloudflare-agents — gaps and lessons
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -18,47 +19,47 @@ three days, `L` a week or more, `XL` a product). Buckets are the method's: `A` r
 These have no baseline id at all. The nearest row is named so the backlog can file them, but the
 capability itself is absent from our vocabulary.
 
-| capability | nearest id | what matching means for us | seam | effort |
-|---|---|---|---|---|
-| a durable append-only log for a run's stream, readable by a cursor from a later process | RT-04, RT-09 | a run's events stop being an in-process iterator and become a row log with a sequence cursor, so a subscriber that joins late replays and then tails; retention is a policy on the log, not on the producer | new `RunEventLog` beside `RunStore`, fed by the existing event emitter | M |
-| one durable timer for every deferred unit of work, with the queue as the source of truth | HL-04 | every deferred behaviour (retry, schedule, sweep, recovery tick) is a row and one host adapter owns the timer; the library derives the next wake from its own table | a `RunStore` sibling, `WorkQueue`, or a host adapter contract | M |
-| a capability registry with ordered lifecycle phases over a host object | RT-08 | a supported way to add state, transport and background work to an agent without editing the loop, with declared start/stop order and event routing | middleware is the nearest seam; a phase-ordered registry is more than middleware | L |
-| identity and routing derived from the host, not from configuration | HL-08 | an agent instance named by its host address, with parent/child paths and a typed way to reach a child agent without a registry | absent; `AgentSession` naming is per run | M |
-| a replay journal for a run whose writes are generation-fenced | HL-05 | a resumed attempt cannot commit over a newer attempt, and every write states which attempt it belongs to | `RunStore` | M |
-| a detached child-run ledger, so a background child can be inspected and re-attached after a restart | MA-04 | the parent owns a run record for a child it is not awaiting; a reconcile tick repairs the relationship after a crash | `RunStore` per run, not per agent | L |
+| capability                                                                                          | nearest id   | what matching means for us                                                                                                                                                                                  | seam                                                                             | effort |
+| --------------------------------------------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------ |
+| a durable append-only log for a run's stream, readable by a cursor from a later process             | RT-04, RT-09 | a run's events stop being an in-process iterator and become a row log with a sequence cursor, so a subscriber that joins late replays and then tails; retention is a policy on the log, not on the producer | new `RunEventLog` beside `RunStore`, fed by the existing event emitter           | M      |
+| one durable timer for every deferred unit of work, with the queue as the source of truth            | HL-04        | every deferred behaviour (retry, schedule, sweep, recovery tick) is a row and one host adapter owns the timer; the library derives the next wake from its own table                                         | a `RunStore` sibling, `WorkQueue`, or a host adapter contract                    | M      |
+| a capability registry with ordered lifecycle phases over a host object                              | RT-08        | a supported way to add state, transport and background work to an agent without editing the loop, with declared start/stop order and event routing                                                          | middleware is the nearest seam; a phase-ordered registry is more than middleware | L      |
+| identity and routing derived from the host, not from configuration                                  | HL-08        | an agent instance named by its host address, with parent/child paths and a typed way to reach a child agent without a registry                                                                              | absent; `AgentSession` naming is per run                                         | M      |
+| a replay journal for a run whose writes are generation-fenced                                       | HL-05        | a resumed attempt cannot commit over a newer attempt, and every write states which attempt it belongs to                                                                                                    | `RunStore`                                                                       | M      |
+| a detached child-run ledger, so a background child can be inspected and re-attached after a restart | MA-04        | the parent owns a run record for a child it is not awaiting; a reconcile tick repairs the relationship after a crash                                                                                        | `RunStore` per run, not per agent                                                | L      |
 
 ## Bucket A — roadmap follow-on behind a shipped seam
 
-| capability | extends | what matching means for us | seam | effort |
-|---|---|---|---|---|
-| mid-step replay (a step's effects are journaled, not re-executed) | HL-05 | the unit of durability becomes a recorded step result with a fence, so a crash inside a step does not replay a tool call's side effect | `RunStore` | L |
-| concrete durable stores (SQLite first, file second) | HL-09 | a store that survives process exit and is tested against the same conformance suite as the memory store | `RunStore` | S |
-| a pending approval as serialized state a queue or UI can carry | HL-02 | an approval becomes a row: the run suspends, the decision arrives later and from elsewhere, and resuming is idempotent | `packages/core/src/agent/approval.ts` plus `RunStore` | M |
-| a typed structured child report | MA-03 | a child returns a schema-validated object, not a string | `packages/core/src/agent/managed-agent.ts:53` | S |
-| background or parallel subagents | MA-04 | a child runs without the parent awaiting it, with a handle to inspect, cancel or collect | `managed-agent.ts` plus a run ledger | L |
-| shared state between parent and child | MA-05 | a declared scope a child can read and write, with the parent as owner of the durable copy | `AgentSession` / `RunContext` | L |
-| time travel: re-run from step N with a new value | HL-07 | steps addressable by index and a replay path that starts at a chosen step | `RunStore` journal | M |
-| checkpoint schema versioning | HL-10 | every persisted step or checkpoint carries a version and a migration function | `RunStore` | S |
+| capability                                                        | extends | what matching means for us                                                                                                             | seam                                                  | effort |
+| ----------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------ |
+| mid-step replay (a step's effects are journaled, not re-executed) | HL-05   | the unit of durability becomes a recorded step result with a fence, so a crash inside a step does not replay a tool call's side effect | `RunStore`                                            | L      |
+| concrete durable stores (SQLite first, file second)               | HL-09   | a store that survives process exit and is tested against the same conformance suite as the memory store                                | `RunStore`                                            | S      |
+| a pending approval as serialized state a queue or UI can carry    | HL-02   | an approval becomes a row: the run suspends, the decision arrives later and from elsewhere, and resuming is idempotent                 | `packages/core/src/agent/approval.ts` plus `RunStore` | M      |
+| a typed structured child report                                   | MA-03   | a child returns a schema-validated object, not a string                                                                                | `packages/core/src/agent/managed-agent.ts:53`         | S      |
+| background or parallel subagents                                  | MA-04   | a child runs without the parent awaiting it, with a handle to inspect, cancel or collect                                               | `managed-agent.ts` plus a run ledger                  | L      |
+| shared state between parent and child                             | MA-05   | a declared scope a child can read and write, with the parent as owner of the durable copy                                              | `AgentSession` / `RunContext`                         | L      |
+| time travel: re-run from step N with a new value                  | HL-07   | steps addressable by index and a replay path that starts at a chosen step                                                              | `RunStore` journal                                    | M      |
+| checkpoint schema versioning                                      | HL-10   | every persisted step or checkpoint carries a version and a migration function                                                          | `RunStore`                                            | S      |
 
 ## Bucket D — depth gaps in something we ship
 
-| capability | extends | what a deeper version means | current depth | effort |
-|---|---|---|---|---|
-| checkpoint granularity | HL-03 | a checkpoint after every tool call and every model turn, with an interruption marker, instead of one per step | one checkpoint per step (`packages/core/src/agent/multi-step-agent.ts:369-380`) | M |
-| approval durability | HL-01 | the gate survives the process and the decision is recorded, instead of a denial failing one call and an approval living only in memory | in-process gate | M |
-| run resumption across processes | HL-04 | resumption with a claim and a lease, so two processes cannot both resume the same run | seam plus memory store | M |
-| event fidelity during recovery | RT-04 | a late subscriber can reconstruct what already streamed, which needs the cursor log above | events are delivered live only | M |
+| capability                      | extends | what a deeper version means                                                                                                            | current depth                                                                   | effort |
+| ------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------ |
+| checkpoint granularity          | HL-03   | a checkpoint after every tool call and every model turn, with an interruption marker, instead of one per step                          | one checkpoint per step (`packages/core/src/agent/multi-step-agent.ts:369-380`) | M      |
+| approval durability             | HL-01   | the gate survives the process and the decision is recorded, instead of a denial failing one call and an approval living only in memory | in-process gate                                                                 | M      |
+| run resumption across processes | HL-04   | resumption with a claim and a lease, so two processes cannot both resume the same run                                                  | seam plus memory store                                                          | M      |
+| event fidelity during recovery  | RT-04   | a late subscriber can reconstruct what already streamed, which needs the cursor log above                                              | events are delivered live only                                                  | M      |
 
 ## Bucket B — recorded non-goals
 
-| capability | bucket | why it stays out | evidence |
-|---|---|---|---|
-| MCP server authoring | B | decision 0018 keeps it out; MC-07 stays absent | their three-lane server (`design/mcp.md:5`) shows the compatibility cost of owning the server side |
-| a workspace sandbox with filesystem and shell | B | decision 0018 keeps it out; our answer is the executor bag (EX-01 to EX-04) | their workspace is the platform's computer product, not a library feature |
-| a streaming UI transport and chat protocol | B | decision 0018 keeps it out; UI-06 stays absent | their chat layer is 2,793 lines of RFC plus a 1,332-line recovery engine, which supports the decision |
-| voice and realtime | B | decision 0018 keeps it out | `packages/agents/src/voice/` is a large standalone stack |
-| deployment and hosting | B | decision 0018 keeps it out; DS-05 is tracked separately | their deployment model assumes Workers and wrangler |
-| provider routing and local runtimes | not a gap | decision 0019 removed these from the roadmap; their SDK defers to the AI SDK | `packages/agents/src/models/` are experimental adapters |
+| capability                                    | bucket    | why it stays out                                                             | evidence                                                                                              |
+| --------------------------------------------- | --------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| MCP server authoring                          | B         | decision 0018 keeps it out; MC-07 stays absent                               | their three-lane server (`design/mcp.md:5`) shows the compatibility cost of owning the server side    |
+| a workspace sandbox with filesystem and shell | B         | decision 0018 keeps it out; our answer is the executor bag (EX-01 to EX-04)  | their workspace is the platform's computer product, not a library feature                             |
+| a streaming UI transport and chat protocol    | B         | decision 0018 keeps it out; UI-06 stays absent                               | their chat layer is 2,793 lines of RFC plus a 1,332-line recovery engine, which supports the decision |
+| voice and realtime                            | B         | decision 0018 keeps it out                                                   | `packages/agents/src/voice/` is a large standalone stack                                              |
+| deployment and hosting                        | B         | decision 0018 keeps it out; DS-05 is tracked separately                      | their deployment model assumes Workers and wrangler                                                   |
+| provider routing and local runtimes           | not a gap | decision 0019 removed these from the roadmap; their SDK defers to the AI SDK | `packages/agents/src/models/` are experimental adapters                                               |
 
 ## What we have that they lack
 
@@ -153,7 +154,7 @@ capability itself is absent from our vocabulary.
 The baseline holds up on the evidence seen here. Two notes for the next rewrite:
 
 - HL-03's status is accurate, but the row hides a real difference: their unit of durability is a
-  step *result*, while ours is a whole-run snapshot between steps. The gap table above prices the
+  step _result_, while ours is a whole-run snapshot between steps. The gap table above prices the
   difference as D rather than pretending the row covers it.
 - HL-04's `minimal` is fair; the seam exists and only an in-memory store ships. This dive found no
   shipped store that our baseline failed to mention.

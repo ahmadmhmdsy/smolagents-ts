@@ -1,6 +1,7 @@
 # 0023 — one identity per run: runId, waiting, pending, resume
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -39,12 +40,12 @@ human pause.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
+| Alternative                           | Why it was not chosen                                                                                                                 |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | **Keep `checkpoint` as the identity** | Then a record has a key and a `runId` field with the same value — two names, one thing, and every log line has to say which it means. |
-| **Use "pause" as the state** | It reads as an instruction the host gives; the state is one the record is in, and the reason is the pending object. |
-| **Use "interrupt" as the state** | The loop already aborts through `AbortSignal`, so the word is spent; and a human pause is not an interruption. |
-| **Use "suspend"** | True to no neighbour in particular and to no mechanism in this tree; it would be a third vocabulary with no evidence behind it. |
+| **Use "pause" as the state**          | It reads as an instruction the host gives; the state is one the record is in, and the reason is the pending object.                   |
+| **Use "interrupt" as the state**      | The loop already aborts through `AbortSignal`, so the word is spent; and a human pause is not an interruption.                        |
+| **Use "suspend"**                     | True to no neighbour in particular and to no mechanism in this tree; it would be a third vocabulary with no evidence behind it.       |
 
 ## Consequences
 
@@ -74,4 +75,4 @@ alias could be honoured for one minor if a caller ever needs it.
 - [ ] **Phase 1.1** performs the rename with the record change.
 - [ ] **Phase 1.6** exposes `--resume <runId>` and `--approve <requestId>`.
 - [ ] **The events** use `run.waiting`, `run.resumed` and a stop reason that
-  names the pending kind rather than a second vocabulary.
+      names the pending kind rather than a second vocabulary.

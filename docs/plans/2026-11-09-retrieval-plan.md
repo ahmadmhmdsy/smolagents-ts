@@ -1,6 +1,7 @@
 # Plan — retrieval as a package beside the core
 
 **Contract**
+
 - **Role:** the build plan for retrieval (decision 0026, scheduled by 0038), with the refuse-list test that decision 0026 requires before code, and the task row it closes.
 - **Mutability:** live while `in_progress`. A phase's status and its evidence are updated in place; a change of scope is a dated entry, never a silent rewrite.
 - **Read when:** working on `T-55` or on `packages/retrieval/`.
@@ -35,20 +36,21 @@ A caller can give an agent passages from their own documents. They can do it two
 
 Decision 0022 refuses some shapes outright, and 0026 requires this plan to show it passes that test before code.
 
-| 0022 refuses | does this plan add it? |
-|---|---|
-| a graph or workflow engine | no: retrieval is one call that returns text, or one tool |
-| a job queue or scheduler | no: `add()` and `retrieve()` are awaited calls with no background work |
-| a hosted control plane or a server | no: no listener, no process, no hosted store |
+| 0022 refuses                              | does this plan add it?                                                                          |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| a graph or workflow engine                | no: retrieval is one call that returns text, or one tool                                        |
+| a job queue or scheduler                  | no: `add()` and `retrieve()` are awaited calls with no background work                          |
+| a hosted control plane or a server        | no: no listener, no process, no hosted store                                                    |
 | an exporter or network call on by default | no: the default embedder is local; `openAICompatibleEmbedder` runs only when a caller builds it |
-| a sandbox the project did not write | no: no code runs |
-| a dependency for the core | no: the package depends on the core, never the reverse; the core's manifest is untouched |
+| a sandbox the project did not write       | no: no code runs                                                                                |
+| a dependency for the core                 | no: the package depends on the core, never the reverse; the core's manifest is untouched        |
 
 ## Approach
 
 **A package of its own.** `@smolagents-ts/retrieval` depends on `@smolagents-ts/core` and `zod`, nothing else. It imports no Node builtin, so it runs in a browser bundle; an architecture test enforces this, as in `mcp`. It is outside the changesets fixed group and starts at 0.1.0.
 
 **Three interfaces, one implementation each.**
+
 - `Embedder`: `embed(texts, {signal})` returns one vector per text.
   - `hashingEmbedder` is the default. It hashes tokens into buckets and normalizes the result. It is deterministic and needs no model. It matches words, not meaning, and its docs say it is for tests and examples.
   - `openAICompatibleEmbedder` posts to an `/embeddings` endpoint. That covers OpenAI and the local runtimes from `T-72`. It is tested against a recorded fixture only.
@@ -96,12 +98,12 @@ Decision 0022 refuses some shapes outright, and 0026 requires this plan to show 
 
 ## Risks
 
-| Risk | Impact | Mitigation | Trigger that means it happened |
-|---|---|---|---|
-| A caller takes the hashing embedder for semantic search | poor recall in production | the README and the doc comment say what it is for; the example shows swapping in a real embedder | an issue reports poor recall with the default |
-| Retrieved text carries instructions | prompt injection from the caller's own corpus | the context block is labelled as retrieved passages; the README says passages are data | a run follows an instruction found in a passage |
-| A large corpus in memory | memory growth | documented: the in-memory store is a reference, and persistence goes behind `VectorStore` | a caller reports memory pressure |
-| An embedder returns vectors of another size after a model change | a mixed store with meaningless scores | the store refuses a dimension mismatch | `EmbeddingDimensionError` in a caller's log |
+| Risk                                                             | Impact                                        | Mitigation                                                                                       | Trigger that means it happened                  |
+| ---------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| A caller takes the hashing embedder for semantic search          | poor recall in production                     | the README and the doc comment say what it is for; the example shows swapping in a real embedder | an issue reports poor recall with the default   |
+| Retrieved text carries instructions                              | prompt injection from the caller's own corpus | the context block is labelled as retrieved passages; the README says passages are data           | a run follows an instruction found in a passage |
+| A large corpus in memory                                         | memory growth                                 | documented: the in-memory store is a reference, and persistence goes behind `VectorStore`        | a caller reports memory pressure                |
+| An embedder returns vectors of another size after a model change | a mixed store with meaningless scores         | the store refuses a dimension mismatch                                                           | `EmbeddingDimensionError` in a caller's log     |
 
 ## Rollback
 
@@ -113,9 +115,9 @@ The package is new and nothing depends on it. Rollback is reverting the `T-55` c
 
 ## Tasks
 
-| Task ID | Phase | Status |
-|---|---|---|
-| T-55 | 1 to 3 | done |
+| Task ID | Phase  | Status |
+| ------- | ------ | ------ |
+| T-55    | 1 to 3 | done   |
 
 ## Notes
 

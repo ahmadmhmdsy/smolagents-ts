@@ -1,6 +1,7 @@
 # Models and structured output — cross-dive brief
 
 **Contract**
+
 - **Role:** synthesis for the model and structured-output lane, drawn from the dives already filed; it does not replace them.
 - **Mutability:** frozen at the revision of the dives it cites.
 - **Read when:** designing the model seam, typed output, or usage accounting.
@@ -13,28 +14,28 @@ Row ids and statuses come from `docs/research/competitors/_synthesis/00-our-base
 Evidence is a clone path with a line, or a documentation URL with its read date; a claim without either is marked as inference.
 Clone paths are repo-relative to the clone named in the table below; each cited path is unique by file, though several dives share a top-level directory such as `packages/` or `src/`.
 
-| dive | what this brief takes from it |
-|---|---|
-| `docs/research/competitors/vercel-ai-sdk/02-features-inventory.md:16` | the versioned model spec, registry, and the `Output` object |
-| `docs/research/competitors/pydantic-ai/02-features-inventory.md:142` | profile objects, the four output modes and their retry loop |
-| `docs/research/competitors/mastra/01-architecture.md:34` | the router over AI SDK model versions and the structuring processor |
-| `docs/research/competitors/adk-js/02-features-inventory.md:126` | a name-pattern registry with a routed model |
-| `docs/research/competitors/openai-agents-js/02-features-inventory.md:136` | the smallest viable model interface |
-| `docs/research/competitors/huggingface-smolagents/02-features-inventory.md:109` | adapter classes with a reloadable registry |
-| `docs/research/competitors/beeai-framework/02-features-inventory.md:122` | `provider:model` strings with dynamic imports |
-| `docs/research/competitors/voltagent/02-features-inventory.md:183` | a provider layer that became deprecation notices |
-| `docs/research/competitors/claude-agent-sdk/02-features-inventory.md:114` | money reported by the vendor, with a basis |
+| dive                                                                            | what this brief takes from it                                       |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `docs/research/competitors/vercel-ai-sdk/02-features-inventory.md:16`           | the versioned model spec, registry, and the `Output` object         |
+| `docs/research/competitors/pydantic-ai/02-features-inventory.md:142`            | profile objects, the four output modes and their retry loop         |
+| `docs/research/competitors/mastra/01-architecture.md:34`                        | the router over AI SDK model versions and the structuring processor |
+| `docs/research/competitors/adk-js/02-features-inventory.md:126`                 | a name-pattern registry with a routed model                         |
+| `docs/research/competitors/openai-agents-js/02-features-inventory.md:136`       | the smallest viable model interface                                 |
+| `docs/research/competitors/huggingface-smolagents/02-features-inventory.md:109` | adapter classes with a reloadable registry                          |
+| `docs/research/competitors/beeai-framework/02-features-inventory.md:122`        | `provider:model` strings with dynamic imports                       |
+| `docs/research/competitors/voltagent/02-features-inventory.md:183`              | a provider layer that became deprecation notices                    |
+| `docs/research/competitors/claude-agent-sdk/02-features-inventory.md:114`       | money reported by the vendor, with a basis                          |
 
 ## 1. The model seam
 
-| neighbour | what a model is | how a caller names one | declared capability facts | evidence |
-|---|---|---|---|---|
-| vercel-ai-sdk | a spec object with `specificationVersion`, `provider`, `modelId`, `supportedUrls` and two call methods | a registry string `${provider}${sep}${model}`, or a bare id through a global default | `supportedUrls` only; the output mode is the caller's choice | `packages/provider/src/language-model/v4/language-model-v4.ts:8`, `packages/ai/src/registry/provider-registry.ts:89` |
-| pydantic-ai | a model class per family, with a per-family profile | a string id resolved to provider, class and profile | twelve boolean fields among eighteen optional keys on the profile | `pydantic_ai_slim/pydantic_ai/profiles/__init__.py:55`, `:76` |
-| mastra | an AI SDK language model, accepted at versions v2, v3 and v4 | a router id such as `openai/gpt-4o`, wrapped by a router model | a generated id table plus per-id facts such as temperature support | `packages/core/src/llm/model/router.ts:111`, `packages/core/src/llm/model/provider-registry.ts:750` |
-| adk-js | a class that declares the name patterns it serves | the registry matched against the name, with an LRU cache | the pattern itself | `core/src/models/registry.ts:19` |
-| openai-agents-js | an interface with two methods and optional retry advice | a provider maps a string to a model | none; the adapter advises on replay safety | `packages/agents-core/src/model.ts:688`, `:712` |
-| huggingface-smolagents | one adapter class per vendor API, sharing a base | a class instance, or a registry entry for reloadable ones | none; conversion rules live in the adapter | `src/smolagents/models.py:1205`, `:282` |
+| neighbour              | what a model is                                                                                        | how a caller names one                                                               | declared capability facts                                          | evidence                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| vercel-ai-sdk          | a spec object with `specificationVersion`, `provider`, `modelId`, `supportedUrls` and two call methods | a registry string `${provider}${sep}${model}`, or a bare id through a global default | `supportedUrls` only; the output mode is the caller's choice       | `packages/provider/src/language-model/v4/language-model-v4.ts:8`, `packages/ai/src/registry/provider-registry.ts:89` |
+| pydantic-ai            | a model class per family, with a per-family profile                                                    | a string id resolved to provider, class and profile                                  | twelve boolean fields among eighteen optional keys on the profile  | `pydantic_ai_slim/pydantic_ai/profiles/__init__.py:55`, `:76`                                                        |
+| mastra                 | an AI SDK language model, accepted at versions v2, v3 and v4                                           | a router id such as `openai/gpt-4o`, wrapped by a router model                       | a generated id table plus per-id facts such as temperature support | `packages/core/src/llm/model/router.ts:111`, `packages/core/src/llm/model/provider-registry.ts:750`                  |
+| adk-js                 | a class that declares the name patterns it serves                                                      | the registry matched against the name, with an LRU cache                             | the pattern itself                                                 | `core/src/models/registry.ts:19`                                                                                     |
+| openai-agents-js       | an interface with two methods and optional retry advice                                                | a provider maps a string to a model                                                  | none; the adapter advises on replay safety                         | `packages/agents-core/src/model.ts:688`, `:712`                                                                      |
+| huggingface-smolagents | one adapter class per vendor API, sharing a base                                                       | a class instance, or a registry entry for reloadable ones                            | none; conversion rules live in the adapter                         | `src/smolagents/models.py:1205`, `:282`                                                                              |
 
 The seam is not the interesting decision; the interesting decision is where the capability facts live.
 Vercel keeps them out of the spec and lets the caller pick a mode, pydantic puts them on a profile and derives the mode, and mastra generates a table keyed by router id.
@@ -66,12 +67,12 @@ Solved separately, each has a small answer that can ship on its own schedule.
 
 ### 2.1 Asking the provider
 
-| way to ask | who does it | cost of the choice |
-|---|---|---|
-| native response format | vercel via a json `responseFormat` (`packages/ai/src/generate-object/generate-object.ts:411`); pydantic `NativeOutput` (`pydantic_ai_slim/pydantic_ai/output.py:180`) | one call, provider-enforced schema, and the only mode where the provider can refuse below the schema |
-| a synthetic tool call | pydantic's default (`pydantic_ai_slim/pydantic_ai/output.py:103`) | one call, works almost everywhere, but the answer arrives as tool arguments and consumes a tool-call slot |
-| a prompt carrying the schema | pydantic's `PromptedOutput` (`pydantic_ai_slim/pydantic_ai/output.py:237`); beeai's JSON instruction plus tolerant parse (`typescript/src/backend/chat.ts:361`) | one call, no provider support needed, weakest guarantee; needs its own validator and retry |
-| a second model call | mastra's structuring processor (`packages/core/src/processors/processors/structured-output.ts:45`) | two calls and a second chance to fail, in exchange for working with any model |
+| way to ask                   | who does it                                                                                                                                                           | cost of the choice                                                                                        |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| native response format       | vercel via a json `responseFormat` (`packages/ai/src/generate-object/generate-object.ts:411`); pydantic `NativeOutput` (`pydantic_ai_slim/pydantic_ai/output.py:180`) | one call, provider-enforced schema, and the only mode where the provider can refuse below the schema      |
+| a synthetic tool call        | pydantic's default (`pydantic_ai_slim/pydantic_ai/output.py:103`)                                                                                                     | one call, works almost everywhere, but the answer arrives as tool arguments and consumes a tool-call slot |
+| a prompt carrying the schema | pydantic's `PromptedOutput` (`pydantic_ai_slim/pydantic_ai/output.py:237`); beeai's JSON instruction plus tolerant parse (`typescript/src/backend/chat.ts:361`)       | one call, no provider support needed, weakest guarantee; needs its own validator and retry                |
+| a second model call          | mastra's structuring processor (`packages/core/src/processors/processors/structured-output.ts:45`)                                                                    | two calls and a second chance to fail, in exchange for working with any model                             |
 
 Recommendation: native when declared, tool otherwise, prompt only when the caller opts in, never as an automatic fallback.
 A silent fallback to prompting is the failure vercel documents against itself: its prompt-injection helper survives as an exported function with no call site (`docs/research/competitors/vercel-ai-sdk/02-features-inventory.md:74`).
@@ -94,11 +95,11 @@ That keeps the compat surface small: one new event beside the existing typed str
 
 ### 2.4 Repairing a schema failure
 
-| approach | example | what it fixes | what it risks |
-|---|---|---|---|
-| one-shot text rewrite | vercel's `repairText` hook (`packages/ai/src/generate-object/parse-and-validate-object-result.ts:77`) | broken JSON syntax | nothing semantic; it cannot add a missing field |
-| re-prompt with validator errors | pydantic's `ModelRetry` (`pydantic_ai_slim/pydantic_ai/_output.py:130`, `:385`) | missing or mistyped fields | extra spend and a loop that never terminates without a budget |
-| retry with validator output | beeai re-sends the ajv errors (`typescript/src/backend/chat.ts:361`) | schema detail the model can act on | the same, plus prompt growth |
+| approach                        | example                                                                                               | what it fixes                      | what it risks                                                 |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------- |
+| one-shot text rewrite           | vercel's `repairText` hook (`packages/ai/src/generate-object/parse-and-validate-object-result.ts:77`) | broken JSON syntax                 | nothing semantic; it cannot add a missing field               |
+| re-prompt with validator errors | pydantic's `ModelRetry` (`pydantic_ai_slim/pydantic_ai/_output.py:130`, `:385`)                       | missing or mistyped fields         | extra spend and a loop that never terminates without a budget |
+| retry with validator output     | beeai re-sends the ajv errors (`typescript/src/backend/chat.ts:361`)                                  | schema detail the model can act on | the same, plus prompt growth                                  |
 
 Recommended loop: at most one repair attempt by default, a hard cap of two, the validator's messages echoed verbatim, the budget separate from tool retries, and no repair when the finish reason is a length limit, because that is truncation and not a schema error.
 After the cap, fail with a typed error carrying the text, the issues, the usage and the finish reason, so the caller can log one object instead of re-reading the response.
@@ -108,13 +109,13 @@ Our `GR-06` is absent while the final-answer validation already exists (`docs/re
 
 Vercel threads one object through generation, streaming and the result (`packages/ai/src/generate-text/output.ts:23`).
 
-| member | type | what it does |
-|---|---|---|
-| `name` | string | identifies the mode in output and errors |
-| `responseFormat` | promise of the call option | supplies what the provider must be asked for (`:32`) |
-| `parseCompleteOutput` | text plus context, returns the value | parses and validates, throwing a typed error with usage and finish reason (`:37`) |
-| `parsePartialOutput` | text, returns a partial or undefined | derives a displayable partial from each delta (`:49`) |
-| `createElementStreamTransform` | optional stream transform | emits list elements as they complete (`:56`) |
+| member                         | type                                 | what it does                                                                      |
+| ------------------------------ | ------------------------------------ | --------------------------------------------------------------------------------- |
+| `name`                         | string                               | identifies the mode in output and errors                                          |
+| `responseFormat`               | promise of the call option           | supplies what the provider must be asked for (`:32`)                              |
+| `parseCompleteOutput`          | text plus context, returns the value | parses and validates, throwing a typed error with usage and finish reason (`:37`) |
+| `parsePartialOutput`           | text, returns a partial or undefined | derives a displayable partial from each delta (`:49`)                             |
+| `createElementStreamTransform` | optional stream transform            | emits list elements as they complete (`:56`)                                      |
 
 What it buys: one type that the call site, the stream and the result all agree on, so a caller can switch from text to an object without a second call path, and a partial and a complete answer come from the same declarative place.
 It also makes mode choice a caller decision rather than a provider branch, which is what keeps the loop free of vendor names.
@@ -129,12 +130,12 @@ One cost is easy to miss: a generic `Output<T>` narrows at the call site, so the
 
 ## 4. Usage and cost
 
-| neighbour | tokens | money | basis and cap | evidence |
-|---|---|---|---|---|
-| vercel-ai-sdk | input split into total, no-cache, cache-read, cache-write; output split into total, text, reasoning | none | no price table, no budget | `packages/provider/src/language-model/v4/language-model-v4-usage.ts:6` |
-| pydantic-ai | per request and per run, with lower-bound flags | optional decimal cost | preloaded price snapshot; limits check tokens, cost and request count before a request | `pydantic_ai_slim/pydantic_ai/usage.py:125`, `:156`, `:514` |
-| claude-agent-sdk | per model, including subagents and cache writes | cumulative per call, with a basis field | basis distinguishes list prices, managed rates and a guess; cap checked after each response, so it can overshoot by one response | `sdk.d.ts:6031`, `:1486`; `clone:/docs/agent-loop.md:203` |
-| mastra | judge calls metered like model calls | not recorded | no cost cap in the dive | `docs/research/competitors/mastra/02-features-inventory.md:71` |
+| neighbour        | tokens                                                                                              | money                                   | basis and cap                                                                                                                    | evidence                                                               |
+| ---------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| vercel-ai-sdk    | input split into total, no-cache, cache-read, cache-write; output split into total, text, reasoning | none                                    | no price table, no budget                                                                                                        | `packages/provider/src/language-model/v4/language-model-v4-usage.ts:6` |
+| pydantic-ai      | per request and per run, with lower-bound flags                                                     | optional decimal cost                   | preloaded price snapshot; limits check tokens, cost and request count before a request                                           | `pydantic_ai_slim/pydantic_ai/usage.py:125`, `:156`, `:514`            |
+| claude-agent-sdk | per model, including subagents and cache writes                                                     | cumulative per call, with a basis field | basis distinguishes list prices, managed rates and a guess; cap checked after each response, so it can overshoot by one response | `sdk.d.ts:6031`, `:1486`; `clone:/docs/agent-loop.md:203`              |
+| mastra           | judge calls metered like model calls                                                                | not recorded                            | no cost cap in the dive                                                                                                          | `docs/research/competitors/mastra/02-features-inventory.md:71`         |
 
 Three facts separate a token count from an accounting layer. Money is derived, never reported by a provider, so it needs a price table with a date and a currency.
 An unknown model must produce `undefined`, not zero, which pydantic states explicitly and claude's basis field encodes.
@@ -151,16 +152,16 @@ Our `OB-06` is absent with usage already carried in results (`docs/research/comp
 
 ## 5. A recommended shape for us
 
-| step | change | price |
-|---|---|---|
-| S1 | fill `ModelCapabilities` with four facts per adapter and export it; no loop change | S |
-| S2 | add `OutputSpec<T>` and two factories, `textOutput()` and `objectOutput(schema)` | M |
-| S3 | select the mode in one place from the facts plus caller policy; refuse silent prompt fallback | S |
-| S4 | parse partials with one tolerant parser and emit one `output.partial` event | S |
-| S5 | add the bounded repair loop with a budget separate from tool retries | M |
-| S6 | extend the usage type and `RunResult` with the cache split and cost fields | M |
-| S7 | add the price table and `estimateCost`; wire the budget check between steps | S |
-| S8 | pin all of it with the tests listed below | M |
+| step | change                                                                                        | price |
+| ---- | --------------------------------------------------------------------------------------------- | ----- |
+| S1   | fill `ModelCapabilities` with four facts per adapter and export it; no loop change            | S     |
+| S2   | add `OutputSpec<T>` and two factories, `textOutput()` and `objectOutput(schema)`              | M     |
+| S3   | select the mode in one place from the facts plus caller policy; refuse silent prompt fallback | S     |
+| S4   | parse partials with one tolerant parser and emit one `output.partial` event                   | S     |
+| S5   | add the bounded repair loop with a budget separate from tool retries                          | M     |
+| S6   | extend the usage type and `RunResult` with the cache split and cost fields                    | M     |
+| S7   | add the price table and `estimateCost`; wire the budget check between steps                   | S     |
+| S8   | pin all of it with the tests listed below                                                     | M     |
 
 ### Type changes
 

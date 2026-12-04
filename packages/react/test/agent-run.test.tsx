@@ -1,12 +1,7 @@
 import { StrictMode } from "react";
 import { describe, expect, it } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import {
-  CodeAgent,
-  MockModel,
-  ScriptedExecutor,
-  type CodeResult,
-} from "@smolagents-ts/core";
+import { CodeAgent, MockModel, ScriptedExecutor, type CodeResult } from "@smolagents-ts/core";
 import { AgentRun } from "../src/agent-run.js";
 import { answering, fenced } from "./helpers.js";
 
@@ -123,7 +118,10 @@ describe("AgentRun", () => {
           });
         }),
     });
-    const model = new MockModel([fenced("a", "final_answer(1)"), fenced("b", "final_answer(2)")] as never);
+    const model = new MockModel([
+      fenced("a", "final_answer(1)"),
+      fenced("b", "final_answer(2)"),
+    ] as never);
     const agent = new CodeAgent({ model, executor });
     agent.on((event) => {
       if (event.type === "run.started") tasks.push(event.task);

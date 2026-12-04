@@ -1,6 +1,7 @@
 # 0039 — a narrow plugin contract on the existing seams, proved before it is frozen
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -43,14 +44,14 @@ The first hook set, each with its dispatch mode stated: `model:request` (waterfa
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| Path B on `@cordisjs/core` | Types become global declaration merges, lookups are runtime, the bundle grows in browser, Deno and Bun builds, and the library follows upstream drift. Replay, child agents and executor-side tool calls all get harder under dynamic lookup. |
-| Path B as our own container | It avoids the dependency but keeps every runtime-lookup cost above, and adds a framework to maintain. |
-| Path A as first drafted | It put guardrails and tool policy on hooks that cannot host them, let `tool:before` rewrite arguments after approval, and left replay blind to plugin changes. |
-| Scoped plugin hosts for child agents | Children are built by the caller, one instance can serve several parents, and a background child resumes in another process with whatever agent is passed. Inheritance would mutate shared state. |
-| Adding and removing plugins mid-run | It needs a durable-run design that logs removal at step boundaries. Nothing asks for it yet. |
-| No plugin API in 0.x | It remains the outcome if the proof fails by 2026-12-15. |
+| Alternative                          | Why it was not chosen                                                                                                                                                                                                                         |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Path B on `@cordisjs/core`           | Types become global declaration merges, lookups are runtime, the bundle grows in browser, Deno and Bun builds, and the library follows upstream drift. Replay, child agents and executor-side tool calls all get harder under dynamic lookup. |
+| Path B as our own container          | It avoids the dependency but keeps every runtime-lookup cost above, and adds a framework to maintain.                                                                                                                                         |
+| Path A as first drafted              | It put guardrails and tool policy on hooks that cannot host them, let `tool:before` rewrite arguments after approval, and left replay blind to plugin changes.                                                                                |
+| Scoped plugin hosts for child agents | Children are built by the caller, one instance can serve several parents, and a background child resumes in another process with whatever agent is passed. Inheritance would mutate shared state.                                             |
+| Adding and removing plugins mid-run  | It needs a durable-run design that logs removal at step boundaries. Nothing asks for it yet.                                                                                                                                                  |
+| No plugin API in 0.x                 | It remains the outcome if the proof fails by 2026-12-15.                                                                                                                                                                                      |
 
 ## Consequences
 

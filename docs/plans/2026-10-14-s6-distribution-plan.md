@@ -20,15 +20,14 @@ while the publish itself stays the owner's gate.
 **Architecture:** the design's section 5.2 asks for one installable package
 assembled from the internal ones, with React and the heavy backends as optional
 peers and zod as the only runtime dependency. The spike measured that an
-umbrella which *inlines* the internal packages cannot publish honest types with
+umbrella which _inlines_ the internal packages cannot publish honest types with
 this toolchain: tsup bundles the runtime but keeps `@smolagents-ts/*` external
 in the `.d.ts` files under `dts: true`, `dts: { resolve: true }` and
 `dts: { resolve: [...] }` alike, so the declarations would name packages a
 consumer does not have. S6 therefore publishes the internal packages beside the
 facade and lets the facade re-export them: `smolagents-ts` is the documented
 entry point, one install pulls the rest, and every declaration resolves to a
-package that exists on the registry. The divergence is recorded as decision
-0006. The facade's entries are thin (`export * from "@smolagents-ts/core"`), so
+package that exists on the registry. The divergence is recorded as decision 0006. The facade's entries are thin (`export * from "@smolagents-ts/core"`), so
 it has no runtime of its own and no build order of its own beyond its
 dependencies'.
 
@@ -57,63 +56,64 @@ and 7 own `examples/**` and `README.md`. No two tasks in this plan share a file.
 The spike built the facade, packed it, and pointed the toolchain at it before
 this plan was written. Each row names the measurement, not a belief.
 
-| # | Question | Measurement | Finding |
-|---|---|---|---|
-| F1 | Does tsup inline the internal packages into the facade's declarations? | `pnpm --filter smolagents-ts build` with `noExternal: [/^@smolagents-ts\//]`: the JS bundled (a 66.20 KB shared chunk), but `dist/index.d.ts` stayed 37 bytes of `export * from '@smolagents-ts/core';` — unchanged under `dts: true`, `dts: { resolve: true }` and `dts: { resolve: [...] }` | Inlining is a runtime-only story here; the facade's types must resolve to published packages, so the internal packages get published |
-| F2 | Does a facade that re-exports its dependencies build and pass the packaging gates? | `pnpm --filter smolagents-ts build` exit 0 (each entry ~105 B), `publint` "All good!", `attw --pack . --profile esm-only` exit 0 | The thin facade is the shape that passes |
-| F3 | Does `pnpm pack` rewrite the `workspace:*` ranges, and does `publishConfig.dependencies` override them? | The tarball's manifest reads `"@smolagents-ts/core": "0.0.0"` … five entries, plus `"zod": "^4.0.0"`; the `publishConfig.dependencies` override had no effect | The workspace ranges are rewritten to the current version; the override is inert and is not carried into the plan |
-| F4 | Can one tsconfig serve both the build and the typecheck? | With the internal packages mapped to their sources, the dts build failed `TS6059` ("not under rootDir"), and with the sources excluded the typecheck failed the same way because `pnpm typecheck` runs before `pnpm build` | The facade needs two configs: the build resolves through `node_modules`, the typecheck maps the five sources and widens `rootDir` |
-| F5 | Does a new package join the test run on its own? | `pnpm vitest run --project smolagents-ts` exit 0, 1 file and 1 test — after the package gained a `vitest.config.ts`, because the root config's `projects` is the glob `packages/*` | A new package needs its own project config, and its own test file |
-| F6 | Do the architecture and lint gates accept the new package? | `pnpm lint` exit 0; `pnpm depcruise` "no dependency violations found (157 modules, 388 dependencies cruised)" | No rule change is needed for the facade; its imports are declared dependencies |
-| F7 | Does the pack smoke cover a package named without a scope? | `scripts/pack-smoke.mjs` matches tarballs by `"smolagents-ts-" + name + "-"`, so the facade's tarball (`smolagents-ts-0.0.0.tgz`) matches no name in the list | Task 4 gives the facade its own tarball matcher and its own subpath imports |
+| #   | Question                                                                                                | Measurement                                                                                                                                                                                                                                                                                   | Finding                                                                                                                              |
+| --- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| F1  | Does tsup inline the internal packages into the facade's declarations?                                  | `pnpm --filter smolagents-ts build` with `noExternal: [/^@smolagents-ts\//]`: the JS bundled (a 66.20 KB shared chunk), but `dist/index.d.ts` stayed 37 bytes of `export * from '@smolagents-ts/core';` — unchanged under `dts: true`, `dts: { resolve: true }` and `dts: { resolve: [...] }` | Inlining is a runtime-only story here; the facade's types must resolve to published packages, so the internal packages get published |
+| F2  | Does a facade that re-exports its dependencies build and pass the packaging gates?                      | `pnpm --filter smolagents-ts build` exit 0 (each entry ~105 B), `publint` "All good!", `attw --pack . --profile esm-only` exit 0                                                                                                                                                              | The thin facade is the shape that passes                                                                                             |
+| F3  | Does `pnpm pack` rewrite the `workspace:*` ranges, and does `publishConfig.dependencies` override them? | The tarball's manifest reads `"@smolagents-ts/core": "0.0.0"` … five entries, plus `"zod": "^4.0.0"`; the `publishConfig.dependencies` override had no effect                                                                                                                                 | The workspace ranges are rewritten to the current version; the override is inert and is not carried into the plan                    |
+| F4  | Can one tsconfig serve both the build and the typecheck?                                                | With the internal packages mapped to their sources, the dts build failed `TS6059` ("not under rootDir"), and with the sources excluded the typecheck failed the same way because `pnpm typecheck` runs before `pnpm build`                                                                    | The facade needs two configs: the build resolves through `node_modules`, the typecheck maps the five sources and widens `rootDir`    |
+| F5  | Does a new package join the test run on its own?                                                        | `pnpm vitest run --project smolagents-ts` exit 0, 1 file and 1 test — after the package gained a `vitest.config.ts`, because the root config's `projects` is the glob `packages/*`                                                                                                            | A new package needs its own project config, and its own test file                                                                    |
+| F6  | Do the architecture and lint gates accept the new package?                                              | `pnpm lint` exit 0; `pnpm depcruise` "no dependency violations found (157 modules, 388 dependencies cruised)"                                                                                                                                                                                 | No rule change is needed for the facade; its imports are declared dependencies                                                       |
+| F7  | Does the pack smoke cover a package named without a scope?                                              | `scripts/pack-smoke.mjs` matches tarballs by `"smolagents-ts-" + name + "-"`, so the facade's tarball (`smolagents-ts-0.0.0.tgz`) matches no name in the list                                                                                                                                 | Task 4 gives the facade its own tarball matcher and its own subpath imports                                                          |
 
 ## Spec coverage
 
-| Design line | What it asks for | Where it lands |
-|---|---|---|
-| 5.2 | One installable package, `smolagents-ts`, assembled from the internal packages | Task 2, with the divergence recorded in decision 0006 |
-| 5.2 | The `exports` map: `.`, `./models`, `./tools`, `./exec/quickjs`, `./react`, `./package.json` | Task 2 |
-| 5.2 | ESM-only, no legacy fields; React an optional peer; heavy backends behind subpaths | Task 2 keeps the shape; task 1 keeps the internal peers |
-| 5.2 | `dependencies: { "zod": "^4.0.0" }` | Diverged: the five internal packages are dependencies too (F1). Decision 0006 |
-| 5.2 | `./models/anthropic` and its siblings | Dropped: the models package ships one barrel with `sideEffects: false`, so a bundler tree-shakes it. Decision 0006 |
-| 5.2 | Backwards compatibility enforced by publint and attw in CI | Tasks 1, 2 and 4 put both gates over the tarballs; task 8 runs them |
-| 5.1 | `examples/node-script` — server/CLI usage | Task 6 |
-| 5.1 | `examples/vite-app`, `examples/next-app` — browser and SSR usage | Deferred with T-12, which owns the React example and its host |
-| 14 | S6: CLI, MCP, remote executors, `exec-pyodide`, docs site, L4/L5 | Deferred to T-13, because 5.1 and 10.3 name those packages v1.5+ and L4 after v1 |
-| 14 | S6: public publish | Owner gate, T-14 |
-| 3.1 | LICENSE and NOTICE travel with what is published | Task 1 |
-| 15 | The README's first line is frozen | Task 7 adds sections below it and edits nothing above |
+| Design line | What it asks for                                                                             | Where it lands                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 5.2         | One installable package, `smolagents-ts`, assembled from the internal packages               | Task 2, with the divergence recorded in decision 0006                                                              |
+| 5.2         | The `exports` map: `.`, `./models`, `./tools`, `./exec/quickjs`, `./react`, `./package.json` | Task 2                                                                                                             |
+| 5.2         | ESM-only, no legacy fields; React an optional peer; heavy backends behind subpaths           | Task 2 keeps the shape; task 1 keeps the internal peers                                                            |
+| 5.2         | `dependencies: { "zod": "^4.0.0" }`                                                          | Diverged: the five internal packages are dependencies too (F1). Decision 0006                                      |
+| 5.2         | `./models/anthropic` and its siblings                                                        | Dropped: the models package ships one barrel with `sideEffects: false`, so a bundler tree-shakes it. Decision 0006 |
+| 5.2         | Backwards compatibility enforced by publint and attw in CI                                   | Tasks 1, 2 and 4 put both gates over the tarballs; task 8 runs them                                                |
+| 5.1         | `examples/node-script` — server/CLI usage                                                    | Task 6                                                                                                             |
+| 5.1         | `examples/vite-app`, `examples/next-app` — browser and SSR usage                             | Deferred with T-12, which owns the React example and its host                                                      |
+| 14          | S6: CLI, MCP, remote executors, `exec-pyodide`, docs site, L4/L5                             | Deferred to T-13, because 5.1 and 10.3 name those packages v1.5+ and L4 after v1                                   |
+| 14          | S6: public publish                                                                           | Owner gate, T-14                                                                                                   |
+| 3.1         | LICENSE and NOTICE travel with what is published                                             | Task 1                                                                                                             |
+| 15          | The README's first line is frozen                                                            | Task 7 adds sections below it and edits nothing above                                                              |
 
 ## File structure
 
-| Path | Responsibility |
-|---|---|
-| `scripts/copy-licence.mjs` (new) | copies `LICENSE` and `NOTICE` into a package before it is packed, and removes the copies after |
-| `packages/*/package.json` (5 modified) | registry metadata: description, keywords, licence, engines, access, `files`, the prepack hooks |
-| `packages/smolagents-ts/package.json` (new) | the facade: the design's `exports` map, the five dependencies, zod, the optional peers |
-| `packages/smolagents-ts/src/**` (new) | five one-line re-exports, one per subpath |
-| `packages/smolagents-ts/tsup.config.ts` (new) | five entries, ESM, declarations, no bundling of the dependencies |
-| `packages/smolagents-ts/tsconfig.json`, `tsconfig.test.json` (new) | the build config and the widened typecheck config (F4) |
-| `packages/smolagents-ts/vitest.config.ts` (new) | the package's own test project (F5) |
-| `packages/smolagents-ts/test/surface.test.ts` (new) | pins the five subpaths and the names they carry |
-| `packages/smolagents-ts/AGENTS.md` (new) | the scoped entry the pack requires of a component |
-| the facade's rule file under `rules/components/` (new) | the component's rule file |
-| `AGENTS.md` (modified) | the component-table row for the facade |
-| `scripts/pack-smoke.mjs` (modified) | packs and imports the facade's subpaths |
-| `.changeset/config.json` (modified) | the `fixed` group that keeps the six versions together |
-| `.changeset/s6-first-release.md` (new) | the minor changeset that cuts 0.1.0 |
-| `examples/node-script/**` (new) | a runnable Node example and its test |
-| `vitest.config.ts` (modified) | the projects glob gains `examples/*` |
-| `package.json` (modified) | the `example:node` script |
-| `README.md` (modified) | Install and Quick start, below the frozen first line |
-| `docs/09-decisions/0006-*.md`, its README row (new) | the two divergences from 5.2 |
-| `docs/01-project.md`, `docs/04-tasks.md`, `docs/03-handoff.md`, `docs/tasks/archive-2026.md` | the milestone's records (task 8) |
+| Path                                                                                         | Responsibility                                                                                 |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `scripts/copy-licence.mjs` (new)                                                             | copies `LICENSE` and `NOTICE` into a package before it is packed, and removes the copies after |
+| `packages/*/package.json` (5 modified)                                                       | registry metadata: description, keywords, licence, engines, access, `files`, the prepack hooks |
+| `packages/smolagents-ts/package.json` (new)                                                  | the facade: the design's `exports` map, the five dependencies, zod, the optional peers         |
+| `packages/smolagents-ts/src/**` (new)                                                        | five one-line re-exports, one per subpath                                                      |
+| `packages/smolagents-ts/tsup.config.ts` (new)                                                | five entries, ESM, declarations, no bundling of the dependencies                               |
+| `packages/smolagents-ts/tsconfig.json`, `tsconfig.test.json` (new)                           | the build config and the widened typecheck config (F4)                                         |
+| `packages/smolagents-ts/vitest.config.ts` (new)                                              | the package's own test project (F5)                                                            |
+| `packages/smolagents-ts/test/surface.test.ts` (new)                                          | pins the five subpaths and the names they carry                                                |
+| `packages/smolagents-ts/AGENTS.md` (new)                                                     | the scoped entry the pack requires of a component                                              |
+| the facade's rule file under `rules/components/` (new)                                       | the component's rule file                                                                      |
+| `AGENTS.md` (modified)                                                                       | the component-table row for the facade                                                         |
+| `scripts/pack-smoke.mjs` (modified)                                                          | packs and imports the facade's subpaths                                                        |
+| `.changeset/config.json` (modified)                                                          | the `fixed` group that keeps the six versions together                                         |
+| `.changeset/s6-first-release.md` (new)                                                       | the minor changeset that cuts 0.1.0                                                            |
+| `examples/node-script/**` (new)                                                              | a runnable Node example and its test                                                           |
+| `vitest.config.ts` (modified)                                                                | the projects glob gains `examples/*`                                                           |
+| `package.json` (modified)                                                                    | the `example:node` script                                                                      |
+| `README.md` (modified)                                                                       | Install and Quick start, below the frozen first line                                           |
+| `docs/09-decisions/0006-*.md`, its README row (new)                                          | the two divergences from 5.2                                                                   |
+| `docs/01-project.md`, `docs/04-tasks.md`, `docs/03-handoff.md`, `docs/tasks/archive-2026.md` | the milestone's records (task 8)                                                               |
 
 ## Tasks
 
 ### Task 1: the five internal packages become publishable
 
 **Files:**
+
 - Create: `scripts/copy-licence.mjs`
 - Modify: `packages/core/package.json`, `packages/models/package.json`, `packages/tools/package.json`, `packages/exec-quickjs/package.json`, `packages/react/package.json`
 - Modify: `.gitignore` (the generated copies)
@@ -182,12 +182,12 @@ and change `files` and `scripts` to:
 
 Same three edits in each of `packages/models/package.json`, `packages/tools/package.json`, `packages/exec-quickjs/package.json` and `packages/react/package.json`, with these descriptions and keywords:
 
-| package | description | keywords |
-|---|---|---|
-| `@smolagents-ts/models` | "Provider adapters behind the core's Model interface: OpenAI-compatible, Anthropic, Gemini, Hugging Face and a model defined by functions." | `["smolagents", "llm", "openai", "anthropic", "gemini", "huggingface"]` |
-| `@smolagents-ts/tools` | "The default tools and the collection that assembles them, each built with the core's tool() and a Zod schema." | `["smolagents", "agents", "tools", "web-search"]` |
-| `@smolagents-ts/exec-quickjs` | "The default CodeExecutor: agent-authored JavaScript in a QuickJS-WASM realm, with the async tool-call bridge." | `["smolagents", "code-execution", "quickjs", "wasm", "sandbox"]` |
-| `@smolagents-ts/react` | "The L2 hooks and L3 headless primitives that render an AgentSession: AgentRun, AgentStep, unstyled and accessible." | `["smolagents", "react", "hooks", "headless", "agents"]` |
+| package                       | description                                                                                                                                 | keywords                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `@smolagents-ts/models`       | "Provider adapters behind the core's Model interface: OpenAI-compatible, Anthropic, Gemini, Hugging Face and a model defined by functions." | `["smolagents", "llm", "openai", "anthropic", "gemini", "huggingface"]` |
+| `@smolagents-ts/tools`        | "The default tools and the collection that assembles them, each built with the core's tool() and a Zod schema."                             | `["smolagents", "agents", "tools", "web-search"]`                       |
+| `@smolagents-ts/exec-quickjs` | "The default CodeExecutor: agent-authored JavaScript in a QuickJS-WASM realm, with the async tool-call bridge."                             | `["smolagents", "code-execution", "quickjs", "wasm", "sandbox"]`        |
+| `@smolagents-ts/react`        | "The L2 hooks and L3 headless primitives that render an AgentSession: AgentRun, AgentStep, unstyled and accessible."                        | `["smolagents", "react", "hooks", "headless", "agents"]`                |
 
 The react package keeps its existing `peerDependencies`, `peerDependenciesMeta` and `devDependencies` blocks unchanged.
 
@@ -237,6 +237,7 @@ The packages stay version 0.0.0 until task 5 cuts the first release.
 ### Task 2: the smolagents-ts facade
 
 **Files:**
+
 - Create: `packages/smolagents-ts/package.json`, `tsup.config.ts`, `tsconfig.json`, `tsconfig.test.json`, `vitest.config.ts`
 - Create: `packages/smolagents-ts/src/index.ts`, `src/models/index.ts`, `src/tools/index.ts`, `src/exec/quickjs.ts`, `src/react/index.ts`
 - Create: `packages/smolagents-ts/test/surface.test.ts`
@@ -426,7 +427,7 @@ export default defineConfig({
     "models/index": "src/models/index.ts",
     "tools/index": "src/tools/index.ts",
     "exec/quickjs": "src/exec/quickjs.ts",
-    "react/index": "src/react/index.ts"
+    "react/index": "src/react/index.ts",
   },
   format: ["esm"],
   target: "es2022",
@@ -434,7 +435,7 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   treeshake: true,
-  minify: false
+  minify: false,
 });
 ```
 
@@ -447,8 +448,8 @@ import { defineProject } from "vitest/config";
 
 export default defineProject({
   test: {
-    name: "smolagents-ts"
-  }
+    name: "smolagents-ts",
+  },
 });
 ```
 
@@ -489,6 +490,7 @@ the packed tarball, and the package's own vitest project pins the five subpaths.
 ### Task 3: the facade is a pack component
 
 **Files:**
+
 - Create: `packages/smolagents-ts/AGENTS.md`, the facade's rule file under `rules/components/`
 - Modify: `AGENTS.md` (the component table)
 
@@ -542,14 +544,14 @@ declarations name them.
 
 ## Entry points
 
-| entry point | path | notes |
-|---|---|---|
-| root | `src/index.ts` | re-exports `@smolagents-ts/core` |
-| models | `src/models/index.ts` | re-exports `@smolagents-ts/models` |
-| tools | `src/tools/index.ts` | re-exports `@smolagents-ts/tools` |
-| executor | `src/exec/quickjs.ts` | re-exports `@smolagents-ts/exec-quickjs` |
-| react | `src/react/index.ts` | re-exports `@smolagents-ts/react` |
-| surface test | `test/surface.test.ts` | pins the five subpaths |
+| entry point  | path                   | notes                                    |
+| ------------ | ---------------------- | ---------------------------------------- |
+| root         | `src/index.ts`         | re-exports `@smolagents-ts/core`         |
+| models       | `src/models/index.ts`  | re-exports `@smolagents-ts/models`       |
+| tools        | `src/tools/index.ts`   | re-exports `@smolagents-ts/tools`        |
+| executor     | `src/exec/quickjs.ts`  | re-exports `@smolagents-ts/exec-quickjs` |
+| react        | `src/react/index.ts`   | re-exports `@smolagents-ts/react`        |
+| surface test | `test/surface.test.ts` | pins the five subpaths                   |
 
 ## Smallest validation command
 
@@ -603,6 +605,7 @@ implementation and that the six versions move together.
 ### Task 4: the pack smoke covers the facade
 
 **Files:**
+
 - Modify: `scripts/pack-smoke.mjs`
 
 - [ ] **Step 1: Pack the facade too**
@@ -667,7 +670,9 @@ and join them into the file the consumer runs, beside the existing lines.
 Change the final message to:
 
 ```js
-console.log("pack-smoke OK: " + (PACKAGES.length + 1) + " packages installed and imported from tarballs");
+console.log(
+  "pack-smoke OK: " + (PACKAGES.length + 1) + " packages installed and imported from tarballs",
+);
 ```
 
 - [ ] **Step 5: Run it**
@@ -689,6 +694,7 @@ resolve.
 ### Task 5: cut the first version
 
 **Files:**
+
 - Modify: `.changeset/config.json`
 - Create: `.changeset/s6-first-release.md`
 - Modify: the six `package.json` versions and the new `CHANGELOG.md` files (by command)
@@ -766,6 +772,7 @@ changelogs.
 ### Task 6: a runnable Node example
 
 **Files:**
+
 - Create: `examples/node-script/package.json`, `examples/node-script/index.mjs`, `examples/node-script/vitest.config.ts`, `examples/node-script/test/example.test.ts`
 - Modify: `vitest.config.ts`, `package.json` (the `example:node` script)
 
@@ -794,13 +801,17 @@ const greet = tool({
   execute: ({ name }) => "Hello, " + name + "!",
 });
 
-const program = [
-  "const message = await greet({ name: \"world\" });",
-  "final_answer(message);",
-].join("\n");
+const program = ['const message = await greet({ name: "world" });', "final_answer(message);"].join(
+  "\n",
+);
 
 const model = new MockModel([
-  "Thought: greet the caller, then answer with the greeting.\nCode:\n" + CODE_FENCE + "\n" + program + "\n" + CODE_FENCE,
+  "Thought: greet the caller, then answer with the greeting.\nCode:\n" +
+    CODE_FENCE +
+    "\n" +
+    program +
+    "\n" +
+    CODE_FENCE,
 ]);
 
 export async function main() {
@@ -845,8 +856,8 @@ import { defineProject } from "vitest/config";
 
 export default defineProject({
   test: {
-    name: "example-node-script"
-  }
+    name: "example-node-script",
+  },
 });
 ```
 
@@ -907,13 +918,14 @@ does.
 ### Task 7: the README quickstart
 
 **Files:**
+
 - Modify: `README.md`
 
 - [ ] **Step 1: Add the sections below the frozen first line**
 
 Insert between `## Status` and `## Licence`:
 
-```md
+````md
 ## Install
 
 Until the first release is on the registry, run the example in this repository:
@@ -938,7 +950,7 @@ const greet = tool({
   execute: ({ name }) => "Hello, " + name + "!",
 });
 
-const program = "const message = await greet({ name: \"world\" });\nfinal_answer(message);";
+const program = 'const message = await greet({ name: "world" });\nfinal_answer(message);';
 const model = new MockModel([
   "Thought: greet the caller.\nCode:\n" + CODE_FENCE + "\n" + program + "\n" + CODE_FENCE,
 ]);
@@ -947,10 +959,12 @@ const agent = new CodeAgent({ model, executor: new QuickJSExecutor(), tools: [gr
 const result = await agent.run("Greet the world.");
 console.log(result.output);
 ```
+````
 
 `MockModel` scripts the model so the snippet runs with no provider and no key;
 swap it for an adapter from `smolagents-ts/models` to talk to a provider.
-```
+
+````
 
 - [ ] **Step 2: Prove the snippet is the example**
 
@@ -965,11 +979,12 @@ docs: add the install and quick-start sections
 The quick start is the example's own code, so the README cannot drift from
 something that runs: the example's test fails first. The install section says
 where the code is until the first release reaches the registry.
-```
+````
 
 ### Task 8: the gate and the milestone's records
 
 **Files:**
+
 - Modify: `docs/01-project.md`, `docs/04-tasks.md`, `docs/03-handoff.md`, `docs/tasks/archive-2026.md`, `docs/05-memory.md`, `docs/memory/general.md`
 - Create: the distribution-shape record under `docs/09-decisions/`, its row in `docs/09-decisions/README.md`
 - Modify: this plan (`## Measured results`)
@@ -1032,14 +1047,14 @@ close, the handoff entry, the archive row, and the measured results.
 
 ## Risks
 
-| # | Risk | Likelihood | Impact | Mitigation |
-|---|---|---|---|---|
-| S6-R1 | Publishing the five internal packages enlarges the release surface beyond the design's one-package intent | certain | medium | The facade is the documented entry point and the only one the README names; decision 0006 records the reason and the reversal |
-| S6-R2 | The fixed group makes every release bump all six packages | certain | low | That is the intent while the facade depends on the five; the group is one line to change |
-| S6-R3 | `prepack` leaves `LICENSE` and `NOTICE` behind when a pack is interrupted | medium | low | They are gitignored, and `postpack` removes them; a stale copy is a generated file, not a second home for the text |
-| S6-R4 | The typecheck and build configs drift and one of the two stops resolving | medium | high | Task 2's step 7 runs both; the scoped entry's first hazard names the pair |
-| S6-R5 | The registry rejects the scoped packages without an access flag | low | medium | `publishConfig.access: "public"` on all six |
-| S6-R6 | The first publish happens without the owner's review | low | high | T-14 is the owner's gate; no task here publishes |
+| #     | Risk                                                                                                      | Likelihood | Impact | Mitigation                                                                                                                    |
+| ----- | --------------------------------------------------------------------------------------------------------- | ---------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| S6-R1 | Publishing the five internal packages enlarges the release surface beyond the design's one-package intent | certain    | medium | The facade is the documented entry point and the only one the README names; decision 0006 records the reason and the reversal |
+| S6-R2 | The fixed group makes every release bump all six packages                                                 | certain    | low    | That is the intent while the facade depends on the five; the group is one line to change                                      |
+| S6-R3 | `prepack` leaves `LICENSE` and `NOTICE` behind when a pack is interrupted                                 | medium     | low    | They are gitignored, and `postpack` removes them; a stale copy is a generated file, not a second home for the text            |
+| S6-R4 | The typecheck and build configs drift and one of the two stops resolving                                  | medium     | high   | Task 2's step 7 runs both; the scoped entry's first hazard names the pair                                                     |
+| S6-R5 | The registry rejects the scoped packages without an access flag                                           | low        | medium | `publishConfig.access: "public"` on all six                                                                                   |
+| S6-R6 | The first publish happens without the owner's review                                                      | low        | high   | T-14 is the owner's gate; no task here publishes                                                                              |
 
 ## Rollback
 
@@ -1065,15 +1080,15 @@ is the measurement, and nothing above it was edited.
 
 ### The gate
 
-| measurement | S5 | S6 |
-|---|---|---|
-| `pnpm gate` exit code | 0 | 0 |
-| test files | 63 | 65 |
-| tests | 444 | 447 |
-| depcruise modules / dependencies | 149 / 379 | 157 / 388 |
-| publint | five "All good!" | six "All good!" |
-| `pack:smoke` | 5 packages | 6 packages |
-| `ci:check` | OK | OK: 2 jobs, node 22/24/26, runtime node/bun/deno, pnpm 12.3.4 |
+| measurement                      | S5               | S6                                                            |
+| -------------------------------- | ---------------- | ------------------------------------------------------------- |
+| `pnpm gate` exit code            | 0                | 0                                                             |
+| test files                       | 63               | 65                                                            |
+| tests                            | 444              | 447                                                           |
+| depcruise modules / dependencies | 149 / 379        | 157 / 388                                                     |
+| publint                          | five "All good!" | six "All good!"                                               |
+| `pack:smoke`                     | 5 packages       | 6 packages                                                    |
+| `ci:check`                       | OK               | OK: 2 jobs, node 22/24/26, runtime node/bun/deno, pnpm 12.3.4 |
 
 The two new files are the facade's surface test and the example's test; the three
 new tests are those two plus the example's one. Per project, the five older
@@ -1084,16 +1099,16 @@ packages are unchanged from S5 (core 29 files and 290 tests, models 13/62, tools
 
 ### Per task
 
-| task | prediction | measured |
-|---|---|---|
-| 1 | five manifests publishable, the licence texts inside the tarball, no copies left behind | PASS — core's tarball carries `package/LICENSE` and `package/NOTICE`; its manifest has `license` and `publishConfig.access` and no `private`; the working tree holds no leftover copy after a pack |
-| 2 | six subpaths, a declaration per entry, both configs resolving | PASS — the built entries are roughly 104 to 169 bytes each with a `.d.ts` beside each; typecheck, build and the surface test are green |
-| 3 | a scoped entry, a rule file, a router row | PASS — 3672 bytes of scoped entry, three rules and one table row; two duplicate-facts warnings appeared and were cleared by rewording, not by baselining |
-| 4 | the facade packs and its subpaths import from the tarball | PASS — the smoke reports six packages installed and imported |
-| 5 | six versions at 0.1.0, the fixed group, six changelogs | PASS after the deviation below: the version cut succeeded once the facade stopped being private |
-| 6 | the example prints its greeting and its test passes | PASS — `pnpm example:node` prints the expected line and the project's single test is green |
-| 7 | install and quick start in the README, line one untouched | PASS — both sections sit between Status and Licence and line one is unchanged |
-| 8 | the decision, the rows, the handoff entry and this section | PASS — written; the validator reports no new finding, no error and no warning, and `rotate.py --check` exits 0 |
+| task | prediction                                                                              | measured                                                                                                                                                                                           |
+| ---- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | five manifests publishable, the licence texts inside the tarball, no copies left behind | PASS — core's tarball carries `package/LICENSE` and `package/NOTICE`; its manifest has `license` and `publishConfig.access` and no `private`; the working tree holds no leftover copy after a pack |
+| 2    | six subpaths, a declaration per entry, both configs resolving                           | PASS — the built entries are roughly 104 to 169 bytes each with a `.d.ts` beside each; typecheck, build and the surface test are green                                                             |
+| 3    | a scoped entry, a rule file, a router row                                               | PASS — 3672 bytes of scoped entry, three rules and one table row; two duplicate-facts warnings appeared and were cleared by rewording, not by baselining                                           |
+| 4    | the facade packs and its subpaths import from the tarball                               | PASS — the smoke reports six packages installed and imported                                                                                                                                       |
+| 5    | six versions at 0.1.0, the fixed group, six changelogs                                  | PASS after the deviation below: the version cut succeeded once the facade stopped being private                                                                                                    |
+| 6    | the example prints its greeting and its test passes                                     | PASS — `pnpm example:node` prints the expected line and the project's single test is green                                                                                                         |
+| 7    | install and quick start in the README, line one untouched                               | PASS — both sections sit between Status and Licence and line one is unchanged                                                                                                                      |
+| 8    | the decision, the rows, the handoff entry and this section                              | PASS — written; the validator reports no new finding, no error and no warning, and `rotate.py --check` exits 0                                                                                     |
 
 ### Deviations from the plan
 
@@ -1110,7 +1125,7 @@ packages are unchanged from S5 (core 29 files and 290 tests, models 13/62, tools
    `smolagents-ts` and its subpaths through a `resolve.alias` list rather than
    through a built `dist`.
 4. **The example declares both quickjs peers.** `pnpm install
-   --no-frozen-lockfile` failed with a peer-dependency error because the example
+--no-frozen-lockfile` failed with a peer-dependency error because the example
    depends on the facade, whose peers are optional; naming both packages at
    `^0.32.0` in the example's dependencies is what satisfied it.
 5. **The script builds the facade first.** `example:node` runs the facade's build

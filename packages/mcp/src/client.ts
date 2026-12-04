@@ -247,10 +247,7 @@ export class MCPClient {
   }
 
   /** The content blocks one resource holds. Nothing is cached: every call is a request. */
-  async readResource(
-    uri: string,
-    options: MCPReadOptions = {},
-  ): Promise<MCPResourceContents[]> {
+  async readResource(uri: string, options: MCPReadOptions = {}): Promise<MCPResourceContents[]> {
     const connection = this.connectionFor(options.server, "resources/read");
     const result = await this.requestFor(connection, "resources/read", { uri }, options.signal);
     return parseResourceContents(result);
@@ -476,11 +473,7 @@ export class MCPClient {
    * Tells the server the client has stopped waiting. Fire-and-forget: the caller is
    * already leaving, and a failure here cannot change that.
    */
-  private cancelRequest(
-    connection: ServerConnection,
-    id: string | number,
-    method: string,
-  ): void {
+  private cancelRequest(connection: ServerConnection, id: string | number, method: string): void {
     if (this.closed || connection.failure !== undefined) return;
     const message: MCPMessage = {
       jsonrpc: "2.0",
@@ -670,9 +663,7 @@ export class MCPClient {
     this.failConnection(
       connection,
       new MCPConnectionError(
-        "The MCP transport for '" +
-          connection.server +
-          "' closed before the request was answered.",
+        "The MCP transport for '" + connection.server + "' closed before the request was answered.",
       ),
     );
   }

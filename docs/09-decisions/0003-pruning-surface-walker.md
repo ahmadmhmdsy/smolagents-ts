@@ -1,6 +1,7 @@
 # 0003 — the pack's surface walk prunes skipped trees
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -16,7 +17,7 @@
 ## Context
 
 Every pack tool that inspects a target calls `rglob` and drops the `SKIP_TOP`
-names from the *result*. The answer is right and the cost is paid by the target:
+names from the _result_. The answer is right and the cost is paid by the target:
 the walk visits every file before anything is filtered, and a `set()` of path
 parts runs per visited path. This repository's gitignored
 `.superpowers/review/` worktree holds 355,873 entries by itself and the root
@@ -37,12 +38,12 @@ and `c00_adapt()` in `scripts/checks.py`, and `Pack.scoped_agents()`.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| leave the walk alone and accept about three minutes per validation | the validator runs at every session start, and a slow check is a check people quietly stop running |
-| delete or move `.superpowers/review/` | it is another session's review worktree and not this decision's to remove; every adopter's tree will have some large ignored directory |
-| change only `walk()` | it leaves `c00_adapt` and `scoped_agents` paying the same cost for the same reason |
-| give each check its own pruning loop | three copies of one rule is the duplication this pack exists to remove |
+| Alternative                                                        | Why it was not chosen                                                                                                                  |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| leave the walk alone and accept about three minutes per validation | the validator runs at every session start, and a slow check is a check people quietly stop running                                     |
+| delete or move `.superpowers/review/`                              | it is another session's review worktree and not this decision's to remove; every adopter's tree will have some large ignored directory |
+| change only `walk()`                                               | it leaves `c00_adapt` and `scoped_agents` paying the same cost for the same reason                                                     |
+| give each check its own pruning loop                               | three copies of one rule is the duplication this pack exists to remove                                                                 |
 
 ## Consequences
 

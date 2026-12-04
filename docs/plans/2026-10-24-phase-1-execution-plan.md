@@ -1,6 +1,7 @@
 # Plan — Phase 1 execution: the durability spine
 
 **Contract**
+
 - **Role:** the execution plan for Phase 1 of the 2026-10-22 research plan; item by item, with a pre-registered acceptance test and a rollback for each.
 - **Mutability:** the order and the criteria are frozen once work starts; a correction goes into `## Changes`, never into a quiet rewrite.
 - **Read when:** starting or resuming Phase 1.
@@ -35,10 +36,10 @@ before it introduced.
 
 ## Waves
 
-| wave | items | writer | why together |
-|---|---|---|---|
-| A | 1.1, 1.2, 1.3, 1.4 | one loop writer | each extends `RunRecord` and the loop's single commit boundary; no two may land in parallel |
-| B | 1.5, 1.6, 1.7, 1.8 | one loop writer, one CLI writer in 1.6 only | the store and the surface; 1.6 needs 1.2 and 1.5 first |
+| wave | items              | writer                                      | why together                                                                                |
+| ---- | ------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| A    | 1.1, 1.2, 1.3, 1.4 | one loop writer                             | each extends `RunRecord` and the loop's single commit boundary; no two may land in parallel |
+| B    | 1.5, 1.6, 1.7, 1.8 | one loop writer, one CLI writer in 1.6 only | the store and the surface; 1.6 needs 1.2 and 1.5 first                                      |
 
 A wave ends with `pnpm gate` exit 0 and the contract suite green. Each item ends at one
 commit; the item's entry in `## Changes` records what was built, not what was intended.
@@ -289,7 +290,7 @@ of a waiting run clears the pending request instead of inheriting it.
 
 ## Changes
 
-*(newest first; an entry is written when an item lands or a criterion proves wrong)*
+_(newest first; an entry is written when an item lands or a criterion proves wrong)_
 
 - **2026-10-24 — Phase 1 closed.** The exit criterion is two cases in
   `packages/cli/test/phase-1-close.test.ts`: a parked record is read by a second
@@ -390,7 +391,7 @@ of a waiting run clears the pending request instead of inheriting it.
 - **2026-10-24 — 1.4 as built.** `RunRecord` gains optional `journal`
   `[{stepId, callId, toolName, argsDigest, state: intent | done | unknown, result?, usage?, at}]`;
   a model request is an entry with `toolName ""` and `callId "model"`. The loop writes the
-  intent and commits it *before* the effect, then writes the result and commits again; a replay
+  intent and commits it _before_ the effect, then writes the result and commits again; a replay
   returns the recorded result and runs nothing. An `intent` with no result means the effect may
   have run: a non-idempotent tool raises `EffectOutcomeUnknownError` (`AGENT_EFFECT_UNKNOWN`,
   carrying `toolName` and `callId`) and the run fails without retrying; a tool whose
@@ -424,7 +425,7 @@ of a waiting run clears the pending request instead of inheriting it.
   double both fence; the contract gained a `claim` and a `stale` mode with rejecting
   counterexamples, so it now runs twelve modes against each store.
 - **Repair forward.** Continuing a stored run claims it first, and a resume is validated
-  against the record *before* the claim, so a wrong request id runs no effect and leaves no
+  against the record _before_ the claim, so a wrong request id runs no effect and leaves no
   owner. A waiting record is claimed, settled and committed `running`; a `running` record
   left by a dead process is claimed and repaired: every step kept, one synthetic
   `completed` closer appended for the open `step` with `state: "interrupted"`, and the
@@ -445,7 +446,7 @@ of a waiting run clears the pending request instead of inheriting it.
 - **2026-10-24 — 1.2 as built.** The approval verdict set gains `pending`: the gate records the
   decision, throws `ToolApprovalPendingError`, the loop drops the unfinished step, and commits
   the record `waiting` with `pending {kind, requestId, toolName, argsDigest, stepIndex, createdAt,
-  expiresAt?}`. The run ends with a `run.waiting` event whose `RunResult` has `state "waiting"`
+expiresAt?}`. The run ends with a `run.waiting` event whose `RunResult` has `state "waiting"`
   and the request; `run()` returns it rather than throwing, so a caller reads the pause from the
   result. `RunState` therefore gains a third value, which the design brief did not name.
 - **Resume.** `RunOptions.resume {requestId, outcome}` requires `runId`; the loop loads the record,
@@ -485,4 +486,3 @@ of a waiting run clears the pending request instead of inheriting it.
   fixture and the helper functions now speak records. Core grew from 460 to 466 tests.
 - **Left open.** Two-process use is only testable once the file store lands in 1.5; until then the
   record's `runId` empty on a legacy translation is filled from the store key by the caller.
-

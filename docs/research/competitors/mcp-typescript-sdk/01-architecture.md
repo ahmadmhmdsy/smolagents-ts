@@ -1,6 +1,7 @@
 # mcp-typescript-sdk — architecture
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,19 +9,19 @@
 
 ## Repository layout
 
-| path | role |
-|---|---|
-| `packages/client/` | the client role: `Client`, Streamable HTTP and legacy SSE transports, stdio transport, auth, response cache, client middleware |
-| `packages/server/` | the server role: high-level `McpServer`, low-level `Server`, both HTTP entries, the stdio entry, auth and Host/Origin helpers |
-| `packages/core/` | public Zod wire schemas and the protocol constants |
-| `packages/core-internal/` | private protocol core, per-revision wire codecs, method registries, generated specification types |
-| `packages/middleware/` | four thin HTTP adapters: `node`, `express`, `fastify`, `hono` |
-| `packages/server-legacy/`, `packages/codemod/` | frozen v1 SSE and authorisation-server helpers; the v1 import rewriter |
-| `docs/` | 50 pages that are both the published manual and the source of the declared-feature claims in this dive |
-| `examples/` | 36 runnable projects, including dual-era, subscriptions, mrtr, gateway and auth demos |
-| `test/e2e/` | the behaviour suite: 42 scenario files over a 480-entry requirements manifest |
-| `test/conformance/` | harnesses that run the external conformance package against this SDK's client and server |
-| `scripts/`, `skills/` | release and repo automation; maintainer skill packs, including the v1 to v2 upgrade guide the migration page is assembled from |
+| path                                           | role                                                                                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/client/`                             | the client role: `Client`, Streamable HTTP and legacy SSE transports, stdio transport, auth, response cache, client middleware |
+| `packages/server/`                             | the server role: high-level `McpServer`, low-level `Server`, both HTTP entries, the stdio entry, auth and Host/Origin helpers  |
+| `packages/core/`                               | public Zod wire schemas and the protocol constants                                                                             |
+| `packages/core-internal/`                      | private protocol core, per-revision wire codecs, method registries, generated specification types                              |
+| `packages/middleware/`                         | four thin HTTP adapters: `node`, `express`, `fastify`, `hono`                                                                  |
+| `packages/server-legacy/`, `packages/codemod/` | frozen v1 SSE and authorisation-server helpers; the v1 import rewriter                                                         |
+| `docs/`                                        | 50 pages that are both the published manual and the source of the declared-feature claims in this dive                         |
+| `examples/`                                    | 36 runnable projects, including dual-era, subscriptions, mrtr, gateway and auth demos                                          |
+| `test/e2e/`                                    | the behaviour suite: 42 scenario files over a 480-entry requirements manifest                                                  |
+| `test/conformance/`                            | harnesses that run the external conformance package against this SDK's client and server                                       |
+| `scripts/`, `skills/`                          | release and repo automation; maintainer skill packs, including the v1 to v2 upgrade guide the migration page is assembled from |
 
 ## Five layers
 
@@ -34,21 +35,21 @@ A request crosses the same five layers on both sides, and the era split is confi
 
 ## Core abstractions
 
-| concept | where | what it owns |
-|---|---|---|
-| `Protocol` | `packages/core-internal/src/shared/protocol.ts:108`, `:1276` | per-request options, request and notification dispatch, progress tokens, cancellation, schema validation of results |
-| `Transport` | `packages/core-internal/src/shared/transport.ts:173` | the channel contract; send options carry resumption token, per-request signal and extra headers (`:117`) |
-| `Client` | `packages/client/src/client/client.ts:546` | every client verb, capability gates, era negotiation, response cache, subscription handles |
-| `ClientOptions` | `packages/client/src/client/client.ts:183` | capabilities, negotiation mode, list-changed handlers, cache store and partition, input-required policy |
-| `McpServer` | `packages/server/src/server/mcp.ts:112` | `registerTool`, `registerResource`, `registerPrompt`, mutation handles that notify on change |
-| low-level `Server` | `packages/server/src/server/server.ts:264` | raw handlers, capability declaration, server-initiated requests, list-changed senders |
-| `createMcpHandler` | `packages/server/src/server/createMcpHandler.ts:681` | the web-standard HTTP entry: factory per request, dual-era routing, `notify`/`bus` |
-| `serveStdio` | `packages/server/src/server/serveStdio.ts:375` | the stdio entry: owns the transport, pins one instance per connection |
-| wire codecs and registries | `packages/core-internal/src/wire/rev2026-07-28/registry.ts:59` | which methods exist per era, and how each result is shaped on that wire |
-| `ResponseCacheStore` | `packages/client/src/client/responseCache.ts:92` | five-method seam for a shared or persistent cache |
-| OAuth providers | `packages/client/src/client/auth.ts:81`, `:248`; `packages/client/src/client/authExtensions.ts:168` | bearer-token provider, interactive OAuth provider, machine-to-machine providers |
-| `ServerEventBus` | `packages/server/src/server/serverEventBus.ts:41` | publish/subscribe seam behind `subscriptions/listen` streams |
-| `InMemoryTransport` | `packages/core-internal/src/util/inMemory.ts:16` | linked pair used by tests and embedded hosts |
+| concept                    | where                                                                                               | what it owns                                                                                                        |
+| -------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `Protocol`                 | `packages/core-internal/src/shared/protocol.ts:108`, `:1276`                                        | per-request options, request and notification dispatch, progress tokens, cancellation, schema validation of results |
+| `Transport`                | `packages/core-internal/src/shared/transport.ts:173`                                                | the channel contract; send options carry resumption token, per-request signal and extra headers (`:117`)            |
+| `Client`                   | `packages/client/src/client/client.ts:546`                                                          | every client verb, capability gates, era negotiation, response cache, subscription handles                          |
+| `ClientOptions`            | `packages/client/src/client/client.ts:183`                                                          | capabilities, negotiation mode, list-changed handlers, cache store and partition, input-required policy             |
+| `McpServer`                | `packages/server/src/server/mcp.ts:112`                                                             | `registerTool`, `registerResource`, `registerPrompt`, mutation handles that notify on change                        |
+| low-level `Server`         | `packages/server/src/server/server.ts:264`                                                          | raw handlers, capability declaration, server-initiated requests, list-changed senders                               |
+| `createMcpHandler`         | `packages/server/src/server/createMcpHandler.ts:681`                                                | the web-standard HTTP entry: factory per request, dual-era routing, `notify`/`bus`                                  |
+| `serveStdio`               | `packages/server/src/server/serveStdio.ts:375`                                                      | the stdio entry: owns the transport, pins one instance per connection                                               |
+| wire codecs and registries | `packages/core-internal/src/wire/rev2026-07-28/registry.ts:59`                                      | which methods exist per era, and how each result is shaped on that wire                                             |
+| `ResponseCacheStore`       | `packages/client/src/client/responseCache.ts:92`                                                    | five-method seam for a shared or persistent cache                                                                   |
+| OAuth providers            | `packages/client/src/client/auth.ts:81`, `:248`; `packages/client/src/client/authExtensions.ts:168` | bearer-token provider, interactive OAuth provider, machine-to-machine providers                                     |
+| `ServerEventBus`           | `packages/server/src/server/serverEventBus.ts:41`                                                   | publish/subscribe seam behind `subscriptions/listen` streams                                                        |
+| `InMemoryTransport`        | `packages/core-internal/src/util/inMemory.ts:16`                                                    | linked pair used by tests and embedded hosts                                                                        |
 
 ## One `callTool` round, legacy era
 
@@ -74,12 +75,12 @@ A request crosses the same five layers on both sides, and the era split is confi
 
 ## Era negotiation
 
-| mode | behaviour | evidence |
-|---|---|---|
-| default | plain `initialize`; the server echoes a version, the client downgrades within its supported list | `packages/client/src/client/client.ts:1023`, `:1057`; `packages/core/src/constants.ts:3` |
-| `auto` | probe, then adopt the modern era or fall back to the handshake | `packages/client/src/client/client.ts:1130`; `packages/client/src/client/versionNegotiation.ts:465` |
-| `pin` | target one revision and never fall back | `packages/client/src/client/versionNegotiation.ts:90` |
-| `prior` | a host-supplied cached verdict skips the probe entirely | `packages/client/src/client/client.ts:1302`; `packages/client/src/client/probeClassifier.ts:109` |
+| mode    | behaviour                                                                                        | evidence                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| default | plain `initialize`; the server echoes a version, the client downgrades within its supported list | `packages/client/src/client/client.ts:1023`, `:1057`; `packages/core/src/constants.ts:3`            |
+| `auto`  | probe, then adopt the modern era or fall back to the handshake                                   | `packages/client/src/client/client.ts:1130`; `packages/client/src/client/versionNegotiation.ts:465` |
+| `pin`   | target one revision and never fall back                                                          | `packages/client/src/client/versionNegotiation.ts:90`                                               |
+| `prior` | a host-supplied cached verdict skips the probe entirely                                          | `packages/client/src/client/client.ts:1302`; `packages/client/src/client/probeClassifier.ts:109`    |
 
 The probe is deliberately conservative: a network failure or a 5xx is a connect error, never an era verdict, and an auth wall is classified as auth so a cached verdict cannot be minted from an unauthorised exchange (`packages/core-internal/src/errors/sdkErrors.ts:78`).
 
@@ -93,25 +94,25 @@ The probe is deliberately conservative: a network failure or a 5xx is a connect 
 
 ## State and persistence
 
-| state | owner | lifetime |
-|---|---|---|
-| negotiated version, server capabilities, instructions | client instance | one connection |
-| MCP session id | HTTP transport | until `DELETE` or server close |
-| resumption token and event store | server entry; client keeps the token | reconnectable stream |
-| response cache entries | client, in memory by default | TTL from the server hint, capped at 24 hours |
-| era verdict | the host, passed back as `prior` | host policy; the SDK never expires it |
-| multi-round-trip `requestState` | server handler, optionally sealed by a codec | one retried call |
-| subscription stream | client handle; server bus | until either side closes |
-| server instance | per request by default; per connection when sessionful | the request or the connection |
+| state                                                 | owner                                                  | lifetime                                     |
+| ----------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------- |
+| negotiated version, server capabilities, instructions | client instance                                        | one connection                               |
+| MCP session id                                        | HTTP transport                                         | until `DELETE` or server close               |
+| resumption token and event store                      | server entry; client keeps the token                   | reconnectable stream                         |
+| response cache entries                                | client, in memory by default                           | TTL from the server hint, capped at 24 hours |
+| era verdict                                           | the host, passed back as `prior`                       | host policy; the SDK never expires it        |
+| multi-round-trip `requestState`                       | server handler, optionally sealed by a codec           | one retried call                             |
+| subscription stream                                   | client handle; server bus                              | until either side closes                     |
+| server instance                                       | per request by default; per connection when sessionful | the request or the connection                |
 
 ## Transport and streaming
 
-| transport | shape | session and resumption | cancellation |
-|---|---|---|---|
+| transport       | shape                                                                                                 | session and resumption                                                          | cancellation                                                                        |
+| --------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | Streamable HTTP | one POST per message; a JSON response or an SSE stream per request; an optional standalone GET stream | `mcp-session-id`; `last-event-id` resumes a dropped stream; `DELETE` terminates | abort the per-request stream on the modern era, else send `notifications/cancelled` |
-| stdio | newline-delimited JSON over the child's stdin and stdout | none; EOF ends the connection | the same notification rule; the transport also owns process teardown |
-| legacy HTTP+SSE | a GET event stream plus a POST endpoint | none | as stdio |
-| in-memory | a linked pair of transports in one process | none | as stdio |
+| stdio           | newline-delimited JSON over the child's stdin and stdout                                              | none; EOF ends the connection                                                   | the same notification rule; the transport also owns process teardown                |
+| legacy HTTP+SSE | a GET event stream plus a POST endpoint                                                               | none                                                                            | as stdio                                                                            |
+| in-memory       | a linked pair of transports in one process                                                            | none                                                                            | as stdio                                                                            |
 
 The HTTP transport is the most opinionated file in the client: it mirrors body fields into headers, keeps the session id in a case-insensitive map, follows only same-origin redirects that preserve method and userinfo, and treats a 405 on the standalone stream as normal (`packages/client/src/client/streamableHttp.ts:478`, `:488`, `:575`, `:1249`).
 

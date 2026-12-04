@@ -73,7 +73,8 @@ describe("the guest shim", () => {
     // The request frame reaches the host even with no mid-run channel, so a backend that cannot
     // answer it replaces it with its typed refusal instead of the branch staying dead.
     expect(result.frames[0]).toMatchObject({ type: "tool_call", name: "echo" });
-    const error = result.frames.find((frame) => frame.type === "error") as { message: string } | undefined;
+    const error = result.frames.find((frame) => frame.type === "error") as
+      { message: string } | undefined;
     expect(error?.message).toContain("no mid-run call channel");
     expect(result.frames.at(-1)).toEqual({ type: "step_end" });
     await sandbox.dispose();

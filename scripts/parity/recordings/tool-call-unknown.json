@@ -10,35 +10,20 @@
     "scenario": "tool-call-unknown",
     "outcome": "final-answer",
     "finalAnswer": "recovered",
-    "steps": [
-      "action",
-      "action"
-    ],
+    "steps": ["action", "action"],
     "actions": [
       {
-        "toolCalls": [
-          "missing_tool"
-        ],
+        "toolCalls": ["missing_tool"],
         "error": true
       },
       {
-        "toolCalls": [
-          "final_answer"
-        ],
+        "toolCalls": ["final_answer"],
         "error": false
       }
     ],
     "modelCalls": [
-      [
-        "system",
-        "user"
-      ],
-      [
-        "system",
-        "user",
-        "assistant",
-        "observation"
-      ]
+      ["system", "user"],
+      ["system", "user", "assistant", "observation"]
     ]
   }
 }

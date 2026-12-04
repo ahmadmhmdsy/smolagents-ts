@@ -169,7 +169,11 @@ async function loadRecord(store: RunStore, runId: string): Promise<RunRecord | u
  * by --resume, which names the run, and --conversation, which finds the newest run of a
  * conversation and then has the same question to answer.
  */
-function resumeRequest(record: RunRecord, runId: string, approve: string | undefined): {
+function resumeRequest(
+  record: RunRecord,
+  runId: string,
+  approve: string | undefined,
+): {
   requestId?: string;
   outcome?: SettledApprovalOutcome;
 } {
@@ -177,7 +181,11 @@ function resumeRequest(record: RunRecord, runId: string, approve: string | undef
   if (approve !== undefined) {
     if (record.status !== "waiting" || pending === undefined) {
       throw new CliUsageError(
-        "Run " + JSON.stringify(runId) + " is " + record.status + ", not waiting on a request; there is nothing to approve.",
+        "Run " +
+          JSON.stringify(runId) +
+          " is " +
+          record.status +
+          ", not waiting on a request; there is nothing to approve.",
       );
     }
     if (pending.requestId !== approve) {
@@ -273,7 +281,10 @@ export async function runSmolagent(options: RunSmolagentOptions): Promise<number
       store = new FileRunStore(nodeRunFileSystem(stateDirectory));
       const record = await loadRecord(store, options.resume);
       if (record === undefined) throw new UnknownRunError(options.resume, stateDirectory);
-      streamOptions = { runId: options.resume, resume: resumeRequest(record, options.resume, options.approve) };
+      streamOptions = {
+        runId: options.resume,
+        resume: resumeRequest(record, options.resume, options.approve),
+      };
       task = prompt ?? taskOf(record) ?? "";
     } else if (options.fork !== undefined) {
       if (!existsSync(stateDirectory)) {

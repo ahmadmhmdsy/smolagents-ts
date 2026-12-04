@@ -1,6 +1,7 @@
 # 10 — Runbook: the live provider smoke
 
 **Contract**
+
 - **Role:** the procedure that proves one adapter still works against the real
   provider, outside the fixture suite.
 - **Mutability:** rewrite in place when the script's checks or its environment
@@ -70,15 +71,15 @@ prints their text, and exits. The only cost is the calls themselves.
 
 ## Failure modes
 
-| Symptom | Cause | Action |
-|---|---|---|
-| `SKIPPED: ... is not set` and exit 0 | the key never reached the process environment | re-run step 2 in the same shell as step 3 |
-| a model-not-found error naming the model | the model id does not exist for this account | set `GEMINI_MODEL` to an id the account serves |
-| a 401 or 403 | the key is absent, revoked or not enabled for the API | the owner reissues it; the script cannot |
-| the streaming check fails on usage | the adapter stopped reading the provider's usage field | check the adapter's streamed payload and its fixture test |
-| `Cannot find module .../dist/index.js` | the packages were not built | run step 1 |
-| the tool check fails with an HTTP 400 | the provider rejected the tool schema, or a replayed call lost its `thoughtSignature` | check `toWireTools` and the signature round trip in the Gemini adapter |
-| the tool check says the run was not priced | no row in `DEFAULT_PRICE_TABLE` matches the adapter's provider and model | add or correct the row in `packages/core/src/monitoring/pricing.ts` |
+| Symptom                                    | Cause                                                                                 | Action                                                                 |
+| ------------------------------------------ | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `SKIPPED: ... is not set` and exit 0       | the key never reached the process environment                                         | re-run step 2 in the same shell as step 3                              |
+| a model-not-found error naming the model   | the model id does not exist for this account                                          | set `GEMINI_MODEL` to an id the account serves                         |
+| a 401 or 403                               | the key is absent, revoked or not enabled for the API                                 | the owner reissues it; the script cannot                               |
+| the streaming check fails on usage         | the adapter stopped reading the provider's usage field                                | check the adapter's streamed payload and its fixture test              |
+| `Cannot find module .../dist/index.js`     | the packages were not built                                                           | run step 1                                                             |
+| the tool check fails with an HTTP 400      | the provider rejected the tool schema, or a replayed call lost its `thoughtSignature` | check `toWireTools` and the signature round trip in the Gemini adapter |
+| the tool check says the run was not priced | no row in `DEFAULT_PRICE_TABLE` matches the adapter's provider and model              | add or correct the row in `packages/core/src/monitoring/pricing.ts`    |
 
 ## Local runtimes
 
@@ -89,12 +90,12 @@ already running on this host. The script starts no server, and it needs no key.
 1. Start the runtime yourself and load a model, for example `ollama serve`
    and then `ollama pull qwen3:8b`. Each preset's default address:
 
-   | `LOCAL_RUNTIME` | preset | default address |
-   |---|---|---|
-   | `ollama` | `ollamaModel` | `http://localhost:11434/v1` |
-   | `lm-studio` | `lmStudioModel` | `http://localhost:1234/v1` |
-   | `llama-cpp` | `llamaCppModel` | `http://localhost:8080/v1` |
-   | `vllm` | `vllmModel` | `http://localhost:8000/v1` |
+   | `LOCAL_RUNTIME` | preset          | default address             |
+   | --------------- | --------------- | --------------------------- |
+   | `ollama`        | `ollamaModel`   | `http://localhost:11434/v1` |
+   | `lm-studio`     | `lmStudioModel` | `http://localhost:1234/v1`  |
+   | `llama-cpp`     | `llamaCppModel` | `http://localhost:8080/v1`  |
+   | `vllm`          | `vllmModel`     | `http://localhost:8000/v1`  |
 
 2. Build, then run the check. `LOCAL_MODEL` names a model the server serves;
    llama.cpp answers with whatever model it loaded, so it may be left out there.

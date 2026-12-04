@@ -1,6 +1,7 @@
 # mcp-typescript-sdk — sources
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,17 +9,17 @@
 
 ## Repository and read
 
-| field | value |
-|---|---|
-| repository | https://github.com/modelcontextprotocol/typescript-sdk |
-| clone path | `reference/competitors/mcp-typescript-sdk` |
-| clone command | `git clone --depth 1 https://github.com/modelcontextprotocol/typescript-sdk reference/competitors/mcp-typescript-sdk` |
-| commit | `c05225a636c679870b65f8ca4fe83a76ea1cf113` |
-| commit date | 2026-10-21 01:09:57 +0300 |
-| commit subject | `fix(server): preserve forwarded params and support modern low-level connections (#3057)` |
-| branch | `main`, the v2 line; the `v1.x` branch was not read |
-| read date | 2026-10-21 |
-| worktree | shallow clone, clean at the read |
+| field          | value                                                                                                                 |
+| -------------- | --------------------------------------------------------------------------------------------------------------------- |
+| repository     | https://github.com/modelcontextprotocol/typescript-sdk                                                                |
+| clone path     | `reference/competitors/mcp-typescript-sdk`                                                                            |
+| clone command  | `git clone --depth 1 https://github.com/modelcontextprotocol/typescript-sdk reference/competitors/mcp-typescript-sdk` |
+| commit         | `c05225a636c679870b65f8ca4fe83a76ea1cf113`                                                                            |
+| commit date    | 2026-10-21 01:09:57 +0300                                                                                             |
+| commit subject | `fix(server): preserve forwarded params and support modern low-level connections (#3057)`                             |
+| branch         | `main`, the v2 line; the `v1.x` branch was not read                                                                   |
+| read date      | 2026-10-21                                                                                                            |
+| worktree       | shallow clone, clean at the read                                                                                      |
 
 ## Licence
 
@@ -41,6 +42,7 @@ Command actually run, with the correct two-part slug:
 ```
 gh api repos/modelcontextprotocol/typescript-sdk --jq '.license.spdx_id, .license.name, .license.url, .default_branch'
 ```
+
 An earlier attempt substituted the owner twice and failed; the form above is the one that succeeded.
 
 ## Documentation

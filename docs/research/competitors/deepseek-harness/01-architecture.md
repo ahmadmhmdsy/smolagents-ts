@@ -1,6 +1,7 @@
 # deepseek-harness — architecture
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -50,10 +51,10 @@ experimental one (`clone:/packages/experimental/AGENTS.md:7`).
 An Agent is a live turn runner; the durable truth is its Session log. Every event
 carries `seq` and `time`, so ordering is the log's, never a snapshot's
 (`clone:/docs/subsystems/agent-team.md` "Replay"). State the model must see is delivered as
-*runtime-context snapshots* appended to that log — identity, approval policy, team
+_runtime-context snapshots_ appended to that log — identity, approval policy, team
 availability — rather than by rewriting the system prompt
 (`clone:/docs/subsystems/approval.md` "Per-session policy"; `tool-agent-team` "Team policy
-and tools"). Clients read *projections*, derived views published from the lead
+and tools"). Clients read _projections_, derived views published from the lead
 session (`SessionProjectionMap.agentTeam` in `clone:/docs/subsystems/agent-team.md`).
 
 Persistence is a plugin (`dsh-session-persistence-jsonl`), and a store is required
@@ -88,7 +89,7 @@ ancestor's records but is excluded from the new root's state
 The team layer (`clone:/packages/experimental/agent-team`, `.../tool-agent-team`) makes
 four additions to that seam, and the "why" is in the design note:
 
-1. **An implicit flat roster.** The root session *is* the lead (`TeamId` is its
+1. **An implicit flat roster.** The root session _is_ the lead (`TeamId` is its
    `SessionId`); there is no creation event. Teammates are named, immutable,
    continuable direct children, capped (`maxMembers` 16 by default, 8 in the profile
    bundle) and never renamed, deleted or reused (`agent-team.md` "Identity and
@@ -100,7 +101,7 @@ four additions to that seam, and the "why" is in the design note:
    `/.agents/notes/implemented/simplification/2026-09-26-team-direct-inbox.md`).
 3. **A task board as coordination state, not a blackboard.** Tasks are whole
    snapshots with monotonic revisions, an owner, a dependency DAG, and advisory
-   `writeScopes`; every mutation is compare-and-set. It stores *claims and status*,
+   `writeScopes`; every mutation is compare-and-set. It stores _claims and status_,
    never shared data (`agent-team.md` "Shared task DAG").
 4. **Edges, not polling.** `waitForChange` blocks on the next roster, task, message
    or live-status edge registered after the call starts, and returns `noProgress`
@@ -115,13 +116,13 @@ leads and members; authority is enforced at execution, not by hiding tools
 
 ## Adjacent seams this dive touches
 
-| seam | what it owns | read in |
-|---|---|---|
-| approval | closed outcomes `allowed-once`/`rejected`/`cancelled`/`unavailable`, per-session `ask`/`never` policy, an audit pair per ask | `clone:/docs/subsystems/approval.md` |
-| jobs | background processes: ids, status, session lifecycle records, an output ring | `clone:/docs/subsystems/jobs.md` |
-| goal | a same-session objective that survives turns, with durable changes | `clone:/docs/subsystems/goal.md` |
-| plan | plan mode as logged state with recovery and a pre-step append | `clone:/docs/subsystems/plan.md` |
-| tools | declared complete result schemas rendered as compact JSON | `tool-agent-team` "Design philosophy" |
+| seam     | what it owns                                                                                                                 | read in                               |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| approval | closed outcomes `allowed-once`/`rejected`/`cancelled`/`unavailable`, per-session `ask`/`never` policy, an audit pair per ask | `clone:/docs/subsystems/approval.md`  |
+| jobs     | background processes: ids, status, session lifecycle records, an output ring                                                 | `clone:/docs/subsystems/jobs.md`      |
+| goal     | a same-session objective that survives turns, with durable changes                                                           | `clone:/docs/subsystems/goal.md`      |
+| plan     | plan mode as logged state with recovery and a pre-step append                                                                | `clone:/docs/subsystems/plan.md`      |
+| tools    | declared complete result schemas rendered as compact JSON                                                                    | `tool-agent-team` "Design philosophy" |
 
 ## One team turn's data flow
 

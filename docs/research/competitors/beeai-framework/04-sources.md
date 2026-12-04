@@ -1,6 +1,7 @@
 # beeai-framework — sources
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,18 +9,18 @@
 
 **Primary source**
 
-| field | value |
-|---|---|
-| repository | https://github.com/i-am-bee/beeai-framework |
-| upstream owner | IBM Research, published under LF Projects (copyright headers in every file) |
-| commit read | `2a1069c78f57d8f2511b3ff415dc04a736e9d4ca` |
-| commit date | 2026-10-21T13:13:53+02:00 |
-| clone | `reference/competitors/beeai-framework` (shallow depth 1, gitignored) |
-| read depth | D3: source read, no install, no build, no test run |
-| licence file | Apache-2.0 (`LICENSE:1-4` in the clone) |
-| licence confirmation | `gh api repos/i-am-bee/beeai-framework --jq '.license.spdx_id'` returned `Apache-2.0` on 2026-10-21 |
-| repository metadata | 3,438 stars, default branch `main`, `archived` false, last push 2026-10-21T11:13:53Z (gh api, same date) |
-| package versions read | TypeScript `beeai-framework@0.1.31`, Python `beeai-framework@0.1.85` |
+| field                 | value                                                                                                    |
+| --------------------- | -------------------------------------------------------------------------------------------------------- |
+| repository            | https://github.com/i-am-bee/beeai-framework                                                              |
+| upstream owner        | IBM Research, published under LF Projects (copyright headers in every file)                              |
+| commit read           | `2a1069c78f57d8f2511b3ff415dc04a736e9d4ca`                                                               |
+| commit date           | 2026-10-21T13:13:53+02:00                                                                                |
+| clone                 | `reference/competitors/beeai-framework` (shallow depth 1, gitignored)                                    |
+| read depth            | D3: source read, no install, no build, no test run                                                       |
+| licence file          | Apache-2.0 (`LICENSE:1-4` in the clone)                                                                  |
+| licence confirmation  | `gh api repos/i-am-bee/beeai-framework --jq '.license.spdx_id'` returned `Apache-2.0` on 2026-10-21      |
+| repository metadata   | 3,438 stars, default branch `main`, `archived` false, last push 2026-10-21T11:13:53Z (gh api, same date) |
+| package versions read | TypeScript `beeai-framework@0.1.31`, Python `beeai-framework@0.1.85`                                     |
 
 **Documentation consulted in the clone**
 

@@ -1,6 +1,7 @@
 # vercel/eve — architecture
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -12,20 +13,20 @@ validator would otherwise check against our own tree.
 
 **What sits where**
 
-| path | contents |
-|---|---|
-| `packages/eve/` | the framework, the `eve` CLI, compiler, harness, runtime, sandbox adapters and the client; 2,902 TypeScript files |
-| `packages/eve-catalog/` | internal, unpublished catalog library |
-| `packages/eve-code/` | source of the `eve/extensions/code` extension |
-| `packages/eve-computer-use/`, `packages/eve-git/`, `packages/eve-self-modification/` | optional extension packages |
-| `packages/tracing/` | tracing helpers shared by the framework |
-| `apps/docs/` | Fumadocs site over `clone:/docs` |
-| `apps/fixtures/` | agents reused by e2e, TUI smoke tests and local development |
-| `apps/frameworks/`, `apps/templates/`, `apps/package-artifacts/`, `apps/benchmarks/` | integration, packaging and benchmark harnesses |
-| `clone:/docs/` | 107 published documentation pages |
-| `clone:/research/` | 47 issue-backed design notes |
-| `clone:/skills/eve/SKILL.md` | the repository's own skill, which points agents at the bundled docs |
-| `e2e/` | fixture-owned `eve eval` suites that run in CI |
+| path                                                                                 | contents                                                                                                          |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `packages/eve/`                                                                      | the framework, the `eve` CLI, compiler, harness, runtime, sandbox adapters and the client; 2,902 TypeScript files |
+| `packages/eve-catalog/`                                                              | internal, unpublished catalog library                                                                             |
+| `packages/eve-code/`                                                                 | source of the `eve/extensions/code` extension                                                                     |
+| `packages/eve-computer-use/`, `packages/eve-git/`, `packages/eve-self-modification/` | optional extension packages                                                                                       |
+| `packages/tracing/`                                                                  | tracing helpers shared by the framework                                                                           |
+| `apps/docs/`                                                                         | Fumadocs site over `clone:/docs`                                                                                  |
+| `apps/fixtures/`                                                                     | agents reused by e2e, TUI smoke tests and local development                                                       |
+| `apps/frameworks/`, `apps/templates/`, `apps/package-artifacts/`, `apps/benchmarks/` | integration, packaging and benchmark harnesses                                                                    |
+| `clone:/docs/`                                                                       | 107 published documentation pages                                                                                 |
+| `clone:/research/`                                                                   | 47 issue-backed design notes                                                                                      |
+| `clone:/skills/eve/SKILL.md`                                                         | the repository's own skill, which points agents at the bundled docs                                               |
+| `e2e/`                                                                               | fixture-owned `eve eval` suites that run in CI                                                                    |
 
 The workspace is pnpm with turbo, oxlint and oxfmt, changesets and vitest. The
 root scripts show the shape (`package.json:8-36`): separate unit, integration,
@@ -47,18 +48,18 @@ authored TypeScript configures the agent but does not run as the session.
 Every capability has a slot, and the slot table is the authoring contract
 (`clone:/docs/reference/agent-files.md:47-65`):
 
-| slot | capability, name derived from the path |
-|---|---|
-| `agent.ts` | model, compaction, build and experimental options |
-| `instructions.md` or `instructions/` | the base prompt, files concatenated |
-| `tools/` | authored tools, module-backed |
-| `skills/` | on-demand procedures, flat files or packaged |
-| `subagents/` | child agents in their own directories, nestable |
-| `sandbox/` | the sandbox definition and workspace seed files |
-| `hooks/` | lifecycle and stream-event subscribers |
-| `connections/` | MCP and OpenAPI services |
-| `channels/` | HTTP and messaging entry points, root only |
-| `schedules/` | recurring jobs, root only |
+| slot                                                   | capability, name derived from the path                  |
+| ------------------------------------------------------ | ------------------------------------------------------- |
+| `agent.ts`                                             | model, compaction, build and experimental options       |
+| `instructions.md` or `instructions/`                   | the base prompt, files concatenated                     |
+| `tools/`                                               | authored tools, module-backed                           |
+| `skills/`                                              | on-demand procedures, flat files or packaged            |
+| `subagents/`                                           | child agents in their own directories, nestable         |
+| `sandbox/`                                             | the sandbox definition and workspace seed files         |
+| `hooks/`                                               | lifecycle and stream-event subscribers                  |
+| `connections/`                                         | MCP and OpenAPI services                                |
+| `channels/`                                            | HTTP and messaging entry points, root only              |
+| `schedules/`                                           | recurring jobs, root only                               |
 | `memory.ts`, `lib/`, `instrumentation/`, `extensions/` | providers, helper code, telemetry, mounted capabilities |
 
 Names come from paths, not from fields: `agent/tools/get_weather.ts` is the
@@ -71,18 +72,18 @@ which is how a missing slot is debugged (`:116-119`).
 
 **The vocabulary**
 
-| term | what it is | pointer |
-|---|---|---|
-| session | the durable conversation and its open turn; a channel addresses one | `packages/eve/src/execution/session/entry.ts:68` |
-| run | one workflow execution; a handoff starts a successor while the original stays the stream anchor | `packages/eve/src/execution/workflow-runtime.ts:143` |
-| turn | one delivered message and its work, identified as `turn_<n>` | `packages/eve/src/execution/session/program.ts:264` |
-| step | the durable boundary that commits a bounded batch of model steps | `packages/eve/src/execution/session/turn-step.ts:110` |
-| task | deferred work with a receipt and a record in the session state | `packages/eve/src/execution/tasks/table.ts:79` |
-| inbox | the ordered set of hooks the owner reads commands and results from | `packages/eve/src/execution/session-inbox/inbox.ts:130` |
-| durable session | the persisted projection a step loads and rewrites | `packages/eve/src/execution/durable-session-store.ts:46` |
-| cursor | owns history and serialized context, applies each step's delta | `packages/eve/src/execution/session/state-cursor.ts:22` |
-| event stream | append-only NDJSON, readable live or backwards from the tail | `packages/eve/src/execution/session-event-stream.ts:97` |
-| harness | the model-and-tool loop that runs inside a step | `packages/eve/src/harness/tool-loop.ts` |
+| term            | what it is                                                                                      | pointer                                                  |
+| --------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| session         | the durable conversation and its open turn; a channel addresses one                             | `packages/eve/src/execution/session/entry.ts:68`         |
+| run             | one workflow execution; a handoff starts a successor while the original stays the stream anchor | `packages/eve/src/execution/workflow-runtime.ts:143`     |
+| turn            | one delivered message and its work, identified as `turn_<n>`                                    | `packages/eve/src/execution/session/program.ts:264`      |
+| step            | the durable boundary that commits a bounded batch of model steps                                | `packages/eve/src/execution/session/turn-step.ts:110`    |
+| task            | deferred work with a receipt and a record in the session state                                  | `packages/eve/src/execution/tasks/table.ts:79`           |
+| inbox           | the ordered set of hooks the owner reads commands and results from                              | `packages/eve/src/execution/session-inbox/inbox.ts:130`  |
+| durable session | the persisted projection a step loads and rewrites                                              | `packages/eve/src/execution/durable-session-store.ts:46` |
+| cursor          | owns history and serialized context, applies each step's delta                                  | `packages/eve/src/execution/session/state-cursor.ts:22`  |
+| event stream    | append-only NDJSON, readable live or backwards from the tail                                    | `packages/eve/src/execution/session-event-stream.ts:97`  |
+| harness         | the model-and-tool loop that runs inside a step                                                 | `packages/eve/src/harness/tool-loop.ts`                  |
 
 **One turn, end to end**
 
@@ -150,7 +151,7 @@ Ownership is explicit because a newer deployment may need to take over a run
 whose code version no longer exists. Forced handoff takes a lease before it
 claims hooks and hands the lease back afterwards; released handoff waits for
 the previous owner to let go (`packages/eve/src/execution/session/entry.ts:328-429`).
-A run built by another eve version is *stranded*: commands that would need it
+A run built by another eve version is _stranded_: commands that would need it
 refuse with `409 session_stranded`, `reset` ends it and starts a successor, and
 the old stream stays readable (`packages/eve/src/execution/workflow-runtime.ts:296-336`).
 

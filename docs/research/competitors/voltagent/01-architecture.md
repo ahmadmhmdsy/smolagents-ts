@@ -1,6 +1,7 @@
 # voltagent — architecture
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,17 +9,17 @@
 
 ## Layering
 
-| layer | entry point | what it owns |
-|---|---|---|
-| composition root | `packages/core/src/voltagent.ts:33` | the `VoltAgent` object that holds agents, workflows, the server, MCP servers, A2A servers and the shared observability instance |
-| agent runtime | `packages/core/src/agent/agent.ts:1013` | message preparation, model invocation, the step handler, hooks, guardrails, retries and fallbacks, delegation, memory writes |
-| model loop | the Vercel AI SDK | `generateText` or `streamText` with `stopWhen: stepCountIs(maxSteps)`; tool execution and the step budget live here, not in this repository |
-| tool layer | `packages/core/src/tool/index.ts:230` | tool definition, Zod schema, approval flag, hooks, lifecycle state |
-| memory | `packages/core/src/memory/index.ts:76` | conversation and step persistence, working memory, semantic retrieval, workflow state |
-| workflow engine | `packages/core/src/workflow/core.ts:384` | step loop, state, hooks, suspension, restart and replay |
-| observability | `packages/core/src/observability/node/volt-agent-observability.ts:31` | an OpenTelemetry tracer provider, span processors, trace storage |
-| HTTP | `packages/server-hono/src/routes/index.ts:86` | REST and stream endpoints over the registries |
-| console | outside the tree | VoltOps, hosted or self-hosted, attaching over a websocket |
+| layer            | entry point                                                           | what it owns                                                                                                                                |
+| ---------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| composition root | `packages/core/src/voltagent.ts:33`                                   | the `VoltAgent` object that holds agents, workflows, the server, MCP servers, A2A servers and the shared observability instance             |
+| agent runtime    | `packages/core/src/agent/agent.ts:1013`                               | message preparation, model invocation, the step handler, hooks, guardrails, retries and fallbacks, delegation, memory writes                |
+| model loop       | the Vercel AI SDK                                                     | `generateText` or `streamText` with `stopWhen: stepCountIs(maxSteps)`; tool execution and the step budget live here, not in this repository |
+| tool layer       | `packages/core/src/tool/index.ts:230`                                 | tool definition, Zod schema, approval flag, hooks, lifecycle state                                                                          |
+| memory           | `packages/core/src/memory/index.ts:76`                                | conversation and step persistence, working memory, semantic retrieval, workflow state                                                       |
+| workflow engine  | `packages/core/src/workflow/core.ts:384`                              | step loop, state, hooks, suspension, restart and replay                                                                                     |
+| observability    | `packages/core/src/observability/node/volt-agent-observability.ts:31` | an OpenTelemetry tracer provider, span processors, trace storage                                                                            |
+| HTTP             | `packages/server-hono/src/routes/index.ts:86`                         | REST and stream endpoints over the registries                                                                                               |
+| console          | outside the tree                                                      | VoltOps, hosted or self-hosted, attaching over a websocket                                                                                  |
 
 The agent runtime is the largest single artefact: `agent.ts` is 7,999 lines and holds at least a dozen concerns that would be separate classes elsewhere. Conversation assembly, streaming, retry and fallback, hooks, memory flushing, guardrail invocation, delegation and step metadata all live in that file.
 
@@ -35,12 +36,12 @@ new Agent({
 
 What the manager injects:
 
-| piece | where | effect |
-|---|---|---|
+| piece                | where                                           | effect                                                                                                                       |
+| -------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `delegate_task` tool | `packages/core/src/agent/subagent/index.ts:758` | a tool whose parameters are `targetAgents`, `task`, `context` and `action` (`packages/core/src/agent/subagent/index.ts:776`) |
-| supervisor prompt | `packages/core/src/agent/subagent/index.ts:236` | `<specialized_agents>`, `<instructions>`, `<guidelines>`, `<agents_memory>` |
-| step budget | `packages/core/src/agent/agent.ts:8015` | ten steps per subagent when the caller does not set one |
-| handoff hooks | `packages/core/src/agent/hooks/index.ts:28` | `onHandoff` before, `onHandoffComplete` after |
+| supervisor prompt    | `packages/core/src/agent/subagent/index.ts:236` | `<specialized_agents>`, `<instructions>`, `<guidelines>`, `<agents_memory>`                                                  |
+| step budget          | `packages/core/src/agent/agent.ts:8015`         | ten steps per subagent when the caller does not set one                                                                      |
+| handoff hooks        | `packages/core/src/agent/hooks/index.ts:28`     | `onHandoff` before, `onHandoffComplete` after                                                                                |
 
 ### One delegation, end to end
 
@@ -69,14 +70,14 @@ Progress is not polled and not pushed through a queue. Three mechanisms exist:
 
 ### Where state lives between them
 
-| state | home | lifetime |
-|---|---|---|
-| the supervisor's conversation | `Memory` messages with an `operationId`, then the conversation buffer and persistence queue | the run, and beyond with a durable adapter |
-| child conversation | the same store, tagged `parentAgentId`, `subAgentId` and `subAgentName` (`packages/core/src/memory/manager/memory-manager.ts:247`) | the run |
-| what the supervisor reads back | filtered: only records whose `subAgentId` matches the delegating agent survive (`packages/core/src/memory/manager/memory-manager.ts:282`) | the run |
-| `context` map | passed by value into `handoffTask` and the child's operation context | the delegation call |
-| step results | the AI SDK's step array inside the supervisor's run | the run |
-| bailed result | returned from `onHandoffComplete` and short-circuits the run | the run |
+| state                          | home                                                                                                                                      | lifetime                                   |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| the supervisor's conversation  | `Memory` messages with an `operationId`, then the conversation buffer and persistence queue                                               | the run, and beyond with a durable adapter |
+| child conversation             | the same store, tagged `parentAgentId`, `subAgentId` and `subAgentName` (`packages/core/src/memory/manager/memory-manager.ts:247`)        | the run                                    |
+| what the supervisor reads back | filtered: only records whose `subAgentId` matches the delegating agent survive (`packages/core/src/memory/manager/memory-manager.ts:282`) | the run                                    |
+| `context` map                  | passed by value into `handoffTask` and the child's operation context                                                                      | the delegation call                        |
+| step results                   | the AI SDK's step array inside the supervisor's run                                                                                       | the run                                    |
+| bailed result                  | returned from `onHandoffComplete` and short-circuits the run                                                                              | the run                                    |
 
 There is no shared mutable blackboard and no plan object. The supervisor's "plan" is whatever it has written into its own messages plus the tool calls it has made.
 

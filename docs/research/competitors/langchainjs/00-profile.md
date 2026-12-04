@@ -1,6 +1,7 @@
 # langchainjs — competitor profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,16 +9,16 @@
 
 ## Identity
 
-| field | value |
-|---|---|
-| repository | https://github.com/langchain-ai/langchainjs |
-| register row | Tier 2, depth D2, slug `langchainjs`; the register calls it the breadth reference for tools, retrievers, vector stores and agent executors (`docs/research/competitors/README.md:66`) |
-| licence | MIT, as declared at `libs/langchain/package.json:6` and `libs/langchain-classic/package.json:6`; `gh api repos/langchain-ai/langchainjs --jq '.license.spdx_id'` returned `MIT` on 2026-10-21 |
-| read commit | `6c79aa96b4f288c808fa17fb4491bffc7deb472b`, committed 2026-10-21 17:04:50 +0100, subject `chore(deps): bump @modelcontextprotocol/client from 2.2.0 to 2.3.0 (#11999)` |
-| clone | `git clone --depth 1 https://github.com/langchain-ai/langchainjs reference/competitors/langchainjs`; shallow and clean at the read |
-| stack | pnpm workspaces plus Turborepo, TypeScript ESM, Node `>=20`, zod `^3.25.76 \|\| ^4`; the v1 agent runtime is built on `@langchain/langgraph` `^1.4.18` and `@langchain/langgraph-checkpoint` `^1.1.5` (`libs/langchain/package.json:77-80`) |
-| packages | `langchain` 1.5.18, `@langchain/core`, `@langchain/classic` 1.0.54, `@langchain/textsplitters`, `langchain-mcp-adapters`, `create-langchain-integration`, 32 first-party provider packages under `libs/providers` |
-| size signal | 359 TypeScript files under `libs/langchain-core/src`, 159 under `libs/langchain/src`, 32 provider packages, one package of standard integration tests |
+| field        | value                                                                                                                                                                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| repository   | https://github.com/langchain-ai/langchainjs                                                                                                                                                                                                 |
+| register row | Tier 2, depth D2, slug `langchainjs`; the register calls it the breadth reference for tools, retrievers, vector stores and agent executors (`docs/research/competitors/README.md:66`)                                                       |
+| licence      | MIT, as declared at `libs/langchain/package.json:6` and `libs/langchain-classic/package.json:6`; `gh api repos/langchain-ai/langchainjs --jq '.license.spdx_id'` returned `MIT` on 2026-10-21                                               |
+| read commit  | `6c79aa96b4f288c808fa17fb4491bffc7deb472b`, committed 2026-10-21 17:04:50 +0100, subject `chore(deps): bump @modelcontextprotocol/client from 2.2.0 to 2.3.0 (#11999)`                                                                      |
+| clone        | `git clone --depth 1 https://github.com/langchain-ai/langchainjs reference/competitors/langchainjs`; shallow and clean at the read                                                                                                          |
+| stack        | pnpm workspaces plus Turborepo, TypeScript ESM, Node `>=20`, zod `^3.25.76 \|\| ^4`; the v1 agent runtime is built on `@langchain/langgraph` `^1.4.18` and `@langchain/langgraph-checkpoint` `^1.1.5` (`libs/langchain/package.json:77-80`) |
+| packages     | `langchain` 1.5.18, `@langchain/core`, `@langchain/classic` 1.0.54, `@langchain/textsplitters`, `langchain-mcp-adapters`, `create-langchain-integration`, 32 first-party provider packages under `libs/providers`                           |
+| size signal  | 359 TypeScript files under `libs/langchain-core/src`, 159 under `libs/langchain/src`, 32 provider packages, one package of standard integration tests                                                                                       |
 
 ## What it is
 
@@ -66,16 +67,16 @@ refuse.
 
 ## How it is positioned against us
 
-| family | langchainjs | this port at the baseline |
-|---|---|---|
-| shape | framework of interfaces plus one agent built on a graph runtime | library with one loop, pluggable executors and optional vendor peers |
-| agent | `createAgent` over a compiled LangGraph state graph with middleware | hand-written code-action and tool-calling loops with a fixed middleware chain (RT-08) |
-| extension | typed middleware contributing state, tools and hooks around model and tool calls | one middleware array around each step |
-| tools | `tool()` accepting Zod v3, Zod v4, JSON Schema and serializable schemas; client and provider-hosted tools | `tool()` with one Zod schema, JSON Schema emitted for the model (TL-01) |
-| structured output | `withStructuredOutput` on every chat model plus agent-level tool or provider strategies | seam-only provider support; final answer validated by the loop (GR-02, GR-05) |
-| retrieval | embeddings, vector store and retriever interfaces, with implementations in other packages | absent (MD-06, and no row for retrieval at all) |
-| tracing | callback managers, run tree, LangSmith, console, event and log stream tracers | local span tree and typed events, no exporter (OB-01, OB-02) |
-| dependency weight | a graph runtime and checkpoint package as direct dependencies | no runtime dependency; vendor SDKs are optional peers |
+| family            | langchainjs                                                                                               | this port at the baseline                                                             |
+| ----------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| shape             | framework of interfaces plus one agent built on a graph runtime                                           | library with one loop, pluggable executors and optional vendor peers                  |
+| agent             | `createAgent` over a compiled LangGraph state graph with middleware                                       | hand-written code-action and tool-calling loops with a fixed middleware chain (RT-08) |
+| extension         | typed middleware contributing state, tools and hooks around model and tool calls                          | one middleware array around each step                                                 |
+| tools             | `tool()` accepting Zod v3, Zod v4, JSON Schema and serializable schemas; client and provider-hosted tools | `tool()` with one Zod schema, JSON Schema emitted for the model (TL-01)               |
+| structured output | `withStructuredOutput` on every chat model plus agent-level tool or provider strategies                   | seam-only provider support; final answer validated by the loop (GR-02, GR-05)         |
+| retrieval         | embeddings, vector store and retriever interfaces, with implementations in other packages                 | absent (MD-06, and no row for retrieval at all)                                       |
+| tracing           | callback managers, run tree, LangSmith, console, event and log stream tracers                             | local span tree and typed events, no exporter (OB-01, OB-02)                          |
+| dependency weight | a graph runtime and checkpoint package as direct dependencies                                             | no runtime dependency; vendor SDKs are optional peers                                 |
 
 ## Limits of this read
 

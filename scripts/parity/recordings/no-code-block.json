@@ -10,33 +10,20 @@
     "scenario": "no-code-block",
     "outcome": "final-answer",
     "finalAnswer": "hello",
-    "steps": [
-      "action",
-      "action"
-    ],
+    "steps": ["action", "action"],
     "actions": [
       {
         "toolCalls": [],
         "error": true
       },
       {
-        "toolCalls": [
-          "code"
-        ],
+        "toolCalls": ["code"],
         "error": false
       }
     ],
     "modelCalls": [
-      [
-        "system",
-        "user"
-      ],
-      [
-        "system",
-        "user",
-        "assistant",
-        "observation"
-      ]
+      ["system", "user"],
+      ["system", "user", "assistant", "observation"]
     ]
   }
 }

@@ -14,7 +14,9 @@ function fakeFetch(modelReplies: string[] = []) {
   const impl = async (url: string, init: RequestInit): Promise<Response> => {
     calls.push({ url, init });
     if (url.startsWith("https://en.wikipedia.org/")) {
-      return new Response(JSON.stringify({ title: "Hugging Face", extract: SUMMARY }), { status: 200 });
+      return new Response(JSON.stringify({ title: "Hugging Face", extract: SUMMARY }), {
+        status: 200,
+      });
     }
     const content = modelReplies.shift() ?? "";
     return new Response(
@@ -51,8 +53,14 @@ describe("the scripted run", () => {
 describe("the live run", () => {
   it("sends the visitor's token to the Inference Providers router with the chosen model", async () => {
     const program = 'final_answer("done");';
-    const { impl, calls } = fakeFetch(["Thought: answer.\nCode:\n" + CODE_FENCE + "\n" + program + "\n" + CODE_FENCE]);
-    const { agent, executor } = createLiveRun({ accessToken: "hf_oauth_test", model: "openai/gpt-oss-120b", fetch: impl });
+    const { impl, calls } = fakeFetch([
+      "Thought: answer.\nCode:\n" + CODE_FENCE + "\n" + program + "\n" + CODE_FENCE,
+    ]);
+    const { agent, executor } = createLiveRun({
+      accessToken: "hf_oauth_test",
+      model: "openai/gpt-oss-120b",
+      fetch: impl,
+    });
     try {
       const result = await agent.run("say done");
       expect(result.output).toBe("done");
@@ -70,8 +78,12 @@ describe("the live run", () => {
 describe("the session helpers", () => {
   it("detects a static Space's OAuth client id", () => {
     expect(spaceOAuthAvailable({})).toBe(false);
-    expect(spaceOAuthAvailable({ huggingface: { variables: { OAUTH_CLIENT_ID: "" } } })).toBe(false);
-    expect(spaceOAuthAvailable({ huggingface: { variables: { OAUTH_CLIENT_ID: "abc" } } })).toBe(true);
+    expect(spaceOAuthAvailable({ huggingface: { variables: { OAUTH_CLIENT_ID: "" } } })).toBe(
+      false,
+    );
+    expect(spaceOAuthAvailable({ huggingface: { variables: { OAUTH_CLIENT_ID: "abc" } } })).toBe(
+      true,
+    );
   });
 
   it("keeps a session until it expires, then drops it", () => {
@@ -99,7 +111,9 @@ describe("the page", () => {
       render(<App initialSession={null} oauthAvailable={false} createScripted={scripted} />);
     });
     expect(screen.queryByRole("button", { name: "Sign in with Hugging Face" })).toBeNull();
-    expect(document.body.textContent).toContain("works when this page runs as a Hugging Face Space");
+    expect(document.body.textContent).toContain(
+      "works when this page runs as a Hugging Face Space",
+    );
   });
 
   it("shows the model picker and the visitor's name once signed in", async () => {
@@ -122,9 +136,14 @@ describe("the page", () => {
 
   it("says why a live run failed when the account has no credits", async () => {
     const noCredits = async (): Promise<Response> =>
-      new Response(JSON.stringify({ error: "Purchase pre-paid credits to continue using Inference Providers." }), {
-        status: 402,
-      });
+      new Response(
+        JSON.stringify({
+          error: "Purchase pre-paid credits to continue using Inference Providers.",
+        }),
+        {
+          status: 402,
+        },
+      );
     await act(async () => {
       render(
         <App

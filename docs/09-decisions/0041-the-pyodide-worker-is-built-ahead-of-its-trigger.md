@@ -1,6 +1,7 @@
 # 0041 — the Pyodide worker is built ahead of its trigger, in the shape 0033 pre-registered
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -34,13 +35,13 @@ Build `PyodideWorkerExecutor` now, in 0033's pre-registered shape:
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| Keep waiting for 0033's trigger | the owner chose to build it ahead of the trigger |
-| A shared interrupt buffer | needs COOP/COEP on every host, and the published demo cannot set headers (0033) |
-| A fresh worker per `execute()` | breaks "globals persist across steps", which the system prompt promises the model |
-| A second Python interpreter inside the worker | duplicates the guard, the bridge and the log streams that the in-process executor already tests |
-| Make the worker the default | every user would pay a message round trip per tool call to protect against a loop most runs never write |
+| Alternative                                   | Why it was not chosen                                                                                   |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Keep waiting for 0033's trigger               | the owner chose to build it ahead of the trigger                                                        |
+| A shared interrupt buffer                     | needs COOP/COEP on every host, and the published demo cannot set headers (0033)                         |
+| A fresh worker per `execute()`                | breaks "globals persist across steps", which the system prompt promises the model                       |
+| A second Python interpreter inside the worker | duplicates the guard, the bridge and the log streams that the in-process executor already tests         |
+| Make the worker the default                   | every user would pay a message round trip per tool call to protect against a loop most runs never write |
 
 ## Consequences
 

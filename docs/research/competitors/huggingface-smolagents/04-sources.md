@@ -1,6 +1,7 @@
 # huggingface/smolagents — sources for this read
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,14 +9,14 @@
 
 ## Repository and read point
 
-| item | value |
-|---|---|
-| Repository | https://github.com/huggingface/smolagents |
-| Commit | `96f33faaf028479119ec8d34507b47694cf14e34` |
-| Commit date | 2026-10-06 11:38:53 +0200, subject "Bump doc-builder workflow pin (#2906)" |
-| Version string | `1.27.0.dev0` (`src/smolagents/__init__.py:17`) |
-| Clone | `reference/competitors/huggingface-smolagents`, shallow `main`, clean tree |
-| Read date and depth | 2026-10-21, D3 |
+| item                | value                                                                      |
+| ------------------- | -------------------------------------------------------------------------- |
+| Repository          | https://github.com/huggingface/smolagents                                  |
+| Commit              | `96f33faaf028479119ec8d34507b47694cf14e34`                                 |
+| Commit date         | 2026-10-06 11:38:53 +0200, subject "Bump doc-builder workflow pin (#2906)" |
+| Version string      | `1.27.0.dev0` (`src/smolagents/__init__.py:17`)                            |
+| Clone               | `reference/competitors/huggingface-smolagents`, shallow `main`, clean tree |
+| Read date and depth | 2026-10-21, D3                                                             |
 
 ## Licence
 

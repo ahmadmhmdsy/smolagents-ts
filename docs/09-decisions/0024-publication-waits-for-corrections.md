@@ -1,6 +1,7 @@
 # 0024 — 0.1.0 waits for the correction pass
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -37,11 +38,11 @@ user need forcing it and accepts the follow-on break.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| **Publish 0.1.0 now, fold Phase 0 into 0.2.0** | The same work plus a changeset, a changelog note and a deprecation window; release one would ship a field and a claim that lie. |
+| Alternative                                          | Why it was not chosen                                                                                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Publish 0.1.0 now, fold Phase 0 into 0.2.0**       | The same work plus a changeset, a changelog note and a deprecation window; release one would ship a field and a claim that lie.      |
 | **Publish with documented known-wrong declarations** | The documentation would have to explain a field the code does not consult, which is precisely the defect the phase exists to remove. |
-| **Publish a prerelease under a dist-tag** | The runbook refuses that path, and a prerelease still consumes the version number and the registry's immutability rules. |
+| **Publish a prerelease under a dist-tag**            | The runbook refuses that path, and a prerelease still consumes the version number and the registry's immutability rules.             |
 
 ## Consequences
 
@@ -68,8 +69,8 @@ makes every later reversal a new version, not an edit.
 ## Follow-up
 
 - [ ] **`T-14`** stays blocked on the credentials and gains this record as its
-  ordering gate.
+      ordering gate.
 - [ ] **The runbook** records the ordering rule in its "Use when" section when it
-  is next edited.
+      is next edited.
 - [ ] **The phase plans** treat a public-surface change after publication as a
-  breaking change with a deprecation window.
+      breaking change with a deprecation window.

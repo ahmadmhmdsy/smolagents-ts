@@ -143,7 +143,8 @@ export class E2BSandbox implements RemoteSandbox {
   }
 
   async start(options: SandboxStartOptions): Promise<void> {
-    if (this.disposed) throw new SandboxError("This E2B sandbox has been disposed; one sandbox serves one run.");
+    if (this.disposed)
+      throw new SandboxError("This E2B sandbox has been disposed; one sandbox serves one run.");
     if (this.sandbox !== undefined) throw new SandboxError("This E2B sandbox has already started.");
     this.frameNonce = options.frameNonce;
     // A declared tool set needs the mid-run channel this backend does not have. Refuse before
@@ -217,9 +218,9 @@ export class E2BSandbox implements RemoteSandbox {
       let frame: SandboxFrame | undefined;
       try {
         frame = parseFrameLine(line, {
-        allowPickle: options.allowPickle === true,
-        frameNonce: this.frameNonce,
-      });
+          allowPickle: options.allowPickle === true,
+          frameNonce: this.frameNonce,
+        });
       } catch (error) {
         frames.push({
           type: "error",
@@ -324,7 +325,11 @@ export class E2BSandbox implements RemoteSandbox {
 }
 
 interface VendorExecutionLike {
-  readonly error?: { readonly name?: unknown; readonly value?: unknown; readonly traceback?: unknown } | null;
+  readonly error?: {
+    readonly name?: unknown;
+    readonly value?: unknown;
+    readonly traceback?: unknown;
+  } | null;
   readonly logs?: { readonly stdout?: readonly unknown[]; readonly stderr?: readonly unknown[] };
 }
 
@@ -345,7 +350,10 @@ function asLine(value: unknown): string {
 }
 
 function normalizeExecution(execution: VendorExecutionLike): E2BExecution {
-  const result: { error?: E2BExecutionError | null; logs?: { stdout: string[]; stderr: string[] } } = {};
+  const result: {
+    error?: E2BExecutionError | null;
+    logs?: { stdout: string[]; stderr: string[] };
+  } = {};
   if (execution.error != null) {
     const error: { name: string; value: string; traceback?: string } = {
       name: typeof execution.error.name === "string" ? execution.error.name : "Error",

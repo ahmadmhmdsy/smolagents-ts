@@ -1,6 +1,7 @@
 # Guide — <the task, as the reader would say it>
 
 **Contract**
+
 - **Role:** <the one question this guide answers>
 - **Mutability:** rewrite in place.
 - **Read when:** <the moment a reader needs it>

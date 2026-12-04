@@ -83,7 +83,11 @@ describe("readGatewayHeaders", () => {
 
   it("leaves out a header that is absent, empty or not a number, rather than guessing", () => {
     const meta = readGatewayHeaders(
-      new Headers({ "x-omniroute-response-cost": "n/a", "x-omniroute-cache": "maybe", "x-omniroute-model": "" }),
+      new Headers({
+        "x-omniroute-response-cost": "n/a",
+        "x-omniroute-cache": "maybe",
+        "x-omniroute-model": "",
+      }),
     );
 
     expect(meta.costUsd).toBeUndefined();
@@ -93,7 +97,9 @@ describe("readGatewayHeaders", () => {
   });
 
   it("serves a gateway that is not OmniRoute through the prefix alone", () => {
-    const meta = readGatewayHeaders(new Headers({ "x-litellm-response-cost": "0.1" }), ["x-litellm-"]);
+    const meta = readGatewayHeaders(new Headers({ "x-litellm-response-cost": "0.1" }), [
+      "x-litellm-",
+    ]);
 
     expect(meta.headers).toEqual({ "x-litellm-response-cost": "0.1" });
     expect(meta.costUsd).toBeUndefined();
@@ -108,7 +114,10 @@ describe("GatewayModel", () => {
       model: "auto",
       baseUrl: "http://localhost:20128/v1/",
       apiKey: "sk-test",
-      fetch: fakeFetch(() => ({ body: completionBody("Hi."), headers: OMNIROUTE_HEADERS }), requests),
+      fetch: fakeFetch(
+        () => ({ body: completionBody("Hi."), headers: OMNIROUTE_HEADERS }),
+        requests,
+      ),
       onResponse,
     });
 
@@ -161,7 +170,12 @@ describe("GatewayModel", () => {
         headers: { "x-omniroute-request-id": which },
       });
     };
-    const model = new GatewayModel({ model: "auto", baseUrl: "http://gw/v1", fetch: fetchImpl, onResponse });
+    const model = new GatewayModel({
+      model: "auto",
+      baseUrl: "http://gw/v1",
+      fetch: fetchImpl,
+      onResponse,
+    });
 
     const first = model.generate([{ role: "user", content: "first" }]);
     const second = await model.generate([{ role: "user", content: "second" }]);
@@ -183,7 +197,9 @@ describe("GatewayModel", () => {
       onResponse,
     });
 
-    const failure = await model.generate([{ role: "user", content: "Q" }]).catch((error: unknown) => error);
+    const failure = await model
+      .generate([{ role: "user", content: "Q" }])
+      .catch((error: unknown) => error);
 
     expect(failure).toBeInstanceOf(Error);
     expect(String((failure as Error).message)).not.toContain("sk-secret");
@@ -210,8 +226,12 @@ describe("GatewayModel", () => {
 
   it("refuses an empty model id or base URL", () => {
     const fetchImpl = fakeFetch(() => ({ body: "" }));
-    expect(() => new GatewayModel({ model: " ", baseUrl: "http://gw/v1", fetch: fetchImpl })).toThrow(/model id/);
-    expect(() => new GatewayModel({ model: "auto", baseUrl: "", fetch: fetchImpl })).toThrow(/baseUrl/);
+    expect(
+      () => new GatewayModel({ model: " ", baseUrl: "http://gw/v1", fetch: fetchImpl }),
+    ).toThrow(/model id/);
+    expect(() => new GatewayModel({ model: "auto", baseUrl: "", fetch: fetchImpl })).toThrow(
+      /baseUrl/,
+    );
   });
 
   it("serves a ToolCallingAgent run, reporting each model call", async () => {
@@ -227,7 +247,10 @@ describe("GatewayModel", () => {
               {
                 id: "c-1",
                 type: "function",
-                function: { name: FINAL_ANSWER_TOOL_NAME, arguments: JSON.stringify({ answer: 42 }) },
+                function: {
+                  name: FINAL_ANSWER_TOOL_NAME,
+                  arguments: JSON.stringify({ answer: 42 }),
+                },
               },
             ],
           },

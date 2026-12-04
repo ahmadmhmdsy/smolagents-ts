@@ -49,10 +49,16 @@ describe("useAgentSession", () => {
         <Reader />
       </>,
     );
-    expect(screen.getAllByTestId("status").map((node) => node.textContent)).toEqual(["idle", "idle"]);
+    expect(screen.getAllByTestId("status").map((node) => node.textContent)).toEqual([
+      "idle",
+      "idle",
+    ]);
     await act(async () => {
       await session.send("Q");
     });
-    expect(screen.getAllByTestId("status").map((node) => node.textContent)).toEqual(["success", "success"]);
+    expect(screen.getAllByTestId("status").map((node) => node.textContent)).toEqual([
+      "success",
+      "success",
+    ]);
   });
 });

@@ -4,6 +4,7 @@
 [apply the competitor findings](2026-10-22-apply-the-competitor-findings-plan.md), rows 3.1–3.2.
 
 **Contract**
+
 - **Role:** the working plan for Phase 3 — item order, the design each item lands, and the
   acceptance tests registered before any code is written.
 - **Mutability:** history plus a live checklist. Append to `## Changes` when an item lands or a
@@ -14,7 +15,7 @@
 ## Why this phase
 
 Phase 1 made one run durable and Phase 2 made a second agent part of that durability. Phase 3
-makes the *history itself* durable: a long run condenses without losing what it forgot, and a
+makes the _history itself_ durable: a long run condenses without losing what it forgot, and a
 client that was away can follow the event stream from where it stopped instead of replaying it.
 Both ride the run record that already exists — no new store, no new backend.
 
@@ -36,12 +37,12 @@ Both ride the run record that already exists — no new store, no new backend.
 
 ## Pre-registered acceptance tests
 
-| item | test file | cases that must fail first |
-|---|---|---|
-| 3.1 | `packages/core/test/condensation.test.ts` (52nd core file) | a long fixture session crosses the soft limit and emits one `memory.condensed` event naming the forgotten step ids and a summary; the model transcript no longer contains a forgotten step's text but does contain the summary, and still contains the system prompt and the task; the record keeps every step and the condensation step, and a reload projects identically without condensing again; the hard trigger condenses with a deterministic summary even when the summarizer throws, while a soft trigger defers and leaves the transcript intact; a message step, the task, the system prompt and the last `keepRecent` steps are never forgotten; `buildTrace` shows the forgetting as a span carrying the forgotten ids and the trigger |
-| 3.2 | `packages/core/test/event-log.test.ts` (53rd core file) | every emitted event carries a strictly increasing `seq`, and a durable run records its events on the record at each commit; `readEvents` with no cursor returns the retained log and a cursor equal to the last seq; `readEvents` with a cursor returns only the events after it and the same cursor; a second `FileRunStore` over the same files follows from a cursor without replaying the log; the retained log is bounded, so a cursor below the retained base reports `truncated` instead of silently skipping |
-| 3.2 | `packages/react/test/use-run-events.test.ts` (12th react file) | the hook reads from the store at its cursor, renders only the events after it, and appends a new event when a later commit arrives |
-| exit | `packages/core/test/phase-3-exit.test.ts` (54th core file) | a long fixture session condenses and its trace shows the forgetting event; a reconnecting reader with a cursor receives only the events after its cursor, across a second store over the same files |
+| item | test file                                                      | cases that must fail first                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3.1  | `packages/core/test/condensation.test.ts` (52nd core file)     | a long fixture session crosses the soft limit and emits one `memory.condensed` event naming the forgotten step ids and a summary; the model transcript no longer contains a forgotten step's text but does contain the summary, and still contains the system prompt and the task; the record keeps every step and the condensation step, and a reload projects identically without condensing again; the hard trigger condenses with a deterministic summary even when the summarizer throws, while a soft trigger defers and leaves the transcript intact; a message step, the task, the system prompt and the last `keepRecent` steps are never forgotten; `buildTrace` shows the forgetting as a span carrying the forgotten ids and the trigger |
+| 3.2  | `packages/core/test/event-log.test.ts` (53rd core file)        | every emitted event carries a strictly increasing `seq`, and a durable run records its events on the record at each commit; `readEvents` with no cursor returns the retained log and a cursor equal to the last seq; `readEvents` with a cursor returns only the events after it and the same cursor; a second `FileRunStore` over the same files follows from a cursor without replaying the log; the retained log is bounded, so a cursor below the retained base reports `truncated` instead of silently skipping                                                                                                                                                                                                                                 |
+| 3.2  | `packages/react/test/use-run-events.test.ts` (12th react file) | the hook reads from the store at its cursor, renders only the events after it, and appends a new event when a later commit arrives                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| exit | `packages/core/test/phase-3-exit.test.ts` (54th core file)     | a long fixture session condenses and its trace shows the forgetting event; a reconnecting reader with a cursor receives only the events after its cursor, across a second store over the same files                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 ## Item designs
 
@@ -68,9 +69,9 @@ where they sat. The stored steps, and therefore the record, keep everything.
 
 ```ts
 interface CondensationOptions {
-  readonly softLimit: number;             // estimated tokens; a condensation is due
-  readonly hardLimit: number;             // estimated tokens; the next model step is unsafe
-  readonly keepRecent?: number;           // steps never forgotten; defaults to 4
+  readonly softLimit: number; // estimated tokens; a condensation is due
+  readonly hardLimit: number; // estimated tokens; the next model step is unsafe
+  readonly keepRecent?: number; // steps never forgotten; defaults to 4
   readonly summarize?: (forgotten, transcript) => string | Promise<string>;
   readonly estimate?: (messages) => number; // defaults to ceil(chars / 4)
 }
@@ -139,7 +140,7 @@ the phase task; handoff entry; final gate and commit.
 
 ## Changes
 
-*(newest first; an entry is written when an item lands or a criterion proves wrong)*
+_(newest first; an entry is written when an item lands or a criterion proves wrong)_
 
 - **2026-10-24 — Phase 3 closed.** `phase-3-exit.test.ts` (54th core file, two cases) runs the
   parent plan's criterion: a `FileRunStore` session with three notes condenses, the trace carries a
@@ -175,5 +176,3 @@ the phase task; handoff entry; final gate and commit.
   "Condensed N earlier step(s)." `buildTrace` folds the event into a `memory.condensed` span.
   The test file has six cases, one more than the table's five clauses (the hard and the soft
   summarizer paths are separate cases). Core 52 files/598 tests; pins 114; `pnpm gate` exit 0.
-
-

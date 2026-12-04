@@ -26,14 +26,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const appRoot = join(here, "..");
 const repoRoot = join(appRoot, "..", "..");
 
-const CONFIGS = [
-  "tsconfig.json",
-  "vitest.config.ts",
-  "vite.config.ts",
-] as const;
+const CONFIGS = ["tsconfig.json", "vitest.config.ts", "vite.config.ts"] as const;
 
-const read = (name: string): string =>
-  readFileSync(join(appRoot, name), "utf8");
+const read = (name: string): string => readFileSync(join(appRoot, name), "utf8");
 
 /** The alias configs write their finders as regular expressions, so a scoped name
  *  appears with the slash escaped. Accept either spelling. */
@@ -46,13 +41,8 @@ const workspaceNames = (): string[] => {
   return readdirSync(dir)
     .map((entry) => join(dir, entry, "package.json"))
     .filter((manifest) => existsSync(manifest))
-    .map(
-      (manifest) =>
-        (JSON.parse(readFileSync(manifest, "utf8")) as { name: string }).name,
-    )
-    .filter(
-      (name) => name === "smolagents-ts" || name.startsWith("@smolagents-ts/"),
-    )
+    .map((manifest) => (JSON.parse(readFileSync(manifest, "utf8")) as { name: string }).name)
+    .filter((name) => name === "smolagents-ts" || name.startsWith("@smolagents-ts/"))
     .sort();
 };
 
@@ -63,9 +53,7 @@ const directDeps = (): string[] => {
     devDependencies?: Record<string, string>;
   };
   return Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })
-    .filter(
-      (name) => name === "smolagents-ts" || name.startsWith("@smolagents-ts/"),
-    )
+    .filter((name) => name === "smolagents-ts" || name.startsWith("@smolagents-ts/"))
     .sort();
 };
 
@@ -74,10 +62,7 @@ describe("the app's resolver configs", () => {
     for (const config of CONFIGS) {
       const source = read(config);
       for (const name of directDeps()) {
-        expect(
-          namesIt(source, name),
-          `${config} has no entry for ${name}`,
-        ).toBe(true);
+        expect(namesIt(source, name), `${config} has no entry for ${name}`).toBe(true);
       }
     }
   });
@@ -87,15 +72,10 @@ describe("the app's resolver configs", () => {
     const covered = workspaceNames().filter((name) =>
       CONFIGS.some((config) => namesIt(sources.get(config) ?? "", name)),
     );
-    expect(covered.length, "no config maps a workspace name").toBeGreaterThan(
-      0,
-    );
+    expect(covered.length, "no config maps a workspace name").toBeGreaterThan(0);
     for (const config of CONFIGS) {
       for (const name of covered) {
-        expect(
-          namesIt(sources.get(config) ?? "", name),
-          `${config} omits ${name}`,
-        ).toBe(true);
+        expect(namesIt(sources.get(config) ?? "", name), `${config} omits ${name}`).toBe(true);
       }
     }
   });
@@ -106,12 +86,8 @@ describe("the app's resolver configs", () => {
     const tsconfig = JSON.parse(read("tsconfig.json")) as {
       compilerOptions?: { paths?: Record<string, string[]> };
     };
-    for (const [name, targets] of Object.entries(
-      tsconfig.compilerOptions?.paths ?? {},
-    )) {
-      expect(targets[0], `${name} does not resolve to a source file`).toMatch(
-        /\/src\/index\.ts$/,
-      );
+    for (const [name, targets] of Object.entries(tsconfig.compilerOptions?.paths ?? {})) {
+      expect(targets[0], `${name} does not resolve to a source file`).toMatch(/\/src\/index\.ts$/);
     }
   });
 });

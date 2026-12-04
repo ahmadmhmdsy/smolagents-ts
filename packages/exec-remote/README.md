@@ -17,11 +17,11 @@ caller that wants one never resolves another's vendor client:
 
 ## Entries
 
-| entry | backend | peer |
-|---|---|---|
-| `@smolagents-ts/exec-remote/process` | a real child process running a local interpreter | none |
-| `@smolagents-ts/exec-remote/docker` | a Docker-hosted guest over one `docker exec` session | `dockerode` |
-| `@smolagents-ts/exec-remote/e2b` | an E2B sandbox | `@e2b/code-interpreter` |
+| entry                                | backend                                              | peer                    |
+| ------------------------------------ | ---------------------------------------------------- | ----------------------- |
+| `@smolagents-ts/exec-remote/process` | a real child process running a local interpreter     | none                    |
+| `@smolagents-ts/exec-remote/docker`  | a Docker-hosted guest over one `docker exec` session | `dockerode`             |
+| `@smolagents-ts/exec-remote/e2b`     | an E2B sandbox                                       | `@e2b/code-interpreter` |
 
 `dockerode` and `@e2b/code-interpreter` are **optional peer dependencies**: a default
 install pulls neither, and the root entry resolves without them. Importing a subpath whose
@@ -29,11 +29,11 @@ peer is absent fails with a typed error naming the peer instead of a module-reso
 
 ## Capabilities per backend
 
-| backend | `isolation` | `network` | `timers` | `asyncToolCalls` |
-|---|---|---|---|---|
-| process | `"process"` | `"direct"` | `false` | `false` |
-| docker | `"remote"` | `"direct"`, or `"none"` under `deny-all` | `true` | `false` |
-| e2b | `"remote"` | `"direct"`, or `"none"` under `deny-all` | `true` | `false` |
+| backend | `isolation` | `network`                                | `timers` | `asyncToolCalls` |
+| ------- | ----------- | ---------------------------------------- | -------- | ---------------- |
+| process | `"process"` | `"direct"`                               | `false`  | `false`          |
+| docker  | `"remote"`  | `"direct"`, or `"none"` under `deny-all` | `true`   | `false`          |
+| e2b     | `"remote"`  | `"direct"`, or `"none"` under `deny-all` | `true`   | `false`          |
 
 The process backend is not a sandbox: it is a local child with the host's privileges and the
 host's network — hence `network: "direct"` rather than `"none"` — and its guest can

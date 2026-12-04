@@ -25,22 +25,22 @@ All paths below are relative to the read-only clone
 
 ## Endpoint table
 
-| Route | Method | Wire format | Handler / evidence |
-|---|---|---|---|
-| `/v1/chat/completions` | POST | OpenAI Chat Completions (SSE when `stream:true`) | `src/app/api/v1/chat/completions/route.ts`; compat doc `%TEMP%/omniroute-research/docs/reference/OPENAI_COMPATIBILITY.md:26` |
-| `/v1/completions` | POST | Legacy text completion (`prompt` normalized to `messages`, response translated back) | `src/app/api/v1/completions/route.ts:83-109` |
-| `/v1/responses` | POST (+WS descriptor) | OpenAI Responses, SSE | `src/app/api/v1/responses/route.ts`; compat doc `:27` |
-| `/v1/messages` | POST | Anthropic Messages (auto-detected, streamed as Anthropic SSE incl. `event: ping`) | `src/app/api/v1/messages/route.ts:52-97` |
-| `/v1/messages/count_tokens` | POST | Claude token counting | route directory exists; handler **not read** |
-| `/v1/embeddings` | POST / GET | OpenAI Embeddings; GET lists embedding models | `src/app/api/v1/embeddings/route.ts:30-36,56-70` |
-| `/v1/models` | GET, HEAD, OPTIONS | OpenAI model list (`HEAD` = headers only) | `src/app/api/v1/models/route.ts` |
-| `/v1/models/{model}` | GET | Single-model retrieval, catch-all for slash-containing ids | `src/app/api/v1/models/[...model]/route.ts` |
-| `/v1/models/query` | POST | Filtered model shortlist (`{object:"list",data:[...]}`) | `src/app/api/v1/models/query/route.ts` |
-| `/v1/images/{generations,edits,upscale}`, `/v1/audio/{speech,transcriptions,translations}`, `/v1/videos`, `/v1/music` | POST | OpenAI-shaped media endpoints | route tree; compat doc `:29-32` |
-| `/v1/rerank`, `/v1/classify`, `/v1/segment`, `/v1/moderations`, `/v1/search`, `/v1/web/{fetch,map}` | POST | Non-OpenAI extras | route tree; `%TEMP%/omniroute-research/docs/reference/OPENAI_COMPATIBILITY.md:35-37` |
-| `/v1/files`, `/v1/batches` | GET/POST | OpenAI Files/Batches | route tree |
-| `/v1/session-leases` | POST | Leased account sessions | `%TEMP%/omniroute-research/docs/reference/API_REFERENCE.md:223-232` |
-| `/v1/ws`, `/v1/responses` (WS) | GET upgrade | WebSocket (port 20128) | `%TEMP%/omniroute-research/docs/reference/API_REFERENCE.md:813-882`; `src/server/authz/policies/clientApi.ts:9-18` |
+| Route                                                                                                                 | Method                | Wire format                                                                          | Handler / evidence                                                                                                           |
+| --------------------------------------------------------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `/v1/chat/completions`                                                                                                | POST                  | OpenAI Chat Completions (SSE when `stream:true`)                                     | `src/app/api/v1/chat/completions/route.ts`; compat doc `%TEMP%/omniroute-research/docs/reference/OPENAI_COMPATIBILITY.md:26` |
+| `/v1/completions`                                                                                                     | POST                  | Legacy text completion (`prompt` normalized to `messages`, response translated back) | `src/app/api/v1/completions/route.ts:83-109`                                                                                 |
+| `/v1/responses`                                                                                                       | POST (+WS descriptor) | OpenAI Responses, SSE                                                                | `src/app/api/v1/responses/route.ts`; compat doc `:27`                                                                        |
+| `/v1/messages`                                                                                                        | POST                  | Anthropic Messages (auto-detected, streamed as Anthropic SSE incl. `event: ping`)    | `src/app/api/v1/messages/route.ts:52-97`                                                                                     |
+| `/v1/messages/count_tokens`                                                                                           | POST                  | Claude token counting                                                                | route directory exists; handler **not read**                                                                                 |
+| `/v1/embeddings`                                                                                                      | POST / GET            | OpenAI Embeddings; GET lists embedding models                                        | `src/app/api/v1/embeddings/route.ts:30-36,56-70`                                                                             |
+| `/v1/models`                                                                                                          | GET, HEAD, OPTIONS    | OpenAI model list (`HEAD` = headers only)                                            | `src/app/api/v1/models/route.ts`                                                                                             |
+| `/v1/models/{model}`                                                                                                  | GET                   | Single-model retrieval, catch-all for slash-containing ids                           | `src/app/api/v1/models/[...model]/route.ts`                                                                                  |
+| `/v1/models/query`                                                                                                    | POST                  | Filtered model shortlist (`{object:"list",data:[...]}`)                              | `src/app/api/v1/models/query/route.ts`                                                                                       |
+| `/v1/images/{generations,edits,upscale}`, `/v1/audio/{speech,transcriptions,translations}`, `/v1/videos`, `/v1/music` | POST                  | OpenAI-shaped media endpoints                                                        | route tree; compat doc `:29-32`                                                                                              |
+| `/v1/rerank`, `/v1/classify`, `/v1/segment`, `/v1/moderations`, `/v1/search`, `/v1/web/{fetch,map}`                   | POST                  | Non-OpenAI extras                                                                    | route tree; `%TEMP%/omniroute-research/docs/reference/OPENAI_COMPATIBILITY.md:35-37`                                         |
+| `/v1/files`, `/v1/batches`                                                                                            | GET/POST              | OpenAI Files/Batches                                                                 | route tree                                                                                                                   |
+| `/v1/session-leases`                                                                                                  | POST                  | Leased account sessions                                                              | `%TEMP%/omniroute-research/docs/reference/API_REFERENCE.md:223-232`                                                          |
+| `/v1/ws`, `/v1/responses` (WS)                                                                                        | GET upgrade           | WebSocket (port 20128)                                                               | `%TEMP%/omniroute-research/docs/reference/API_REFERENCE.md:813-882`; `src/server/authz/policies/clientApi.ts:9-18`           |
 
 `/v1/realtime` is **not implemented** (`OPENAI_COMPATIBILITY.md:138`).
 **Auth:** `Authorization: Bearer <key>` primary; `x-api-key` and
@@ -54,7 +54,7 @@ key degrades to anonymous (`clientApi.ts:49-51,71-77`).
 
 **Routing/provider/cost/quota are headers, not body fields.** No success body
 from `/v1/chat/completions` or `/v1/responses` was found to carry a
-`provider`/`route`/`cost` field; the sanitizer explicitly *removes*
+`provider`/`route`/`cost` field; the sanitizer explicitly _removes_
 provider-specific extras (`open-sse/handlers/responseSanitizer.ts:28-37`, which
 names `x_groq`, `usage_breakdown`, `service_tier`). Routing metadata is
 attached as `X-OmniRoute-*` headers
@@ -62,7 +62,7 @@ attached as `X-OmniRoute-*` headers
 `src/domain/omnirouteResponseMeta.ts:119-210`,
 `open-sse/handlers/chatCore/nonStreamingResponseHeaders.ts`).
 
-Body-level deltas that *do* exist:
+Body-level deltas that _do_ exist:
 
 - `usage.tokens_per_second` — decimal (3 dp), added after usage filtering
   (`open-sse/utils/generationThroughput.ts:39-44`, applied at
@@ -117,7 +117,7 @@ absent.
    `Content-Type: text/event-stream` is set even for this error stream.
 3. **Trailing usage-only chunk with `choices: []`.**
    `buildUsageOnlyChunk` emits `{id, object:"chat.completion.chunk", created,
-   model, choices: [], usage}` immediately before `[DONE]`
+model, choices: [], usage}` immediately before `[DONE]`
    (`open-sse/utils/usageOnlyChunk.ts:1-15`, `stream.ts:2839-2852`).
    `stream_options.include_usage` is honored
    (`OPENAI_COMPATIBILITY.md:52`), but usage can also ride the finish chunk
@@ -126,7 +126,7 @@ absent.
    one is synthesized before the terminator (`stream.ts:2822-2838`), so a
    client may see an extra chunk.
 5. `data: [DONE]` is emitted for OpenAI-format streams
-   (`stream.ts:862,2853-2858`); it is *not* the terminator for
+   (`stream.ts:862,2853-2858`); it is _not_ the terminator for
    Anthropic/Gemini-shaped streams. `/v1/messages` streams use
    `event: ping` frames (`src/app/api/v1/messages/route.ts:88-97`); Chat
    Completions and Responses frames carry no `event:` field.
@@ -152,7 +152,7 @@ CORS is an allowlist (no wildcard default); `CORS_ALLOW_ALL=true` opts in
 
 - Assistant `tool_calls` are paired with following `role:"tool"` messages;
   `tools`/`tool_choice` are translated "when possible"; `parallel_tool_calls`
-  is only a *preference* and does not create capability
+  is only a _preference_ and does not create capability
   (`%TEMP%/omniroute-research/docs/reference/OPENAI_COMPATIBILITY.md:48-50`). Tool calls may be emitted
   as one or more calls per assistant turn, and non-OpenAI provider
   representations are mapped back to `tool_calls`
@@ -160,7 +160,7 @@ CORS is an allowlist (no wildcard default); `CORS_ALLOW_ALL=true` opts in
 - Streaming tool calls arrive as `delta.tool_calls` fragments in OpenAI shape
   (same handler path, `open-sse/utils/stream.ts`); text-only providers are
   parsed into `tool_calls` (e.g. `open-sse/translator/deepseekWebTools.ts:898`),
-  so arguments can be *reconstructed* rather than passed through verbatim.
+  so arguments can be _reconstructed_ rather than passed through verbatim.
 - Tool-argument strings are sanitized: zero-width characters are stripped and
   JSON arguments rebuilt from the string
   (`responseSanitizer.ts:81-90`), so treat argument bytes as
@@ -186,21 +186,21 @@ Envelope (both JSON and the mid-stream data frame):
 
 Status → `type`/`code` mapping (`open-sse/config/errorConfig.ts:24-38`):
 
-| HTTP | `error.type` | `error.code` |
-|---|---|---|
-| 400 | `invalid_request_error` | `bad_request` |
-| 401 | `authentication_error` | `invalid_api_key` |
-| 402 | `billing_error` | `payment_required` |
-| 403 | `permission_error` | `permission_denied` |
-| 404 | `invalid_request_error` | `model_not_found` |
-| 406 | `invalid_request_error` | `model_not_supported` |
-| 410 | `invalid_request_error` | `model_shutdown` |
-| 429 | `rate_limit_error` | `rate_limit_exceeded` |
-| 499 | `invalid_request_error` | `client_disconnected` |
-| 500 | `server_error` | `internal_server_error` |
-| 502 | `server_error` | `bad_gateway` |
-| 503 | `server_error` | `service_unavailable` |
-| 504 | `server_error` | `gateway_timeout` |
+| HTTP | `error.type`            | `error.code`            |
+| ---- | ----------------------- | ----------------------- |
+| 400  | `invalid_request_error` | `bad_request`           |
+| 401  | `authentication_error`  | `invalid_api_key`       |
+| 402  | `billing_error`         | `payment_required`      |
+| 403  | `permission_error`      | `permission_denied`     |
+| 404  | `invalid_request_error` | `model_not_found`       |
+| 406  | `invalid_request_error` | `model_not_supported`   |
+| 410  | `invalid_request_error` | `model_shutdown`        |
+| 429  | `rate_limit_error`      | `rate_limit_exceeded`   |
+| 499  | `invalid_request_error` | `client_disconnected`   |
+| 500  | `server_error`          | `internal_server_error` |
+| 502  | `server_error`          | `bad_gateway`           |
+| 503  | `server_error`          | `service_unavailable`   |
+| 504  | `server_error`          | `gateway_timeout`       |
 
 Additional branchable codes seen in code:
 

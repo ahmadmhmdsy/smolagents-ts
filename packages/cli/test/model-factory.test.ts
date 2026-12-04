@@ -97,7 +97,9 @@ describe("resolveApiKey", () => {
   });
 
   it("reads the provider's documented variable when no key is given", () => {
-    expect(resolveApiKey("InferenceClientModel", undefined, { [HF_TOKEN_VARIABLE]: "hf" })).toBe("hf");
+    expect(resolveApiKey("InferenceClientModel", undefined, { [HF_TOKEN_VARIABLE]: "hf" })).toBe(
+      "hf",
+    );
     expect(resolveApiKey("OpenAIModel", undefined, { [OPENAI_API_KEY_VARIABLE]: "sk" })).toBe("sk");
   });
 
@@ -107,7 +109,9 @@ describe("resolveApiKey", () => {
 
   it("answers undefined when neither channel has a key", () => {
     expect(resolveApiKey("OpenAIModel", undefined, {})).toBeUndefined();
-    expect(resolveApiKey("InferenceClientModel", undefined, { [OPENAI_API_KEY_VARIABLE]: "sk" })).toBeUndefined();
+    expect(
+      resolveApiKey("InferenceClientModel", undefined, { [OPENAI_API_KEY_VARIABLE]: "sk" }),
+    ).toBeUndefined();
   });
 
   it("reads nothing for a type it does not know", () => {

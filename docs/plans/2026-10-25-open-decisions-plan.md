@@ -3,6 +3,7 @@
 **Date:** 2026-10-25 · **Status:** done · **Owner:** lead · **Revision reviewed:** `d7e1677` (main equals origin/main)
 
 **Contract**
+
 - **Role:** the decision agenda that follows the Phase 0–6 program — every open row, the options behind it, a recommendation, the longer-term cost of each choice, and the register that records what the owner picks.
 - **Mutability:** a live register plus pinned option comparisons. A decision updates its register row and appends to `## Changes`; an option comparison is corrected by a new `## Changes` entry, never rewritten in place.
 - **Read when:** choosing the next unit of work, or executing the implementation once the register is settled.
@@ -28,19 +29,19 @@ Sources swept, all at `d7e1677`:
 
 ## The board today
 
-| row | item | real state | gate | effort |
-|---|---|---|---|---|
-| `T-14` | publish 0.1.0 | ready except credentials; `main` in sync, CI green on the first push | owner: npm token and scope | 20–30 min plus propagation |
-| `T-16` | planning cadence | code still plans later than upstream; one-line guard | owner decision | XS |
-| `T-18` | budget-exhausted ending | throws a typed error; the dead state value is still declared | owner decision | XS |
-| `T-19` | parity tool scenario | corpus refuses tool scenarios on purpose; both readers ignore `tools` | none | M |
-| `T-21` | recordings versus design pin | recordings track the installed 1.14.0; the design pins 1.27.0.dev0 | owner decision | XS |
-| `T-24` | Pyodide interrupt | in-process executor cannot interrupt a CPU-bound loop; 0016 defers | none | M |
-| `T-25` | supply-chain posture | quarantine and three exclusions stand; unconfirmed in writing | owner confirmation | XS |
-| `T-26` | Gemini null usage | **stale** — handled and tested | close the row | XS |
-| `T-28` | `ChatSurface` transcript | takes caller-supplied messages; no session projection | none | S |
-| `T-29` | `agent.on(type, handler)` | **stale** — the overload shipped and is tested | close the row | XS |
-| `T-39` | OmniRoute | phase 0 decided (option A) 2026-10-25; phase 1 parked as `T-54` | none for phase 0 | S/M for phase 0, L for phase 1 |
+| row    | item                         | real state                                                            | gate                       | effort                         |
+| ------ | ---------------------------- | --------------------------------------------------------------------- | -------------------------- | ------------------------------ |
+| `T-14` | publish 0.1.0                | ready except credentials; `main` in sync, CI green on the first push  | owner: npm token and scope | 20–30 min plus propagation     |
+| `T-16` | planning cadence             | code still plans later than upstream; one-line guard                  | owner decision             | XS                             |
+| `T-18` | budget-exhausted ending      | throws a typed error; the dead state value is still declared          | owner decision             | XS                             |
+| `T-19` | parity tool scenario         | corpus refuses tool scenarios on purpose; both readers ignore `tools` | none                       | M                              |
+| `T-21` | recordings versus design pin | recordings track the installed 1.14.0; the design pins 1.27.0.dev0    | owner decision             | XS                             |
+| `T-24` | Pyodide interrupt            | in-process executor cannot interrupt a CPU-bound loop; 0016 defers    | none                       | M                              |
+| `T-25` | supply-chain posture         | quarantine and three exclusions stand; unconfirmed in writing         | owner confirmation         | XS                             |
+| `T-26` | Gemini null usage            | **stale** — handled and tested                                        | close the row              | XS                             |
+| `T-28` | `ChatSurface` transcript     | takes caller-supplied messages; no session projection                 | none                       | S                              |
+| `T-29` | `agent.on(type, handler)`    | **stale** — the overload shipped and is tested                        | close the row              | XS                             |
+| `T-39` | OmniRoute                    | phase 0 decided (option A) 2026-10-25; phase 1 parked as `T-54`       | none for phase 0           | S/M for phase 0, L for phase 1 |
 
 ## Rows that are stale — close, do not decide
 
@@ -75,12 +76,12 @@ The two endings raise one contract question, not two: what a caller gets when th
 
 #### Options
 
-| option | what changes | cost | consequence |
-|---|---|---|---|
-| A. Throw, but type it and tell the truth | add an `AgentBudgetExceededError` carrying the stop reason and the spent usage; delete the dead `max_steps_reached` state; document that `.stream()` is how partial output is kept; correct the design chapter | S | every non-success ending is one catch clause; the public contract says throws without exceptions; the error taxonomy grows additively |
-| B. Follow upstream and return a result | after the ceiling, append a synthetic step (and optionally one more model call), return the text with the state set, never throw for a ceiling | M/L | closest to upstream; a run that did not finish returns a value shaped like a finished one; the returned text skipped the guardrails and the output schema; the extra call sits outside the ceiling it just hit |
-| C. Let the caller opt in | keep throwing by default, return a partial result under a new run option | M | two contracts to keep tested and supported before a single caller has asked for the second one |
-| D. Keep today and document it | no code | XS | keeps a public type value nothing produces and a misleading error for budget stops |
+| option                                   | what changes                                                                                                                                                                                                   | cost | consequence                                                                                                                                                                                                    |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Throw, but type it and tell the truth | add an `AgentBudgetExceededError` carrying the stop reason and the spent usage; delete the dead `max_steps_reached` state; document that `.stream()` is how partial output is kept; correct the design chapter | S    | every non-success ending is one catch clause; the public contract says throws without exceptions; the error taxonomy grows additively                                                                          |
+| B. Follow upstream and return a result   | after the ceiling, append a synthetic step (and optionally one more model call), return the text with the state set, never throw for a ceiling                                                                 | M/L  | closest to upstream; a run that did not finish returns a value shaped like a finished one; the returned text skipped the guardrails and the output schema; the extra call sits outside the ceiling it just hit |
+| C. Let the caller opt in                 | keep throwing by default, return a partial result under a new run option                                                                                                                                       | M    | two contracts to keep tested and supported before a single caller has asked for the second one                                                                                                                 |
+| D. Keep today and document it            | no code                                                                                                                                                                                                        | XS   | keeps a public type value nothing produces and a misleading error for budget stops                                                                                                                             |
 
 #### Recommendation: A
 
@@ -117,11 +118,11 @@ Upstream plans before the first action (step 0), then every `planning_interval` 
 
 #### Options
 
-| option | what changes | cost | consequence |
-|---|---|---|---|
-| A. Port the whole lane | cadence, both prompt templates, the model and memory seams | L | full parity for planning, at the price of surface the phase plan never scoped |
-| B. Match the cadence only | delete the `stepIndex > 0` guard at `multi-step-agent.ts:1114`; re-order the planning tests' scripted turns (four test files pin the order); correct design line 391 | S | the first plan happens when upstream's does; the prompt input still differs, and no recording can show either way because every scenario leaves the interval at 0 |
-| C. Keep it and record the divergence | one note | XS | the port keeps an unscheduled, unexplained difference from upstream |
+| option                               | what changes                                                                                                                                                         | cost | consequence                                                                                                                                                       |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Port the whole lane               | cadence, both prompt templates, the model and memory seams                                                                                                           | L    | full parity for planning, at the price of surface the phase plan never scoped                                                                                     |
+| B. Match the cadence only            | delete the `stepIndex > 0` guard at `multi-step-agent.ts:1114`; re-order the planning tests' scripted turns (four test files pin the order); correct design line 391 | S    | the first plan happens when upstream's does; the prompt input still differs, and no recording can show either way because every scenario leaves the interval at 0 |
+| C. Keep it and record the divergence | one note                                                                                                                                                             | XS   | the port keeps an unscheduled, unexplained difference from upstream                                                                                               |
 
 #### Recommendation: B
 
@@ -145,11 +146,11 @@ Decision [0017](../09-decisions/0017-supply-chain-posture.md) froze a quarantine
 
 #### Options
 
-| option | cost | consequence |
-|---|---|---|
-| A. Confirm | XS | the posture stays frozen; the row closes with the confirmation date |
-| B. Reverse or relax it | S | reopens a security decision with no new evidence, and needs its own record |
-| C. Leave the row open | XS | the board keeps a dead row, which is how boards stop being read |
+| option                 | cost | consequence                                                                |
+| ---------------------- | ---- | -------------------------------------------------------------------------- |
+| A. Confirm             | XS   | the posture stays frozen; the row closes with the confirmation date        |
+| B. Reverse or relax it | S    | reopens a security decision with no new evidence, and needs its own record |
+| C. Leave the row open  | XS   | the board keeps a dead row, which is how boards stop being read            |
 
 #### Recommendation: A
 
@@ -169,11 +170,11 @@ The parity corpus under `scripts/parity/recordings/` was recorded against the in
 
 #### Options
 
-| option | cost | consequence |
-|---|---|---|
-| A. Keep 1.14.0 recordings and record the split | XS | the recordings keep saying what was observed; one sentence tells a reader where the other pin lives |
-| B. Re-record everything against 1.27.0.dev0 | M | one pin everywhere, at the price of replacing the whole corpus and losing the comparisons the six phases were reviewed against |
-| C. Keep both corpora | M | double maintenance for a question nobody is asking today |
+| option                                         | cost | consequence                                                                                                                    |
+| ---------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------ |
+| A. Keep 1.14.0 recordings and record the split | XS   | the recordings keep saying what was observed; one sentence tells a reader where the other pin lives                            |
+| B. Re-record everything against 1.27.0.dev0    | M    | one pin everywhere, at the price of replacing the whole corpus and losing the comparisons the six phases were reviewed against |
+| C. Keep both corpora                           | M    | double maintenance for a question nobody is asking today                                                                       |
 
 #### Recommendation: A
 
@@ -193,11 +194,11 @@ The publish runbook is written and its preconditions are now satisfied except th
 
 #### Options
 
-| option | cost | consequence |
-|---|---|---|
-| A. Publish as soon as the token exists | XS | the program becomes a release; D-01 and D-02 must be decided first because both change behaviour |
+| option                                      | cost | consequence                                                                                                                        |
+| ------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| A. Publish as soon as the token exists      | XS   | the program becomes a release; D-01 and D-02 must be decided first because both change behaviour                                   |
 | B. Publish after the post-release rows land | days | delays value for additive work and keeps the repository in an unreleased state longer, which is the risk 0024 was written to avoid |
-| C. Publish a prerelease first | S | the runbook forbids it without a record, and a second release path needs its own maintenance |
+| C. Publish a prerelease first               | S    | the runbook forbids it without a record, and a second release path needs its own maintenance                                       |
 
 #### Recommendation: A, after D-01 through D-04 are decided
 
@@ -219,11 +220,11 @@ Two things belong to the release but are not code: a one-line scope statement in
 
 #### Options
 
-| option | cost | consequence |
-|---|---|---|
-| A. The snapshot grows a `messages` projection, and `ChatSurface` reads it | S | one source of truth across CLI, React and the model call; one additive snapshot field |
-| B. Derive the rows inside the React package from the steps | S | core stays smaller, but the role and part mapping is written twice and drifts from what the model saw |
-| C. A separate hook builds the projection on the client | S | same duplication, plus another tested surface |
+| option                                                                    | cost | consequence                                                                                           |
+| ------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------- |
+| A. The snapshot grows a `messages` projection, and `ChatSurface` reads it | S    | one source of truth across CLI, React and the model call; one additive snapshot field                 |
+| B. Derive the rows inside the React package from the steps                | S    | core stays smaller, but the role and part mapping is written twice and drifts from what the model saw |
+| C. A separate hook builds the projection on the client                    | S    | same duplication, plus another tested surface                                                         |
 
 #### Recommendation: A, immediately after the release
 
@@ -247,15 +248,16 @@ Every recording in the corpus declares an empty tool list, and the Python record
 
 #### Options
 
-| option | cost | consequence |
-|---|---|---|
-| A. Teach both readers to wire a deterministic tool, add one scenario and its recording | M | the structural comparison reaches the tool branch; the recorder's refusal becomes a real assertion in the other direction |
-| B. Keep the corpus tool-free | XS | parity claims stay silent about the main surface, which is worse than a narrower claim |
-| C. Wire tools on one side only | S | compares two runs that behave differently, so the diff is noise |
+| option                                                                                 | cost | consequence                                                                                                               |
+| -------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------- |
+| A. Teach both readers to wire a deterministic tool, add one scenario and its recording | M    | the structural comparison reaches the tool branch; the recorder's refusal becomes a real assertion in the other direction |
+| B. Keep the corpus tool-free                                                           | XS   | parity claims stay silent about the main surface, which is worse than a narrower claim                                    |
+| C. Wire tools on one side only                                                         | S    | compares two runs that behave differently, so the diff is noise                                                           |
 
 #### Recommendation: A, after the release
 
 It is the unfinished half of the harness, and it is test-only work with no public surface, which makes it safe to do between releases. The recorder's refusal is the work item: both readers need a stub tool whose answer is fixed, then a scenario that calls it once and observes the result.
+
 #### Decision (2026-10-25)
 
 **Option B, with two scenarios, post-release.** Reading the harness first corrected the row: a stub tool inside a CodeAgent scenario changes no compared field, because upstream records only `python_interpreter` on the step (`agents.py:1715-1721`), our code turns carry no tool calls (`multi-step-agent.ts:1183`), and prompt, code and observation text are never compared. The observable branch is the model-emitted call.
@@ -274,12 +276,12 @@ The research note confirms the gateway speaks the OpenAI-compatible wire and the
 
 #### Options
 
-| option | cost | consequence |
-|---|---|---|
-| A. Phase 0: docs page, example, one four-frame fixture | S/M | the working path is documented and regression-tested; no package, no new export |
-| B. Phase 1: a `models-gateway` package | L | a home for routing and cost metadata, at the price of the seventh package and a decision record |
-| C. A named adapter class | S | one permanent export for a `baseUrl` the compatible adapter already takes |
-| D. Extend the model seam with headers | M | makes one gateway a core concept; breaks every adapter for a value that already flows through options |
+| option                                                 | cost | consequence                                                                                           |
+| ------------------------------------------------------ | ---- | ----------------------------------------------------------------------------------------------------- |
+| A. Phase 0: docs page, example, one four-frame fixture | S/M  | the working path is documented and regression-tested; no package, no new export                       |
+| B. Phase 1: a `models-gateway` package                 | L    | a home for routing and cost metadata, at the price of the seventh package and a decision record       |
+| C. A named adapter class                               | S    | one permanent export for a `baseUrl` the compatible adapter already takes                             |
+| D. Extend the model seam with headers                  | M    | makes one gateway a core concept; breaks every adapter for a value that already flows through options |
 
 #### Recommendation: A now; B only on the owner's word
 
@@ -305,11 +307,11 @@ The in-process Pyodide executor cannot interrupt a synchronous loop, so it execu
 
 #### Options
 
-| option | cost | consequence |
-|---|---|---|
-| A. Worker entry plus isolation headers | L | a real wall-clock timeout in the browser, and a cross-origin isolation requirement every host must meet |
-| B. Keep in-process, documented | XS | no risk; a synchronous loop stays uninterruptible |
-| C. Cooperative checks between tool calls | S | does not interrupt the loop it claims to bound |
+| option                                   | cost | consequence                                                                                             |
+| ---------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------- |
+| A. Worker entry plus isolation headers   | L    | a real wall-clock timeout in the browser, and a cross-origin isolation requirement every host must meet |
+| B. Keep in-process, documented           | XS   | no risk; a synchronous loop stays uninterruptible                                                       |
+| C. Cooperative checks between tool calls | S    | does not interrupt the loop it claims to bound                                                          |
 
 #### Recommendation: B, until a caller reports the CPU-bound case
 
@@ -323,8 +325,6 @@ The posture holds for 0.1.0 on the portfolio argument: untrusted or unbounded Py
 
 The conditions: the package README gains the limitation paragraph in this commit; `T-24` becomes the parked worker row, gated on evidence the repository can see rather than on a first report; and [`0033`](../09-decisions/0033-the-pyodide-interrupt-stays-deferred.md) corrects 0016's two premises and pre-registers the terminate shape (`cpuTimeLimitMs` reported, state lost on interrupt, `dispose()` reclaims the runtime, message-round-trip tool calls, browser half a runbook claim).
 
-
-
 ### D-10 — when retrieval gets built (0026)
 
 **Row:** none yet. **Effort:** L.
@@ -335,11 +335,11 @@ The conditions: the package README gains the limitation paragraph in this commit
 
 #### Options
 
-| option | cost | consequence |
-|---|---|---|
-| A. Schedule it after 0.1.0 as its own execution plan | L | the promise becomes a capability; packaging and embedding provider are chosen with evidence |
-| B. Leave the record and build nothing | XS | the decision stays true and buys nothing |
-| C. Build it inside the core | M | fastest, and the first violation of the invariant that the core owns no retrieval |
+| option                                               | cost | consequence                                                                                 |
+| ---------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------- |
+| A. Schedule it after 0.1.0 as its own execution plan | L    | the promise becomes a capability; packaging and embedding provider are chosen with evidence |
+| B. Leave the record and build nothing                | XS   | the decision stays true and buys nothing                                                    |
+| C. Build it inside the core                          | M    | fastest, and the first violation of the invariant that the core owns no retrieval           |
 
 #### Recommendation: A, as the first new phase after the release
 
@@ -367,21 +367,19 @@ The boundary items this discussion surfaced are the plan's to settle: chunking a
 
 **Scheduling:** `T-56` is the phase row and 0.2.0's headline; retrieval keeps `T-55` and its three conditions and becomes the second capability phase. Only the ordering claim in D-10's block and in the order section moves; that decision's substance does not.
 
-
-
 ### D-12 — residual-risk chores
 
 **Rows:** none (each was an `## Open` note in a phase report). **Effort:** S each.
 
-| chore | from | why it matters | recommendation |
-|---|---|---|---|
-| fork at a step holding an in-doubt `intent` | Phase 1 | the combination is legal and untested; today it surfaces `EffectOutcomeUnknownError` | one test, now |
-| claim-board parent fence and the background-child store rule | Phase 2 | the CAS is per parent generation, so two rows can still race the fence; the store rule is documented, not enforced | document until a second store exists |
-| Anthropic streamed cache split | Phase 5 | the split is proven on generate only | one fixture, when an adapter changes |
-| a resumed run starts its cost counter at zero | Phase 5 | a resumed run can spend past a cost cap set for the whole conversation | document in the budget guide, then decide |
-| live Docker and E2B verification | Phase 4 | the seam is proven, the live provider is not | runbook check when an account or daemon exists |
-| adapter v2 translation path | Phase 6 | unproven by construction until a v2 exists | none until v2 is planned |
-| handoff size and the 16 baselined validator findings | 0008, Phase 0 | the handoff sits at the rotation edge; the baseline hides findings | one cleanup pass when a session is otherwise idle |
+| chore                                                        | from          | why it matters                                                                                                     | recommendation                                    |
+| ------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| fork at a step holding an in-doubt `intent`                  | Phase 1       | the combination is legal and untested; today it surfaces `EffectOutcomeUnknownError`                               | one test, now                                     |
+| claim-board parent fence and the background-child store rule | Phase 2       | the CAS is per parent generation, so two rows can still race the fence; the store rule is documented, not enforced | document until a second store exists              |
+| Anthropic streamed cache split                               | Phase 5       | the split is proven on generate only                                                                               | one fixture, when an adapter changes              |
+| a resumed run starts its cost counter at zero                | Phase 5       | a resumed run can spend past a cost cap set for the whole conversation                                             | document in the budget guide, then decide         |
+| live Docker and E2B verification                             | Phase 4       | the seam is proven, the live provider is not                                                                       | runbook check when an account or daemon exists    |
+| adapter v2 translation path                                  | Phase 6       | unproven by construction until a v2 exists                                                                         | none until v2 is planned                          |
+| handoff size and the 16 baselined validator findings         | 0008, Phase 0 | the handoff sits at the rotation edge; the baseline hides findings                                                 | one cleanup pass when a session is otherwise idle |
 
 #### Decision (2026-10-25)
 
@@ -416,55 +414,54 @@ D-03's exclusion-list guard joins the batch as an eighth item; it was deferred h
 4. **D-11** first, as its own plan (`T-56`, multimodal input, 0.2.0's headline), then **D-10** (`T-55`, retrieval) with its three pre-registered conditions; each is its own phase and neither interleaves with the hygiene batch.
 5. **Parked:** D-09 (a worker is pre-registered in `0033` and waits on a browser runner or a caller who cannot use the remote executors), D-08 phase 1 (waits on a demand), and image or audio output plus realtime voice (stay in `0018`'s bucket, pointed at by `0034`).
 
-
 ## Decision register
 
-| id | item | status | choice | date |
-|---|---|---|---|---|
-| D-01 | the `.run()` ending contract (T-18) | decided 2026-10-25 | A — typed errors for both ceilings, dead state removed, stream stays the partial channel | 2026-10-25 |
-| D-02 | planning cadence (T-16) | decided 2026-10-25 | A — the whole lane, structurally; prompt text re-authored | 2026-10-25 |
-| D-03 | supply-chain confirmation (T-25) | decided 2026-10-25 | A — confirm; dev-tree scope and the shrink-at-next-bump rule recorded | 2026-10-25 |
-| D-04 | which upstream the recordings track (T-21) | decided 2026-10-25 | A — keep the 1.14.0 corpus, state the split, re-record only as a deliberate comparison | 2026-10-25 |
-| D-05 | the 0.1.0 gate (T-14) | decided 2026-10-25 | A — publish after the pre-release set, under the recorded gate | 2026-10-25 |
-| D-06 | the transcript `ChatSurface` renders (T-28) | decided 2026-10-25 | A+A1 — the snapshot carries the conversation projection, `ChatSurface` defaults to it; pre-release | 2026-10-25 |
-| D-07 | a tool scenario in the parity corpus (T-19) | decided 2026-10-25 | B — a tool-calling scenario family (success and unknown-tool), post-release; the row's option A was a no-op | 2026-10-25 |
-| D-08 | OmniRoute intake (T-39) | decided 2026-10-25 | A — phase 0 now (README section, runbook, gateway example, four-frame fixture); phase 1 parked as `T-54` | 2026-10-25 |
-| D-09 | Pyodide interrupt (T-24) | decided 2026-10-25 | B — keep in-process and document it; `0033` corrects 0016's premises and pre-registers the terminate worker | 2026-10-25 |
-| D-10 | when retrieval gets built (0026) | decided 2026-10-25 | A — the first post-release capability phase; its plan pre-registers a deterministic embedding, a message-first retriever with an `asTool()` adapter, and refuse-list-tested packaging | 2026-10-25 |
-| D-11 | multimodal: the owner asks, so it is in (0018) | decided 2026-10-25 | B — reopened; input-only parts in 0.2.0, before retrieval; `0034` fixes the scope and both tool slices ship in the phase | 2026-10-25 |
-| D-12 | residual-risk chores | decided 2026-10-25 | A — one batch row (`T-57`); the fork-at-`intent` test pre-release; the v2 shim and streamed-split items reassigned to `T-56`; re-baseline first next session | 2026-10-25 |
+| id   | item                                           | status             | choice                                                                                                                                                                                | date       |
+| ---- | ---------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| D-01 | the `.run()` ending contract (T-18)            | decided 2026-10-25 | A — typed errors for both ceilings, dead state removed, stream stays the partial channel                                                                                              | 2026-10-25 |
+| D-02 | planning cadence (T-16)                        | decided 2026-10-25 | A — the whole lane, structurally; prompt text re-authored                                                                                                                             | 2026-10-25 |
+| D-03 | supply-chain confirmation (T-25)               | decided 2026-10-25 | A — confirm; dev-tree scope and the shrink-at-next-bump rule recorded                                                                                                                 | 2026-10-25 |
+| D-04 | which upstream the recordings track (T-21)     | decided 2026-10-25 | A — keep the 1.14.0 corpus, state the split, re-record only as a deliberate comparison                                                                                                | 2026-10-25 |
+| D-05 | the 0.1.0 gate (T-14)                          | decided 2026-10-25 | A — publish after the pre-release set, under the recorded gate                                                                                                                        | 2026-10-25 |
+| D-06 | the transcript `ChatSurface` renders (T-28)    | decided 2026-10-25 | A+A1 — the snapshot carries the conversation projection, `ChatSurface` defaults to it; pre-release                                                                                    | 2026-10-25 |
+| D-07 | a tool scenario in the parity corpus (T-19)    | decided 2026-10-25 | B — a tool-calling scenario family (success and unknown-tool), post-release; the row's option A was a no-op                                                                           | 2026-10-25 |
+| D-08 | OmniRoute intake (T-39)                        | decided 2026-10-25 | A — phase 0 now (README section, runbook, gateway example, four-frame fixture); phase 1 parked as `T-54`                                                                              | 2026-10-25 |
+| D-09 | Pyodide interrupt (T-24)                       | decided 2026-10-25 | B — keep in-process and document it; `0033` corrects 0016's premises and pre-registers the terminate worker                                                                           | 2026-10-25 |
+| D-10 | when retrieval gets built (0026)               | decided 2026-10-25 | A — the first post-release capability phase; its plan pre-registers a deterministic embedding, a message-first retriever with an `asTool()` adapter, and refuse-list-tested packaging | 2026-10-25 |
+| D-11 | multimodal: the owner asks, so it is in (0018) | decided 2026-10-25 | B — reopened; input-only parts in 0.2.0, before retrieval; `0034` fixes the scope and both tool slices ship in the phase                                                              | 2026-10-25 |
+| D-12 | residual-risk chores                           | decided 2026-10-25 | A — one batch row (`T-57`); the fork-at-`intent` test pre-release; the v2 shim and streamed-split items reassigned to `T-56`; re-baseline first next session                          | 2026-10-25 |
 
 ## Flagged items and where they landed
 
 Every item raised as "missed" in a decision discussion lands in one of four places: a clause in the decision record, a live document edit, a task row, or an explicit deferral with a destination named here. Chat text alone is not a home.
 
-| item | raised in | home |
-|---|---|---|
-| The error carries the stop reason only, and a child budget stop gains its own `ChildStopReason` value | D-01 | recorded as defaults in `0027` and the register; **owner confirmation is still outstanding** |
-| A guard that stops a local install appending a fourth exclusion to the tracked list | D-03 | deferred to D-12 (post-release hardening); named in the D-03 decision text and the handoff |
-| The user-facing statement that the design pin is a reading, the corpus an observation, and no upstream compatibility range is claimed | D-04 | decision `0029` item 3; implemented in `docs/01-project.md` |
-| The pin is declared three times by design; a re-record moves all three in one change | D-04 | decision `0029` item 5 |
-| The parity expectations must be re-adjudicated after D-01 and D-02 land | D-04 | **`T-48`** — found in the audit of this section, not recorded when D-04 was taken |
-| The scope is unclaimed, the token needs 2FA bypass, a partial publish needs a recovery rule, step 3's expectation is stale, and the release note has no home | D-05 | decision `0030` gate; the four runbook amendments |
-| First-run evidence is a deliverable, and CI and Pages are checked on the release revision | D-05 | the runbook's notes; `0030` gate item 4 |
-| The transcript spans turns only for a checkpointed session; a live surface without one resets per run | D-06 | decided and recorded in `0031`; documentation is part of the wiring |
-| The plan's "one source of truth across CLI, React and the model call" overstates: the projection is not the model transcript, and the CLI renders events | D-06 | corrected in `0031`'s semantics; the accurate claim is one conversation projection, shared by its consumers |
-| Recomputing the projection on every event, deltas included, would be quadratic | D-06 | recorded as the boundary-only rule in `0031` and its follow-up |
-| The example's comment claims the surface reads the run while it renders a constant | D-06 | `0031` follow-up: delete the constant, correct the comment |
-| A stub tool in a CodeAgent scenario changes no compared field; upstream records only `python_interpreter` on the step | D-07 | recorded in `0032`; option A is replaced by the tool-calling family |
-| D-02 unblocks a planning scenario, which S1.5 had ruled out because the two sides planned at different points | D-07 | `T-48`'s gate gains it, and the runbook's "two divergences" note is corrected when it lands |
-| The runbook's "Adding a scenario" step says a scenario's `tools` stays empty | D-07 | `0032` follow-up rewrites that step and the failure-table row |
-| The failure scenario may expose a step-error divergence: upstream marks the step errored and keeps no call list; ours records the failed call and continues | D-07 | `0032`: pinned with `differsOn` if measured; changing the loop is a new decision |
-| A site page and a runbook page are all the pack has for a user-facing guide; the published site is the internal pack plus README | D-08 | **`T-52`**, a blocked decision row on where user guides live |
-| `--api-base` is silently ignored unless `--model-type OpenAIModel` is also passed | D-08 | **`T-53`** |
-| The four-frame fixture outlives the gateway version it was read from | D-08 | `T-39`: the fixture cites its shard and `3.8.53`, and the new runbook's update-when trigger names a gateway major |
-| No live gateway was contacted, so phase 0 may not claim "tested with OmniRoute" | D-08 | `T-39`: the docs say wire-compatible by construction with a frame-shape regression, and the runbook's last-verified says never executed until it is |
-| One gateway id can front a tool-less model while `capabilities.toolCalls` is `true` | D-08 | `T-39`: the README and runbook say to pin a known tool-capable id for `ToolCallingAgent` |
-| Retry and backoff are the caller's; the adapter stays policy-free | D-08 | `T-39`: the runbook states the timeout hook is `AbortSignal` and retry is the caller's |
-| Gateway CORS is deny-by-default and `REQUIRE_API_KEY` defaults to `false` | D-08 | `T-39`: both are gateway-side settings, stated in the README and the runbook |
-| A routed gateway must never enter the golden or parity corpus | D-08 | `T-39`: the runbook states gateways live in examples and runbooks, with a pinned model id |
-| Phase 1's last-response metadata on a model instance is shared mutable state under concurrent sessions | D-08 | **`T-54`**: the record must settle instance state vs a `GenerateOptions` callback vs core events |
-| A `docs/guides/` tree would need a new artifact kind, a template and a router row on a frozen surface | D-08 | recorded in the D-08 decision text; the question is `T-52`'s |
+| item                                                                                                                                                         | raised in | home                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The error carries the stop reason only, and a child budget stop gains its own `ChildStopReason` value                                                        | D-01      | recorded as defaults in `0027` and the register; **owner confirmation is still outstanding**                                                        |
+| A guard that stops a local install appending a fourth exclusion to the tracked list                                                                          | D-03      | deferred to D-12 (post-release hardening); named in the D-03 decision text and the handoff                                                          |
+| The user-facing statement that the design pin is a reading, the corpus an observation, and no upstream compatibility range is claimed                        | D-04      | decision `0029` item 3; implemented in `docs/01-project.md`                                                                                         |
+| The pin is declared three times by design; a re-record moves all three in one change                                                                         | D-04      | decision `0029` item 5                                                                                                                              |
+| The parity expectations must be re-adjudicated after D-01 and D-02 land                                                                                      | D-04      | **`T-48`** — found in the audit of this section, not recorded when D-04 was taken                                                                   |
+| The scope is unclaimed, the token needs 2FA bypass, a partial publish needs a recovery rule, step 3's expectation is stale, and the release note has no home | D-05      | decision `0030` gate; the four runbook amendments                                                                                                   |
+| First-run evidence is a deliverable, and CI and Pages are checked on the release revision                                                                    | D-05      | the runbook's notes; `0030` gate item 4                                                                                                             |
+| The transcript spans turns only for a checkpointed session; a live surface without one resets per run                                                        | D-06      | decided and recorded in `0031`; documentation is part of the wiring                                                                                 |
+| The plan's "one source of truth across CLI, React and the model call" overstates: the projection is not the model transcript, and the CLI renders events     | D-06      | corrected in `0031`'s semantics; the accurate claim is one conversation projection, shared by its consumers                                         |
+| Recomputing the projection on every event, deltas included, would be quadratic                                                                               | D-06      | recorded as the boundary-only rule in `0031` and its follow-up                                                                                      |
+| The example's comment claims the surface reads the run while it renders a constant                                                                           | D-06      | `0031` follow-up: delete the constant, correct the comment                                                                                          |
+| A stub tool in a CodeAgent scenario changes no compared field; upstream records only `python_interpreter` on the step                                        | D-07      | recorded in `0032`; option A is replaced by the tool-calling family                                                                                 |
+| D-02 unblocks a planning scenario, which S1.5 had ruled out because the two sides planned at different points                                                | D-07      | `T-48`'s gate gains it, and the runbook's "two divergences" note is corrected when it lands                                                         |
+| The runbook's "Adding a scenario" step says a scenario's `tools` stays empty                                                                                 | D-07      | `0032` follow-up rewrites that step and the failure-table row                                                                                       |
+| The failure scenario may expose a step-error divergence: upstream marks the step errored and keeps no call list; ours records the failed call and continues  | D-07      | `0032`: pinned with `differsOn` if measured; changing the loop is a new decision                                                                    |
+| A site page and a runbook page are all the pack has for a user-facing guide; the published site is the internal pack plus README                             | D-08      | **`T-52`**, a blocked decision row on where user guides live                                                                                        |
+| `--api-base` is silently ignored unless `--model-type OpenAIModel` is also passed                                                                            | D-08      | **`T-53`**                                                                                                                                          |
+| The four-frame fixture outlives the gateway version it was read from                                                                                         | D-08      | `T-39`: the fixture cites its shard and `3.8.53`, and the new runbook's update-when trigger names a gateway major                                   |
+| No live gateway was contacted, so phase 0 may not claim "tested with OmniRoute"                                                                              | D-08      | `T-39`: the docs say wire-compatible by construction with a frame-shape regression, and the runbook's last-verified says never executed until it is |
+| One gateway id can front a tool-less model while `capabilities.toolCalls` is `true`                                                                          | D-08      | `T-39`: the README and runbook say to pin a known tool-capable id for `ToolCallingAgent`                                                            |
+| Retry and backoff are the caller's; the adapter stays policy-free                                                                                            | D-08      | `T-39`: the runbook states the timeout hook is `AbortSignal` and retry is the caller's                                                              |
+| Gateway CORS is deny-by-default and `REQUIRE_API_KEY` defaults to `false`                                                                                    | D-08      | `T-39`: both are gateway-side settings, stated in the README and the runbook                                                                        |
+| A routed gateway must never enter the golden or parity corpus                                                                                                | D-08      | `T-39`: the runbook states gateways live in examples and runbooks, with a pinned model id                                                           |
+| Phase 1's last-response metadata on a model instance is shared mutable state under concurrent sessions                                                       | D-08      | **`T-54`**: the record must settle instance state vs a `GenerateOptions` callback vs core events                                                    |
+| A `docs/guides/` tree would need a new artifact kind, a template and a router row on a frozen surface                                                        | D-08      | recorded in the D-08 decision text; the question is `T-52`'s                                                                                        |
 
 | A worker does not need COOP/COEP headers; only the shared-interrupt-buffer variant does | D-09 | corrected in `0033`; the plan's `## Changes` records that D-09's row was priced with it |
 | 0016's "worker-backed runtime through the injectable loader" is Node-only: `PyodideRuntime` has synchronous members | D-09 | corrected in `0033` |

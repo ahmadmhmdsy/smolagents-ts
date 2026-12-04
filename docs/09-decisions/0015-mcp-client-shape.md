@@ -1,6 +1,7 @@
 # 0015 — the MCP client is hand-rolled behind a transport seam
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -57,12 +58,12 @@ that belongs to this package whichever way the dependency question goes.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| **A — the SDK as a regular dependency** | 4.49 MB and a server stack installed for three methods. R-07.2 asks what the dependency provides that this project cannot reasonably build; the answer here is protocol bookkeeping, and the bookkeeping is the part the fixture already tests. |
-| **B — the SDK as an optional peer, imported lazily** | Consumers stay light, but the typecheck, the suite and the pack smoke all need it installed, so the repository carries the weight anyway, and one protocol gets two code paths to keep honest. |
-| **C — hand-rolled, with an SDK transport injectable** (chosen) | Keeps the dependency out and the escape hatch open. |
-| **D — a subpath of `@smolagents-ts/models`** | MCP is not a model provider. Putting a tool protocol inside the provider package contradicts the design's tool-source row and gives the models layer a second reason to exist. |
+| Alternative                                                    | Why it was not chosen                                                                                                                                                                                                                           |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A — the SDK as a regular dependency**                        | 4.49 MB and a server stack installed for three methods. R-07.2 asks what the dependency provides that this project cannot reasonably build; the answer here is protocol bookkeeping, and the bookkeeping is the part the fixture already tests. |
+| **B — the SDK as an optional peer, imported lazily**           | Consumers stay light, but the typecheck, the suite and the pack smoke all need it installed, so the repository carries the weight anyway, and one protocol gets two code paths to keep honest.                                                  |
+| **C — hand-rolled, with an SDK transport injectable** (chosen) | Keeps the dependency out and the escape hatch open.                                                                                                                                                                                             |
+| **D — a subpath of `@smolagents-ts/models`**                   | MCP is not a model provider. Putting a tool protocol inside the provider package contradicts the design's tool-source row and gives the models layer a second reason to exist.                                                                  |
 
 ## Consequences
 

@@ -50,20 +50,20 @@ own metadata.
 
 ## Results
 
-| Variant | Metric | Result | Source artifact | Notes |
-|---|---|---|---|---|
-| upstream, both releases | 1-based steps that plan | the first, then every N+1 | upstream `agents.py` in both trees | one condition, unchanged between the releases |
-| this port | 1-based steps that plan | every N+1, never the first | `packages/core/src/agent/multi-step-agent.ts` | the loop carries an extra guard the design pseudocode also carries |
-| upstream | initial-plan input | one user message from a template | upstream `agents.py` | no system prompt and no memory |
-| upstream | update-plan input | a system prelude, summary-mode memory, a user postlude | upstream `agents.py` and `memory.py` | summary mode drops the system prompt, the thoughts and earlier plans |
-| this port | planner input | the whole transcript plus one fixed sentence | `packages/core/src/memory/memory.ts` and `packages/core/src/agent/multi-step-agent.ts` | the first plan therefore sees the first observation and its thought |
-| this port | planning templates | none | `packages/core/src/prompts/` | upstream's planning section runs to 112 lines |
-| this port | the test that pins it | the first plan is keyed to step index 1 | `packages/core/test/agent-session-planning.test.ts` | a unit assertion rather than a probe artifact |
+| Variant                 | Metric                  | Result                                                 | Source artifact                                                                        | Notes                                                                |
+| ----------------------- | ----------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| upstream, both releases | 1-based steps that plan | the first, then every N+1                              | upstream `agents.py` in both trees                                                     | one condition, unchanged between the releases                        |
+| this port               | 1-based steps that plan | every N+1, never the first                             | `packages/core/src/agent/multi-step-agent.ts`                                          | the loop carries an extra guard the design pseudocode also carries   |
+| upstream                | initial-plan input      | one user message from a template                       | upstream `agents.py`                                                                   | no system prompt and no memory                                       |
+| upstream                | update-plan input       | a system prelude, summary-mode memory, a user postlude | upstream `agents.py` and `memory.py`                                                   | summary mode drops the system prompt, the thoughts and earlier plans |
+| this port               | planner input           | the whole transcript plus one fixed sentence           | `packages/core/src/memory/memory.ts` and `packages/core/src/agent/multi-step-agent.ts` | the first plan therefore sees the first observation and its thought  |
+| this port               | planning templates      | none                                                   | `packages/core/src/prompts/`                                                           | upstream's planning section runs to 112 lines                        |
+| this port               | the test that pins it   | the first plan is keyed to step index 1                | `packages/core/test/agent-session-planning.test.ts`                                    | a unit assertion rather than a probe artifact                        |
 
 ## Gate verdict
 
-| Gate | Required | Actual | Verdict |
-|---|---|---|---|
+| Gate            | Required                                                    | Actual                                                               | Verdict                                |
+| --------------- | ----------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------- |
 | F7's prediction | both conditions read, every positional difference explained | only the first plan is missing; every later position already matches | FAIL (the prediction), PASS (the gate) |
 
 The gate passes. The preregistered prediction overstates the gap: what differs is
@@ -154,11 +154,11 @@ The record's `## Results` measures planning at "the first, then every N+1" upstr
 
 ### The options
 
-| option | what changes | pros | cons | gaps |
-|---|---|---|---|---|
-| match upstream in full | drop `stepIndex > 0`; port the initial and update templates and the model and memory seams | restores cadence and input split | large, and no recording covers the lane | no planning goldens in `packages/core/src/prompts/templates.ts`; `packages/core/test/agent-session-planning.test.ts:38` must move; the per-turn schema change was never tried |
-| match the cadence only | delete `stepIndex > 0` at `multi-step-agent.ts:257` | closes the one positional difference the record names | both plans still share one input, so no parity assertion follows | `packages/core/test/agent-session-planning.test.ts:38` moves 1 to 0; design 391 goes stale; no recording covers the new call |
-| keep ours and document it | no loop change; correct design 391 and add a 14.1 row | the shipped lane and its test stay untouched | the first action stays unplanned, with no decision record behind that | must supersede the record's `## Conclusion`; `packages/core/test/agent-session-planning.test.ts` still pins only index 1 |
+| option                    | what changes                                                                               | pros                                                  | cons                                                                  | gaps                                                                                                                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| match upstream in full    | drop `stepIndex > 0`; port the initial and update templates and the model and memory seams | restores cadence and input split                      | large, and no recording covers the lane                               | no planning goldens in `packages/core/src/prompts/templates.ts`; `packages/core/test/agent-session-planning.test.ts:38` must move; the per-turn schema change was never tried |
+| match the cadence only    | delete `stepIndex > 0` at `multi-step-agent.ts:257`                                        | closes the one positional difference the record names | both plans still share one input, so no parity assertion follows      | `packages/core/test/agent-session-planning.test.ts:38` moves 1 to 0; design 391 goes stale; no recording covers the new call                                                  |
+| keep ours and document it | no loop change; correct design 391 and add a 14.1 row                                      | the shipped lane and its test stay untouched          | the first action stays unplanned, with no decision record behind that | must supersede the record's `## Conclusion`; `packages/core/test/agent-session-planning.test.ts` still pins only index 1                                                      |
 
 ### Recommendation
 
@@ -168,4 +168,3 @@ Match the cadence only: the guard is upstream's second arm without its first, no
 
 Question: T-16 — should a planning-enabled run plan before its first action, or keep this port's plan after it?
 Options: match upstream in full | match the cadence only | keep ours and document it.
-

@@ -55,7 +55,9 @@ function createFakeLoader(onRunAsync?: (handle: FakeHandle) => Promise<unknown> 
       },
       runPythonAsync: async (code) => {
         runPythonAsyncSources.push(code);
-        return onRunAsync === undefined ? undefined : onRunAsync(handles[handles.length - 1] as FakeHandle);
+        return onRunAsync === undefined
+          ? undefined
+          : onRunAsync(handles[handles.length - 1] as FakeHandle);
       },
       setStdout: () => {
         counters.stdoutInstalls += 1;

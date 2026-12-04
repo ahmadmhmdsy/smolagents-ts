@@ -45,9 +45,9 @@ How to undo it, exactly. If it cannot be undone, say so here in bold.
 
 ## Failure modes
 
-| Symptom | Cause | Action |
-|---|---|---|
-| **ADAPT** | | |
+| Symptom   | Cause | Action |
+| --------- | ----- | ------ |
+| **ADAPT** |       |        |
 
 ## Notes
 

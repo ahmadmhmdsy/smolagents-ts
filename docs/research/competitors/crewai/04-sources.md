@@ -1,6 +1,7 @@
 # crewAI — sources
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,8 +9,8 @@
 
 ## Repository and read commit
 
-| role | repository | clone root | commit | commit date | version |
-|---|---|---|---|---|---|
+| role           | repository                            | clone root                      | commit                                     | commit date          | version                                                |
+| -------------- | ------------------------------------- | ------------------------------- | ------------------------------------------ | -------------------- | ------------------------------------------------------ |
 | the only clone | `https://github.com/crewAIInc/crewAI` | `reference/competitors/crewai/` | `af4efdc685000172d803db06119faf0c9d082ca5` | 2026-10-21T08:35:41Z | 1.15.28 by sibling pins in `lib/crewai/pyproject.toml` |
 
 The clone is shallow (`git clone --depth 1`), so no tag or branch history exists, and it was clean at the

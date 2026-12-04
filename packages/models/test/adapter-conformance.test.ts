@@ -42,9 +42,9 @@ async function assertContract(adapter: Model): Promise<void> {
     chunks.push(chunk);
   }
   expect(chunks.length).toBeGreaterThan(0);
-  expect(chunks.some((chunk) => chunk.finishReason !== undefined || chunk.usage !== undefined)).toBe(
-    true,
-  );
+  expect(
+    chunks.some((chunk) => chunk.finishReason !== undefined || chunk.usage !== undefined),
+  ).toBe(true);
 }
 
 describe("the adapter contract", () => {

@@ -15,9 +15,10 @@ interface Recorded {
   readonly refreshes: number[];
 }
 
-function fakeClient(
-  options: { readonly keepAlive?: boolean; readonly metrics?: unknown } = {},
-): { client: E2BClient; recorded: Recorded } {
+function fakeClient(options: { readonly keepAlive?: boolean; readonly metrics?: unknown } = {}): {
+  client: E2BClient;
+  recorded: Recorded;
+} {
   const recorded: Recorded = { create: [], runs: [], refreshes: [] };
   const sandbox: E2BSandboxLike = {
     sandboxId: "sbx-1",
@@ -44,7 +45,9 @@ function fakeClient(
   const client: E2BClient = {
     async create(createOptions) {
       recorded.create.push({
-        ...(createOptions.metadata === undefined ? {} : { metadata: { ...createOptions.metadata } }),
+        ...(createOptions.metadata === undefined
+          ? {}
+          : { metadata: { ...createOptions.metadata } }),
         timeoutMs: createOptions.timeoutMs,
       });
       return sandbox;

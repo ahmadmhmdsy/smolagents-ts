@@ -36,7 +36,12 @@ function options(tools: ToolRegistry) {
 
 /** A double that records the prelude it was asked to install and answers one empty step. */
 class RecordingSandbox implements RemoteSandbox {
-  readonly capabilities = { isolation: "process", network: "direct", timers: false, toolRoundTrip: true } as const;
+  readonly capabilities = {
+    isolation: "process",
+    network: "direct",
+    timers: false,
+    toolRoundTrip: true,
+  } as const;
   readonly starts: SandboxStartOptions[] = [];
 
   async start(startedWith: SandboxStartOptions): Promise<void> {
@@ -68,7 +73,10 @@ describe("a declared transfer", () => {
       transfer: { tools: [], variables: { seed: 41 } },
     });
     try {
-      const result = await executor.execute("final_answer(seed + 1)", options(new ToolRegistry([])));
+      const result = await executor.execute(
+        "final_answer(seed + 1)",
+        options(new ToolRegistry([])),
+      );
       expect(result.isFinalAnswer).toBe(true);
       expect(result.value).toBe(42);
     } finally {

@@ -1,6 +1,7 @@
 # huggingface/smolagents — repository profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,22 +9,22 @@
 
 **Identity**
 
-| field | value |
-|---|---|
-| Repository | https://github.com/huggingface/smolagents |
-| Owner | Hugging Face |
-| Licence | Apache-2.0, SPDX id returned by the GitHub licence API on 2026-10-21 |
-| Licence file | `LICENSE`, Apache License Version 2.0, read in full before the clone |
-| Read commit | `96f33faaf028479119ec8d34507b47694cf14e34` |
-| Commit date | 2026-10-06 11:38:53 +0200 |
-| Commit subject | Bump doc-builder workflow pin (#2906) |
-| Upstream branch | `main`, upstream pushed 2026-10-06T18:35:07Z |
-| Version read | `1.27.0.dev0` (`src/smolagents/__init__.py:17`) |
-| Language | Python, `requires-python = ">=3.10"` (`pyproject.toml:13`) |
-| Packaging | setuptools, one distribution named `smolagents`, two console scripts (`pyproject.toml:139-141`) |
-| Documentation | https://huggingface.co/docs/smolagents, built from the repository's own tutorial tree |
-| Clone | `reference/competitors/huggingface-smolagents`, gitignored, clean working tree |
-| Read on | 2026-10-21, depth D3 |
+| field           | value                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| Repository      | https://github.com/huggingface/smolagents                                                       |
+| Owner           | Hugging Face                                                                                    |
+| Licence         | Apache-2.0, SPDX id returned by the GitHub licence API on 2026-10-21                            |
+| Licence file    | `LICENSE`, Apache License Version 2.0, read in full before the clone                            |
+| Read commit     | `96f33faaf028479119ec8d34507b47694cf14e34`                                                      |
+| Commit date     | 2026-10-06 11:38:53 +0200                                                                       |
+| Commit subject  | Bump doc-builder workflow pin (#2906)                                                           |
+| Upstream branch | `main`, upstream pushed 2026-10-06T18:35:07Z                                                    |
+| Version read    | `1.27.0.dev0` (`src/smolagents/__init__.py:17`)                                                 |
+| Language        | Python, `requires-python = ">=3.10"` (`pyproject.toml:13`)                                      |
+| Packaging       | setuptools, one distribution named `smolagents`, two console scripts (`pyproject.toml:139-141`) |
+| Documentation   | https://huggingface.co/docs/smolagents, built from the repository's own tutorial tree           |
+| Clone           | `reference/competitors/huggingface-smolagents`, gitignored, clean working tree                  |
+| Read on         | 2026-10-21, depth D3                                                                            |
 
 **What the project is**
 
@@ -73,18 +74,18 @@ restricted interpreter.
 
 **How it is positioned against us**
 
-| dimension | upstream | this port |
-|---|---|---|
-| runtime | CPython process, Python at least 3.10 | TypeScript packages on Node and in the browser |
-| action language | Python program or JSON tool call | JavaScript program in a WASM guest or JSON tool call |
-| default execution | AST interpreter in process | QuickJS-WASM guest |
-| isolation claim | explicitly not a sandbox | the guest is the isolation boundary |
-| run state | a memory list in the process, no store | checkpoint after each step through `RunStore` |
-| streaming | step objects and raw deltas from one generator | typed event stream |
-| telemetry | none in-repo, external OpenInference instrumentor | local span tree, no exporter |
-| multi-agent | child wrapped as a tool | the same idea, plus an approval gate |
-| distribution | one PyPI package with console scripts | eleven ESM packages behind a facade |
-| browser-native core | absent | the differentiator |
+| dimension           | upstream                                          | this port                                            |
+| ------------------- | ------------------------------------------------- | ---------------------------------------------------- |
+| runtime             | CPython process, Python at least 3.10             | TypeScript packages on Node and in the browser       |
+| action language     | Python program or JSON tool call                  | JavaScript program in a WASM guest or JSON tool call |
+| default execution   | AST interpreter in process                        | QuickJS-WASM guest                                   |
+| isolation claim     | explicitly not a sandbox                          | the guest is the isolation boundary                  |
+| run state           | a memory list in the process, no store            | checkpoint after each step through `RunStore`        |
+| streaming           | step objects and raw deltas from one generator    | typed event stream                                   |
+| telemetry           | none in-repo, external OpenInference instrumentor | local span tree, no exporter                         |
+| multi-agent         | child wrapped as a tool                           | the same idea, plus an approval gate                 |
+| distribution        | one PyPI package with console scripts             | eleven ESM packages behind a facade                  |
+| browser-native core | absent                                            | the differentiator                                   |
 
 **How to read the rest of this folder**
 

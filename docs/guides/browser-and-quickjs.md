@@ -1,6 +1,7 @@
 # Guide — run a CodeAgent in a browser
 
 **Contract**
+
 - **Role:** a `CodeAgent` whose programs run in a real sandbox in a page, its run rendered with
   React, and the two things a browser changes: the engine must stay out of the dev server's
   dependency pre-bundle, and the model's key must never enter the bundle.

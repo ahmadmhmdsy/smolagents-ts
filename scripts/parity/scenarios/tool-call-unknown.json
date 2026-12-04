@@ -29,22 +29,16 @@
   ],
   "expect": {
     "parity": "divergent",
-    "differsOn": [
-      "actions"
-    ],
+    "differsOn": ["actions"],
     "why": "Upstream 1.14.0 raises AgentToolExecutionError for an unknown tool, so the step records the call and is marked errored. Our ToolCallingAgent records the failed call, hands the model the error as the observation and leaves the step without an error. Both sides recover on the next turn. Aligning our loop is a separate decision (0032).",
     "ourTrace": {
       "actions": [
         {
-          "toolCalls": [
-            "missing_tool"
-          ],
+          "toolCalls": ["missing_tool"],
           "error": false
         },
         {
-          "toolCalls": [
-            "final_answer"
-          ],
+          "toolCalls": ["final_answer"],
           "error": false
         }
       ]

@@ -1,6 +1,7 @@
 # 0022 — the study's refuse list is the boundary
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -33,18 +34,18 @@ the trigger that would reopen it; a proposal that matches a row is answered by
 this record, and reopening a row requires showing that its trigger fired, not
 that the capability is appealing.
 
-| refused or deferred | the trigger that reopens it |
-|---|---|
-| MCP sampling, elicitation and roots | a remote server we must support requires one |
-| OAuth and authorisation-server work | the first authenticated remote MCP server |
-| MCP server authoring | a downstream request for it |
-| agent-to-agent interoperability | an interoperability request with a consumer |
-| filesystem and shell workspace | a product decision to host code agents |
-| snapshot of a live guest | a resumable-sandbox story worth its price |
-| a chat transport protocol | a hosted product decision |
-| generative UI | the same hosted product decision |
-| provider router, fallback and rate limiting | the second provider outage that matters |
-| local runtimes | a user who cannot send data out |
+| refused or deferred                         | the trigger that reopens it                  |
+| ------------------------------------------- | -------------------------------------------- |
+| MCP sampling, elicitation and roots         | a remote server we must support requires one |
+| OAuth and authorisation-server work         | the first authenticated remote MCP server    |
+| MCP server authoring                        | a downstream request for it                  |
+| agent-to-agent interoperability             | an interoperability request with a consumer  |
+| filesystem and shell workspace              | a product decision to host code agents       |
+| snapshot of a live guest                    | a resumable-sandbox story worth its price    |
+| a chat transport protocol                   | a hosted product decision                    |
+| generative UI                               | the same hosted product decision             |
+| provider router, fallback and rate limiting | the second provider outage that matters      |
+| local runtimes                              | a user who cannot send data out              |
 
 Refused outright: a graph engine, a job queue, a hosted control plane, an
 exporter on by default, a sandbox we did not write, and the word "handoff" for a
@@ -53,11 +54,11 @@ the delegation decision, so it is not part of this record.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
+| Alternative                             | Why it was not chosen                                                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | **Leave the list in the research tree** | The tree is a pinned snapshot by rule; a live "why not" needs a live home, or the argument restarts from zero each time. |
-| **One decision per refused item** | Ten records for one boundary; the ceremony would dwarf the content and invite divergence. |
-| **Refuse without triggers** | A refusal with no reopening condition becomes dogma, and a real user need could never move it. |
+| **One decision per refused item**       | Ten records for one boundary; the ceremony would dwarf the content and invite divergence.                                |
+| **Refuse without triggers**             | A refusal with no reopening condition becomes dogma, and a real user need could never move it.                           |
 
 ## Consequences
 
@@ -86,6 +87,6 @@ intended asymmetry.
 ## Follow-up
 
 - [ ] **The plan's non-goals** point at this record instead of restating the
-  refused items.
+      refused items.
 - [ ] **The blackboard row** is added, or refused on its own terms, when the
-  delegation decision lands.
+      delegation decision lands.

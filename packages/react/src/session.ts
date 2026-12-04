@@ -7,9 +7,7 @@ import type { AgentSession, AgentSessionSnapshot } from "@smolagents-ts/core";
  * the run moves and a server render always reads the initial one. The methods are wrapped in
  * closures rather than passed directly: they are not bound to the instance.
  */
-export function useAgentSession<TOut = unknown>(
-  session: AgentSession<TOut>,
-): AgentSessionSnapshot {
+export function useAgentSession<TOut = unknown>(session: AgentSession<TOut>): AgentSessionSnapshot {
   return useSyncExternalStore(
     (listener) => session.subscribe(listener),
     () => session.getSnapshot(),

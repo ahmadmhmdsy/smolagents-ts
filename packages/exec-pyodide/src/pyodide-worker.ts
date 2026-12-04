@@ -33,13 +33,13 @@ function openChannel(): Channel {
   const nodeProcess = (globalThis as { process?: { getBuiltinModule?: (id: string) => unknown } })
     .process;
   const workerThreads = nodeProcess?.getBuiltinModule?.("node:worker_threads") as
-    | { parentPort: NodeParentPort | null }
-    | undefined;
+    { parentPort: NodeParentPort | null } | undefined;
   const parentPort = workerThreads?.parentPort ?? null;
   if (parentPort !== null) {
     return {
       post: (message) => parentPort.postMessage(message),
-      listen: (listener) => parentPort.on("message", (data) => listener(data as HostToWorkerMessage)),
+      listen: (listener) =>
+        parentPort.on("message", (data) => listener(data as HostToWorkerMessage)),
     };
   }
   const scope = globalThis as unknown as {
@@ -78,7 +78,10 @@ const forwardLogger: Logger = {
 
 /** The names the guest prelude wraps; the tools themselves never cross into the worker. */
 function namesOnly(names: readonly string[]): ToolRegistry {
-  return { list: () => names.map((name) => ({ name })), size: names.length } as unknown as ToolRegistry;
+  return {
+    list: () => names.map((name) => ({ name })),
+    size: names.length,
+  } as unknown as ToolRegistry;
 }
 
 async function runStep(message: WorkerExecuteMessage): Promise<void> {

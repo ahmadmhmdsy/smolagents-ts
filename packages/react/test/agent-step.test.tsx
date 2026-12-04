@@ -87,11 +87,19 @@ describe("AgentStep", () => {
   it("renders a planning step", () => {
     wrap(
       <AgentStep.Planning
-        planning={{ stepIndex: 1, status: "complete", text: "Plan: do it", startedAt: 1, endedAt: 2 }}
+        planning={{
+          stepIndex: 1,
+          status: "complete",
+          text: "Plan: do it",
+          startedAt: 1,
+          endedAt: 2,
+        }}
       />,
     );
     expect(screen.getByText("Plan: do it")).toBeTruthy();
-    expect(document.querySelector(".agent-step-planning")?.getAttribute("data-status")).toBe("complete");
+    expect(document.querySelector(".agent-step-planning")?.getAttribute("data-status")).toBe(
+      "complete",
+    );
   });
 
   it("throws the context sentence when a leaf renders outside its wrapper", () => {

@@ -1,6 +1,7 @@
 # Research — the agent-framework landscape and this port's feature gaps
 
 **Contract**
+
 - **Role:** the evidence behind the post-0.1.0 roadmap: which capabilities the
   field treats as table stakes, and which this port ships today.
 - **Mutability:** frozen once filed. The field moves; this is pinned to the
@@ -41,26 +42,26 @@ binary. It is a faithful port of Hugging Face `smolagents`.
 
 ## Results — capabilities they ship that we do not
 
-| # | Capability | Who treats it as table stakes | This port |
-|---|---|---|---|
-| 1 | Multi-agent (agents-as-tools / handoffs / supervisor) | OpenAI Agents SDK JS, Mastra, LangGraph.js, Google ADK, LangChain.js | none (upstream `managed_agents` not ported) |
-| 2 | Guardrails + tripwires | OpenAI Agents SDK (tripwires), LangChain.js | none |
-| 3 | Human-in-the-loop / approvals / interrupts | OpenAI Agents SDK, LangGraph.js, Mastra | none |
-| 4 | Durable execution / checkpoint / resume | LangGraph.js, Inngest AgentKit, Mastra | none (a run is in-memory) |
-| 5 | Cross-run session + persistent memory + store | Mastra, LangGraph.js, OpenAI Agents SDK (`Session`) | none |
-| 6 | RAG / vector store / data connectors | Mastra, Vercel AI SDK, LangChain.js | none |
-| 7 | Tracing exporters (OTel) + evals | OpenAI Agents SDK, Mastra, LangChain.js | none |
-| 8 | Dev UI / Studio | Mastra, LangGraph (Studio), ADK | none (a static example only) |
-| 9 | Structured output (schema-bound final answer) | OpenAI Agents SDK, Vercel AI SDK | partial (typed tools, not the final answer) |
-| 10 | Streaming transport + generative UI | Vercel AI SDK, Mastra | partial (async event stream, no transport/UI protocol) |
-| 11 | Provider router / fallback / local runtimes | Vercel AI SDK, Mastra, LangChain.js | partial (multi-provider, no router/fallback) |
-| 12 | Sandbox "workspace" (fs, shell, snapshots) | Cloudflare Agents, Inngest, Claude Agent SDK | none (that is by design; the code seam is the sandbox) |
-| 13 | Voice / realtime | OpenAI Agents SDK | none |
-| 14 | MCP **server** authoring | Mastra, OpenAI Agents SDK | none (client only) |
-| 15 | Multimodal + browser/hosted tools | OpenAI Agents SDK, Mastra | none |
-| 16 | A2A (agent-to-agent protocol) | Google ADK | none |
-| 17 | Broad default tool set | LangChain.js, Mastra | small (few built-ins) |
-| 18 | Deployment / hosting | Inngest, Cloudflare, Mastra | explicit non-goal |
+| #   | Capability                                            | Who treats it as table stakes                                        | This port                                              |
+| --- | ----------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------ |
+| 1   | Multi-agent (agents-as-tools / handoffs / supervisor) | OpenAI Agents SDK JS, Mastra, LangGraph.js, Google ADK, LangChain.js | none (upstream `managed_agents` not ported)            |
+| 2   | Guardrails + tripwires                                | OpenAI Agents SDK (tripwires), LangChain.js                          | none                                                   |
+| 3   | Human-in-the-loop / approvals / interrupts            | OpenAI Agents SDK, LangGraph.js, Mastra                              | none                                                   |
+| 4   | Durable execution / checkpoint / resume               | LangGraph.js, Inngest AgentKit, Mastra                               | none (a run is in-memory)                              |
+| 5   | Cross-run session + persistent memory + store         | Mastra, LangGraph.js, OpenAI Agents SDK (`Session`)                  | none                                                   |
+| 6   | RAG / vector store / data connectors                  | Mastra, Vercel AI SDK, LangChain.js                                  | none                                                   |
+| 7   | Tracing exporters (OTel) + evals                      | OpenAI Agents SDK, Mastra, LangChain.js                              | none                                                   |
+| 8   | Dev UI / Studio                                       | Mastra, LangGraph (Studio), ADK                                      | none (a static example only)                           |
+| 9   | Structured output (schema-bound final answer)         | OpenAI Agents SDK, Vercel AI SDK                                     | partial (typed tools, not the final answer)            |
+| 10  | Streaming transport + generative UI                   | Vercel AI SDK, Mastra                                                | partial (async event stream, no transport/UI protocol) |
+| 11  | Provider router / fallback / local runtimes           | Vercel AI SDK, Mastra, LangChain.js                                  | partial (multi-provider, no router/fallback)           |
+| 12  | Sandbox "workspace" (fs, shell, snapshots)            | Cloudflare Agents, Inngest, Claude Agent SDK                         | none (that is by design; the code seam is the sandbox) |
+| 13  | Voice / realtime                                      | OpenAI Agents SDK                                                    | none                                                   |
+| 14  | MCP **server** authoring                              | Mastra, OpenAI Agents SDK                                            | none (client only)                                     |
+| 15  | Multimodal + browser/hosted tools                     | OpenAI Agents SDK, Mastra                                            | none                                                   |
+| 16  | A2A (agent-to-agent protocol)                         | Google ADK                                                           | none                                                   |
+| 17  | Broad default tool set                                | LangChain.js, Mastra                                                 | small (few built-ins)                                  |
+| 18  | Deployment / hosting                                  | Inngest, Cloudflare, Mastra                                          | explicit non-goal                                      |
 
 ## What we ship that they do not
 

@@ -1,6 +1,7 @@
 # langchainjs — sources
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -12,10 +13,10 @@
   `6c79aa96b4f288c808fa17fb4491bffc7deb472b` (2026-10-21 17:04:50 +0100, subject
   `chore(deps): bump @modelcontextprotocol/client from 2.2.0 to 2.3.0 (#11999)`).
 - Clone: `git clone --depth 1 https://github.com/langchain-ai/langchainjs
-  reference/competitors/langchainjs`; shallow and clean at the read.
+reference/competitors/langchainjs`; shallow and clean at the read.
 - Licence: MIT, declared at `libs/langchain/package.json:6` and
   `libs/langchain-classic/package.json:6`, and `gh api repos/langchain-ai/langchainjs
-  --jq '.license.spdx_id'` returned `MIT` on 2026-10-21. No file from the clone is
+--jq '.license.spdx_id'` returned `MIT` on 2026-10-21. No file from the clone is
   copied here.
 
 ## Documentation

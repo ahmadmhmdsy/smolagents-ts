@@ -1,6 +1,7 @@
 # 0012 — the web surface: a Vite example and a static site on GitHub Pages
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -35,11 +36,11 @@ output beside the documentation. `examples/next-app` stays a later example.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| **Make the first example the Next.js app** | The design reserves `next-app` for the SSR and route-handler claim. That claim needs a server, and the first example's job is the opposite one: showing that the core and the React layer run in a browser tab with nothing behind them. |
-| **Publish the site to a hosting platform** | Vercel, Netlify and their peers need an account and a deploy token this project does not have; a token cannot be invented, and a static site needs no service at all. |
-| **Serve the site from a long-running process** | There is no server to run it on, and the artifact a static site produces is the thing a reader can open from disk. |
+| Alternative                                    | Why it was not chosen                                                                                                                                                                                                                    |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Make the first example the Next.js app**     | The design reserves `next-app` for the SSR and route-handler claim. That claim needs a server, and the first example's job is the opposite one: showing that the core and the React layer run in a browser tab with nothing behind them. |
+| **Publish the site to a hosting platform**     | Vercel, Netlify and their peers need an account and a deploy token this project does not have; a token cannot be invented, and a static site needs no service at all.                                                                    |
+| **Serve the site from a long-running process** | There is no server to run it on, and the artifact a static site produces is the thing a reader can open from disk.                                                                                                                       |
 
 ## Consequences
 

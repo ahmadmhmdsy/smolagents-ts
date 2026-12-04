@@ -2,9 +2,7 @@
   "id": "tool-call-success",
   "agent": "tool-calling",
   "task": "Echo the word ready, then answer with it.",
-  "tools": [
-    "echo"
-  ],
+  "tools": ["echo"],
   "planningInterval": 0,
   "maxSteps": 4,
   "turns": [

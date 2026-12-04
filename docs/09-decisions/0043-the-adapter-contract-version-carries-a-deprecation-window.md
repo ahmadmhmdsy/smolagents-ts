@@ -1,6 +1,7 @@
 # 0043 — the adapter contract version carries a deprecation window
 
 **Contract**
+
 - **Role:** the one-page compatibility promise behind `MODEL_ADAPTER_VERSION`, so an adapter author can tell whether and when their contract version stops working.
 - **Mutability:** frozen once accepted; a wider or narrower window is a new record, not an edit here.
 - **Read when:** writing or upgrading a model adapter, bumping `MODEL_ADAPTER_VERSION`, or deciding whether a seam change needs an adapter version.
@@ -28,13 +29,13 @@ The 2026-12-04 review found the promise missing. The open-decisions plan and the
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| Leave the window unwritten | The status quo the review rejected: a public constant with no promise is a trap for adapter authors |
-| Remove version 1 at 0.2.0 | It breaks every adapter written against 0.1.0 at the first minor, including the four shipped adapters' external copies |
-| Support every old contract version forever | It freezes the seam: a future breaking change would carry an ever-growing shim for contracts nobody can name a caller for |
-| Promising "the previous version" with no release window | "Previous" does not say when removal happens; the author still cannot plan |
-| Bumping the version for additive changes | It would churn every adapter for changes that do not break any of them |
+| Alternative                                             | Why it was not chosen                                                                                                     |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Leave the window unwritten                              | The status quo the review rejected: a public constant with no promise is a trap for adapter authors                       |
+| Remove version 1 at 0.2.0                               | It breaks every adapter written against 0.1.0 at the first minor, including the four shipped adapters' external copies    |
+| Support every old contract version forever              | It freezes the seam: a future breaking change would carry an ever-growing shim for contracts nobody can name a caller for |
+| Promising "the previous version" with no release window | "Previous" does not say when removal happens; the author still cannot plan                                                |
+| Bumping the version for additive changes                | It would churn every adapter for changes that do not break any of them                                                    |
 
 ## Consequences
 

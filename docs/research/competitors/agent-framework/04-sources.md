@@ -1,6 +1,7 @@
 # microsoft/agent-framework — sources
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,26 +9,26 @@
 
 ## Repository and revision
 
-| field | value |
-|---|---|
-| repository | https://github.com/microsoft/agent-framework |
-| clone path | `reference/competitors/agent-framework/` |
-| commit | `02005995380d5a09167e5c43b5d0f88328979145` |
-| commit subject | `Python: Improve settled approval matching (#9535)` |
-| commit date | 2026-10-21 11:31 +0000 |
-| date read | 2026-10-21 |
-| clone depth | one commit; no history available |
-| licence | MIT (`LICENSE:1`); API returned `MIT` |
+| field          | value                                                  |
+| -------------- | ------------------------------------------------------ |
+| repository     | https://github.com/microsoft/agent-framework           |
+| clone path     | `reference/competitors/agent-framework/`               |
+| commit         | `02005995380d5a09167e5c43b5d0f88328979145`             |
+| commit subject | `Python: Improve settled approval matching (#9535)`    |
+| commit date    | 2026-10-21 11:31 +0000                                 |
+| date read      | 2026-10-21                                             |
+| clone depth    | one commit; no history available                       |
+| licence        | MIT (`LICENSE:1`); API returned `MIT`                  |
 | licence caveat | none: the file is the full MIT text and the API agrees |
 
 ## Documentation URLs
 
-| url | date read | note |
-|---|---|---|
-| https://learn.microsoft.com/en-us/agent-framework/ | not read | the official documentation; this dive read source instead |
-| https://devblogs.microsoft.com/agent-framework/ | not read | release announcements linked from the readme |
-| https://github.com/microsoft/agent-framework-go | not read | the separate Go implementation, referenced by `README.md:45` |
-| https://pypi.org/project/agent-framework/ | not published check | package page for the Python meta package |
+| url                                                | date read           | note                                                         |
+| -------------------------------------------------- | ------------------- | ------------------------------------------------------------ |
+| https://learn.microsoft.com/en-us/agent-framework/ | not read            | the official documentation; this dive read source instead    |
+| https://devblogs.microsoft.com/agent-framework/    | not read            | release announcements linked from the readme                 |
+| https://github.com/microsoft/agent-framework-go    | not read            | the separate Go implementation, referenced by `README.md:45` |
+| https://pypi.org/project/agent-framework/          | not published check | package page for the Python meta package                     |
 
 ## Files read
 
@@ -65,4 +66,3 @@ Decision records, read in full: `0001`, `0003`, `0005`, `0006`, `0010`, `0018`, 
 2. Re-check the licence first: `gh api repos/microsoft/agent-framework --jq '.license.spdx_id'`.
 3. Follow the same evidence paths as `docs/research/competitors/agent-framework/02-features-inventory.md`; a moved or deleted file is itself a finding worth recording.
 4. File a new set frozen at the new commit; these four files are not edited after filing.
-

@@ -30,10 +30,10 @@ Do **not** use this for a prerelease under a dist-tag; `publish-0.1.0.md` refuse
 
 ## The branch model
 
-| Branch | Carries | Version it publishes |
-|---|---|---|
-| `release/0.1.0` | the six-phase program plus 0.1.0 fixes, folded into the 0.1.0 changelogs (no `.changeset/*.md`) | 0.1.0 |
-| `main` | everything after 0.1.0: multimodal input (0034), provider fallback and local runtimes (0038), retrieval (0026), each with a changeset | the next version that `changeset version` computes |
+| Branch          | Carries                                                                                                                               | Version it publishes                               |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `release/0.1.0` | the six-phase program plus 0.1.0 fixes, folded into the 0.1.0 changelogs (no `.changeset/*.md`)                                       | 0.1.0                                              |
+| `main`          | everything after 0.1.0: multimodal input (0034), provider fallback and local runtimes (0038), retrieval (0026), each with a changeset | the next version that `changeset version` computes |
 
 **Where a fix goes before 0.1.0 is out.** A defect that 0.1.0 ships lands on `release/0.1.0` first, folded into the package's 0.1.0 changelog under "Patch Changes". Then merge `release/0.1.0` forward into `main`. Never cherry-pick from `main` back to the release line again: the history keeps one direction.
 
@@ -47,6 +47,7 @@ Do **not** use this for a prerelease under a dist-tag; `publish-0.1.0.md` refuse
       npm config set //registry.npmjs.org/:_authToken <token> --location=user
 
   Without the bypass, the publish stops on `EOTP` after some packages are already up.
+
 - [ ] `gh auth status` succeeds, so the release note can be created. The web UI also works.
 - [ ] Node 22 or later, and the pnpm version from `packageManager` in the root `package.json` (`corepack enable` provides it).
 
@@ -128,11 +129,11 @@ Forward only, as in `publish-0.1.0.md`: `npm deprecate <name>@<version> "<reason
 
 ## Failure modes
 
-| Symptom | Cause | Action |
-|---|---|---|
-| CI never ran on `release/0.1.0` | the branch was pushed before `ci.yml` listed `release/**` | push an empty commit, or open a draft PR from the branch, and wait for the run |
-| `changeset status` on `release/0.1.0` exits 1, "no changesets were found" | it compared the branch with `main`, the configured base | run it with `--since=HEAD`, as in step 3 |
-| `changeset status --since=HEAD` on `release/0.1.0` lists packages to bump | a changeset file reached the release line | fold its text into the 0.1.0 changelog and delete the file (decision `0035`) |
-| step 8 shows 0.1.1 instead of the next minor | `main` has only patch changesets | correct: `main`'s multimodal changeset is a minor. If it is missing, the T-56 merge did not land |
-| the tag already exists on the remote | a previous attempt tagged and failed to publish | see the runbook's last failure row; delete only a tag with no registry version behind it |
-| everything else | — | the failure table in `publish-0.1.0.md` |
+| Symptom                                                                   | Cause                                                     | Action                                                                                           |
+| ------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| CI never ran on `release/0.1.0`                                           | the branch was pushed before `ci.yml` listed `release/**` | push an empty commit, or open a draft PR from the branch, and wait for the run                   |
+| `changeset status` on `release/0.1.0` exits 1, "no changesets were found" | it compared the branch with `main`, the configured base   | run it with `--since=HEAD`, as in step 3                                                         |
+| `changeset status --since=HEAD` on `release/0.1.0` lists packages to bump | a changeset file reached the release line                 | fold its text into the 0.1.0 changelog and delete the file (decision `0035`)                     |
+| step 8 shows 0.1.1 instead of the next minor                              | `main` has only patch changesets                          | correct: `main`'s multimodal changeset is a minor. If it is missing, the T-56 merge did not land |
+| the tag already exists on the remote                                      | a previous attempt tagged and failed to publish           | see the runbook's last failure row; delete only a tag with no registry version behind it         |
+| everything else                                                           | —                                                         | the failure table in `publish-0.1.0.md`                                                          |

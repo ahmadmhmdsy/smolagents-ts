@@ -233,7 +233,9 @@ export class RemoteExecutor implements CodeExecutor {
     });
     const sandbox = this.sandbox;
     try {
-      await sandbox.start(transfer === undefined ? { shimSource, frameNonce } : { shimSource, frameNonce, transfer });
+      await sandbox.start(
+        transfer === undefined ? { shimSource, frameNonce } : { shimSource, frameNonce, transfer },
+      );
     } catch (error) {
       // A start() that threw may still hold a container or a vendor sandbox. Hand the next
       // attempt a fresh backend from the factory, then dispose the old one so the half-live
@@ -253,12 +255,16 @@ export class RemoteExecutor implements CodeExecutor {
   private async runTool(call: SandboxToolCall, options: ExecuteOptions): Promise<unknown> {
     // A declared transfer is the grant: the registry may hold more than the guest was given, and
     // the guest can write a tool frame for any name, not only for the helpers it was installed.
-    const granted = this.transfer === undefined || this.transfer.tools.some((spec) => spec.name === call.name);
+    const granted =
+      this.transfer === undefined || this.transfer.tools.some((spec) => spec.name === call.name);
     const tool = granted ? options.tools.get(call.name) : undefined;
     if (tool === undefined) {
       const error: AgentErrorInfo = {
         name: "ToolNotFoundError",
-        message: 'The guest called the tool "' + call.name + '", which is not registered with this executor.',
+        message:
+          'The guest called the tool "' +
+          call.name +
+          '", which is not registered with this executor.',
         code: "AGENT_EXECUTION",
         stepIndex: options.stepIndex,
       };
@@ -267,13 +273,26 @@ export class RemoteExecutor implements CodeExecutor {
     }
     const parsed = tool.inputSchema.safeParse(call.args);
     if (!parsed.success) {
-      const error = new AgentToolCallError("Invalid arguments for " + call.name + ": " + parsed.error.message, {
-        stepIndex: options.stepIndex,
+      const error = new AgentToolCallError(
+        "Invalid arguments for " + call.name + ": " + parsed.error.message,
+        {
+          stepIndex: options.stepIndex,
+        },
+      );
+      options.onToolCall?.({
+        type: "failed",
+        callId: call.callId,
+        name: call.name,
+        error: error.info,
       });
-      options.onToolCall?.({ type: "failed", callId: call.callId, name: call.name, error: error.info });
       throw new Error(error.message);
     }
-    options.onToolCall?.({ type: "requested", callId: call.callId, name: call.name, args: parsed.data });
+    options.onToolCall?.({
+      type: "requested",
+      callId: call.callId,
+      name: call.name,
+      args: parsed.data,
+    });
     const toolContext: ToolContext = {
       signal: options.signal,
       fetch: this.fetchImpl,

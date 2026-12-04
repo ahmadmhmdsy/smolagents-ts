@@ -1,6 +1,7 @@
 # huggingface/smolagents — architecture and one run's data flow
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,23 +9,23 @@
 
 ## Repository layout
 
-| path | contents |
-|---|---|
-| `src/smolagents/agents.py` | 1813 lines: the loop base, `CodeAgent`, `ToolCallingAgent`, prompt dictionaries, step callbacks, save and load |
-| `src/smolagents/memory.py` | 316 lines: one dataclass per step kind, the memory container, the callback registry |
-| `src/smolagents/models.py` | 2102 lines: message types, role conversion, model base, API models, provider adapters, model registry |
-| `src/smolagents/tools.py` | tool base and validation, code rendering, serialisation, decorator, Hub and Space loaders, collection |
-| `src/smolagents/local_python_executor.py` | 1768 lines: the AST interpreter and the executor interface |
-| `src/smolagents/remote_executors.py` | 902 lines: shared remote base plus E2B, Docker, Modal and Blaxel |
-| `src/smolagents/serialization.py` | 514 lines: JSON-first serializer and generated deserializer source |
-| `src/smolagents/monitoring.py` | 273 lines: token and timing types, `Monitor`, `AgentLogger`, verbosity levels |
-| `src/smolagents/cli.py` | 294 lines: argparse entry point, interactive setup, model factory |
-| `src/smolagents/gradio_ui.py` | 389 lines: chat rendering and the `stream_to_gradio` bridge |
-| `src/smolagents/prompts/` | YAML prompt templates for the code agent, the tool-calling agent and structured code output |
-| `tests/` | pytest suite; the interpreter and agent files are the largest |
-| `examples/` | runnable scripts, including plan customisation and a Starlette integration |
-| upstream documentation tree | tutorial and reference sources for the published guides |
-| `pyproject.toml` | setuptools metadata, one extra per capability, pytest and ruff configuration |
+| path                                      | contents                                                                                                       |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `src/smolagents/agents.py`                | 1813 lines: the loop base, `CodeAgent`, `ToolCallingAgent`, prompt dictionaries, step callbacks, save and load |
+| `src/smolagents/memory.py`                | 316 lines: one dataclass per step kind, the memory container, the callback registry                            |
+| `src/smolagents/models.py`                | 2102 lines: message types, role conversion, model base, API models, provider adapters, model registry          |
+| `src/smolagents/tools.py`                 | tool base and validation, code rendering, serialisation, decorator, Hub and Space loaders, collection          |
+| `src/smolagents/local_python_executor.py` | 1768 lines: the AST interpreter and the executor interface                                                     |
+| `src/smolagents/remote_executors.py`      | 902 lines: shared remote base plus E2B, Docker, Modal and Blaxel                                               |
+| `src/smolagents/serialization.py`         | 514 lines: JSON-first serializer and generated deserializer source                                             |
+| `src/smolagents/monitoring.py`            | 273 lines: token and timing types, `Monitor`, `AgentLogger`, verbosity levels                                  |
+| `src/smolagents/cli.py`                   | 294 lines: argparse entry point, interactive setup, model factory                                              |
+| `src/smolagents/gradio_ui.py`             | 389 lines: chat rendering and the `stream_to_gradio` bridge                                                    |
+| `src/smolagents/prompts/`                 | YAML prompt templates for the code agent, the tool-calling agent and structured code output                    |
+| `tests/`                                  | pytest suite; the interpreter and agent files are the largest                                                  |
+| `examples/`                               | runnable scripts, including plan customisation and a Starlette integration                                     |
+| upstream documentation tree               | tutorial and reference sources for the published guides                                                        |
+| `pyproject.toml`                          | setuptools metadata, one extra per capability, pytest and ruff configuration                                   |
 
 ## Core abstractions
 
@@ -177,15 +178,15 @@ benchmark harness in the tree. Nothing in this stack was executed for this read.
 
 ## Seams a new capability plugs into
 
-| seam | hook | what plugs in |
-|---|---|---|
-| prompt templates | a typed dictionary of strings and YAML resources | new prompt sections without touching the loop |
-| model | `Model.generate` and `generate_stream` | providers, local runtimes, routers |
-| executor | `PythonExecutor` plus the `executor_type` string | local interpreters and remote sandboxes |
-| step callbacks | `CallbackRegistry`, keyed by step class | metrics, review gates, screenshotting |
-| final-answer checks | callables over answer, memory and agent | verification and policy |
-| memory steps | dataclasses with `to_messages` and `dict` | new step kinds that render and persist |
-| tools | `Tool` subclasses and the decorator | adapters, collections, generated tools |
-| result | `RunResult` with steps, usage, timing, state | evaluation, export, UI history |
-| serialisation | `to_dict` and `from_dict` with registries | portable agent definitions |
-| CLI | argparse plus an interactive prompt flow | scripted and human entry points |
+| seam                | hook                                             | what plugs in                                 |
+| ------------------- | ------------------------------------------------ | --------------------------------------------- |
+| prompt templates    | a typed dictionary of strings and YAML resources | new prompt sections without touching the loop |
+| model               | `Model.generate` and `generate_stream`           | providers, local runtimes, routers            |
+| executor            | `PythonExecutor` plus the `executor_type` string | local interpreters and remote sandboxes       |
+| step callbacks      | `CallbackRegistry`, keyed by step class          | metrics, review gates, screenshotting         |
+| final-answer checks | callables over answer, memory and agent          | verification and policy                       |
+| memory steps        | dataclasses with `to_messages` and `dict`        | new step kinds that render and persist        |
+| tools               | `Tool` subclasses and the decorator              | adapters, collections, generated tools        |
+| result              | `RunResult` with steps, usage, timing, state     | evaluation, export, UI history                |
+| serialisation       | `to_dict` and `from_dict` with registries        | portable agent definitions                    |
+| CLI                 | argparse plus an interactive prompt flow         | scripted and human entry points               |

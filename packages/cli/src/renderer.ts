@@ -97,23 +97,11 @@ export function renderEvent(event: AgentEvent, options: RenderOptions): string |
         : undefined;
     case "action.failed":
       return v >= 1
-        ? line(
-            paint("Call " + event.name + " failed", "red", options) +
-              ": " +
-              event.error.message,
-          )
+        ? line(paint("Call " + event.name + " failed", "red", options) + ": " + event.error.message)
         : undefined;
     case "approval.decided":
       return v >= 1
-        ? line(
-            "Approval " +
-              event.outcome +
-              ": " +
-              event.name +
-              " (call " +
-              event.requestId +
-              ")",
-          )
+        ? line("Approval " + event.outcome + ": " + event.name + " (call " + event.requestId + ")")
         : undefined;
     case "toolcalls.requested":
       return v >= 2 ? line(String(event.calls.length) + " tool call(s) requested") : undefined;
@@ -144,7 +132,7 @@ export function renderEvent(event: AgentEvent, options: RenderOptions): string |
       const request =
         pending === undefined
           ? "an approval"
-          : 'request ' + pending.requestId + ' for "' + pending.toolName + '"';
+          : "request " + pending.requestId + ' for "' + pending.toolName + '"';
       return (
         line(
           paint("Run waiting", "yellow", options) +
@@ -158,18 +146,13 @@ export function renderEvent(event: AgentEvent, options: RenderOptions): string |
     }
     case "run.resumed":
       return v >= 1
-        ? line(
-            "Resumed run " +
-              event.runId +
-              ": request " +
-              event.requestId +
-              " " +
-              event.outcome,
-          )
+        ? line("Resumed run " + event.runId + ": request " + event.requestId + " " + event.outcome)
         : undefined;
     case "run.transferred": {
       const target = event.result.transfer?.target ?? "another agent";
-      return line(paint("Transferred to " + target, "yellow", options) + " (run " + event.result.runId + ")");
+      return line(
+        paint("Transferred to " + target, "yellow", options) + " (run " + event.result.runId + ")",
+      );
     }
     case "run.completed":
       return line(paint("Final answer:", "green", options) + " " + display(event.result.output));

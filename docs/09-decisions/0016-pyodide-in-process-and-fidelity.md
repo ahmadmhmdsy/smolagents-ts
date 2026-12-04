@@ -1,6 +1,7 @@
 # 0016 — the Pyodide executor is in-process, and its guard is fidelity, not security
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -51,13 +52,13 @@ whether the import guard may be described as isolation.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| **A — a worker from the start** | It is the only way to honour a hard wall-clock timeout, but it changes the deployment story (a worker entry, and cross-origin isolation headers for the shared buffer) and it makes every step a message round trip. The executor seam is the same either way, so the worker is additive later. |
-| **B — in-process, claiming a CPU limit anyway** | A capability the runtime cannot enforce is a claim nothing backs; the QuickJS executor already refuses to report a second number for the same reason. |
-| **C — in-process, and describing the guard as a sandbox** | The measured restore path and the interpreter's own imports both cross it. A caller who believes the claim writes code that depends on it. |
-| **D — no guard at all** | Upstream ships one, and a guest that imports anything silently diverges from the Python an agent would get upstream. Fidelity, not security, is the reason to keep it. |
-| **E — leave the poisoned runtime in place and run the next step on it** | Two steps' globals and log lines would interleave, and the next step's result would contain the previous run's output. |
+| Alternative                                                             | Why it was not chosen                                                                                                                                                                                                                                                                           |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A — a worker from the start**                                         | It is the only way to honour a hard wall-clock timeout, but it changes the deployment story (a worker entry, and cross-origin isolation headers for the shared buffer) and it makes every step a message round trip. The executor seam is the same either way, so the worker is additive later. |
+| **B — in-process, claiming a CPU limit anyway**                         | A capability the runtime cannot enforce is a claim nothing backs; the QuickJS executor already refuses to report a second number for the same reason.                                                                                                                                           |
+| **C — in-process, and describing the guard as a sandbox**               | The measured restore path and the interpreter's own imports both cross it. A caller who believes the claim writes code that depends on it.                                                                                                                                                      |
+| **D — no guard at all**                                                 | Upstream ships one, and a guest that imports anything silently diverges from the Python an agent would get upstream. Fidelity, not security, is the reason to keep it.                                                                                                                          |
+| **E — leave the poisoned runtime in place and run the next step on it** | Two steps' globals and log lines would interleave, and the next step's result would contain the previous run's output.                                                                                                                                                                          |
 
 ## Consequences
 

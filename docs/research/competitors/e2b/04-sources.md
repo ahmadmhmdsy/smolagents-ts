@@ -1,6 +1,7 @@
 # e2b — sources
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -10,11 +11,11 @@
 
 - URL and read commit: https://github.com/e2b-dev/E2B at
   `7433b8c61641f9a1b2511a3a165141ab61018b9d` (2026-10-20 17:49:10 +0000, subject `[skip
-  ci] Release new versions`).
+ci] Release new versions`).
 - Clone: `git clone --depth 1 https://github.com/e2b-dev/E2B reference/competitors/e2b`;
   worktree clean and shallow at the read.
 - Licence: the root `LICENSE` is the Apache 2.0 text, and `gh api repos/e2b-dev/E2B --jq
-  '.license.spdx_id'` returned `Apache-2.0` on 2026-10-21. The package manifests
+'.license.spdx_id'` returned `Apache-2.0` on 2026-10-21. The package manifests
   disagree: `packages/js-sdk/package.json:6`,
   `packages/code-interpreter-js/package.json:7` and `packages/desktop-js/package.json:5`
   declare MIT, as does `packages/python-sdk/pyproject.toml:6`, while
@@ -87,4 +88,3 @@ confirm that `packages/js-sdk/src` still hosts the lifecycle, command and filesy
 modules at the cited paths. Re-read the files above and rewrite all four files together:
 a moved symbol must be re-cited rather than softened, and a licence change at either
 level invalidates the reuse assumption before any re-read.
-

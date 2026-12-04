@@ -143,7 +143,7 @@ loop.
 ## What it should change for us
 
 1. Tool round trip on E2B (D, M). Add `SandboxOptions.transport: "code-interpreter" |
-   "commands"` defaulting to today's path. Under `commands`, write the shim and start it
+"commands"` defaulting to today's path. Under `commands`, write the shim and start it
    with `stdin: true` and `background: true`, parse stdout frames as now, and write a
    `tool_result` line to the process stdin when the host's `callTool` settles. The host
    half already exists: `RemoteSandbox.run` accepts `callTool`

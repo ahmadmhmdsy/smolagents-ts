@@ -48,10 +48,14 @@ export async function listGatewayModels(options: ListGatewayModelsOptions): Prom
   }
   const body = (await response.json()) as { data?: unknown };
   if (!Array.isArray(body.data)) {
-    throw new GatewayModelListError("The model list from " + url + " has no data array", response.status);
+    throw new GatewayModelListError(
+      "The model list from " + url + " has no data array",
+      response.status,
+    );
   }
   return body.data.flatMap((entry: unknown) => {
-    const id = entry !== null && typeof entry === "object" ? (entry as { id?: unknown }).id : undefined;
+    const id =
+      entry !== null && typeof entry === "object" ? (entry as { id?: unknown }).id : undefined;
     return typeof id === "string" && id !== "" ? [id] : [];
   });
 }

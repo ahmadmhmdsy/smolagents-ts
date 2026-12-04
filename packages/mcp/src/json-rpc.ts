@@ -43,10 +43,7 @@ export interface JsonRpcErrorResponse {
 }
 
 export type MCPMessage =
-  | JsonRpcRequest
-  | JsonRpcNotification
-  | JsonRpcResponse
-  | JsonRpcErrorResponse;
+  JsonRpcRequest | JsonRpcNotification | JsonRpcResponse | JsonRpcErrorResponse;
 
 /** Narrows any incoming message to the responses that answer a request. */
 export function isErrorResponse(message: MCPMessage): message is JsonRpcErrorResponse {

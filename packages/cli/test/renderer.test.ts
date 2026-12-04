@@ -32,7 +32,10 @@ describe("renderEvent", () => {
 
   it("keeps a failure at the quiet level", () => {
     const text = renderEvent(
-      event({ type: "run.failed", error: { name: "AgentError", message: "boom", code: "AGENT_ERROR" } }),
+      event({
+        type: "run.failed",
+        error: { name: "AgentError", message: "boom", code: "AGENT_ERROR" },
+      }),
       quiet,
     );
 
@@ -41,7 +44,9 @@ describe("renderEvent", () => {
 
   it("hides the step frame when quiet and shows it at level one", () => {
     expect(renderEvent(event({ type: "step.started", stepIndex: 0 }), quiet)).toBeUndefined();
-    expect(renderEvent(event({ type: "step.started", stepIndex: 0 }), normal)).toContain("[step 1]");
+    expect(renderEvent(event({ type: "step.started", stepIndex: 0 }), normal)).toContain(
+      "[step 1]",
+    );
   });
 
   it("shows the task and the model at level one", () => {
@@ -63,38 +68,58 @@ describe("renderEvent", () => {
     ).toBeUndefined();
     expect(
       renderEvent(
-        event({ type: "observation.completed", stepIndex: 0, text: "partial", isFinalAnswer: false }),
+        event({
+          type: "observation.completed",
+          stepIndex: 0,
+          text: "partial",
+          isFinalAnswer: false,
+        }),
         normal,
       ),
     ).toContain("partial");
   });
 
   it("hides the advisory deltas until level two", () => {
-    expect(renderEvent(event({ type: "code.delta", stepIndex: 0, text: "x" }), normal)).toBeUndefined();
+    expect(
+      renderEvent(event({ type: "code.delta", stepIndex: 0, text: "x" }), normal),
+    ).toBeUndefined();
     expect(renderEvent(event({ type: "code.delta", stepIndex: 0, text: "x" }), verbose)).toBe("x");
   });
 
   it("shows the extracted code and usage at level two", () => {
     expect(
-      renderEvent(event({ type: "code.completed", stepIndex: 0, code: "final_answer(1)" }), verbose),
+      renderEvent(
+        event({ type: "code.completed", stepIndex: 0, code: "final_answer(1)" }),
+        verbose,
+      ),
     ).toContain("final_answer(1)");
     expect(
       renderEvent(
-        event({ type: "usage.updated", usage: { inputTokens: 1, outputTokens: 2, totalTokens: 3 } }),
+        event({
+          type: "usage.updated",
+          usage: { inputTokens: 1, outputTokens: 2, totalTokens: 3 },
+        }),
         normal,
       ),
     ).toBeUndefined();
     expect(
       renderEvent(
-        event({ type: "usage.updated", usage: { inputTokens: 1, outputTokens: 2, totalTokens: 3 } }),
+        event({
+          type: "usage.updated",
+          usage: { inputTokens: 1, outputTokens: 2, totalTokens: 3 },
+        }),
         verbose,
       ),
     ).toContain("tokens: in 1, out 2, total 3");
   });
 
   it("clamps a level outside the three it knows", () => {
-    expect(renderEvent(event({ type: "step.started", stepIndex: 0 }), { verbosity: -5, color: false })).toBeUndefined();
-    expect(renderEvent(event({ type: "step.started", stepIndex: 0 }), { verbosity: 9, color: false })).toContain("[step 1]");
+    expect(
+      renderEvent(event({ type: "step.started", stepIndex: 0 }), { verbosity: -5, color: false }),
+    ).toBeUndefined();
+    expect(
+      renderEvent(event({ type: "step.started", stepIndex: 0 }), { verbosity: 9, color: false }),
+    ).toContain("[step 1]");
   });
 
   it("emits escape codes only when color is on", () => {

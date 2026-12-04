@@ -21,7 +21,10 @@ interface SentBody {
   temperature?: number;
   max_tokens?: number;
   stop?: string[];
-  tools?: Array<{ type: string; function: { name: string; description: string; parameters: unknown } }>;
+  tools?: Array<{
+    type: string;
+    function: { name: string; description: string; parameters: unknown };
+  }>;
 }
 
 function recorder(body: string, status = 200): { fetch: FetchLike; calls: Recorded[] } {

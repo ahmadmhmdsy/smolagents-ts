@@ -1,6 +1,7 @@
 # voltagent — sources
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,15 +9,15 @@
 
 ## Repository
 
-| field | value |
-|---|---|
-| url | https://github.com/VoltAgent/voltagent |
-| commit | `72a46c76b4507e1f98b41d5050a92bd30587eb70` |
+| field                   | value                                                                 |
+| ----------------------- | --------------------------------------------------------------------- |
+| url                     | https://github.com/VoltAgent/voltagent                                |
+| commit                  | `72a46c76b4507e1f98b41d5050a92bd30587eb70`                            |
 | commit date and subject | 2026-09-27 18:57:26 -0700, `ci(changesets): version packages (#1424)` |
-| clone | `reference/competitors/voltagent`, shallow, clean at the read |
-| read date | 2026-10-21 |
-| licence | MIT |
-| published core version | 2.11.0 |
+| clone                   | `reference/competitors/voltagent`, shallow, clean at the read         |
+| read date               | 2026-10-21                                                            |
+| licence                 | MIT                                                                   |
+| published core version  | 2.11.0                                                                |
 
 ## Licence finding
 
@@ -43,22 +44,22 @@ Conclusion: the whole monorepo is MIT and can be read at full depth.
 
 Every page was read on 2026-10-21 and is also present in the clone under `website/docs/`.
 
-| page | url |
-|---|---|
-| subagents | https://voltagent.dev/docs/agents/subagents/ |
-| agents overview | https://voltagent.dev/docs/agents/overview/ |
-| memory overview | https://voltagent.dev/docs/agents/memory/overview/ |
-| working memory | https://voltagent.dev/docs/agents/memory/working-memory/ |
-| tools | https://voltagent.dev/docs/agents/tools/ |
-| plan agent | https://voltagent.dev/docs/agents/plan-agent/ |
-| MCP | https://voltagent.dev/docs/agents/mcp/mcp/ |
-| workflows overview | https://voltagent.dev/docs/workflows/overview/ |
-| suspend and resume | https://voltagent.dev/docs/workflows/suspend-resume/ |
-| guardrails | https://voltagent.dev/docs/guardrails/overview/ |
-| observability | https://voltagent.dev/docs/observability/overview/ |
-| developer console | https://voltagent.dev/docs/observability/developer-console/ |
-| triggers | https://voltagent.dev/docs/triggers/ |
-| evals | https://voltagent.dev/docs/evals/ |
+| page               | url                                                         |
+| ------------------ | ----------------------------------------------------------- |
+| subagents          | https://voltagent.dev/docs/agents/subagents/                |
+| agents overview    | https://voltagent.dev/docs/agents/overview/                 |
+| memory overview    | https://voltagent.dev/docs/agents/memory/overview/          |
+| working memory     | https://voltagent.dev/docs/agents/memory/working-memory/    |
+| tools              | https://voltagent.dev/docs/agents/tools/                    |
+| plan agent         | https://voltagent.dev/docs/agents/plan-agent/               |
+| MCP                | https://voltagent.dev/docs/agents/mcp/mcp/                  |
+| workflows overview | https://voltagent.dev/docs/workflows/overview/              |
+| suspend and resume | https://voltagent.dev/docs/workflows/suspend-resume/        |
+| guardrails         | https://voltagent.dev/docs/guardrails/overview/             |
+| observability      | https://voltagent.dev/docs/observability/overview/          |
+| developer console  | https://voltagent.dev/docs/observability/developer-console/ |
+| triggers           | https://voltagent.dev/docs/triggers/                        |
+| evals              | https://voltagent.dev/docs/evals/                           |
 
 ## Source files read
 

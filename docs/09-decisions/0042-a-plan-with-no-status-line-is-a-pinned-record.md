@@ -1,6 +1,7 @@
 # 0042 — a plan with no Status line is a pinned record, not live status
 
 **Contract**
+
 - **Role:** the record that settles how the plan tree distinguishes live work from a record written before the Status convention.
 - **Mutability:** frozen once accepted; a reversal is written as a new record and this one is left standing.
 - **Read when:** asking whether a file under `docs/plans/` still describes live work, or before editing a plan's Status line.
@@ -27,12 +28,12 @@ The review read the absence as staleness and offered two answers: add a status t
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| Add `Status: done` to all fifteen status-less plans | It invents a verification date and turns a settled record into a status surface that drifts again |
-| Leave the absence unexplained | The review's finding returns every time a reader asks whether the plan is still live |
+| Alternative                                                 | Why it was not chosen                                                                                                |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Add `Status: done` to all fifteen status-less plans         | It invents a verification date and turns a settled record into a status surface that drifts again                    |
+| Leave the absence unexplained                               | The review's finding returns every time a reader asks whether the plan is still live                                 |
 | Move the executed plans into `docs/handoff/archive-2026.md` | Plans are the plan record and the handoff is narrative; moving them would break the links the completion reports use |
-| Add a validator check that every plan has a Status line | It would fail fifteen legitimate records, or force the retrospective statuses rejected above |
+| Add a validator check that every plan has a Status line     | It would fail fifteen legitimate records, or force the retrospective statuses rejected above                         |
 
 ## Consequences
 

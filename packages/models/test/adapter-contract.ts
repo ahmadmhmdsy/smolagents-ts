@@ -24,7 +24,8 @@ export function wireFetch(jsonBody: string, sseBody: string): FetchLike {
   return (url, init) => {
     const stream =
       String(init.body ?? "").includes('"stream":true') ||
-      (typeof url === "string" && (url.includes(":streamGenerateContent") || url.includes("alt=sse")));
+      (typeof url === "string" &&
+        (url.includes(":streamGenerateContent") || url.includes("alt=sse")));
     return Promise.resolve(
       new Response(stream ? sseBody : jsonBody, {
         status: 200,

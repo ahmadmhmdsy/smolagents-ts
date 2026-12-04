@@ -1,6 +1,7 @@
 # 0040 — a `models-gateway` package reads gateway headers through `fetch` and reports them as an event
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -35,14 +36,14 @@ v1 does not route, retry, budget, manage combos, read the optional SSE comment t
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| Last-response state on the model instance | two runs that share one model overwrite each other's value; D-08 named this as the defect to avoid |
-| A callback in `GenerateOptions.providerOptions` | no agent sets `providerOptions` per call, so a caller could not reach it from a run without a core change |
-| A core event for model metadata | makes a gateway a core concept and changes the seam every adapter implements |
-| An `OmniRouteModel` in `@smolagents-ts/models` | an adapter is data, not policy (`rules/components/models.md`), and the investigation priced it as a permanent name for one constructor option |
-| Subclassing `OpenAICompatibleModel` | `post()` is private (`openai-compatible.ts:364`); the `fetch` option reaches the headers with no change to `models` |
-| A parser per gateway (LiteLLM, Portkey) in v1 | no caller has asked for one; the prefix keeps their headers reachable until one does |
+| Alternative                                     | Why it was not chosen                                                                                                                         |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Last-response state on the model instance       | two runs that share one model overwrite each other's value; D-08 named this as the defect to avoid                                            |
+| A callback in `GenerateOptions.providerOptions` | no agent sets `providerOptions` per call, so a caller could not reach it from a run without a core change                                     |
+| A core event for model metadata                 | makes a gateway a core concept and changes the seam every adapter implements                                                                  |
+| An `OmniRouteModel` in `@smolagents-ts/models`  | an adapter is data, not policy (`rules/components/models.md`), and the investigation priced it as a permanent name for one constructor option |
+| Subclassing `OpenAICompatibleModel`             | `post()` is private (`openai-compatible.ts:364`); the `fetch` option reaches the headers with no change to `models`                           |
+| A parser per gateway (LiteLLM, Portkey) in v1   | no caller has asked for one; the prefix keeps their headers reachable until one does                                                          |
 
 ## Consequences
 

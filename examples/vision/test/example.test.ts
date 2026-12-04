@@ -6,7 +6,10 @@ import { SKIP_MESSAGE, main, solidPng } from "../index.mjs";
 const ANSWER = {
   candidates: [
     {
-      content: { role: "model", parts: [{ functionCall: { name: "final_answer", args: { answer: "Red" } } }] },
+      content: {
+        role: "model",
+        parts: [{ functionCall: { name: "final_answer", args: { answer: "Red" } } }],
+      },
       finishReason: "STOP",
     },
   ],
@@ -35,10 +38,17 @@ test("sends the image to the model and keeps the alt text out of the request", a
   const bodies: string[] = [];
   const stubFetch = async (_url: string, init: { body: string }) => {
     bodies.push(init.body);
-    return new Response(JSON.stringify(ANSWER), { status: 200, headers: { "content-type": "application/json" } });
+    return new Response(JSON.stringify(ANSWER), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
   };
 
-  const result = await main({ env: { GOOGLE_API_KEY: "k" }, fetch: stubFetch, log: () => undefined });
+  const result = await main({
+    env: { GOOGLE_API_KEY: "k" },
+    fetch: stubFetch,
+    log: () => undefined,
+  });
 
   expect(result.answer).toBe("Red");
   expect(bodies[0]).toContain('"inlineData"');

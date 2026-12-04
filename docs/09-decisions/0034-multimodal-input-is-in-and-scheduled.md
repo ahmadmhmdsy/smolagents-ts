@@ -1,6 +1,7 @@
 # 0034 — multimodal input is in, input-only, and it is the 0.2.0 phase
 
 **Contract**
+
 - **Role:** the record that lifts multimodal input out of decision 0018's non-goal bucket, fixes its scope, and puts it in the schedule ahead of retrieval.
 - **Mutability:** frozen once accepted. A reversal is a separate record; this one stays as written.
 - **Read when:** building or pricing the multimodal seam, or asking why image or audio output, realtime voice and PDF ingestion are still out.
@@ -19,7 +20,7 @@ The disposition of the deferred items has changed twice already this year in wri
 
 ## Decision
 
-1. **Scope is input only, in two modalities: image and audio.** Image or audio *generation*, realtime voice conversation, and transcription products are not this seam.
+1. **Scope is input only, in two modalities: image and audio.** Image or audio _generation_, realtime voice conversation, and transcription products are not this seam.
 2. **Ingestion is refused.** PDFs, text extraction, page rendering, chunking and document pipelines stay out: the seam accepts one image or one audio clip as bytes, and a PDF is the caller's to rasterise.
 3. **One content shape.** `ChatMessage.content` becomes `string | readonly ContentPart[]`, with parts `text`, `image` (media type, bytes, optional detail) and `audio` (media type, bytes, format). Only input messages widen: `ChatCompletion.content` and every model output stay `string`, so the loop, its steps, the events and the eval harness learn no new type.
 4. **Bytes, never URLs.** The framework never hands a provider an address the caller supplied, so there is no provider-side fetch and no exfiltration path. A media-type allowlist, per-part and per-run byte caps, and typed errors for unsupported or oversized content; a declared media type is checked, not trusted.
@@ -31,14 +32,14 @@ The disposition of the deferred items has changed twice already this year in wri
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| **Keep the park (0018's default)** | The owner asked, and the seam can host it; the deletion of a stated need behind a speculative retrieval phase would invert the queue. |
-| **Provider-side URLs as parts** | The cheapest wire, and it hands the provider an address the caller supplied — exactly the ambient capability 0022's refuse list exists to keep out. |
-| **An additive `parts?` field beside `content: string`** | It keeps string readers compiling, but creates two sources of truth and a "which one wins" rule in every adapter; widening the one field is the smaller long-term contract. |
-| **Fold it into 0.1.0** | 0.1.0 is blocked on credentials, not code; reopening the pre-release set for the largest surface since Phase 6 would slip the release and delay the capability too. |
-| **Image output in the same phase** | A different contract — new outputs, new billing, new rendering, a new eval story — that would double the phase and split its exit criterion. |
-| **A separate `media` package** | The seam's home is the message type the core and every adapter already share; a package would carry types the core must know, which is the opposite of the isolation this seam needs. |
+| Alternative                                             | Why it was not chosen                                                                                                                                                                 |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Keep the park (0018's default)**                      | The owner asked, and the seam can host it; the deletion of a stated need behind a speculative retrieval phase would invert the queue.                                                 |
+| **Provider-side URLs as parts**                         | The cheapest wire, and it hands the provider an address the caller supplied — exactly the ambient capability 0022's refuse list exists to keep out.                                   |
+| **An additive `parts?` field beside `content: string`** | It keeps string readers compiling, but creates two sources of truth and a "which one wins" rule in every adapter; widening the one field is the smaller long-term contract.           |
+| **Fold it into 0.1.0**                                  | 0.1.0 is blocked on credentials, not code; reopening the pre-release set for the largest surface since Phase 6 would slip the release and delay the capability too.                   |
+| **Image output in the same phase**                      | A different contract — new outputs, new billing, new rendering, a new eval story — that would double the phase and split its exit criterion.                                          |
+| **A separate `media` package**                          | The seam's home is the message type the core and every adapter already share; a package would carry types the core must know, which is the opposite of the isolation this seam needs. |
 
 ## Consequences
 

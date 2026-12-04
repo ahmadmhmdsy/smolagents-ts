@@ -10,13 +10,13 @@ Read `model.capabilities.images` and `model.capabilities.audio` first: a part
 the model cannot take is refused with `UnsupportedContentError` before any
 request.
 
-| adapter | images | audio | what to know |
-|---|---|---|---|
-| `OpenAICompatibleModel` | yes | yes | a claim about the wire, not the route: a gateway or a local model can still refuse |
-| `AnthropicModel` | yes | no | audio is refused even if you claim it; `detail` is not sent |
-| `GeminiModel` | yes | yes | `image/gif` is refused, because the provider does not list it |
-| `HuggingFaceModel` | yes | yes | inherited from the OpenAI wire, and the route decides |
-| `CustomModel` | no | no | yours to claim through `capabilities` |
+| adapter                 | images | audio | what to know                                                                       |
+| ----------------------- | ------ | ----- | ---------------------------------------------------------------------------------- |
+| `OpenAICompatibleModel` | yes    | yes   | a claim about the wire, not the route: a gateway or a local model can still refuse |
+| `AnthropicModel`        | yes    | no    | audio is refused even if you claim it; `detail` is not sent                        |
+| `GeminiModel`           | yes    | yes   | `image/gif` is refused, because the provider does not list it                      |
+| `HuggingFaceModel`      | yes    | yes   | inherited from the OpenAI wire, and the route decides                              |
+| `CustomModel`           | no     | no    | yours to claim through `capabilities`                                              |
 
 `capabilities` overrides these for a route you know better, except that
 `AnthropicModel` stays without audio. Images are untrusted input, and the
@@ -64,12 +64,12 @@ rather than an adapter of its own:
 
     const model = ollamaModel({ model: "qwen3:8b" });
 
-| preset | default address | tool calls |
-|---|---|---|
-| `ollamaModel` | `http://localhost:11434/v1` | yes |
-| `lmStudioModel` | `http://localhost:1234/v1` | yes |
-| `llamaCppModel` | `http://localhost:8080/v1` | claim it when the server runs with `--jinja` |
-| `vllmModel` | `http://localhost:8000/v1` | claim it when the server runs with `--enable-auto-tool-choice` |
+| preset          | default address             | tool calls                                                     |
+| --------------- | --------------------------- | -------------------------------------------------------------- |
+| `ollamaModel`   | `http://localhost:11434/v1` | yes                                                            |
+| `lmStudioModel` | `http://localhost:1234/v1`  | yes                                                            |
+| `llamaCppModel` | `http://localhost:8080/v1`  | claim it when the server runs with `--jinja`                   |
+| `vllmModel`     | `http://localhost:8000/v1`  | claim it when the server runs with `--enable-auto-tool-choice` |
 
 No key is needed; pass `apiKey` if you started the server with one. Images and
 audio are off, because they depend on the model you loaded; claim them through

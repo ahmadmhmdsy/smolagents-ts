@@ -72,7 +72,9 @@ export function buildSite(input: SiteInput): SiteResult {
     });
   }
   if (missing.length > 0) throw new Error("no # heading in: " + missing.join(", "));
-  documents.sort((a, b) => (a.sourcePath < b.sourcePath ? -1 : a.sourcePath > b.sourcePath ? 1 : 0));
+  documents.sort((a, b) =>
+    a.sourcePath < b.sourcePath ? -1 : a.sourcePath > b.sourcePath ? 1 : 0,
+  );
 
   const pages = new Map<string, string>([["README.md", "index.html"]]);
   for (const document of documents) pages.set(document.sourcePath, document.outputPath);
@@ -86,7 +88,11 @@ export function buildSite(input: SiteInput): SiteResult {
   mkdirSync(input.outDir, { recursive: true });
 
   const layout = {
-    documents: documents.map(({ sourcePath, outputPath, title }) => ({ sourcePath, outputPath, title })),
+    documents: documents.map(({ sourcePath, outputPath, title }) => ({
+      sourcePath,
+      outputPath,
+      title,
+    })),
     homeTitle,
     exampleCopied,
   };

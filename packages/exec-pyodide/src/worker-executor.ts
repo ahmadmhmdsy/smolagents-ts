@@ -113,8 +113,7 @@ export class PyodideWorkerExecutor implements CodeExecutor {
     }
     this.cpuTimeLimitMs = limit;
     const workerUrl = options.workerUrl;
-    this.createWorker =
-      options.createWorker ?? (() => defaultCreateWorker(workerUrl));
+    this.createWorker = options.createWorker ?? (() => defaultCreateWorker(workerUrl));
     this.capabilities = {
       language: "python",
       isolation: "wasm",
@@ -191,7 +190,9 @@ export class PyodideWorkerExecutor implements CodeExecutor {
     this.lastRunId += 1;
     const runId = this.lastRunId;
     const bound =
-      options.timeoutMs > 0 ? Math.min(options.timeoutMs, this.cpuTimeLimitMs) : this.cpuTimeLimitMs;
+      options.timeoutMs > 0
+        ? Math.min(options.timeoutMs, this.cpuTimeLimitMs)
+        : this.cpuTimeLimitMs;
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     let onAbort: (() => void) | undefined;
@@ -372,11 +373,15 @@ function raceAbort(ready: Promise<Startup>, signal: AbortSignal): Promise<Startu
 
 function stopInfo(reason: StopReason, options: ExecuteOptions): AgentErrorInfo {
   if (reason === "timeout") {
-    return new AgentTimeoutError("Code execution timed out after " + String(options.timeoutMs) + " ms", {
-      stepIndex: options.stepIndex,
-    }).info;
+    return new AgentTimeoutError(
+      "Code execution timed out after " + String(options.timeoutMs) + " ms",
+      {
+        stepIndex: options.stepIndex,
+      },
+    ).info;
   }
-  return new AgentCancelledError("Code execution was cancelled", { stepIndex: options.stepIndex }).info;
+  return new AgentCancelledError("Code execution was cancelled", { stepIndex: options.stepIndex })
+    .info;
 }
 
 interface NodeWorker {
@@ -397,10 +402,11 @@ function defaultCreateWorker(workerUrl: URL | string | undefined): PyodideWorker
   const nodeProcess = (globalThis as { process?: { getBuiltinModule?: (id: string) => unknown } })
     .process;
   const workerThreads = nodeProcess?.getBuiltinModule?.("node:worker_threads") as
-    | { Worker: new (url: URL | string) => NodeWorker }
-    | undefined;
+    { Worker: new (url: URL | string) => NodeWorker } | undefined;
   if (workerThreads !== undefined) {
-    const worker = new workerThreads.Worker(workerUrl ?? new URL("./pyodide-worker.js", import.meta.url));
+    const worker = new workerThreads.Worker(
+      workerUrl ?? new URL("./pyodide-worker.js", import.meta.url),
+    );
     // An idle worker between steps must not keep the host process alive.
     worker.unref();
     let terminating = false;
@@ -410,7 +416,8 @@ function defaultCreateWorker(workerUrl: URL | string | undefined): PyodideWorker
       onError: (listener) => {
         worker.on("error", listener);
         worker.on("exit", (exitCode) => {
-          if (!terminating) listener(new Error("The Pyodide worker exited with code " + String(exitCode)));
+          if (!terminating)
+            listener(new Error("The Pyodide worker exited with code " + String(exitCode)));
         });
       },
       terminate: () => {
@@ -420,7 +427,9 @@ function defaultCreateWorker(workerUrl: URL | string | undefined): PyodideWorker
     };
   }
   if (typeof Worker !== "function") {
-    throw new AgentExecutionError("This host has neither worker_threads nor a Web Worker; pass createWorker.");
+    throw new AgentExecutionError(
+      "This host has neither worker_threads nor a Web Worker; pass createWorker.",
+    );
   }
   // Written as one expression so a bundler that follows `new Worker(new URL(...))` ships the script.
   const worker =

@@ -1,6 +1,7 @@
 # 0035 — the fixed group stays at six, and the review hardening ships in 0.1.0
 
 **Contract**
+
 - **Role:** the record that keeps the changeset `fixed` group at six packages and ships the 2026-10-31 review hardening in 0.1.0 rather than 0.2.0.
 - **Mutability:** frozen once accepted. A reversal is a separate record; this one stays as written. This block was added on 2026-11-09 by T-57 and changes no decided text.
 - **Read when:** editing `.changeset/config.json`'s `fixed` group, or deciding which line a hardening fix ships on.
@@ -21,11 +22,11 @@ The fixed group stays at its six names, and the five packages keep their own ver
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| Add the five to the fixed group | A fixed group applies its highest bump to every member, the cost [0013](0013-cli-version-line.md) refused for the CLI. The five are separate opt-in installs, and the README now says so. |
-| Keep the changeset and let it cut 0.2.0 | It spends the version 0034 scheduled, and 0.1.0 would never exist on the registry. |
-| Keep the changeset at `patch` | It still moves six packages to 0.1.1 before a first release, with nothing shipped to patch. |
+| Alternative                             | Why it was not chosen                                                                                                                                                                     |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Add the five to the fixed group         | A fixed group applies its highest bump to every member, the cost [0013](0013-cli-version-line.md) refused for the CLI. The five are separate opt-in installs, and the README now says so. |
+| Keep the changeset and let it cut 0.2.0 | It spends the version 0034 scheduled, and 0.1.0 would never exist on the registry.                                                                                                        |
+| Keep the changeset at `patch`           | It still moves six packages to 0.1.1 before a first release, with nothing shipped to patch.                                                                                               |
 
 ## Consequences
 

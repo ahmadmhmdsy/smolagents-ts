@@ -1,6 +1,7 @@
 # openai-agents-js — architecture
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,36 +9,36 @@
 
 ## Repository layout
 
-| path | role |
-|---|---|
-| `packages/agents-core/` | runtime: agent, runner, tools, handoffs, guardrails, sessions, run state, tracing, errors, items |
-| `packages/agents-openai/` | OpenAI provider: Responses and Chat Completions models, hosted tools, tracing exporter, conversations and compaction sessions, websocket transport |
-| `packages/agents-extensions/` | adapters for external model and UI stacks; the second largest package by source volume |
-| `packages/agents-realtime/` | realtime and voice sessions, transports and audio handling |
-| `packages/agents/` | convenience bundle that re-exports core and OpenAI and installs defaults at import |
-| `examples/` | 24 runnable projects, including agent patterns, sandbox, MCP, memory and realtime demos |
-| `integration-tests/` | live-API suites, separate from the unit configuration |
-| `.agents/` | maintainer skills and 18 architecture references that name the invariant per subsystem |
-| the documentation site | Astro/Starlight sources in the clone, published at https://openai.github.io/openai-agents-js/ |
+| path                          | role                                                                                                                                               |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/agents-core/`       | runtime: agent, runner, tools, handoffs, guardrails, sessions, run state, tracing, errors, items                                                   |
+| `packages/agents-openai/`     | OpenAI provider: Responses and Chat Completions models, hosted tools, tracing exporter, conversations and compaction sessions, websocket transport |
+| `packages/agents-extensions/` | adapters for external model and UI stacks; the second largest package by source volume                                                             |
+| `packages/agents-realtime/`   | realtime and voice sessions, transports and audio handling                                                                                         |
+| `packages/agents/`            | convenience bundle that re-exports core and OpenAI and installs defaults at import                                                                 |
+| `examples/`                   | 24 runnable projects, including agent patterns, sandbox, MCP, memory and realtime demos                                                            |
+| `integration-tests/`          | live-API suites, separate from the unit configuration                                                                                              |
+| `.agents/`                    | maintainer skills and 18 architecture references that name the invariant per subsystem                                                             |
+| the documentation site        | Astro/Starlight sources in the clone, published at https://openai.github.io/openai-agents-js/                                                      |
 
 Dependency direction is a ladder, not a mesh: `agents-core` depends on no sibling, `agents-openai`, `agents-extensions` and `agents-realtime` each declare a workspace dependency on core alone (`packages/agents-extensions/package.json`, `packages/agents-realtime/package.json`), and the bundle depends on core and OpenAI.
 
 ## Core abstractions
 
-| concept | where | what it owns |
-|---|---|---|
-| `run()` and `Runner` | `packages/agents-core/src/run.ts:599`, `:627`, `:723` | entry points; a config type at `:316` and shared per-run options at `:462` |
-| `Agent` | `packages/agents-core/src/agent.ts:520` | instructions, tools, handoffs, guardrails, output type, model settings, clone and `asTool()` at `:765` |
-| `Model` and `ModelProvider` | `packages/agents-core/src/model.ts:688`, `:722` | two required methods, optional retry advice; request at `:545` and response at `:651` |
-| `Tool` | `packages/agents-core/src/tool.ts:1484` | union of function and hosted tools; `tool()` factory at `:2287`, hosted shapes from `:1387` |
-| `Handoff` | `packages/agents-core/src/handoff.ts:160` | transfer tool name, description, input schema, filter, enablement, target agent |
-| `RunState` | `packages/agents-core/src/runState.ts` | durable snapshot: schema version, current step, items, approvals, pending input, usage, conversation ids |
-| `RunContext` | `packages/agents-core/src/runContext.ts` | per-run context, usage, approval records, forked child contexts at `:1496` and `:1506` |
-| `Session` | `packages/agents-core/src/memory/session.ts` | history storage plus optional capability interfaces, with guards at `:275` to `:295` |
-| `RunResult` and `StreamedRunResult` | `packages/agents-core/src/result.ts:52`, `:303` | new items, raw responses, usage, final output, guardrail results, stream |
-| `RunStreamEvent` | `packages/agents-core/src/events.ts:80` | union of raw model events, run-item events and agent-updated events |
-| tracing | `packages/agents-core/src/tracing/processor.ts:25`, `:67`; `spans.ts:174`; `provider.ts:34` | processors, exporters, spans and the global provider |
-| hooks | `packages/agents-core/src/lifecycle.ts:101`, `:173` | event emitters on agents and on the runner for five lifecycle moments |
+| concept                             | where                                                                                       | what it owns                                                                                             |
+| ----------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `run()` and `Runner`                | `packages/agents-core/src/run.ts:599`, `:627`, `:723`                                       | entry points; a config type at `:316` and shared per-run options at `:462`                               |
+| `Agent`                             | `packages/agents-core/src/agent.ts:520`                                                     | instructions, tools, handoffs, guardrails, output type, model settings, clone and `asTool()` at `:765`   |
+| `Model` and `ModelProvider`         | `packages/agents-core/src/model.ts:688`, `:722`                                             | two required methods, optional retry advice; request at `:545` and response at `:651`                    |
+| `Tool`                              | `packages/agents-core/src/tool.ts:1484`                                                     | union of function and hosted tools; `tool()` factory at `:2287`, hosted shapes from `:1387`              |
+| `Handoff`                           | `packages/agents-core/src/handoff.ts:160`                                                   | transfer tool name, description, input schema, filter, enablement, target agent                          |
+| `RunState`                          | `packages/agents-core/src/runState.ts`                                                      | durable snapshot: schema version, current step, items, approvals, pending input, usage, conversation ids |
+| `RunContext`                        | `packages/agents-core/src/runContext.ts`                                                    | per-run context, usage, approval records, forked child contexts at `:1496` and `:1506`                   |
+| `Session`                           | `packages/agents-core/src/memory/session.ts`                                                | history storage plus optional capability interfaces, with guards at `:275` to `:295`                     |
+| `RunResult` and `StreamedRunResult` | `packages/agents-core/src/result.ts:52`, `:303`                                             | new items, raw responses, usage, final output, guardrail results, stream                                 |
+| `RunStreamEvent`                    | `packages/agents-core/src/events.ts:80`                                                     | union of raw model events, run-item events and agent-updated events                                      |
+| tracing                             | `packages/agents-core/src/tracing/processor.ts:25`, `:67`; `spans.ts:174`; `provider.ts:34` | processors, exporters, spans and the global provider                                                     |
+| hooks                               | `packages/agents-core/src/lifecycle.ts:101`, `:173`                                         | event emitters on agents and on the runner for five lifecycle moments                                    |
 
 ## Agent configuration
 

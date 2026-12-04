@@ -1,6 +1,7 @@
 # adk-js — competitor profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,17 +9,17 @@
 
 ## Identity
 
-| field | value |
-|---|---|
-| repository | https://github.com/google/adk-js |
-| register row | Tier 1, depth D3, slug `adk-js`, wave 2; the register's focus line names multi-agent transfer, sessions and state, callbacks and A2A |
-| licence | Apache-2.0. `LICENSE:2-3` opens with the Apache title and `package.json:6` declares the SPDX id; GitHub reports `Apache-2.0`, and the clone carries a `LICENSE_SUMMARY.md` naming the same |
-| read commit | `df491a96e70c33061aa7aa715ced4f884efa89bb`, committed 2026-10-20 13:17:36 -0700, subject `ci: speed up Windows validation workflow (#1111)` |
-| clone | `reference/competitors/adk-js`, shallow (`--depth 1`), clean worktree at the read |
-| packages | npm workspaces `core` (`@google/adk`), `dev` (`@google/adk-devtools`) and `integrations`, wired at `package.json:38`; all four manifest entries read 2.3.0 in `.release-please-manifest.json` |
-| language and stack | TypeScript; ESM sources with a bundled CJS output; declaration emit through `tsc` plus esbuild via `build.js`; Vitest; Node 20.19 or newer (`README.md:55`) |
-| size signal | 317 TypeScript files and about 59,700 lines under `core/src`; 32 files and about 8,000 lines under `dev/src`; 195 files and about 17,600 lines under `tests/` |
-| documentation source | a docs tree and samples ship in the clone, published at https://adk.dev (`README.md:16`); the code was the primary evidence and documentation only the rationale |
+| field                | value                                                                                                                                                                                         |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| repository           | https://github.com/google/adk-js                                                                                                                                                              |
+| register row         | Tier 1, depth D3, slug `adk-js`, wave 2; the register's focus line names multi-agent transfer, sessions and state, callbacks and A2A                                                          |
+| licence              | Apache-2.0. `LICENSE:2-3` opens with the Apache title and `package.json:6` declares the SPDX id; GitHub reports `Apache-2.0`, and the clone carries a `LICENSE_SUMMARY.md` naming the same    |
+| read commit          | `df491a96e70c33061aa7aa715ced4f884efa89bb`, committed 2026-10-20 13:17:36 -0700, subject `ci: speed up Windows validation workflow (#1111)`                                                   |
+| clone                | `reference/competitors/adk-js`, shallow (`--depth 1`), clean worktree at the read                                                                                                             |
+| packages             | npm workspaces `core` (`@google/adk`), `dev` (`@google/adk-devtools`) and `integrations`, wired at `package.json:38`; all four manifest entries read 2.3.0 in `.release-please-manifest.json` |
+| language and stack   | TypeScript; ESM sources with a bundled CJS output; declaration emit through `tsc` plus esbuild via `build.js`; Vitest; Node 20.19 or newer (`README.md:55`)                                   |
+| size signal          | 317 TypeScript files and about 59,700 lines under `core/src`; 32 files and about 8,000 lines under `dev/src`; 195 files and about 17,600 lines under `tests/`                                 |
+| documentation source | a docs tree and samples ship in the clone, published at https://adk.dev (`README.md:16`); the code was the primary evidence and documentation only the rationale                              |
 
 ## What it is
 
@@ -76,16 +77,16 @@ function-calling model with tools and treats code execution as one tool among ma
 assumes a model-authored program and treats the sandbox as the action space. That difference
 propagates into their loops, their event payloads and their evaluation model.
 
-| family | adk-js | this port at the baseline |
-|---|---|---|
+| family       | adk-js                                                                                       | this port at the baseline                                                |
+| ------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | action space | tool-call turns; code execution a tool (`core/src/code_executors/built_in_code_executor.ts`) | model-authored program in a WASM sandbox, the default (`RT-01`, `EX-01`) |
-| multi-agent | transfer tool, `AgentTool`, composite agents (deprecated), workflow graph | managed agents as tools; no control transfer (`MA-01`, `MA-02`) |
-| durability | an event log plus resumability config; workflow interrupts | a checkpoint between steps; one in-memory run store (`HL-03`, `HL-04`) |
-| state | session state scoped `app:`, `user:`, `temp:`, with delta write ordering | per-run state and a UI snapshot (`RT-14`) |
-| extension | one plugin surface plus per-agent callbacks plus request processors | middleware plus one guardrail seam (`RT-08`, `GR-01`) |
-| evaluation | eval sets, mock tool output, named metrics, pass thresholds | one expectation-shaped scorer (`OB-04`) |
-| protocol | A2A server and client, cross-language tests against a Go peer | out of scope by decision 0018 |
-| distribution | three workspaces, Node and browser entry points | eleven packages behind one facade (`DS-01`) |
+| multi-agent  | transfer tool, `AgentTool`, composite agents (deprecated), workflow graph                    | managed agents as tools; no control transfer (`MA-01`, `MA-02`)          |
+| durability   | an event log plus resumability config; workflow interrupts                                   | a checkpoint between steps; one in-memory run store (`HL-03`, `HL-04`)   |
+| state        | session state scoped `app:`, `user:`, `temp:`, with delta write ordering                     | per-run state and a UI snapshot (`RT-14`)                                |
+| extension    | one plugin surface plus per-agent callbacks plus request processors                          | middleware plus one guardrail seam (`RT-08`, `GR-01`)                    |
+| evaluation   | eval sets, mock tool output, named metrics, pass thresholds                                  | one expectation-shaped scorer (`OB-04`)                                  |
+| protocol     | A2A server and client, cross-language tests against a Go peer                                | out of scope by decision 0018                                            |
+| distribution | three workspaces, Node and browser entry points                                              | eleven packages behind one facade (`DS-01`)                              |
 
 Distance is concentrated in state modelling rather than in feature count: the parts we lack
 most (a resumable pending call, a shared schema for stored state, scoped conversation identity)

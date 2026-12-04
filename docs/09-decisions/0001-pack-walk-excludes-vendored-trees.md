@@ -1,6 +1,7 @@
 # 0001 — the pack walker excludes vendored third-party trees
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -44,12 +45,12 @@ validation walks stop descending into them.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
+| Alternative                                                 | Why it was not chosen                                                                                                                                          |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | leave the walk unchanged and record 40 errors in a baseline | the baseline would absorb errors caused by foreign files, so a genuine scoped-entry error in this repository could never be distinguished from the noise again |
-| delete or move the ignored trees | they are the upstream reference the port is checked against; deleting them costs the recon value and changes nothing about the pack |
-| add ignore rules to the project's own `.gitignore` | the walker does not consult git, so this would hide nothing from it |
-| put the trees under one ignored parent directory | moving `node_modules/` is not possible, and the other two are referenced by documentation paths |
+| delete or move the ignored trees                            | they are the upstream reference the port is checked against; deleting them costs the recon value and changes nothing about the pack                            |
+| add ignore rules to the project's own `.gitignore`          | the walker does not consult git, so this would hide nothing from it                                                                                            |
+| put the trees under one ignored parent directory            | moving `node_modules/` is not possible, and the other two are referenced by documentation paths                                                                |
 
 ## Consequences
 

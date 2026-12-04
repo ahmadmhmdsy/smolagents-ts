@@ -46,13 +46,17 @@ export function encodeValue(value: unknown, seen: Set<object> = new Set()): unkn
   if (kind === "boolean" || kind === "number" || kind === "string") return value;
   if (kind === "bigint") return { [TAG]: "bigint", v: (value as bigint).toString() };
   if (kind === "symbol" || kind === "function") {
-    throw new SerializationError("Cannot represent a " + kind + " value on the host-owned value wire.");
+    throw new SerializationError(
+      "Cannot represent a " + kind + " value on the host-owned value wire.",
+    );
   }
   if (value instanceof Uint8Array) return { [TAG]: "bytes", v: bytesToBase64(value) };
-  if (value instanceof ArrayBuffer) return { [TAG]: "bytes", v: bytesToBase64(new Uint8Array(value)) };
+  if (value instanceof ArrayBuffer)
+    return { [TAG]: "bytes", v: bytesToBase64(new Uint8Array(value)) };
   if (value instanceof Date) return { [TAG]: "datetime", v: value.toISOString() };
   const object = value as object;
-  if (seen.has(object)) throw new SerializationError("Cannot represent a cyclic value on the host-owned value wire.");
+  if (seen.has(object))
+    throw new SerializationError("Cannot represent a cyclic value on the host-owned value wire.");
   seen.add(object);
   try {
     if (value instanceof Set) {
@@ -61,7 +65,10 @@ export function encodeValue(value: unknown, seen: Set<object> = new Set()): unkn
     if (value instanceof Map) {
       return {
         [TAG]: "dict",
-        v: [...value.entries()].map(([key, item]) => [encodeValue(key, seen), encodeValue(item, seen)]),
+        v: [...value.entries()].map(([key, item]) => [
+          encodeValue(key, seen),
+          encodeValue(item, seen),
+        ]),
       };
     }
     if (Array.isArray(value)) {
@@ -69,7 +76,9 @@ export function encodeValue(value: unknown, seen: Set<object> = new Set()): unkn
     }
     const entries = Object.entries(value as Record<string, unknown>);
     if (entries.some(([key]) => key === TAG)) {
-      throw new SerializationError('Cannot represent an object with a "' + TAG + '" key: the tag namespace is reserved.');
+      throw new SerializationError(
+        'Cannot represent an object with a "' + TAG + '" key: the tag namespace is reserved.',
+      );
     }
     const out: Record<string, unknown> = {};
     for (const [key, item] of entries) out[key] = encodeValue(item, seen);
@@ -106,11 +115,16 @@ function decodeStringPayload(text: string, options: DecodeOptions): unknown {
 }
 
 function decodeList(value: unknown, options: DecodeOptions): unknown[] {
-  if (!Array.isArray(value)) throw new SerializationError("A tagged list payload was not an array.");
+  if (!Array.isArray(value))
+    throw new SerializationError("A tagged list payload was not an array.");
   return value.map((item) => decodeValue(item, options));
 }
 
-function decodeTagged(tag: string, value: Record<string, unknown>, options: DecodeOptions): unknown {
+function decodeTagged(
+  tag: string,
+  value: Record<string, unknown>,
+  options: DecodeOptions,
+): unknown {
   switch (tag) {
     case "tuple":
       return decodeList(value["v"], options);
@@ -140,7 +154,9 @@ function decodeTagged(tag: string, value: Record<string, unknown>, options: Deco
       const map = new Map<unknown, unknown>();
       for (const pair of pairs) {
         if (!Array.isArray(pair) || pair.length !== 2) {
-          throw new SerializationError("A tagged dict payload carried an entry that was not a pair.");
+          throw new SerializationError(
+            "A tagged dict payload carried an entry that was not a pair.",
+          );
         }
         map.set(pair[0], pair[1]);
       }

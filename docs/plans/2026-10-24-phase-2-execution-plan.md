@@ -4,6 +4,7 @@
 [apply the competitor findings](2026-10-22-apply-the-competitor-findings-plan.md), rows 2.1–2.8.
 
 **Contract**
+
 - **Role:** the working plan for Phase 2 — item order, the design each item lands, and the
   acceptance tests registered before any code is written.
 - **Mutability:** history plus a live checklist. Append to `## Changes` when an item lands or a
@@ -33,16 +34,16 @@ exists; the second slice adds durable rows.
 
 ## Pre-registered acceptance tests
 
-| item | test file | cases that must fail first |
-|---|---|---|
-| 2.1 | `packages/core/test/child-report.test.ts` (44th core file) | a schema-valid child yields `report.value` and no `failure`; a mismatch yields `failure.kind === "schema"` with no `value` and a diagnostic of at most 300 characters that does not contain the task text; a child that exhausts steps yields `stopReason === "max_steps"` and a failure; a successful run yields `stopReason === "success"`; `managedAgent`'s model-facing text keeps the report template and names the failure |
-| 2.3 | `packages/core/test/agent-path.test.ts` (45th core file) | every event of a root run carries `agentPath: []`; a managed child's events carry `["researcher"]`; a two-level child carries `["researcher","writer"]`; the record carries the path of its run; a caller-supplied path is extended, not replaced |
-| 2.6 | `packages/core/test/run-messages.test.ts` (46th core file) | a send appends a record entry with the sender and returns an `accepted` receipt; the target's next step sees the text and marks it delivered at that step; a message delivered once is not delivered again on resume; a parked run accepts the message and delivers it on the resumed step; a completed or unknown run is refused with a typed error; the record round-trips through `FileRunStore` |
-| 2.7 | `packages/core/test/wait-for-run.test.ts` (47th core file) | a wait resolves on the first edge after the call; a wait on a terminal record returns `noProgress` immediately and does not claim; a wait that times out reports `timedOut`; the listener unsubscribes and a wait never commits (generation unchanged); the store contract's fourteenth mode certifies `watch` on memory and file stores |
-| 2.2 | `packages/core/test/transfer.test.ts` (48th core file) | a declared transfer target yields a tool named `transfer_to_<name>`; calling it ends the run with `result.transfer.target` and the record's `transfer`; `run.transferred` is the terminal event; constructing a transfer for an undeclared agent throws `ToolDefinitionError`; a run without a transfer is unchanged |
-| 2.4 | `packages/core/test/background-child.test.ts` (49th core file) | starting a child records a row in `provisioning` and then `completed`, while the child's record names `parentRunId`; a second start over the cap is refused typed; `listChildren` reads rows without resuming; cold resume adopts a child record behind a `provisioning` row and fails a provisioning row with no record; a child's typed report is stored on its row |
-| 2.5 | `examples/supervisor/test/example.test.ts` | the sample's supervisor delegates to two managed agents with schemas, one failing, and the final answer reports both outcomes; the sample typechecks and its own vitest project runs |
-| 2.8 | `packages/core/test/claim-board.test.ts` (50th core file) | create, claim, update, complete and tombstone each bump the revision; a stale revision is refused typed; a claim waits on an unfinished blocker; a deleted task cannot be claimed and keeps its row; the type and the runtime row carry no payload field; write scopes are recorded as advisory |
+| item | test file                                                      | cases that must fail first                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ---- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.1  | `packages/core/test/child-report.test.ts` (44th core file)     | a schema-valid child yields `report.value` and no `failure`; a mismatch yields `failure.kind === "schema"` with no `value` and a diagnostic of at most 300 characters that does not contain the task text; a child that exhausts steps yields `stopReason === "max_steps"` and a failure; a successful run yields `stopReason === "success"`; `managedAgent`'s model-facing text keeps the report template and names the failure |
+| 2.3  | `packages/core/test/agent-path.test.ts` (45th core file)       | every event of a root run carries `agentPath: []`; a managed child's events carry `["researcher"]`; a two-level child carries `["researcher","writer"]`; the record carries the path of its run; a caller-supplied path is extended, not replaced                                                                                                                                                                                |
+| 2.6  | `packages/core/test/run-messages.test.ts` (46th core file)     | a send appends a record entry with the sender and returns an `accepted` receipt; the target's next step sees the text and marks it delivered at that step; a message delivered once is not delivered again on resume; a parked run accepts the message and delivers it on the resumed step; a completed or unknown run is refused with a typed error; the record round-trips through `FileRunStore`                              |
+| 2.7  | `packages/core/test/wait-for-run.test.ts` (47th core file)     | a wait resolves on the first edge after the call; a wait on a terminal record returns `noProgress` immediately and does not claim; a wait that times out reports `timedOut`; the listener unsubscribes and a wait never commits (generation unchanged); the store contract's fourteenth mode certifies `watch` on memory and file stores                                                                                         |
+| 2.2  | `packages/core/test/transfer.test.ts` (48th core file)         | a declared transfer target yields a tool named `transfer_to_<name>`; calling it ends the run with `result.transfer.target` and the record's `transfer`; `run.transferred` is the terminal event; constructing a transfer for an undeclared agent throws `ToolDefinitionError`; a run without a transfer is unchanged                                                                                                             |
+| 2.4  | `packages/core/test/background-child.test.ts` (49th core file) | starting a child records a row in `provisioning` and then `completed`, while the child's record names `parentRunId`; a second start over the cap is refused typed; `listChildren` reads rows without resuming; cold resume adopts a child record behind a `provisioning` row and fails a provisioning row with no record; a child's typed report is stored on its row                                                            |
+| 2.5  | `examples/supervisor/test/example.test.ts`                     | the sample's supervisor delegates to two managed agents with schemas, one failing, and the final answer reports both outcomes; the sample typechecks and its own vitest project runs                                                                                                                                                                                                                                             |
+| 2.8  | `packages/core/test/claim-board.test.ts` (50th core file)      | create, claim, update, complete and tombstone each bump the revision; a stale revision is refused typed; a claim waits on an unfinished blocker; a deleted task cannot be claimed and keeps its row; the type and the runtime row carry no payload field; write scopes are recorded as advisory                                                                                                                                  |
 
 The parent plan's exit criterion becomes `packages/core/test/phase-2-exit.test.ts` (51st core
 file) at close: a parent starts a child, ends, and a later call re-attaches to the typed result;
@@ -195,7 +196,7 @@ the phase task; handoff entry; final gate and commit. The goal is complete only 
 
 ## Changes
 
-*(newest first; an entry is written when an item lands or a criterion proves wrong)*
+_(newest first; an entry is written when an item lands or a criterion proves wrong)_
 
 - **2026-10-24 — Phase 2 closed.** The exit criterion runs as six cases in
   `packages/core/test/phase-2-exit.test.ts` (51st core file): a background child's typed result
@@ -207,7 +208,6 @@ the phase task; handoff entry; final gate and commit. The goal is complete only 
   completion record is `docs/reports/2026-10-24-phase-2-report.md`; `T-43` is done and `T-40`
   names Phase 2 closed. Nothing pushed.
 
-
 - **2026-10-24 — 2.8 as built.** `session/claim-board.ts` keeps rows on the parent record under
   `board`, each `{ id, title, owner?, status, blockers, writeScopes, revision, updatedAt }`. There
   is no payload field in the type, and write scopes are recorded as advisory. Every mutation —
@@ -217,7 +217,6 @@ the phase task; handoff entry; final gate and commit. The goal is complete only 
   tombstone stays in the list with status `deleted` and refuses every mutation with
   `TaskDeletedError`. Core 50 files/585 tests, CLI 11/77, `pnpm gate` exit 0.
 
-
 - **2026-10-24 — 2.5 as built.** `examples/supervisor/` declares two managed agents with
   output schemas. The researcher's answer validates; the auditor's omits the `confidence` field
   its schema requires, and because the schema sits on the entry rather than on the child agent,
@@ -226,7 +225,6 @@ the phase task; handoff entry; final gate and commit. The goal is complete only 
   and the auditor's `ChildSchemaError` produce the `hold` route and an answer that states both
   outcomes. It adds `package.json`, `tsconfig.json` (typechecked by the workspace), its own
   `vitest.config.ts` project, a README and a test; the examples index gained its row.
-
 
 - **2026-10-24 — 2.4 as built.** `agent/background-child.ts` starts a child that outlives the
   call. The parent record gains a `children` row (`provisioning`, then `active`, then
@@ -238,7 +236,6 @@ the phase task; handoff entry; final gate and commit. The goal is complete only 
   `provisioning` row, fails a row that has no record, and resumes an unfinished child. The child's
   agent must be built with the same store. Core 49 files/571 tests, CLI 11/77, `pnpm gate` exit 0.
 
-
 - **2026-10-24 — 2.2 as built.** `agent/transfer.ts` declares a `TransferTarget` and builds its
   `transfer_to_<name>` tool; the name comes from the declaration, so a target that was not
   declared has no call the model can make, and an invalid name, a blank description, a duplicate
@@ -247,7 +244,6 @@ the phase task; handoff entry; final gate and commit. The goal is complete only 
   commits the boundary with `transfer` on the record, and ends the run with the new terminal
   `run.transferred` event, `RunResult.state === "success"` and `RunResult.transfer`. The target's
   own run is the caller's to start. Core 48 files/562 tests, CLI 11/77, `pnpm gate` exit 0.
-
 
 - **2026-10-24 — 2.7 as built.** `RunStore.watch(runId, listener)` is the contract's fourteenth
   mode: a commit or claim that lands after registration calls the listener with the record,
@@ -258,7 +254,6 @@ the phase task; handoff entry; final gate and commit. The goal is complete only 
   baseline is the record read at call time: it resolves on the first differing notification,
   reports `timedOut` or `aborted` without claiming, and answers `noProgress` at once for an
   unknown or already terminal run. Core 47 files/553 tests, CLI 11/77, `pnpm gate` exit 0.
-
 
 - **2026-10-24 — 2.6 as built.** `session/messages.ts` exports `RunMessage`,
   `SendRunMessageInput`, `SendRunMessageReceipt`, `sendRunMessage` and `RunMessageRefusedError`
@@ -271,7 +266,6 @@ the phase task; handoff entry; final gate and commit. The goal is complete only 
   same commit, and renders the step as a user turn prefixed with its sender. Core 46 files/542
   tests, `pnpm gate` exit 0.
 
-
 - **2026-10-24 — 2.3 as built.** `AgentEvent` is now the event payload intersected with
   `{ agentPath?: readonly string[] }`; `emit` writes the running context's path onto every event,
   so the runtime form always carries it (the root's is empty). `RunOptions.agentPath` seeds a run,
@@ -280,7 +274,6 @@ the phase task; handoff entry; final gate and commit. The goal is complete only 
   is extended, never replaced. Two exact event-shape assertions in the budget and max-steps tests
   moved to `toMatchObject` because the contract grew a field. Core 45 files/532 tests,
   `pnpm gate` exit 0.
-
 
 - **2026-10-24 — 2.1 as built.** New `child-report.ts` exports `ChildReport<T>`, `ChildFailure`,
   `ChildStopReason`, `RunManagedAgentOptions` and `runManagedAgent`. `ManagedAgent` gains an optional
@@ -292,4 +285,3 @@ the phase task; handoff entry; final gate and commit. The goal is complete only 
   the value on success and the failure channel otherwise, so the manager loses no text. Public
   surface: `runManagedAgent` only (the types are pinned through the barrel's exported names).
   Core 44 files/527 tests, `pnpm gate` exit 0.
-

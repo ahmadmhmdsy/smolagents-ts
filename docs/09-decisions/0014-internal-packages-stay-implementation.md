@@ -1,6 +1,7 @@
 # 0014 — the five internal packages stay implementation, with a signpost
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -35,10 +36,10 @@ documentation lives. No second install path is documented.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| **A — leave them as they are** | The posture is stated in the repository, but a consumer arrives at the npm page and not in the repository. The empty page is the defect worth fixing, and the fix is cheap. |
-| **B — document them first-class** | Six documented install paths and six support promises, against a design record that specifies one package. It needs a spec revision rather than a rule edit, and nothing has asked for a subset install. |
+| Alternative                                              | Why it was not chosen                                                                                                                                                                                                                      |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **A — leave them as they are**                           | The posture is stated in the repository, but a consumer arrives at the npm page and not in the repository. The empty page is the defect worth fixing, and the fix is cheap.                                                                |
+| **B — document them first-class**                        | Six documented install paths and six support promises, against a design record that specifies one package. It needs a spec revision rather than a rule edit, and nothing has asked for a subset install.                                   |
 | **D — make the executor an optional peer of the facade** | It answers the one real cost, the QuickJS engine the facade pulls, but an absent optional peer behind the facade's `./exec/quickjs` subpath fails at import, which is a worse first run than the bytes. Revisit if the weight is reported. |
 
 ## Consequences

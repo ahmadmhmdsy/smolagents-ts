@@ -28,12 +28,58 @@ const IDENTIFIER = /[A-Za-z_$][\w$]*/g;
  * and the last group is either not a variable or a global whose assignment is a no-op.
  */
 const NOT_A_BINDING = new Set([
-  "arguments", "await", "break", "case", "catch", "class", "const", "continue", "debugger",
-  "default", "delete", "do", "else", "enum", "eval", "export", "extends", "false", "finally",
-  "for", "function", "globalThis", "if", "implements", "import", "in", "Infinity", "instanceof",
-  "interface", "let", "NaN", "new", "null", "package", "private", "protected", "public",
-  "return", "static", "super", "switch", "this", "throw", "true", "try", "typeof", "undefined",
-  "var", "void", "while", "with", "yield",
+  "arguments",
+  "await",
+  "break",
+  "case",
+  "catch",
+  "class",
+  "const",
+  "continue",
+  "debugger",
+  "default",
+  "delete",
+  "do",
+  "else",
+  "enum",
+  "eval",
+  "export",
+  "extends",
+  "false",
+  "finally",
+  "for",
+  "function",
+  "globalThis",
+  "if",
+  "implements",
+  "import",
+  "in",
+  "Infinity",
+  "instanceof",
+  "interface",
+  "let",
+  "NaN",
+  "new",
+  "null",
+  "package",
+  "private",
+  "protected",
+  "public",
+  "return",
+  "static",
+  "super",
+  "switch",
+  "this",
+  "throw",
+  "true",
+  "try",
+  "typeof",
+  "undefined",
+  "var",
+  "void",
+  "while",
+  "with",
+  "yield",
 ]);
 
 /**
@@ -105,7 +151,15 @@ export function buildGuestSource(options: BuildGuestSourceOptions): string {
   for (const name of collectDeclaredNames(options.code)) {
     const quoted = JSON.stringify(name);
     lines.push(
-      "if (typeof " + name + " !== 'undefined') " + CAPTURE_GLOBAL + "(" + quoted + ", " + name + ");",
+      "if (typeof " +
+        name +
+        " !== 'undefined') " +
+        CAPTURE_GLOBAL +
+        "(" +
+        quoted +
+        ", " +
+        name +
+        ");",
     );
   }
   lines.push("})()");

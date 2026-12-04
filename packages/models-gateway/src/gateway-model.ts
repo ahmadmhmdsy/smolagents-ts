@@ -9,7 +9,11 @@ import {
   type ModelCapabilities,
 } from "@smolagents-ts/core";
 import { OpenAICompatibleModel, type OpenAICompatibleOptions } from "@smolagents-ts/models";
-import { DEFAULT_GATEWAY_HEADER_PREFIXES, readGatewayHeaders, type GatewayResponse } from "./headers.js";
+import {
+  DEFAULT_GATEWAY_HEADER_PREFIXES,
+  readGatewayHeaders,
+  type GatewayResponse,
+} from "./headers.js";
 
 /** The fetch a gateway model calls; injected so a test or a browser tab supplies its own. */
 export type GatewayFetch = (url: string, init: RequestInit) => Promise<Response>;

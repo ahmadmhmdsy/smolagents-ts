@@ -1,4 +1,10 @@
-import { AgentCancelledError, AgentTimeoutError, ToolRegistry, noopLogger, tool } from "@smolagents-ts/core";
+import {
+  AgentCancelledError,
+  AgentTimeoutError,
+  ToolRegistry,
+  noopLogger,
+  tool,
+} from "@smolagents-ts/core";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { SandboxError } from "../src/errors.js";
@@ -101,7 +107,12 @@ describe("the remote executor", () => {
   it("refuses arguments the tool's schema rejects, before the tool runs", async () => {
     const execute = vi.fn(() => "ran");
     const tools = new ToolRegistry([
-      tool({ name: "echo", description: "Echo", inputSchema: z.object({ text: z.string() }), execute }),
+      tool({
+        name: "echo",
+        description: "Echo",
+        inputSchema: z.object({ text: z.string() }),
+        execute,
+      }),
     ]);
     let refusal: unknown;
     const sandbox = new FakeSandbox(async (runOptions) => {
@@ -113,7 +124,10 @@ describe("the remote executor", () => {
       return answer("after");
     });
     const events: { type: string }[] = [];
-    await new RemoteExecutor({ sandbox }).execute("echo()", options({ tools, onToolCall: (event) => events.push(event) }));
+    await new RemoteExecutor({ sandbox }).execute(
+      "echo()",
+      options({ tools, onToolCall: (event) => events.push(event) }),
+    );
     expect(execute).not.toHaveBeenCalled();
     expect(String(refusal)).toContain("Invalid arguments for echo");
     expect(events.map((event) => event.type)).toEqual(["failed"]);
@@ -188,16 +202,26 @@ describe("the remote executor", () => {
 
   it("answers a tool frame through the registry and reports both events", async () => {
     const sandbox = new FakeSandbox(async (runOptions) => {
-      const output = await runOptions.callTool?.({ callId: "call-1", name: "echo", args: { text: "hi" } });
+      const output = await runOptions.callTool?.({
+        callId: "call-1",
+        name: "echo",
+        args: { text: "hi" },
+      });
       return answer(output);
     });
     const executor = new RemoteExecutor({ sandbox });
     const events: unknown[] = [];
-    const result = await executor.execute("echo()", options({ onToolCall: (event) => events.push(event) }));
+    const result = await executor.execute(
+      "echo()",
+      options({ onToolCall: (event) => events.push(event) }),
+    );
     expect(result.isFinalAnswer).toBe(true);
     expect(result.value).toBe("echoed:hi");
     expect(result.toolCallCount).toBe(1);
-    expect(events.map((event) => (event as { type: string }).type)).toEqual(["requested", "result"]);
+    expect(events.map((event) => (event as { type: string }).type)).toEqual([
+      "requested",
+      "result",
+    ]);
   });
 
   it("refuses an unregistered tool by name and reports the failure event", async () => {
@@ -216,7 +240,10 @@ describe("the remote executor", () => {
     });
     const executor = new RemoteExecutor({ sandbox });
     const events: unknown[] = [];
-    const result = await executor.execute("missing()", options({ onToolCall: (event) => events.push(event) }));
+    const result = await executor.execute(
+      "missing()",
+      options({ onToolCall: (event) => events.push(event) }),
+    );
     expect(result.isFinalAnswer).toBe(false);
     expect(result.error?.code).toBe("AGENT_EXECUTION");
     expect((events[0] as { error: { name: string } }).error.name).toBe("ToolNotFoundError");
@@ -224,10 +251,7 @@ describe("the remote executor", () => {
 
   it("maps a guest failure frame to AGENT_EXECUTION", async () => {
     const sandbox = new FakeSandbox(async () => ({
-      frames: [
-        { type: "error", name: "ValueError", message: "boom" },
-        { type: "step_end" },
-      ],
+      frames: [{ type: "error", name: "ValueError", message: "boom" }, { type: "step_end" }],
       outputs: [],
       exitStatus: null,
       durationMs: 1,
@@ -274,9 +298,12 @@ describe("the remote executor", () => {
     expect(sandboxes[0]?.disposals).toBe(1);
     expect(sandboxes).toHaveLength(2);
     expect(sandboxes[1]?.starts).toBe(0);
-    const cancelled = await executor.execute("loop", options({
-      signal: AbortSignal.abort(),
-    }));
+    const cancelled = await executor.execute(
+      "loop",
+      options({
+        signal: AbortSignal.abort(),
+      }),
+    );
     expect(cancelled.error).toEqual(
       new AgentCancelledError("Code execution was cancelled", { stepIndex: 0 }).info,
     );
@@ -423,7 +450,10 @@ describe("the remote executor", () => {
     const refused = await new RemoteExecutor({ sandbox }).execute("x", options());
     expect(refused.isFinalAnswer).toBe(false);
     expect(refused.error?.name).toBe("PickleRefusedError");
-    const carried = await new RemoteExecutor({ sandbox, allowPickle: true }).execute("x", options());
+    const carried = await new RemoteExecutor({ sandbox, allowPickle: true }).execute(
+      "x",
+      options(),
+    );
     expect(carried.isFinalAnswer).toBe(true);
     expect(carried.value).toBeInstanceOf(Uint8Array);
   });

@@ -1,6 +1,7 @@
 # autogen — sources
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -40,11 +41,11 @@ fetched. Documentation counts as `declared` evidence unless a source path was al
   `code_executor/_base.py`, and the `_telemetry/{_tracing,_genai,_tracing_config,_constants}.py`
   outlines.
 - Chat layer: `messages.py` (class outline and terminal message classes), `base/{_chat_agent,_team,
-  _task,_termination,_handoff}.py`, `conditions/_terminations.py`, `state/_states.py`,
+_task,_termination,_handoff}.py`, `conditions/_terminations.py`, `state/_states.py`,
   `agents/_assistant_agent.py` (loop, tool, handoff and reflection regions),
   `agents/_code_executor_agent.py` (class and approval region).
 - Teams: `teams/_group_chat/{_base_group_chat,_base_group_chat_manager,_events,_chat_agent_container,
-  _sequential_routed_agent,_round_robin_group_chat,_selector_group_chat,_swarm_group_chat}.py`,
+_sequential_routed_agent,_round_robin_group_chat,_selector_group_chat,_swarm_group_chat}.py`,
   `teams/_group_chat/_magentic_one/{_magentic_one_orchestrator,_magentic_one_group_chat}.py`,
   `teams/_group_chat/_graph/{_digraph_group_chat,_graph_builder}.py`.
 - Extensions: `autogen_ext/models/openai/_openai_client.py` (class region),

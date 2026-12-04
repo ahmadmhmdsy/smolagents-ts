@@ -1,6 +1,7 @@
 # mastra — sources
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -33,6 +34,7 @@ https://mastra.ai/docs/memory/observational-memory); the repository's documentat
 ## Files read
 
 Read end to end or in the cited regions:
+
 - `packages/core/src/loop/loop.ts`, `packages/core/src/loop/loop-builder.ts`,
   `packages/core/src/loop/workflows/stream.ts`, `packages/core/src/loop/workflows/prune-snapshot.ts`
 - `packages/core/src/loop/workflows/agentic-execution/tool-call-step.ts`,

@@ -1,6 +1,7 @@
 # claude-agent-sdk — competitor profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -13,21 +14,21 @@ executed, installed, or run, and no repository was cloned.
 
 ## Identity
 
-| field | value |
-|---|---|
-| repository | https://github.com/anthropics/claude-agent-sdk-typescript |
-| register row | Tier 1, wave 3, planned depth D3, slug `claude-agent-sdk` (`docs/research/competitors/README.md:58`); filed at D2 because the source is not readable |
-| licence | no SPDX identifier; `gh api` returns a null licence; root `LICENSE.md` is a copyright line pointing to Anthropic's Commercial Terms; npm declares `SEE LICENSE IN README.md` |
-| read commit | `9c59e061a0e49a4a99012218de66915bd407c96d`, committed 2026-10-21T03:16:59Z, subject `chore: Update CHANGELOG.md` |
-| clone | none; no git checkout was made, because the wrapper holds no agent source, and its files were read through the GitHub API |
-| package | `@anthropic-ai/claude-agent-sdk` 0.3.306, published 2026-10-21, 328 versions on the registry, 4.78 MB unpacked across 21 files |
-| type surface | `sdk.d.ts` 10,267 lines; `sdk-tools.d.ts` 4,222; `bridge.d.ts` 396; `core.d.ts` 22; subpath entries `./core`, `./bridge`, `./browser`, `./extract`, `./sdk-tools` |
-| wrapper contents | README, LICENSE.md, CHANGELOG.md (95,936 bytes), CLAUDE.md, `.claude/`, `.github/`, `examples/session-stores/`, `scripts/`; no agent source |
-| build provenance | package metadata resolves from a private staging path under `claude-cli-internal`, so the shipped bundle is built outside this repository |
-| runtime | Node 18 or later; a call spawns the bundled Claude Code CLI and drives it over stdio |
-| repository size | 353 KB, which is a distribution shell rather than the product |
-| documentation | https://code.claude.com/docs/en/agent-sdk/; fifteen pages were fetched as markdown on 2026-10-21 |
-| local artifacts | fetched declarations and documentation are cached under `reference/competitors/claude-agent-sdk/`; that folder is gitignored and is not a clone |
+| field            | value                                                                                                                                                                        |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| repository       | https://github.com/anthropics/claude-agent-sdk-typescript                                                                                                                    |
+| register row     | Tier 1, wave 3, planned depth D3, slug `claude-agent-sdk` (`docs/research/competitors/README.md:58`); filed at D2 because the source is not readable                         |
+| licence          | no SPDX identifier; `gh api` returns a null licence; root `LICENSE.md` is a copyright line pointing to Anthropic's Commercial Terms; npm declares `SEE LICENSE IN README.md` |
+| read commit      | `9c59e061a0e49a4a99012218de66915bd407c96d`, committed 2026-10-21T03:16:59Z, subject `chore: Update CHANGELOG.md`                                                             |
+| clone            | none; no git checkout was made, because the wrapper holds no agent source, and its files were read through the GitHub API                                                    |
+| package          | `@anthropic-ai/claude-agent-sdk` 0.3.306, published 2026-10-21, 328 versions on the registry, 4.78 MB unpacked across 21 files                                               |
+| type surface     | `sdk.d.ts` 10,267 lines; `sdk-tools.d.ts` 4,222; `bridge.d.ts` 396; `core.d.ts` 22; subpath entries `./core`, `./bridge`, `./browser`, `./extract`, `./sdk-tools`            |
+| wrapper contents | README, LICENSE.md, CHANGELOG.md (95,936 bytes), CLAUDE.md, `.claude/`, `.github/`, `examples/session-stores/`, `scripts/`; no agent source                                  |
+| build provenance | package metadata resolves from a private staging path under `claude-cli-internal`, so the shipped bundle is built outside this repository                                    |
+| runtime          | Node 18 or later; a call spawns the bundled Claude Code CLI and drives it over stdio                                                                                         |
+| repository size  | 353 KB, which is a distribution shell rather than the product                                                                                                                |
+| documentation    | https://code.claude.com/docs/en/agent-sdk/; fifteen pages were fetched as markdown on 2026-10-21                                                                             |
+| local artifacts  | fetched declarations and documentation are cached under `reference/competitors/claude-agent-sdk/`; that folder is gitignored and is not a clone                              |
 
 ## What it is
 
@@ -70,16 +71,16 @@ from properties that only exist because one vendor owns both ends of the wire.
 
 ## How it is positioned against us
 
-| their capability | nearest baseline row | relationship |
-|---|---|---|
-| subagent definitions invoked through an Agent tool | MA-01, MA-04 | same idea as managed agents; theirs adds background, observer and depth caps |
-| canUseTool plus hook-based interception | HL-01 | ours is one gate; theirs is an ordered policy ladder with four decision sources |
-| approval request parked in a live process | HL-02 | theirs suspends a subprocess; we have no serialized pending approval at all |
-| resume and fork over a transcript | HL-03, HL-04, HL-08 | theirs resumes a conversation, not a run; ours snapshots a run between steps |
-| SessionStore adapter | HL-04, HL-09 | same shape as our RunStore seam, but for transcript mirroring |
-| per-model cost totals and a budget stop | OB-06 | they ship cost accounting; our row is absent |
-| typed message union with per-turn result | RT-09 | ours is an event stream for rendering; theirs is a wire protocol with delivery numbering |
-| bundled CLI with tools and permissions | RT-01, EX-05 | theirs is a workspace agent with shell and filesystem; decision 0018 keeps that out for us |
+| their capability                                   | nearest baseline row | relationship                                                                               |
+| -------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------ |
+| subagent definitions invoked through an Agent tool | MA-01, MA-04         | same idea as managed agents; theirs adds background, observer and depth caps               |
+| canUseTool plus hook-based interception            | HL-01                | ours is one gate; theirs is an ordered policy ladder with four decision sources            |
+| approval request parked in a live process          | HL-02                | theirs suspends a subprocess; we have no serialized pending approval at all                |
+| resume and fork over a transcript                  | HL-03, HL-04, HL-08  | theirs resumes a conversation, not a run; ours snapshots a run between steps               |
+| SessionStore adapter                               | HL-04, HL-09         | same shape as our RunStore seam, but for transcript mirroring                              |
+| per-model cost totals and a budget stop            | OB-06                | they ship cost accounting; our row is absent                                               |
+| typed message union with per-turn result           | RT-09                | ours is an event stream for rendering; theirs is a wire protocol with delivery numbering   |
+| bundled CLI with tools and permissions             | RT-01, EX-05         | theirs is a workspace agent with shell and filesystem; decision 0018 keeps that out for us |
 
 ## The limits of this read
 

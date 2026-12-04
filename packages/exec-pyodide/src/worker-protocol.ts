@@ -29,7 +29,8 @@ export interface WorkerToolResultMessage {
   readonly envelope: string;
 }
 
-export type HostToWorkerMessage = WorkerInitMessage | WorkerExecuteMessage | WorkerToolResultMessage;
+export type HostToWorkerMessage =
+  WorkerInitMessage | WorkerExecuteMessage | WorkerToolResultMessage;
 
 export interface WorkerLogMessage {
   readonly kind: "log";

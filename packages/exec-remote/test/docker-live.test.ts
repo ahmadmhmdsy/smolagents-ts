@@ -11,7 +11,9 @@ import { FRAME_PREFIX } from "../src/shim-source.js";
 
 const LIVE = process.env["SMOLAGENTS_LIVE_DOCKER"] === "1";
 
-function options(overrides: Partial<Parameters<ReturnType<typeof createDockerExecutor>["execute"]>[1]> = {}) {
+function options(
+  overrides: Partial<Parameters<ReturnType<typeof createDockerExecutor>["execute"]>[1]> = {},
+) {
   return {
     tools: new ToolRegistry([
       tool({
@@ -46,7 +48,9 @@ describe.skipIf(!LIVE)("DockerSandbox against a live daemon", { timeout: 120_000
 
   beforeAll(async () => {
     const specifier = "dockerode";
-    const module = (await import(/* @vite-ignore */ specifier)) as { default: new () => DockerClient };
+    const module = (await import(/* @vite-ignore */ specifier)) as {
+      default: new () => DockerClient;
+    };
     docker = new module.default();
     before = await guestContainers();
   });

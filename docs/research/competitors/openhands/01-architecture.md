@@ -1,6 +1,7 @@
 # OpenHands — architecture
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -14,15 +15,15 @@ client at `b70dd46bd04158f24ff3906895dcf7d5275ac2aa`.
 
 ## Repository layout
 
-| tree | contents | size signal |
-|---|---|---|
-| `openhands-sdk/openhands/sdk/` | event model, conversation, agent, LLM, tool contract, context and condensers, skills, subagents, workspace interface, MCP, hooks, plugins, profiles, settings | `agent/agent.py` 1,649 lines, `conversation/impl/local_conversation.py` 3,218, `llm/llm.py` 3,503 |
-| `openhands-tools/openhands/tools/` | the tool suite as separate packages: terminal, file editor, apply patch, glob, grep, browser, task tracker, task, delegate, child conversation, planning editor, ask-an-oracle, workflow | 18 package directories |
-| `openhands-workspace/openhands/workspace/` | workspace backends over the SDK interface: docker, apptainer, agent sandbox, cloud, remote API | docker 15,980 bytes, cloud 38,624 |
-| `openhands-agent-server/openhands/agent_server/` | FastAPI server: conversation and event services, REST and WebSocket routers, persistence, leases, Docker runtime, init and ACP routes | `event_service.py` 2,410 lines, `conversation_service.py` 3,059 |
-| `clients/typescript/` | browser-compatible client mirroring the server API | separate npm package |
-| `examples/`, `tests/`, `scripts/` | runnable patterns, domain-split tests, packaging helpers | integration tests split into functional, behaviour, ACP and condenser families |
-| Canvas `src/api`, `src/services`, `src/stores`, `src/hooks` | HTTP adapters, launch services, Zustand stores, feature hooks | `clone:/docs/architecture.md:37-43` describes the split |
+| tree                                                        | contents                                                                                                                                                                                 | size signal                                                                                       |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `openhands-sdk/openhands/sdk/`                              | event model, conversation, agent, LLM, tool contract, context and condensers, skills, subagents, workspace interface, MCP, hooks, plugins, profiles, settings                            | `agent/agent.py` 1,649 lines, `conversation/impl/local_conversation.py` 3,218, `llm/llm.py` 3,503 |
+| `openhands-tools/openhands/tools/`                          | the tool suite as separate packages: terminal, file editor, apply patch, glob, grep, browser, task tracker, task, delegate, child conversation, planning editor, ask-an-oracle, workflow | 18 package directories                                                                            |
+| `openhands-workspace/openhands/workspace/`                  | workspace backends over the SDK interface: docker, apptainer, agent sandbox, cloud, remote API                                                                                           | docker 15,980 bytes, cloud 38,624                                                                 |
+| `openhands-agent-server/openhands/agent_server/`            | FastAPI server: conversation and event services, REST and WebSocket routers, persistence, leases, Docker runtime, init and ACP routes                                                    | `event_service.py` 2,410 lines, `conversation_service.py` 3,059                                   |
+| `clients/typescript/`                                       | browser-compatible client mirroring the server API                                                                                                                                       | separate npm package                                                                              |
+| `examples/`, `tests/`, `scripts/`                           | runnable patterns, domain-split tests, packaging helpers                                                                                                                                 | integration tests split into functional, behaviour, ACP and condenser families                    |
+| Canvas `src/api`, `src/services`, `src/stores`, `src/hooks` | HTTP adapters, launch services, Zustand stores, feature hooks                                                                                                                            | `clone:/docs/architecture.md:37-43` describes the split                                           |
 
 The Python side is one `uv` workspace with a single lockfile and four distributable packages sharing
 the `openhands.*` namespace. The TypeScript client is an independent npm package, so the wire contract

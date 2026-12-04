@@ -70,7 +70,8 @@ export function streamError(provider: string, error: unknown): Error {
       : typeof error === "string"
         ? error
         : "no message";
-  const label = type ?? (typeof code === "string" || typeof code === "number" ? String(code) : undefined);
+  const label =
+    type ?? (typeof code === "string" || typeof code === "number" ? String(code) : undefined);
   return new Error(
     "The " +
       provider +

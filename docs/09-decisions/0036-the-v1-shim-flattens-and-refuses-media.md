@@ -1,6 +1,7 @@
 # 0036 — the version-1 shim flattens text parts and refuses media
 
 **Contract**
+
 - **Role:** the record that corrects the direction of [0034](0034-multimodal-input-is-in-and-scheduled.md)'s item 6, and fixes which size the media caps count.
 - **Mutability:** frozen once accepted. A reversal is a separate record; this one stays as written.
 - **Read when:** changing `upgradeModelAdapter`, writing an adapter against an earlier contract, or setting a media limit.
@@ -29,13 +30,13 @@ The plan's risk table also says caps are set against encoded size, while 0034 it
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| Follow 0034 item 6 as worded | It hands an array to code written for a string, the break the item exists to prevent. |
-| Pass media through and let the adapter fail | The failure would be a provider 4xx or a stringified array, after spending a call. |
-| Trust a version-1 adapter's `images: true` | The flag had no meaning under that contract, and the adapter has no code to map a part. |
-| Drop media silently and send the text | The model would answer as if it had seen the image. |
-| Count raw bytes | A part under the cap could still be refused by the provider for its encoded size. |
+| Alternative                                 | Why it was not chosen                                                                   |
+| ------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Follow 0034 item 6 as worded                | It hands an array to code written for a string, the break the item exists to prevent.   |
+| Pass media through and let the adapter fail | The failure would be a provider 4xx or a stringified array, after spending a call.      |
+| Trust a version-1 adapter's `images: true`  | The flag had no meaning under that contract, and the adapter has no code to map a part. |
+| Drop media silently and send the text       | The model would answer as if it had seen the image.                                     |
+| Count raw bytes                             | A part under the cap could still be refused by the provider for its encoded size.       |
 
 ## Consequences
 

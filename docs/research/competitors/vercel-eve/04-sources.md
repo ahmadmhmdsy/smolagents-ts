@@ -1,6 +1,7 @@
 # vercel/eve — sources for this read
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,14 +9,14 @@
 
 **Repository and read point**
 
-| item | value |
-|---|---|
-| Repository | https://github.com/vercel/eve |
-| Commit | `c543585422cae0faf200965027bd53ac5cadc82a` |
-| Commit date | 2026-10-20 23:00:02 -0400, subject "feat(eve)!: replace numeric session limits with a limits.sessionUsage function (#5028)" |
-| Version string | `0.81.1` (`packages/eve/package.json:3`) |
-| Clone | `reference/competitors/vercel-eve`, shallow `main`, clean tree, 6,739 files |
-| Read date and depth | 2026-10-21, D3 |
+| item                | value                                                                                                                       |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Repository          | https://github.com/vercel/eve                                                                                               |
+| Commit              | `c543585422cae0faf200965027bd53ac5cadc82a`                                                                                  |
+| Commit date         | 2026-10-20 23:00:02 -0400, subject "feat(eve)!: replace numeric session limits with a limits.sessionUsage function (#5028)" |
+| Version string      | `0.81.1` (`packages/eve/package.json:3`)                                                                                    |
+| Clone               | `reference/competitors/vercel-eve`, shallow `main`, clean tree, 6,739 files                                                 |
+| Read date and depth | 2026-10-21, D3                                                                                                              |
 
 **Licence**
 

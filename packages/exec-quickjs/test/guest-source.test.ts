@@ -51,7 +51,9 @@ describe("collectDeclaredNames", () => {
 describe("buildGuestSource", () => {
   it("defines one global function per tool name", () => {
     const source = buildGuestSource({ code: "1", toolNames: ["get_weather", "web_search"] });
-    expect(source).toContain('globalThis["get_weather"] = (args) => callTool("get_weather", args);');
+    expect(source).toContain(
+      'globalThis["get_weather"] = (args) => callTool("get_weather", args);',
+    );
     expect(source).toContain('globalThis["web_search"] = (args) => callTool("web_search", args);');
   });
 
@@ -73,9 +75,11 @@ describe("buildGuestSource", () => {
 
   it("captures what the step declared before the wrapper returns", () => {
     const source = buildGuestSource({ code: "const total = 41;\nlet note = 'a';", toolNames: [] });
-    expect(source).toContain('if (typeof total !== \'undefined\') __capture("total", total);');
-    expect(source).toContain('if (typeof note !== \'undefined\') __capture("note", note);');
-    expect(source.indexOf('__capture("total"')).toBeGreaterThan(source.indexOf("const total = 41;"));
+    expect(source).toContain("if (typeof total !== 'undefined') __capture(\"total\", total);");
+    expect(source).toContain("if (typeof note !== 'undefined') __capture(\"note\", note);");
+    expect(source.indexOf('__capture("total"')).toBeGreaterThan(
+      source.indexOf("const total = 41;"),
+    );
     expect(source.indexOf('__capture("total"')).toBeLessThan(source.indexOf("})()"));
   });
 

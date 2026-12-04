@@ -48,7 +48,11 @@ export interface SupervisorOutcome {
   };
 }
 
-function finalAnswer(value: unknown): { content: string; finishReason: "tool_calls"; toolCalls: { id: string; name: string; arguments: string }[] } {
+function finalAnswer(value: unknown): {
+  content: string;
+  finishReason: "tool_calls";
+  toolCalls: { id: string; name: string; arguments: string }[];
+} {
   return {
     content: "",
     finishReason: "tool_calls",
@@ -97,11 +101,11 @@ export async function main(): Promise<SupervisorOutcome> {
   const route = reports.auditor.failure === undefined ? "publish" : "hold";
   const research =
     reports.researcher.failure === undefined
-      ? reports.researcher.value?.summary ?? "(no summary)"
+      ? (reports.researcher.value?.summary ?? "(no summary)")
       : "unavailable (" + reports.researcher.failure.name + ")";
   const audit =
     reports.auditor.failure === undefined
-      ? reports.auditor.value?.verdict ?? "(no verdict)"
+      ? (reports.auditor.value?.verdict ?? "(no verdict)")
       : "refused (" + reports.auditor.failure.name + ")";
   const answer =
     route === "publish"

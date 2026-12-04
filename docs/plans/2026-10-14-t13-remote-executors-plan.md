@@ -81,18 +81,18 @@ and `packages/exec-pyodide/` meanwhile.
 Measurements are the reconnaissance's, cited by section in
 `docs/research/2026-10-14-remote-executors-recon.md`.
 
-| # | Measurement (section) | Finding |
-|---|---|---|
-| 1 | `"remote"` is already in `ExecutorIsolation` ("What a remote executor must supply") | No core edit |
-| 2 | Four classes over one base at remote_executors.py:42; no timeout or abort ("Upstream's shape") | Port the lifecycle, add the deadline |
-| 3 | The token is a host-side `KG_AUTH_TOKEN`; a kernel comes from a 201 POST ("Docker: authentication, protocol and teardown") | The handshake fits `crypto` and `fetch` |
-| 4 | Engine API and Jupyter Gateway are the offline seams ("The Docker runtime and doubling it") | The Engine API is the double; the protocol gets a server |
-| 5 | dockerode is 165 KB over 27 files; `@e2b/code-interpreter` is 158 KB ("Candidate clients, measured") | Both can be optional peers |
-| 6 | Every candidate is Node-only ("Node-only or browser-safe") | The package says Node-only |
-| 7 | E2B's engine range starts at 22.19.0; the repo declares 22.12 ("Candidate clients, measured") | Floor stays at the repo's, range documented |
-| 8 | The base serialises the answer into a thrown exception ("Upstream's shape") | A host-owned sentinel replaces it |
-| 9 | An E2B `run_code` call is one shot; a Jupyter channel stays open ("What each backend does differently") | Round trips are per-backend |
-| 10 | No daemon was reachable and no credential was read ("Not measured") | Every live path is a runbook |
+| #   | Measurement (section)                                                                                                      | Finding                                                  |
+| --- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| 1   | `"remote"` is already in `ExecutorIsolation` ("What a remote executor must supply")                                        | No core edit                                             |
+| 2   | Four classes over one base at remote_executors.py:42; no timeout or abort ("Upstream's shape")                             | Port the lifecycle, add the deadline                     |
+| 3   | The token is a host-side `KG_AUTH_TOKEN`; a kernel comes from a 201 POST ("Docker: authentication, protocol and teardown") | The handshake fits `crypto` and `fetch`                  |
+| 4   | Engine API and Jupyter Gateway are the offline seams ("The Docker runtime and doubling it")                                | The Engine API is the double; the protocol gets a server |
+| 5   | dockerode is 165 KB over 27 files; `@e2b/code-interpreter` is 158 KB ("Candidate clients, measured")                       | Both can be optional peers                               |
+| 6   | Every candidate is Node-only ("Node-only or browser-safe")                                                                 | The package says Node-only                               |
+| 7   | E2B's engine range starts at 22.19.0; the repo declares 22.12 ("Candidate clients, measured")                              | Floor stays at the repo's, range documented              |
+| 8   | The base serialises the answer into a thrown exception ("Upstream's shape")                                                | A host-owned sentinel replaces it                        |
+| 9   | An E2B `run_code` call is one shot; a Jupyter channel stays open ("What each backend does differently")                    | Round trips are per-backend                              |
+| 10  | No daemon was reachable and no credential was read ("Not measured")                                                        | Every live path is a runbook                             |
 
 ## Tasks
 
@@ -306,13 +306,13 @@ exits 0 with the suite's file and test counts pasted into the measured results.
 
 ## Risks and rollback
 
-| Risk | Mitigation | Rollback |
-|---|---|---|
-| V15-R3: the gate comes to need a daemon | Docker's tests drive a doubled Engine API, E2B's a doubled client, the process suite a local child | Drop the Docker and E2B tasks; the process backend stands alone |
-| A vendor changes its client's shape | Each client sits behind a small interface the double implements | Pin the peer range to the tested minor |
-| A synchronous guest ignores the deadline | The transport owns the clock: a timeout closes the channel or kills the child | Narrow the `timers` claim rather than keep it dishonest |
-| The pickle path attacks the host | `allowPickle` is false by default and rejected payloads raise | Remove the `pickle:` branch; nothing else depends on it |
-| A consumer's Node is below the E2B floor | The subpath checks the SDK's range and names it in a typed error | Raise the floor and re-verify the other two backends |
+| Risk                                     | Mitigation                                                                                         | Rollback                                                        |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| V15-R3: the gate comes to need a daemon  | Docker's tests drive a doubled Engine API, E2B's a doubled client, the process suite a local child | Drop the Docker and E2B tasks; the process backend stands alone |
+| A vendor changes its client's shape      | Each client sits behind a small interface the double implements                                    | Pin the peer range to the tested minor                          |
+| A synchronous guest ignores the deadline | The transport owns the clock: a timeout closes the channel or kills the child                      | Narrow the `timers` claim rather than keep it dishonest         |
+| The pickle path attacks the host         | `allowPickle` is false by default and rejected payloads raise                                      | Remove the `pickle:` branch; nothing else depends on it         |
+| A consumer's Node is below the E2B floor | The subpath checks the SDK's range and names it in a typed error                                   | Raise the floor and re-verify the other two backends            |
 
 ## Open questions for the owner
 
@@ -337,14 +337,14 @@ Results are appended here by the session that executes the plan.
 
 Built by a delegated session; the delegating session ran the gate and owns Task 8.
 
-| command | result |
-|---|---|
-| `pnpm --filter @smolagents-ts/exec-remote run typecheck` | exit 0 |
-| `pnpm --filter @smolagents-ts/exec-remote run build` | ESM success in 247 ms, DTS success in 2,878 ms, exit 0 |
-| `pnpm vitest run --project exec-remote` | 11 files, 56 tests, exit 0 |
-| `pnpm lint` | exit 0 |
-| `pnpm depcruise` | 262 modules and 649 dependencies cruised, no violations |
-| `pnpm pack:smoke` | ten packages installed and imported; the CLI bin ran |
+| command                                                  | result                                                  |
+| -------------------------------------------------------- | ------------------------------------------------------- |
+| `pnpm --filter @smolagents-ts/exec-remote run typecheck` | exit 0                                                  |
+| `pnpm --filter @smolagents-ts/exec-remote run build`     | ESM success in 247 ms, DTS success in 2,878 ms, exit 0  |
+| `pnpm vitest run --project exec-remote`                  | 11 files, 56 tests, exit 0                              |
+| `pnpm lint`                                              | exit 0                                                  |
+| `pnpm depcruise`                                         | 262 modules and 649 dependencies cruised, no violations |
+| `pnpm pack:smoke`                                        | ten packages installed and imported; the CLI bin ran    |
 
 ### Where the plan was wrong or silent
 
@@ -353,7 +353,7 @@ Built by a delegated session; the delegating session ran the gate and owns Task 
    discovered with no root change. No root edit was made.
 2. **Task 4's Docker proof is stronger than the plan described.** The plan named
    a fake Engine API; the package drives an injected recording `ContainerRuntime`
-   double *and* a real loopback HTTP and WebSocket Jupyter server built in
+   double _and_ a real loopback HTTP and WebSocket Jupyter server built in
    `test/ws-server.ts` with a hand-rolled RFC 6455 codec. The double asserts the
    Dockerfile bytes, the auth token in the create body, the 8888/tcp bindings and
    one stop-and-remove after a failed start; the loopback server exercises the
@@ -393,4 +393,3 @@ reads a credential: the Docker and E2B backends are driven through doubles, and
 the process suite spawns a real interpreter on this host. The three live paths
 are procedures in `docs/10-runbooks/exec-remote-live-backends.md`, and none of
 them is a gate stage.
-

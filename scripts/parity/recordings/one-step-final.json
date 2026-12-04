@@ -10,22 +10,13 @@
     "scenario": "one-step-final",
     "outcome": "final-answer",
     "finalAnswer": 42,
-    "steps": [
-      "action"
-    ],
+    "steps": ["action"],
     "actions": [
       {
-        "toolCalls": [
-          "code"
-        ],
+        "toolCalls": ["code"],
         "error": false
       }
     ],
-    "modelCalls": [
-      [
-        "system",
-        "user"
-      ]
-    ]
+    "modelCalls": [["system", "user"]]
   }
 }

@@ -1,6 +1,7 @@
 # Long-tail coverage — neighbours we did not dive
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read.
 - **Read when:** asking what was considered and left out of the research tree.

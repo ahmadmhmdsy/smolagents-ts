@@ -25,7 +25,7 @@ The test asserts the researcher's value, the auditor's schema failure (including
 
 ## Where the pieces live
 
-| piece | path |
-|---|---|
-| the two schemas and the supervisor | `src/index.ts` |
-| the acceptance test | `test/example.test.ts` |
+| piece                              | path                   |
+| ---------------------------------- | ---------------------- |
+| the two schemas and the supervisor | `src/index.ts`         |
+| the acceptance test                | `test/example.test.ts` |

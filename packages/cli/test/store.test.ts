@@ -2,7 +2,12 @@ import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { FileRunStore, RUN_RECORD_VERSION, translateRecord, type RunRecord } from "@smolagents-ts/core";
+import {
+  FileRunStore,
+  RUN_RECORD_VERSION,
+  translateRecord,
+  type RunRecord,
+} from "@smolagents-ts/core";
 import { DEFAULT_STATE_DIRECTORY, nodeRunFileSystem } from "../src/store.js";
 
 const directories: string[] = [];

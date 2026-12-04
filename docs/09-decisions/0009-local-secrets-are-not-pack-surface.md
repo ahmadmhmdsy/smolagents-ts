@@ -1,6 +1,7 @@
 # 0009 — a local secrets file is not pack surface
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -31,11 +32,11 @@ report on them, and `.gitignore` keeps them out of history.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| **Move the key outside the project directory** | It contradicts the owner's instruction, and it makes the smoke test depend on shell state that is not recorded anywhere. |
-| **Rename the file so it slips past the name check** | Evasion: the check exists for a reason, and a name chosen to dodge it teaches the next session the wrong lesson. |
-| **Baseline the finding** | The baseline records pre-existing document warnings, not a deliberate exclusion of a secrets file; baselining an error hides it from the gate forever. |
+| Alternative                                         | Why it was not chosen                                                                                                                                  |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Move the key outside the project directory**      | It contradicts the owner's instruction, and it makes the smoke test depend on shell state that is not recorded anywhere.                               |
+| **Rename the file so it slips past the name check** | Evasion: the check exists for a reason, and a name chosen to dodge it teaches the next session the wrong lesson.                                       |
+| **Baseline the finding**                            | The baseline records pre-existing document warnings, not a deliberate exclusion of a secrets file; baselining an error hides it from the gate forever. |
 
 ## Consequences
 
@@ -60,4 +61,4 @@ ships it.
 ## Follow-up
 
 - [ ] none — the patch is recorded, and `docs/02-environment.md` names the file
-  and the variable.
+      and the variable.

@@ -1,6 +1,7 @@
 # 0025 — no blackboard: a report, a message, and a claim board
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -53,12 +54,12 @@ library seam; they would be a new decision with a product reason.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| **One shared object the runtime owns** | It needs key ownership, write-conflict resolution, projection and replay: a small state engine with every later concurrency bug ours. An object the caller creates and passes keeps that burden where it belongs. |
-| **A durable mailbox with queued and delivered states** | The neighbour built one, then replaced delivery with direct inbox writes and kept the decoder only for old logs; the extra guarantee was not worth a second owner. |
-| **No messaging, reports only** | A background child that outlives the parent call cannot be steered, and a parked child cannot be woken; the report is necessary but not sufficient. |
-| **A shared scratchpad with a reducer** | Cheap to describe, expensive to make replayable: every write needs an author, a step and an ordering answer, which is exactly what the run record already gives a report. |
+| Alternative                                            | Why it was not chosen                                                                                                                                                                                             |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **One shared object the runtime owns**                 | It needs key ownership, write-conflict resolution, projection and replay: a small state engine with every later concurrency bug ours. An object the caller creates and passes keeps that burden where it belongs. |
+| **A durable mailbox with queued and delivered states** | The neighbour built one, then replaced delivery with direct inbox writes and kept the decoder only for old logs; the extra guarantee was not worth a second owner.                                                |
+| **No messaging, reports only**                         | A background child that outlives the parent call cannot be steered, and a parked child cannot be woken; the report is necessary but not sufficient.                                                               |
+| **A shared scratchpad with a reducer**                 | Cheap to describe, expensive to make replayable: every write needs an author, a step and an ordering answer, which is exactly what the run record already gives a report.                                         |
 
 ## Consequences
 
@@ -88,9 +89,9 @@ else depends on them jointly.
 ## Follow-up
 
 - [ ] **The plan's Phase 2** is cut into a first slice (typed report, message, wait,
-  agent path) and a second slice (background child, cold resume, claim board).
+      agent path) and a second slice (background child, cold resume, claim board).
 - [ ] **The plan's non-goals** cite this record for the blackboard and the team
-  shelf; `0022` stays frozen and its held row is answered here rather than edited
-  there.
+      shelf; `0022` stays frozen and its held row is answered here rather than edited
+      there.
 - [ ] **The Phase 0 refinements** stay inside 0.1, 0.4, 0.5, 0.7, 0.8 and 0.9; no new
-  phase item is opened for them.
+      phase item is opened for them.

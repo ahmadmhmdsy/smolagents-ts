@@ -6,6 +6,7 @@
 - **Reversible:** yes — `git checkout -- scripts/parity/recordings`
 
 **Contract**
+
 - **Role:** the procedure that regenerates the upstream traces the TypeScript parity suite compares against, and the rule for what a recording is allowed to claim.
 - **Mutability:** rewrite in place when the recorder, the corpus or the pinned upstream release changes.
 - **Read when:** the parity suite fails, a scenario is added or edited, or the pinned upstream release changes.
@@ -85,17 +86,17 @@ The recorder writes only under `scripts/parity/recordings/`, so the committed st
 
 ## Failure modes
 
-| Symptom | Cause | Action |
-|---|---|---|
-| `ModuleNotFoundError: No module named 'smolagents'` | the interpreter on `PATH` has no upstream installed | install the pinned release, or run the recorder with the interpreter that has it |
-| the recorder exits saying a code scenario declares tools | a tool called from code changes no compared field, so both runs would compare equal whatever the tool does | drop the list, or make the scenario `"agent": "tool-calling"` |
-| the recorder exits saying a scenario names tools with no registered stub | each leg builds tools only from its own stub table (`STUBS` in `record.py` and in `parity.test.ts`) | add the stub to both tables with the same name, description and input, or name an existing one |
-| the recorder exits saying a tool-calling turn declares no calls | a tool-calling turn replies with calls, not with a script | give the turn a `calls` list of `{name, arguments}` objects |
-| the recorder exits saying a scenario declares plans the cadence never asks for | the run's turns end before the declared plans are consumed | raise `maxSteps` and add turns, lower `planningInterval`, or drop the extra plans |
-| a scripted turn fails inside upstream's interpreter | the code assigns a name upstream reserves, such as a builtin it registers as a tool | rename the variable; a scenario bug, not a parity finding |
-| the suite fails with a missing-recording error | a scenario has no recording | record it and commit the new file |
-| the suite fails on `meta.upstreamVersion` | the recording was made against another release | record again with the pinned release |
-| the suite fails on a `differsOn` set | the two sides converged, or diverged further | decide which side is right, then update the scenario's expectation and the plan's measured results |
+| Symptom                                                                        | Cause                                                                                                      | Action                                                                                             |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `ModuleNotFoundError: No module named 'smolagents'`                            | the interpreter on `PATH` has no upstream installed                                                        | install the pinned release, or run the recorder with the interpreter that has it                   |
+| the recorder exits saying a code scenario declares tools                       | a tool called from code changes no compared field, so both runs would compare equal whatever the tool does | drop the list, or make the scenario `"agent": "tool-calling"`                                      |
+| the recorder exits saying a scenario names tools with no registered stub       | each leg builds tools only from its own stub table (`STUBS` in `record.py` and in `parity.test.ts`)        | add the stub to both tables with the same name, description and input, or name an existing one     |
+| the recorder exits saying a tool-calling turn declares no calls                | a tool-calling turn replies with calls, not with a script                                                  | give the turn a `calls` list of `{name, arguments}` objects                                        |
+| the recorder exits saying a scenario declares plans the cadence never asks for | the run's turns end before the declared plans are consumed                                                 | raise `maxSteps` and add turns, lower `planningInterval`, or drop the extra plans                  |
+| a scripted turn fails inside upstream's interpreter                            | the code assigns a name upstream reserves, such as a builtin it registers as a tool                        | rename the variable; a scenario bug, not a parity finding                                          |
+| the suite fails with a missing-recording error                                 | a scenario has no recording                                                                                | record it and commit the new file                                                                  |
+| the suite fails on `meta.upstreamVersion`                                      | the recording was made against another release                                                             | record again with the pinned release                                                               |
+| the suite fails on a `differsOn` set                                           | the two sides converged, or diverged further                                                               | decide which side is right, then update the scenario's expectation and the plan's measured results |
 
 ## Adding a scenario
 

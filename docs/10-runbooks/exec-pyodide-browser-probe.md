@@ -1,6 +1,7 @@
 # 10 — Runbook: the exec-pyodide browser cold-start probe
 
 **Contract**
+
 - **Role:** the procedure that measures the Pyodide runtime's browser bundle and cold
   start, which the in-process test suite cannot measure.
 - **Mutability:** rewrite in place when the CDN base, the Pyodide version, or the
@@ -264,16 +265,16 @@ gzipped.
 
 ## Failure modes
 
-| Symptom | Cause | Action |
-|---|---|---|
-| no `result.json` before the deadline | the page threw before its first report, or the browser never loaded the module | open `http://127.0.0.1:4178/` in a headed browser and read the console |
-| `status: "error"` naming a module-resolution failure | the workspace path in `vite.config.mjs` is wrong, or the package was not built | fix `repo`, then re-run step 1 and step 3 |
-| `status: "error"` naming a fetch or CORS failure | the CDN base is wrong for the pinned version, or the machine is offline | check the version against the package, and the base against the CDN's layout |
-| the bundle contains pyodide's wasm | `rollupOptions.external` was dropped | restore it; the runtime belongs to the CDN, not the app bundle |
-| Vite warns that a Node module is externalized for the browser | build A resolves pyodide, whose glue imports `node:*` for its Node path | expected when `external` is absent; the warnings disappear once pyodide is external |
-| the build resolves no `pyodide` alias | the workspace's installed copy moved | point the alias at the path `packages/exec-pyodide/node_modules/pyodide` resolves to |
-| the browser exits before the beacon | `--headless=new` is unsupported by that Chrome | upgrade Chrome, or use Edge with the same flags |
-| a stray headless Chrome survives | the profile match in step 5 did not run | re-run step 5's first block |
+| Symptom                                                       | Cause                                                                          | Action                                                                               |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| no `result.json` before the deadline                          | the page threw before its first report, or the browser never loaded the module | open `http://127.0.0.1:4178/` in a headed browser and read the console               |
+| `status: "error"` naming a module-resolution failure          | the workspace path in `vite.config.mjs` is wrong, or the package was not built | fix `repo`, then re-run step 1 and step 3                                            |
+| `status: "error"` naming a fetch or CORS failure              | the CDN base is wrong for the pinned version, or the machine is offline        | check the version against the package, and the base against the CDN's layout         |
+| the bundle contains pyodide's wasm                            | `rollupOptions.external` was dropped                                           | restore it; the runtime belongs to the CDN, not the app bundle                       |
+| Vite warns that a Node module is externalized for the browser | build A resolves pyodide, whose glue imports `node:*` for its Node path        | expected when `external` is absent; the warnings disappear once pyodide is external  |
+| the build resolves no `pyodide` alias                         | the workspace's installed copy moved                                           | point the alias at the path `packages/exec-pyodide/node_modules/pyodide` resolves to |
+| the browser exits before the beacon                           | `--headless=new` is unsupported by that Chrome                                 | upgrade Chrome, or use Edge with the same flags                                      |
+| a stray headless Chrome survives                              | the profile match in step 5 did not run                                        | re-run step 5's first block                                                          |
 
 ## Notes
 

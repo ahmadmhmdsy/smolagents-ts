@@ -62,7 +62,7 @@ describe("QuickJSExecutor tool-call lifecycle", () => {
       const first = await h.run('const v = await slow({});\nfinal_answer("late:" + v);', 20);
       expect(first.error?.code).toBe("AGENT_TIMEOUT");
       // The second step drives the job queue long enough for the first step's tool to answer.
-      const second = await h.run('const w = await wait({});\nfinal_answer(w);');
+      const second = await h.run("const w = await wait({});\nfinal_answer(w);");
       expect(second.error).toBeUndefined();
       expect(second.value).toBe("on time");
       expect(h.answers).toEqual(["on time"]);

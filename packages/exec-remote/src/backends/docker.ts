@@ -42,7 +42,10 @@ const DOCKERFILE_LINES: readonly string[] = [
 export const DOCKERFILE = DOCKERFILE_LINES.join("\n");
 
 export function imageTagFor(dockerfile: string = DOCKERFILE): string {
-  return "smolagents-ts-exec-remote:" + createHash("sha256").update(dockerfile).digest("hex").slice(0, 12);
+  return (
+    "smolagents-ts-exec-remote:" +
+    createHash("sha256").update(dockerfile).digest("hex").slice(0, 12)
+  );
 }
 
 export interface ImageBuildRequest {
@@ -169,13 +172,18 @@ export class DockerSandbox implements RemoteSandbox {
   }
 
   async start(options: SandboxStartOptions): Promise<void> {
-    if (this.disposed) throw new SandboxError("This Docker sandbox has been disposed; one sandbox serves one run.");
-    if (this.containerId !== undefined) throw new SandboxError("This Docker sandbox has already started.");
+    if (this.disposed)
+      throw new SandboxError("This Docker sandbox has been disposed; one sandbox serves one run.");
+    if (this.containerId !== undefined)
+      throw new SandboxError("This Docker sandbox has already started.");
     this.frameNonce = options.frameNonce;
     try {
       const runtime = this.options.runtime ?? (await loadDockerodeRuntime());
       this.runtime = runtime;
-      const tag = await runtime.buildImage({ tag: imageTagFor(DOCKERFILE), dockerfile: DOCKERFILE });
+      const tag = await runtime.buildImage({
+        tag: imageTagFor(DOCKERFILE),
+        dockerfile: DOCKERFILE,
+      });
       const containerId = await runtime.createContainer({
         image: tag,
         env: [],
@@ -216,7 +224,8 @@ export class DockerSandbox implements RemoteSandbox {
     if (this.session === undefined || this.exited) {
       throw new SandboxError("This Docker sandbox has not been started.");
     }
-    if (this.pending !== undefined) throw new SandboxError("A step is already running on this Docker sandbox.");
+    if (this.pending !== undefined)
+      throw new SandboxError("A step is already running on this Docker sandbox.");
     const pending: PendingStep = {
       resolve: () => undefined,
       reject: () => undefined,
@@ -405,7 +414,9 @@ export class DockerSandbox implements RemoteSandbox {
       this.ready = undefined;
       clearTimeout(ready.timer);
       ready.reject(
-        error instanceof SandboxError ? error : new SandboxError("The Docker sandbox could not start.", { cause: error }),
+        error instanceof SandboxError
+          ? error
+          : new SandboxError("The Docker sandbox could not start.", { cause: error }),
       );
     }
   }
@@ -417,7 +428,11 @@ export class DockerSandbox implements RemoteSandbox {
     if (ready !== undefined) {
       this.ready = undefined;
       clearTimeout(ready.timer);
-      ready.reject(new SandboxError("The guest exited before it announced readiness, with code " + String(code) + "."));
+      ready.reject(
+        new SandboxError(
+          "The guest exited before it announced readiness, with code " + String(code) + ".",
+        ),
+      );
     }
     const pending = this.pending;
     if (pending !== undefined) this.finish(pending, undefined, code);
@@ -501,7 +516,10 @@ interface DockerodeContainerLike {
 export interface DockerodeLike {
   buildImage(tar: Buffer, options: { t: string }): Promise<unknown>;
   modem: {
-    followProgress(stream: unknown, onFinished: (error: unknown, events: readonly unknown[]) => void): void;
+    followProgress(
+      stream: unknown,
+      onFinished: (error: unknown, events: readonly unknown[]) => void,
+    ): void;
     demuxStream(
       stream: unknown,
       stdout: { write(chunk: Uint8Array): unknown },
@@ -547,7 +565,9 @@ export function dockerodeRuntime(docker: DockerodeLike): ContainerRuntime {
 
   return {
     async buildImage(request) {
-      const stream = await docker.buildImage(Buffer.from(dockerfileTar(request.dockerfile)), { t: request.tag });
+      const stream = await docker.buildImage(Buffer.from(dockerfileTar(request.dockerfile)), {
+        t: request.tag,
+      });
       await new Promise<void>((resolve, reject) => {
         docker.modem.followProgress(stream, (error, events) => {
           // The daemon reports a failed build as an event on a stream that still ends cleanly.
@@ -556,7 +576,8 @@ export function dockerodeRuntime(docker: DockerodeLike): ContainerRuntime {
               typeof event === "object" && event !== null && "error" in event,
           );
           if (error !== null && error !== undefined) reject(error);
-          else if (failed !== undefined) reject(new SandboxError("The image build failed: " + String(failed.error)));
+          else if (failed !== undefined)
+            reject(new SandboxError("The image build failed: " + String(failed.error)));
           else resolve();
         });
       });
@@ -581,7 +602,8 @@ export function dockerodeRuntime(docker: DockerodeLike): ContainerRuntime {
         },
       });
       const inspected = await container.inspect();
-      if (typeof inspected.Id !== "string") throw new SandboxError("The Docker daemon did not return a container id.");
+      if (typeof inspected.Id !== "string")
+        throw new SandboxError("The Docker daemon did not return a container id.");
       return inspected.Id;
     },
     async startContainer(containerId) {

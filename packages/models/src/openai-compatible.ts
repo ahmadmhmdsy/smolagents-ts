@@ -125,7 +125,10 @@ function toWireContentPart(part: ContentPart): WireContentPart {
         },
       };
     case "audio":
-      return { type: "input_audio", input_audio: { data: encodeBase64(part.bytes), format: part.format } };
+      return {
+        type: "input_audio",
+        input_audio: { data: encodeBase64(part.bytes), format: part.format },
+      };
   }
 }
 
@@ -139,7 +142,11 @@ function toWireMessages(messages: readonly ChatMessage[], systemPrompt?: string)
   }
   for (const message of messages) {
     const text = messageText(message);
-    if (message.role === "assistant" && message.toolCalls !== undefined && message.toolCalls.length > 0) {
+    if (
+      message.role === "assistant" &&
+      message.toolCalls !== undefined &&
+      message.toolCalls.length > 0
+    ) {
       wire.push({
         role: "assistant",
         content: text === "" ? null : text,
@@ -272,7 +279,12 @@ export class OpenAICompatibleModel implements ModelAdapterV2 {
     }
     this.id = options.model;
     this.provider = options.provider ?? "openai-compatible";
-    this.capabilities = modelCapabilities({ toolCalls: true, images: true, audio: true, ...options.capabilities });
+    this.capabilities = modelCapabilities({
+      toolCalls: true,
+      images: true,
+      audio: true,
+      ...options.capabilities,
+    });
     this.baseUrl = options.baseUrl ?? DEFAULT_BASE_URL;
     this.apiKey = options.apiKey;
     this.headers = options.headers;
@@ -286,7 +298,11 @@ export class OpenAICompatibleModel implements ModelAdapterV2 {
     messages: readonly ChatMessage[],
     options: OpenAICompatibleGenerateOptions = {},
   ): Promise<ChatCompletion> {
-    const response = await this.post("/chat/completions", this.payload(messages, options, false), options.signal);
+    const response = await this.post(
+      "/chat/completions",
+      this.payload(messages, options, false),
+      options.signal,
+    );
     const body = (await response.json()) as WireResponse;
     const choice = body.choices?.[0];
     return {

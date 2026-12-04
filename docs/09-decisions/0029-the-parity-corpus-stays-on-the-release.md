@@ -1,6 +1,7 @@
 # 0029 — the parity corpus stays on the 1.14.0 release, and the design's pin is a separate comparison
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that supersedes this one; this file is not edited.
 - **Read when:** reading a parity recording, changing the pinned upstream, or wondering which upstream this port follows.
@@ -32,11 +33,11 @@ Re-recording against `1.27.0.dev0` was the obvious alternative and was rejected 
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
+| Alternative                                | Why it was not chosen                                                                                                                                                                                              |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Re-record the corpus against `1.27.0.dev0` | Replaces release-installable evidence with a dev-build install whose recorder compatibility is unverified, and forces a re-adjudication of every divergence before the release without answering an open question. |
-| Keep both corpora, one per revision | Two comparisons to maintain for a question nobody is asking; the second corpus would be a claim without a consumer. |
-| Leave the two pins unexplained | The state `T-21` was filed for: a reader cannot tell which comparison is current, and the memory lesson that already names the rule stays unapplied at its one join point. |
+| Keep both corpora, one per revision        | Two comparisons to maintain for a question nobody is asking; the second corpus would be a claim without a consumer.                                                                                                |
+| Leave the two pins unexplained             | The state `T-21` was filed for: a reader cannot tell which comparison is current, and the memory lesson that already names the rule stays unapplied at its one join point.                                         |
 
 ## Consequences
 

@@ -1,6 +1,7 @@
 # Plan — multimodal input for 0.2.0
 
 **Contract**
+
 - **Role:** the build plan for multimodal input (decision 0034), phase by phase, with the task rows each phase closes.
 - **Mutability:** live while `in_progress`. A phase's status and its evidence are updated in place; a change of scope is a dated entry, never a silent rewrite.
 - **Read when:** working on `T-56`, the media parts, or the version-1 adapter shim.
@@ -100,16 +101,16 @@ A caller can hand an agent an image or an audio clip as bytes, at the task bound
 
 ## Risks
 
-| Risk | Impact | Mitigation | Trigger that means it happened |
-|---|---|---|---|
-| Widening `content` breaks a consumer that reads it as a string | type errors for callers on upgrade | a minor bump in 0.x, a migration note, an exported text-reading helper | a package in this repo needs more than the helper to compile |
-| Bytes leak into a snapshot, event or trace | oversized logs, private media in telemetry | references everywhere; the sentinel test in Phase 4 | the sentinel appears in any serialised output |
-| A string path changes shape | silent parity loss | strings stay strings; existing fixtures unmodified | any existing fixture or trace needs editing |
-| `images: true` is a claim about a protocol, not the route | a gateway or Hugging Face route rejects the image at the provider | the `capabilities` override; the docs say so | a live route fails with a provider error |
-| Base64 inflates a request past a provider limit a raw byte cap passed | a provider error after the cap check | caps set against encoded size, checked at build | a part under the cap is rejected for size |
-| Image tokens are invisible to `estimatedTokens` | condensation triggers late on image-heavy runs | documented; provider-reported usage stays the budget's source | a run overflows context with no condensation |
-| Resending every image on every step | cost grows with the step count | documented as the behaviour of a transcript; no pruning in this slice | the example's token use surprises in a live run |
-| The long branch drifts from `main` | a painful merge | merge `main` in at each phase | a merge conflict in `multi-step-agent.ts` |
+| Risk                                                                  | Impact                                                            | Mitigation                                                             | Trigger that means it happened                               |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Widening `content` breaks a consumer that reads it as a string        | type errors for callers on upgrade                                | a minor bump in 0.x, a migration note, an exported text-reading helper | a package in this repo needs more than the helper to compile |
+| Bytes leak into a snapshot, event or trace                            | oversized logs, private media in telemetry                        | references everywhere; the sentinel test in Phase 4                    | the sentinel appears in any serialised output                |
+| A string path changes shape                                           | silent parity loss                                                | strings stay strings; existing fixtures unmodified                     | any existing fixture or trace needs editing                  |
+| `images: true` is a claim about a protocol, not the route             | a gateway or Hugging Face route rejects the image at the provider | the `capabilities` override; the docs say so                           | a live route fails with a provider error                     |
+| Base64 inflates a request past a provider limit a raw byte cap passed | a provider error after the cap check                              | caps set against encoded size, checked at build                        | a part under the cap is rejected for size                    |
+| Image tokens are invisible to `estimatedTokens`                       | condensation triggers late on image-heavy runs                    | documented; provider-reported usage stays the budget's source          | a run overflows context with no condensation                 |
+| Resending every image on every step                                   | cost grows with the step count                                    | documented as the behaviour of a transcript; no pruning in this slice  | the example's token use surprises in a live run              |
+| The long branch drifts from `main`                                    | a painful merge                                                   | merge `main` in at each phase                                          | a merge conflict in `multi-step-agent.ts`                    |
 
 ## Rollback
 
@@ -127,9 +128,9 @@ Every phase is one or more revertible commits on the branch; until it merges, ab
 
 ## Tasks
 
-| Task ID | Phase | Status |
-|---|---|---|
-| T-56 | 1 to 7 | done |
+| Task ID | Phase  | Status |
+| ------- | ------ | ------ |
+| T-56    | 1 to 7 | done   |
 
 One row covers the plan, as `0034` asks that both slices ship together. Commits cite `T-56`. The row's `T-57` handover, the version-2 shim test and the Anthropic split fixture, sit in Phases 1 and 2.
 

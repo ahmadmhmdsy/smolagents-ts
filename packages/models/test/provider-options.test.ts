@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import { AnthropicModel, type AnthropicProviderOptions } from "../src/anthropic.js";
 import { CustomModel } from "../src/custom.js";
 import { GeminiModel, type GeminiProviderOptions } from "../src/gemini.js";
-import { OpenAICompatibleModel, type OpenAICompatibleProviderOptions } from "../src/openai-compatible.js";
+import {
+  OpenAICompatibleModel,
+  type OpenAICompatibleProviderOptions,
+} from "../src/openai-compatible.js";
 import type { FetchLike } from "../src/transport.js";
 
 function fixture(name: string): string {
@@ -57,10 +60,15 @@ describe("typed provider options", () => {
 
     const body = sent(calls);
     const marker = { type: "ephemeral", ttl: "1h" };
-    expect(body["system"]).toEqual([{ type: "text", text: "You are terse.", cache_control: marker }]);
+    expect(body["system"]).toEqual([
+      { type: "text", text: "You are terse.", cache_control: marker },
+    ]);
     const tools = body["tools"] as Array<Record<string, unknown>>;
     expect(tools.at(-1)?.["cache_control"]).toEqual(marker);
-    const messages = body["messages"] as Array<{ role: string; content: Array<Record<string, unknown>> }>;
+    const messages = body["messages"] as Array<{
+      role: string;
+      content: Array<Record<string, unknown>>;
+    }>;
     expect(messages.at(-1)?.content.at(-1)?.["cache_control"]).toEqual(marker);
   });
 

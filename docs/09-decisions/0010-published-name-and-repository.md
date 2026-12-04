@@ -1,6 +1,7 @@
 # 0010 — the published name and the repository
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -29,11 +30,11 @@ scoped siblings, from the public repository above, and every manifest names it.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| **A scope such as `@ahmadmhmdsy/smolagents-ts`** | The unscoped name is free, and an unscoped name is what a caller types. |
-| **A different name** | The design record and every document already say `smolagents-ts`; renaming would touch the facade, the README and six manifests to avoid a collision that does not exist. |
-| **Stay unpublished** | Publishing is T-14's deliverable and the reason the packaging gates exist. |
+| Alternative                                      | Why it was not chosen                                                                                                                                                     |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A scope such as `@ahmadmhmdsy/smolagents-ts`** | The unscoped name is free, and an unscoped name is what a caller types.                                                                                                   |
+| **A different name**                             | The design record and every document already say `smolagents-ts`; renaming would touch the facade, the README and six manifests to avoid a collision that does not exist. |
+| **Stay unpublished**                             | Publishing is T-14's deliverable and the reason the packaging gates exist.                                                                                                |
 
 ## Consequences
 

@@ -1,6 +1,7 @@
 # mastra — gap analysis and lessons
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -17,58 +18,58 @@ week or more) and XL (a product, needs a decision first).
 
 ## A — roadmap follow-ons
 
-| id | gap | matching means | fit | price |
-|---|---|---|---|---|
-| HL-02 | A pending approval as serialized state rather than an immediate failure | A suspended call returns a resumable handle carrying the tool name, arguments, a resume schema and an approval record; a resume verdict is validated against that schema | `packages/core/src/agent/approval.ts`, `run-store.ts` | M |
-| HL-04 | Resume a named run from a different process | The run store holds enough per-step state that a second process can re-enter the suspended step with a supplied value, and refuses a duplicate resume | `packages/core/src/session/run-store.ts` | L |
-| HL-05 | Crash recovery inside a step | A process that dies mid-step leaves a claim that another process can take over after a lease expires, without re-running committed work | `RunStore` plus a lease column | L |
-| HL-06 | Interrupt and resume with a human-supplied value | A step can stop and ask; the answer arrives later as data bound to that step, validated by schema | `approval.ts`, `multi-step-agent.ts:154` | M |
-| HL-07 | Replay from step N | Saved step results are reusable so a run can re-enter at an earlier step and diverge from there | per-step records behind `RunStore` | L |
-| HL-09 | Durable stores for the run seam | At least one on-disk store with the same semantics as the in-memory one, plus a conformance suite that both pass | `run-store.ts` | M |
-| OB-05 | Datasets, scorer pipelines, gates and LLM judges | A scorer has ordered phases, a judge model and typed intermediate results; a batch run yields pass or fail per item; a dataset versions the items | `packages/core/src/monitoring/eval.ts` | L |
-| OB-06 | Cost accounting from usage | Token usage is priced from a table and accumulated per run, with a limit that can abort a run | `monitoring/monitor.ts` plus usage records | M |
-| GR-03 | Guardrails during streaming and in parallel | Output guardrails see chunks as they flow, and independent checks run concurrently with a defined merge rule | `packages/core/src/agent/guardrail.ts` | M |
-| GR-04 | Built-in safety checks | At least moderation and PII detection ship as configuration, with a documented failure policy for the guard model | `guardrail.ts` | M |
-| GR-05 | Provider structured output | The adapter advertises JSON mode and the loop asks for it, instead of validating only after the fact | `ModelCapabilities.structuredOutput` | S |
-| GR-06 | Schema-failure repair round | A validation failure is fed back as a message and the model is asked once more, within the step budget | `multi-step-agent.ts:713` | M |
-| MA-01 | Delegation hooks for managed agents | A host can rewrite the child prompt, reject a delegation with a reason, and stop sibling work when one delegation finishes | `packages/core/src/agent/managed-agent.ts` | S |
-| MC-03 | MCP resources, prompts and completions in the client | The client can list and read resources and prompts and receive completions, not only tools and a raw request | `packages/mcp/src/client.ts` | M |
-| MC-06 | OAuth for MCP clients | The client runs the authorization-code flow, stores and refreshes tokens, and sends the bearer header | `packages/mcp/src/client.ts` | L |
+| id    | gap                                                                     | matching means                                                                                                                                                           | fit                                                   | price |
+| ----- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- | ----- |
+| HL-02 | A pending approval as serialized state rather than an immediate failure | A suspended call returns a resumable handle carrying the tool name, arguments, a resume schema and an approval record; a resume verdict is validated against that schema | `packages/core/src/agent/approval.ts`, `run-store.ts` | M     |
+| HL-04 | Resume a named run from a different process                             | The run store holds enough per-step state that a second process can re-enter the suspended step with a supplied value, and refuses a duplicate resume                    | `packages/core/src/session/run-store.ts`              | L     |
+| HL-05 | Crash recovery inside a step                                            | A process that dies mid-step leaves a claim that another process can take over after a lease expires, without re-running committed work                                  | `RunStore` plus a lease column                        | L     |
+| HL-06 | Interrupt and resume with a human-supplied value                        | A step can stop and ask; the answer arrives later as data bound to that step, validated by schema                                                                        | `approval.ts`, `multi-step-agent.ts:154`              | M     |
+| HL-07 | Replay from step N                                                      | Saved step results are reusable so a run can re-enter at an earlier step and diverge from there                                                                          | per-step records behind `RunStore`                    | L     |
+| HL-09 | Durable stores for the run seam                                         | At least one on-disk store with the same semantics as the in-memory one, plus a conformance suite that both pass                                                         | `run-store.ts`                                        | M     |
+| OB-05 | Datasets, scorer pipelines, gates and LLM judges                        | A scorer has ordered phases, a judge model and typed intermediate results; a batch run yields pass or fail per item; a dataset versions the items                        | `packages/core/src/monitoring/eval.ts`                | L     |
+| OB-06 | Cost accounting from usage                                              | Token usage is priced from a table and accumulated per run, with a limit that can abort a run                                                                            | `monitoring/monitor.ts` plus usage records            | M     |
+| GR-03 | Guardrails during streaming and in parallel                             | Output guardrails see chunks as they flow, and independent checks run concurrently with a defined merge rule                                                             | `packages/core/src/agent/guardrail.ts`                | M     |
+| GR-04 | Built-in safety checks                                                  | At least moderation and PII detection ship as configuration, with a documented failure policy for the guard model                                                        | `guardrail.ts`                                        | M     |
+| GR-05 | Provider structured output                                              | The adapter advertises JSON mode and the loop asks for it, instead of validating only after the fact                                                                     | `ModelCapabilities.structuredOutput`                  | S     |
+| GR-06 | Schema-failure repair round                                             | A validation failure is fed back as a message and the model is asked once more, within the step budget                                                                   | `multi-step-agent.ts:713`                             | M     |
+| MA-01 | Delegation hooks for managed agents                                     | A host can rewrite the child prompt, reject a delegation with a reason, and stop sibling work when one delegation finishes                                               | `packages/core/src/agent/managed-agent.ts`            | S     |
+| MC-03 | MCP resources, prompts and completions in the client                    | The client can list and read resources and prompts and receive completions, not only tools and a raw request                                                             | `packages/mcp/src/client.ts`                          | M     |
+| MC-06 | OAuth for MCP clients                                                   | The client runs the authorization-code flow, stores and refreshes tokens, and sends the bearer header                                                                    | `packages/mcp/src/client.ts`                          | L     |
 
 ## C — unconsidered
 
-| id | pattern | why it matters | fit | price |
-|---|---|---|---|---|
-| C-01 | A processor pipeline as the product surface | Their safety, memory, caching, retry and output shaping all land on one ordered hook set with a shared failure and span contract; ours is a guardrail hook plus middleware, so each new concern becomes a new branch in the loop | middleware plus guardrail | L |
-| C-02 | Failure-recovery as configuration | ECONNRESET, prefill errors, unsupported files and provider history repair ship as default error processors with retry budgets; our adapters surface these as run failures | model adapter layer | M |
-| C-03 | Capabilities that register their own processors | Memory contributes its processors automatically, deduplicates against user configuration and throws typed errors for missing adapters; a host gets the feature by configuring it, not by wiring it | `AgentSession` construction | M |
-| C-04 | Run ownership lease and fencing | A durable run names its driver, renews a lease and lets a recovery sweep distinguish an orphan from a live run; without it, recovery means guessing | `RunStore` | M |
-| C-05 | Signed continuation envelopes | A suspension hands the client a signed statement of what was asked, for which arguments, at which round, to which principal; resumption is validated and re-authorized rather than trusted | `approval.ts` | M |
-| C-06 | A scorer as loop control | The same scorer contract gates a loop iteration and a CI batch, and a failed score becomes feedback the model sees; our scorer only grades a finished run | `eval.ts` plus loop | S |
-| C-07 | A typed reader over persisted state | Operators and UIs read suspended paths and resume labels through a small API instead of knowing the snapshot shape | `RunStore` | S |
-| C-08 | Observational memory | An observer compresses turns into dated observations, a reflector rewrites them, and recall tools query the record; this is a different answer to long conversations than trim-and-recall | `AgentSession` memory | XL |
+| id   | pattern                                         | why it matters                                                                                                                                                                                                                   | fit                         | price |
+| ---- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ----- |
+| C-01 | A processor pipeline as the product surface     | Their safety, memory, caching, retry and output shaping all land on one ordered hook set with a shared failure and span contract; ours is a guardrail hook plus middleware, so each new concern becomes a new branch in the loop | middleware plus guardrail   | L     |
+| C-02 | Failure-recovery as configuration               | ECONNRESET, prefill errors, unsupported files and provider history repair ship as default error processors with retry budgets; our adapters surface these as run failures                                                        | model adapter layer         | M     |
+| C-03 | Capabilities that register their own processors | Memory contributes its processors automatically, deduplicates against user configuration and throws typed errors for missing adapters; a host gets the feature by configuring it, not by wiring it                               | `AgentSession` construction | M     |
+| C-04 | Run ownership lease and fencing                 | A durable run names its driver, renews a lease and lets a recovery sweep distinguish an orphan from a live run; without it, recovery means guessing                                                                              | `RunStore`                  | M     |
+| C-05 | Signed continuation envelopes                   | A suspension hands the client a signed statement of what was asked, for which arguments, at which round, to which principal; resumption is validated and re-authorized rather than trusted                                       | `approval.ts`               | M     |
+| C-06 | A scorer as loop control                        | The same scorer contract gates a loop iteration and a CI batch, and a failed score becomes feedback the model sees; our scorer only grades a finished run                                                                        | `eval.ts` plus loop         | S     |
+| C-07 | A typed reader over persisted state             | Operators and UIs read suspended paths and resume labels through a small API instead of knowing the snapshot shape                                                                                                               | `RunStore`                  | S     |
+| C-08 | Observational memory                            | An observer compresses turns into dated observations, a reflector rewrites them, and recall tools query the record; this is a different answer to long conversations than trim-and-recall                                        | `AgentSession` memory       | XL    |
 
 ## D — depth gaps
 
-| id | we ship | they ship | fit | price |
-|---|---|---|---|---|
-| HL-01 | A boolean-style approval gate before a tool call | Per-tool approval functions, a pre-approval hook with validation, an exemption path and a typed decline reason | `approval.ts` | S |
-| HL-08 | A session checkpoint carried across turns | Threads scoped to a resource, with working memory that persists independently of any run | `AgentSession` | M |
-| OB-04 | One expectation-shaped scorer for a completed run | A scorer builder with judge prompts, sampling, filters, per-step attachment and batch runs | `eval.ts` | L |
-| MC-01 | A client with tools and a raw request | Tools, resources, prompts, completions, notifications, elicitation and an events extension | `packages/mcp/src/client.ts` | M |
-| TL-06 | A fixed tool registry per agent | Tools can be paged, searched, filtered per step and prepared per iteration | tool registry plus `prepareStep` | M |
-| RT-14 | A snapshot for a UI, refreshed between turns | A full run document that a server or UI can read, prune and resume from | `AgentSession` | M |
-| GR-02 | A Zod-validated final answer that fails the run on mismatch | Validation failure can be repaired, and a separate structuring model can produce the typed answer on the side | `multi-step-agent.ts:713` | M |
+| id    | we ship                                                     | they ship                                                                                                      | fit                              | price |
+| ----- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------- | ----- |
+| HL-01 | A boolean-style approval gate before a tool call            | Per-tool approval functions, a pre-approval hook with validation, an exemption path and a typed decline reason | `approval.ts`                    | S     |
+| HL-08 | A session checkpoint carried across turns                   | Threads scoped to a resource, with working memory that persists independently of any run                       | `AgentSession`                   | M     |
+| OB-04 | One expectation-shaped scorer for a completed run           | A scorer builder with judge prompts, sampling, filters, per-step attachment and batch runs                     | `eval.ts`                        | L     |
+| MC-01 | A client with tools and a raw request                       | Tools, resources, prompts, completions, notifications, elicitation and an events extension                     | `packages/mcp/src/client.ts`     | M     |
+| TL-06 | A fixed tool registry per agent                             | Tools can be paged, searched, filtered per step and prepared per iteration                                     | tool registry plus `prepareStep` | M     |
+| RT-14 | A snapshot for a UI, refreshed between turns                | A full run document that a server or UI can read, prune and resume from                                        | `AgentSession`                   | M     |
+| GR-02 | A Zod-validated final answer that fails the run on mismatch | Validation failure can be repaired, and a separate structuring model can produce the typed answer on the side  | `multi-step-agent.ts:713`        | M     |
 
 ## B — non-goals
 
-| id | capability | decision | note for the backlog |
-|---|---|---|---|
-| MC-07 | MCP server authoring | decision 0018 | The server itself stays out, but the continuation pattern (C-05) is separable and useful to the client side |
-| MD-06 | Embeddings, vector stores and RAG | decision 0018 | Their semantic recall depends on a vector store, so a memory follow-on must choose a store-free design or reopen the decision |
-| UI-06 | A chat transport and a dev Studio | decision 0018 | Their Studio and stream transports were located in the docs tree, not read |
-| EX-05 | A workspace sandbox with filesystem and shell | decision 0018 | Their sandbox area exists; it was not read, and the action-space difference is recorded in the profile |
-| MD-04 | Multimodal input | decision 0018 | Their image handling appears in processors and messages; no path was traced |
+| id    | capability                                    | decision      | note for the backlog                                                                                                          |
+| ----- | --------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| MC-07 | MCP server authoring                          | decision 0018 | The server itself stays out, but the continuation pattern (C-05) is separable and useful to the client side                   |
+| MD-06 | Embeddings, vector stores and RAG             | decision 0018 | Their semantic recall depends on a vector store, so a memory follow-on must choose a store-free design or reopen the decision |
+| UI-06 | A chat transport and a dev Studio             | decision 0018 | Their Studio and stream transports were located in the docs tree, not read                                                    |
+| EX-05 | A workspace sandbox with filesystem and shell | decision 0018 | Their sandbox area exists; it was not read, and the action-space difference is recorded in the profile                        |
+| MD-04 | Multimodal input                              | decision 0018 | Their image handling appears in processors and messages; no path was traced                                                   |
 
 ## What we have that they lack
 

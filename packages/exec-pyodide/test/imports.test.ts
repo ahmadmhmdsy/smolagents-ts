@@ -55,20 +55,22 @@ describe("installImportGuard against the real runtime", () => {
   });
 
   it("refuses a disallowed module with upstream's wording", async () => {
-    const error = (await runtime.runPythonAsync("import os").catch((caught: unknown) => caught)) as {
+    const error = (await runtime
+      .runPythonAsync("import os")
+      .catch((caught: unknown) => caught)) as {
       type?: string;
       message?: string;
     };
     expect(error.type).toBe("ImportError");
-    expect(String(error.message)).toContain(
-      "Import of os is not allowed. Authorized imports are:",
-    );
+    expect(String(error.message)).toContain("Import of os is not allowed. Authorized imports are:");
   });
 
   it("refuses a disallowed submodule, a from-import and a relative import", async () => {
     const submodule = (await runtime.runPythonAsync("import os.path").catch((e) => e)) as Error;
     expect(String(submodule.message)).toContain("os.path is not allowed");
-    const fromImport = (await runtime.runPythonAsync("from socket import socket").catch((e) => e)) as Error;
+    const fromImport = (await runtime
+      .runPythonAsync("from socket import socket")
+      .catch((e) => e)) as Error;
     expect(String(fromImport.message)).toContain("socket is not allowed");
     const relative = (await runtime.runPythonAsync("from . import thing").catch((e) => e)) as Error;
     expect(String(relative.message)).toContain("not allowed");

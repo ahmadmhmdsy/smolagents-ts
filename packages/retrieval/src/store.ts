@@ -73,20 +73,29 @@ export class InMemoryVectorStore implements VectorStore {
       if (dimension === undefined) dimension = record.vector.length;
       else if (record.vector.length !== dimension) {
         return Promise.reject(
-          new EmbeddingDimensionError(dimension, record.vector.length, "InMemoryVectorStore.upsert"),
+          new EmbeddingDimensionError(
+            dimension,
+            record.vector.length,
+            "InMemoryVectorStore.upsert",
+          ),
         );
       }
     }
     this.dimension = dimension;
     for (const record of records) {
-      this.records.set(record.document.id, { document: record.document, vector: [...record.vector] });
+      this.records.set(record.document.id, {
+        document: record.document,
+        vector: [...record.vector],
+      });
     }
     return Promise.resolve();
   }
 
   query(vector: readonly number[], options: VectorQueryOptions): Promise<ScoredDocument[]> {
     if (this.dimension !== undefined && vector.length !== this.dimension) {
-      return Promise.reject(new EmbeddingDimensionError(this.dimension, vector.length, "InMemoryVectorStore.query"));
+      return Promise.reject(
+        new EmbeddingDimensionError(this.dimension, vector.length, "InMemoryVectorStore.query"),
+      );
     }
     const scored: ScoredDocument[] = [];
     for (const record of this.records.values()) {

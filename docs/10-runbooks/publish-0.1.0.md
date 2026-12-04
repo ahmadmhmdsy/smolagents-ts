@@ -19,7 +19,7 @@
     `VERSION 0.1.0` with `CodeAgent` and `ToolCallingAgent` as functions.
   - `npx @smolagents-ts/cli@0.1.0 --version` is rejected: the CLI has no
     `--version` flag. Do not use it as a smoke check.
-  Written 2026-10-14; amended 2026-10-21, 2026-10-25 (`0030`), 2026-11-09 (`0037`) and 2026-12-04 (the 0.2.0 run).
+    Written 2026-10-14; amended 2026-10-21, 2026-10-25 (`0030`), 2026-11-09 (`0037`) and 2026-12-04 (the 0.2.0 run).
 - **Second run — 0.2.0 from `main` (executed 2026-12-04T16:16:00+03:00).** The steps below are unchanged except where this block says otherwise:
   - The branch is `main` and this is a release-guide Part C release. Step 6 committed `chore(release): 0.2.0`; the commit was pushed before the publish, so step 10's `git push --follow-tags origin main` pushed the tags only.
   - Thirteen names published, not eleven: `@smolagents-ts/models-gateway` and `@smolagents-ts/retrieval` debuted at 0.2.0; `@smolagents-ts/exec-pyodide` and `@smolagents-ts/react-ui` reached 0.2.0 outside the fixed group; `@smolagents-ts/cli` moved to 0.1.2 and `@smolagents-ts/exec-remote` and `@smolagents-ts/mcp` to 0.1.1. Step 3 listed exactly these before the bump.
@@ -71,8 +71,7 @@ second stream only; the root `VERSION` and `CHANGELOG.md` are never staged here.
 
 - [ ] The npm account owns the `@smolagents-ts` scope **and** the unscoped name
       `smolagents-ts`; both were verified unclaimed on 2026-10-14 and again on
-      2026-10-25 (both answered `E404`), and the choice is recorded in decision
-      0010. Claim them before the release: `npm whoami`, then create the org
+      2026-10-25 (both answered `E404`), and the choice is recorded in decision 0010. Claim them before the release: `npm whoami`, then create the org
       `@smolagents-ts` if it does not exist, and confirm the unscoped name is
       claimable.
 - [ ] A token **that can publish without an interactive OTP** sits in the
@@ -227,17 +226,17 @@ honest rollback is forward:
 
 ## Failure modes
 
-| Symptom                                                 | Cause                                                                    | Action                                                                                                         |
-| ------------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `E403` / "you do not have permission"                   | the token lacks publish rights, or the scope is owned by another account | `npm whoami`, then `npm owner ls @smolagents-ts/core`; settle ownership before retrying                        |
-| `EOTP` / "one-time password"                           | the token has no 2FA bypass and the registry wants an interactive OTP    | stop; create a granular token with publish rights and 2FA bypass (or an automation token), then re-run step 9   |
-| publish stopped part-way                               | one name failed after others landed; the fixed group is now split        | re-run `pnpm changeset publish` (it skips versions already on the registry), then `npm view` every name; never bump mid-recovery |
-| "cannot publish over the previously published versions" | the version already exists — often after a partial publish               | `pnpm changeset status`; add a changeset and bump only what did not land                                       |
-| a tarball carries `workspace:*`                         | the publish tool was npm rather than pnpm                                | check `packageManager` in the root manifest, then publish the remainder with `pnpm -r publish --access public` |
-| the six fixed-group packages are on different versions  | a manifest was hand-edited                                               | return to a clean tree and run `pnpm changeset version && pnpm version:sync` again                             |
-| a packaged `VERSION` reports 0.0.0                      | the marker was not synced before the build                               | `pnpm version:sync`, rebuild, re-pack; the gate's `version:check` should have caught it before the build       |
-| the gate fails after the bump                           | the new version changed a snapshot or a size assertion                   | fix it and re-run the gate; never publish a red tree                                                           |
-| a tag exists with no registry counterpart               | the publish failed after tagging                                         | `git tag -l '*-0.1.0'`, then delete only the tag with no published version behind it                           |
+| Symptom                                                 | Cause                                                                    | Action                                                                                                                           |
+| ------------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `E403` / "you do not have permission"                   | the token lacks publish rights, or the scope is owned by another account | `npm whoami`, then `npm owner ls @smolagents-ts/core`; settle ownership before retrying                                          |
+| `EOTP` / "one-time password"                            | the token has no 2FA bypass and the registry wants an interactive OTP    | stop; create a granular token with publish rights and 2FA bypass (or an automation token), then re-run step 9                    |
+| publish stopped part-way                                | one name failed after others landed; the fixed group is now split        | re-run `pnpm changeset publish` (it skips versions already on the registry), then `npm view` every name; never bump mid-recovery |
+| "cannot publish over the previously published versions" | the version already exists — often after a partial publish               | `pnpm changeset status`; add a changeset and bump only what did not land                                                         |
+| a tarball carries `workspace:*`                         | the publish tool was npm rather than pnpm                                | check `packageManager` in the root manifest, then publish the remainder with `pnpm -r publish --access public`                   |
+| the six fixed-group packages are on different versions  | a manifest was hand-edited                                               | return to a clean tree and run `pnpm changeset version && pnpm version:sync` again                                               |
+| a packaged `VERSION` reports 0.0.0                      | the marker was not synced before the build                               | `pnpm version:sync`, rebuild, re-pack; the gate's `version:check` should have caught it before the build                         |
+| the gate fails after the bump                           | the new version changed a snapshot or a size assertion                   | fix it and re-run the gate; never publish a red tree                                                                             |
+| a tag exists with no registry counterpart               | the publish failed after tagging                                         | `git tag -l '*-0.1.0'`, then delete only the tag with no published version behind it                                             |
 
 ## Notes
 

@@ -10,43 +10,21 @@
     "scenario": "planning-cadence",
     "outcome": "final-answer",
     "finalAnswer": 5,
-    "steps": [
-      "planning",
-      "action",
-      "action"
-    ],
+    "steps": ["planning", "action", "action"],
     "actions": [
       {
-        "toolCalls": [
-          "code"
-        ],
+        "toolCalls": ["code"],
         "error": false
       },
       {
-        "toolCalls": [
-          "code"
-        ],
+        "toolCalls": ["code"],
         "error": false
       }
     ],
     "modelCalls": [
-      [
-        "user"
-      ],
-      [
-        "system",
-        "user",
-        "assistant",
-        "user"
-      ],
-      [
-        "system",
-        "user",
-        "assistant",
-        "user",
-        "assistant",
-        "observation"
-      ]
+      ["user"],
+      ["system", "user", "assistant", "user"],
+      ["system", "user", "assistant", "user", "assistant", "observation"]
     ]
   }
 }

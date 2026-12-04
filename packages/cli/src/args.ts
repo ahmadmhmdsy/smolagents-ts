@@ -133,7 +133,11 @@ export function argumentWarnings(args: CliArguments): string[] {
     );
   }
   // With no prompt the interactive setup still picks the model type.
-  if (args.apiBase !== undefined && args.prompt !== undefined && args.modelType === DEFAULT_MODEL_TYPE) {
+  if (
+    args.apiBase !== undefined &&
+    args.prompt !== undefined &&
+    args.modelType === DEFAULT_MODEL_TYPE
+  ) {
     warnings.push(
       "warning: --api-base is sent with --model-type " +
         args.modelType +
@@ -244,7 +248,13 @@ export function parseArguments(argv: readonly string[]): CliArguments {
 
     if (valueKey === "verbosityLevel" || valueKey === "forkStep") {
       if (!INTEGER.test(value)) {
-        throw new CliUsageError("argument --" + (valueKey === "forkStep" ? "fork-step" : "verbosity-level") + ": invalid int value: '" + value + "'");
+        throw new CliUsageError(
+          "argument --" +
+            (valueKey === "forkStep" ? "fork-step" : "verbosity-level") +
+            ": invalid int value: '" +
+            value +
+            "'",
+        );
       }
       parsed[valueKey] = Number.parseInt(value, 10);
     } else {
@@ -258,7 +268,9 @@ export function parseArguments(argv: readonly string[]): CliArguments {
     );
   }
   if (parsed.forkStep !== undefined && parsed.fork === undefined) {
-    throw new CliUsageError("argument --fork-step: it names a parent step, so it needs --fork <runId>.");
+    throw new CliUsageError(
+      "argument --fork-step: it names a parent step, so it needs --fork <runId>.",
+    );
   }
   if (parsed.fork !== undefined && parsed.resume !== undefined) {
     throw new CliUsageError(
@@ -266,7 +278,11 @@ export function parseArguments(argv: readonly string[]): CliArguments {
     );
   }
 
-  if (parsed.approve !== undefined && parsed.resume === undefined && parsed.conversation === undefined) {
+  if (
+    parsed.approve !== undefined &&
+    parsed.resume === undefined &&
+    parsed.conversation === undefined
+  ) {
     throw new CliUsageError(
       "argument --approve: it settles a pending request, so it needs --resume <runId> or --conversation <id> to name the run.",
     );

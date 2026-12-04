@@ -1,6 +1,7 @@
 # mastra — competitor profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,16 +9,16 @@
 
 ## Identity
 
-| field | value |
-|---|---|
-| repository | https://github.com/mastra-ai/mastra |
-| register row | Tier 1, depth D3, slug `mastra` |
-| licence | GitHub reports SPDX `NOASSERTION` (key `other`). `LICENSE.md` states Apache-2.0 for the repository except the `ee/` directories, which carry their own `ee/LICENSE` |
-| read commit | `b2d862354c63541de60d4c2e13c90f514e8a1e04`, committed 2026-10-21 17:30 +0200 |
-| clone | `reference/competitors/mastra`, shallow (`--depth 1`), worktree clean at the read |
-| language and stack | TypeScript; pnpm workspace driven by Turborepo; Vitest tests colocated with source; Node-first runtime |
-| size signal | roughly 11.9k lines in `agent.ts`, 6.0k in `workflow.ts`, 4.3k in `packages/memory/src/index.ts` and 3.0k in `processors/runner.ts`, all measured on the read commit |
-| documentation source | the clone ships its docs site source, published at https://mastra.ai/docs |
+| field                | value                                                                                                                                                                |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| repository           | https://github.com/mastra-ai/mastra                                                                                                                                  |
+| register row         | Tier 1, depth D3, slug `mastra`                                                                                                                                      |
+| licence              | GitHub reports SPDX `NOASSERTION` (key `other`). `LICENSE.md` states Apache-2.0 for the repository except the `ee/` directories, which carry their own `ee/LICENSE`  |
+| read commit          | `b2d862354c63541de60d4c2e13c90f514e8a1e04`, committed 2026-10-21 17:30 +0200                                                                                         |
+| clone                | `reference/competitors/mastra`, shallow (`--depth 1`), worktree clean at the read                                                                                    |
+| language and stack   | TypeScript; pnpm workspace driven by Turborepo; Vitest tests colocated with source; Node-first runtime                                                               |
+| size signal          | roughly 11.9k lines in `agent.ts`, 6.0k in `workflow.ts`, 4.3k in `packages/memory/src/index.ts` and 3.0k in `processors/runner.ts`, all measured on the read commit |
+| documentation source | the clone ships its docs site source, published at https://mastra.ai/docs                                                                                            |
 
 ## What it is
 
@@ -66,14 +67,14 @@ their shape. The evidence says the durable and processor seams are where the dis
 is largest, and that the distance is mostly in state modelling rather than in code
 volume.
 
-| family | mastra | this port at the baseline |
-|---|---|---|
-| action space | tool-call JSON turns, with a documented code mode | model-authored program in a sandbox, the default |
-| durability | snapshot per run, resumption claims, ownership leases | checkpoint between steps, one in-memory store |
-| memory | threads, working memory, semantic recall, observational memory | session checkpoint across turns |
-| evaluation | scorers, gates, datasets, experiments, LLM judges | one expectation-shaped scorer |
-| MCP | client and server, with continuations | client with tools only |
-| guardrails | a processor pipeline with built-ins and retry budgets | one input and output tripwire seam |
+| family       | mastra                                                         | this port at the baseline                        |
+| ------------ | -------------------------------------------------------------- | ------------------------------------------------ |
+| action space | tool-call JSON turns, with a documented code mode              | model-authored program in a sandbox, the default |
+| durability   | snapshot per run, resumption claims, ownership leases          | checkpoint between steps, one in-memory store    |
+| memory       | threads, working memory, semantic recall, observational memory | session checkpoint across turns                  |
+| evaluation   | scorers, gates, datasets, experiments, LLM judges              | one expectation-shaped scorer                    |
+| MCP          | client and server, with continuations                          | client with tools only                           |
+| guardrails   | a processor pipeline with built-ins and retry budgets          | one input and output tripwire seam               |
 
 ## Limits of this read
 

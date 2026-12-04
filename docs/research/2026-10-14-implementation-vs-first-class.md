@@ -22,16 +22,16 @@ package — and which of those two answers should its documentation state?
 
 ## The two postures, surface by surface
 
-| surface | implementation (today) | first-class |
-|---|---|---|
-| README / docs site | one install line, the facade | six install lines, each with its own quickstart |
-| an npm package page | description, keywords, repository; no README | a per-package README with install, usage and a stability statement |
-| the facade's rule file | states that reaching for an internal name is going around the facade | rewritten to two supported entry points |
-| why the five are public | a mechanical consequence: the facade's declarations name them | a supported choice, documented as one |
-| support and semver promise | the facade's surface | six surfaces, each with its own promise |
-| the version discipline | one fixed group | unchanged — already one fixed group |
-| each package's export surface | pinned by its own surface test | unchanged — already pinned |
-| conformance to the design record | matches section 5.2, one installable package | moves away from it |
+| surface                          | implementation (today)                                               | first-class                                                        |
+| -------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| README / docs site               | one install line, the facade                                         | six install lines, each with its own quickstart                    |
+| an npm package page              | description, keywords, repository; no README                         | a per-package README with install, usage and a stability statement |
+| the facade's rule file           | states that reaching for an internal name is going around the facade | rewritten to two supported entry points                            |
+| why the five are public          | a mechanical consequence: the facade's declarations name them        | a supported choice, documented as one                              |
+| support and semver promise       | the facade's surface                                                 | six surfaces, each with its own promise                            |
+| the version discipline           | one fixed group                                                      | unchanged — already one fixed group                                |
+| each package's export surface    | pinned by its own surface test                                       | unchanged — already pinned                                         |
+| conformance to the design record | matches section 5.2, one installable package                         | moves away from it                                                 |
 
 Only the first five rows differ. Versioning and API stability are already
 identical under both postures, so they are not arguments for either.
@@ -54,38 +54,38 @@ identical under both postures, so they are not arguments for either.
 
 ## Options
 
-**A — stay implementation.** No change. *Pros:* matches the design's one
+**A — stay implementation.** No change. _Pros:_ matches the design's one
 installable package; keeps one documented install path and one support surface;
-the five remain public for the mechanical reason they are public now. *Cons:*
+the five remain public for the mechanical reason they are public now. _Cons:_
 their npm pages have no README, so a visitor who lands on one from a search has
 nowhere to go; the posture is stated only inside the repository, not where a
-consumer looks. *Gaps:* nothing measures whether anyone wants a subset.
+consumer looks. _Gaps:_ nothing measures whether anyone wants a subset.
 
 **B — first-class documentation.** Six documented install paths, a README per
-package, and the facade's rule rewritten. *Pros:* serves the caller who wants the
+package, and the facade's rule rewritten. _Pros:_ serves the caller who wants the
 loop and adapters without the QuickJS engine; makes the npm pages useful; the
-five's surfaces are already stable enough to promise. *Cons:* six support
+five's surfaces are already stable enough to promise. _Cons:_ six support
 surfaces and six documents to keep in sync; it contradicts the design's one
 package, so it needs a spec revision, not only a rule edit; and it documents a
-subset-install path nobody has asked for. *Gaps:* no evidence of demand; the
+subset-install path nobody has asked for. _Gaps:_ no evidence of demand; the
 maintenance cost is unmeasured.
 
 **C — implementation with a signpost (recommended).** Keep the posture, and give
 each of the five a short README that says what it is, that it is published
 because the facade's declarations name it, and where the documentation lives.
-*Pros:* fixes the real defect (an empty npm page) without promising a second
-supported install path; cheap; reversible. *Cons:* two places now describe each
-package, so a rename has one more file to touch. *Gaps:* it still does not serve
+_Pros:_ fixes the real defect (an empty npm page) without promising a second
+supported install path; cheap; reversible. _Cons:_ two places now describe each
+package, so a rename has one more file to touch. _Gaps:_ it still does not serve
 the subset caller.
 
 **D — trim the facade instead.** Make `@smolagents-ts/exec-quickjs` an optional
 peer of the facade, so installing the facade no longer forces the engine.
-*Pros:* removes the strongest argument for first-class — the forced dependency —
-without multiplying documented install paths. *Cons:* it reverses part of
+_Pros:_ removes the strongest argument for first-class — the forced dependency —
+without multiplying documented install paths. _Cons:_ it reverses part of
 decision 0006 and the facade's own promise that one install carries the whole
 stack; the README's quickstart imports the executor, so it would need a second
 install step or a different example; it touches the pack smoke's peer handling.
-*Gaps:* an optional peer that is absent makes the facade's `./exec/quickjs`
+_Gaps:_ an optional peer that is absent makes the facade's `./exec/quickjs`
 subpath fail at import, which is a worse first-run experience than the extra
 bytes.
 

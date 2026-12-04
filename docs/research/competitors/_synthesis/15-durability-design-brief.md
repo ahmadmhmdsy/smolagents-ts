@@ -1,6 +1,7 @@
 # Durability across the register — a design brief for the resume lane
 
 **Contract**
+
 - **Role:** cross-repo synthesis for the durability lane only.
 - **Mutability:** frozen once filed at the read date.
 - **Read when:** designing HL-02 through HL-10, or changing the `RunStore` seam.
@@ -19,12 +20,12 @@ and is not.
 
 ## 1 The spectrum: what a resume actually recovers
 
-| band | record the store holds | resume re-runs | neighbours |
-|---|---|---|---|
-| 0 | a conversation transcript and nothing about the run | whichever turn the transcript ends at | claude-agent-sdk |
-| 1 | one run document, written at turn or pause boundaries | the interrupted turn | openai-agents-js, pydantic-ai, agno |
-| 2 | state at every step, event or superstep, with a pointer | the unfinished step only | langgraphjs, mastra, openhands, adk-js, vercel-eve |
-| 3 | per-step state plus journaled effect results under a fence | the unfinished step, reading journaled results for finished ones | cloudflare-agents |
+| band | record the store holds                                     | resume re-runs                                                   | neighbours                                         |
+| ---- | ---------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------- |
+| 0    | a conversation transcript and nothing about the run        | whichever turn the transcript ends at                            | claude-agent-sdk                                   |
+| 1    | one run document, written at turn or pause boundaries      | the interrupted turn                                             | openai-agents-js, pydantic-ai, agno                |
+| 2    | state at every step, event or superstep, with a pointer    | the unfinished step only                                         | langgraphjs, mastra, openhands, adk-js, vercel-eve |
+| 3    | per-step state plus journaled effect results under a fence | the unfinished step, reading journaled results for finished ones | cloudflare-agents                                  |
 
 **Band 0 — transcript only.** `claude-agent-sdk` resumes by loading a JSONL
 transcript before a fresh subprocess starts, and forks by rewriting ids into a
@@ -202,21 +203,21 @@ additions below are fields and calls, not a new subsystem.
 
 ### 4.1 The record
 
-| field | type | purpose |
-|---|---|---|
-| `schemaVersion` | integer | HL-10; unknown value refused, never coerced |
-| `runId` | string | HL-04; stable address for resume |
-| `conversationId` | string, optional | HL-08; links runs that belong to one conversation |
-| `agentFingerprint` | string | hash of step graph, tool names and prompt revision |
-| `generation` | integer | HL-05 fence; incremented by each claim |
-| `status` | enum | running, waiting, completed, failed, interrupted |
-| `step` | object, nullable | current `{index, id, startedAt}` |
-| `completed` | array | `{stepId, index, result, usage, finishedAt}` per finished step |
-| `journal` | array | `{stepId, callId, toolName, argsDigest, state, result, at}`, state intent or done |
-| `pending` | object, optional | `{kind, requestId, stepId, callId, argsDigest, createdAt, expiresAt, payload}` |
-| `memory` | opaque JSON | what the loop already snapshots today |
-| `parentRunId`, `parentStep` | optional | HL-07 lineage for replay and fork |
-| `createdAt`, `updatedAt` | timestamps | retention and debugging |
+| field                       | type             | purpose                                                                           |
+| --------------------------- | ---------------- | --------------------------------------------------------------------------------- |
+| `schemaVersion`             | integer          | HL-10; unknown value refused, never coerced                                       |
+| `runId`                     | string           | HL-04; stable address for resume                                                  |
+| `conversationId`            | string, optional | HL-08; links runs that belong to one conversation                                 |
+| `agentFingerprint`          | string           | hash of step graph, tool names and prompt revision                                |
+| `generation`                | integer          | HL-05 fence; incremented by each claim                                            |
+| `status`                    | enum             | running, waiting, completed, failed, interrupted                                  |
+| `step`                      | object, nullable | current `{index, id, startedAt}`                                                  |
+| `completed`                 | array            | `{stepId, index, result, usage, finishedAt}` per finished step                    |
+| `journal`                   | array            | `{stepId, callId, toolName, argsDigest, state, result, at}`, state intent or done |
+| `pending`                   | object, optional | `{kind, requestId, stepId, callId, argsDigest, createdAt, expiresAt, payload}`    |
+| `memory`                    | opaque JSON      | what the loop already snapshots today                                             |
+| `parentRunId`, `parentStep` | optional         | HL-07 lineage for replay and fork                                                 |
+| `createdAt`, `updatedAt`    | timestamps       | retention and debugging                                                           |
 
 The `journal` is the only new write path inside a step: an entry is written
 before an effect starts and completed after it returns. The record itself stays
@@ -260,17 +261,17 @@ render a pause without a second read.
 
 ### 4.5 What this closes, and what it does not
 
-| row | closure | residual |
-|---|---|---|
-| HL-02 | `pending` row with request id and digest | UI and authorisation live above the seam |
-| HL-03 | one record per step, replacing the memory-only checkpoint | store implementations decide latency |
-| HL-04 | `resume` plus claim, `generation` fence | a store that cannot fence is single-process only |
-| HL-05 | journal intent and done, generation-fenced writes | external effects stay at-most-once and in-doubt is explicit |
-| HL-06 | pending kind input, resume value carried in the record | value validation is the caller's |
-| HL-07 | `parentRunId` and `parentStep`, step listing for replay | UI for a timeline is not in scope |
-| HL-08 | `conversationId` on the record | `AgentSession` still owns cross-turn memory |
-| HL-09 | the interface plus a conformance suite | one durable adapter ships first, not four |
-| HL-10 | `schemaVersion` and a refusal path | migration of existing records is a follow-on |
+| row   | closure                                                   | residual                                                    |
+| ----- | --------------------------------------------------------- | ----------------------------------------------------------- |
+| HL-02 | `pending` row with request id and digest                  | UI and authorisation live above the seam                    |
+| HL-03 | one record per step, replacing the memory-only checkpoint | store implementations decide latency                        |
+| HL-04 | `resume` plus claim, `generation` fence                   | a store that cannot fence is single-process only            |
+| HL-05 | journal intent and done, generation-fenced writes         | external effects stay at-most-once and in-doubt is explicit |
+| HL-06 | pending kind input, resume value carried in the record    | value validation is the caller's                            |
+| HL-07 | `parentRunId` and `parentStep`, step listing for replay   | UI for a timeline is not in scope                           |
+| HL-08 | `conversationId` on the record                            | `AgentSession` still owns cross-turn memory                 |
+| HL-09 | the interface plus a conformance suite                    | one durable adapter ships first, not four                   |
+| HL-10 | `schemaVersion` and a refusal path                        | migration of existing records is a follow-on                |
 
 ### 4.6 What not to build
 

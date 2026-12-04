@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { EmbeddingDimensionError, InMemoryVectorStore, hashingEmbedder, normalize } from "../src/index.js";
+import {
+  EmbeddingDimensionError,
+  InMemoryVectorStore,
+  hashingEmbedder,
+  normalize,
+} from "../src/index.js";
 
 const doc = (id: string, text = id, metadata?: Record<string, string | number | boolean>) =>
   metadata === undefined ? { id, text } : { id, text, metadata };
@@ -23,7 +28,8 @@ describe("hashingEmbedder", () => {
       "our refund policy covers damaged goods within 30 days",
       "the office opens at nine on weekdays",
     ]);
-    const dot = (x: number[] = [], y: number[] = []) => x.reduce((sum, value, index) => sum + value * (y[index] ?? 0), 0);
+    const dot = (x: number[] = [], y: number[] = []) =>
+      x.reduce((sum, value, index) => sum + value * (y[index] ?? 0), 0);
     expect(dot(query, near)).toBeGreaterThan(dot(query, far));
   });
 
@@ -39,7 +45,9 @@ describe("hashingEmbedder", () => {
     expect(() => hashingEmbedder({ dimensions: 1.5 })).toThrow(RangeError);
     const controller = new AbortController();
     controller.abort(new Error("stop"));
-    await expect(hashingEmbedder().embed(["x"], { signal: controller.signal })).rejects.toThrow("stop");
+    await expect(hashingEmbedder().embed(["x"], { signal: controller.signal })).rejects.toThrow(
+      "stop",
+    );
   });
 
   it("normalize leaves a zero vector alone", () => {
@@ -69,7 +77,11 @@ describe("InMemoryVectorStore", () => {
       { document: doc("m"), vector: [1, 0] },
       { document: doc("a"), vector: [2, 0] },
     ]);
-    expect((await store.query([1, 0], { k: 3 })).map((result) => result.id)).toEqual(["a", "m", "z"]);
+    expect((await store.query([1, 0], { k: 3 })).map((result) => result.id)).toEqual([
+      "a",
+      "m",
+      "z",
+    ]);
   });
 
   it("filters on metadata equality", async () => {

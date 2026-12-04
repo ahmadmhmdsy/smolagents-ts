@@ -1,6 +1,7 @@
 # 10 — Runbook: the MCP client against a live server
 
 **Contract**
+
 - **Role:** the procedure that proves the MCP client still talks to a real server,
   outside the recorded fixture suite.
 - **Mutability:** rewrite in place when the pinned server, its command, or the
@@ -108,16 +109,16 @@ stdio subpath, which reported `connected in 410 ms, protocol 2025-11-25`, listed
 
 ## Failure modes
 
-| Symptom | Cause | Action |
-|---|---|---|
-| `spawn npx ENOENT` | Windows resolves no extensionless `npx` for a spawn | spawn `process.execPath` with the server's entry, as in step 2 |
-| `spawn npx.cmd EINVAL` | Node refuses to spawn a `.cmd` without a shell | same: spawn the executable directly, never the shim |
-| a spawn failure that ends the process with an unsettled top-level await | the transport's error did not settle the handshake | fixed 2026-10-14: a transport error or close rejects everything in flight on that connection, so the same command now fails in 8 ms with the spawn error |
-| a package-not-found error from the install | the pinned server version is not on the registry | check the version, then move the pin in this runbook |
-| a message naming a protocol version this client does not speak | the server moved to a revision outside `SUPPORTED_PROTOCOL_VERSIONS` | compare the two lists before widening the client's set |
-| the tool list comes back empty | the server started but listed nothing | run the server by hand with the same arguments and read its stderr |
-| `MCPToolError ... reported a failure` | the server rejected the call | the message carries the server's own text |
-| the root entry accepted the parameter | the isomorphic boundary moved | the architecture test should have caught it; fix the entry, not the test |
+| Symptom                                                                 | Cause                                                                | Action                                                                                                                                                   |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `spawn npx ENOENT`                                                      | Windows resolves no extensionless `npx` for a spawn                  | spawn `process.execPath` with the server's entry, as in step 2                                                                                           |
+| `spawn npx.cmd EINVAL`                                                  | Node refuses to spawn a `.cmd` without a shell                       | same: spawn the executable directly, never the shim                                                                                                      |
+| a spawn failure that ends the process with an unsettled top-level await | the transport's error did not settle the handshake                   | fixed 2026-10-14: a transport error or close rejects everything in flight on that connection, so the same command now fails in 8 ms with the spawn error |
+| a package-not-found error from the install                              | the pinned server version is not on the registry                     | check the version, then move the pin in this runbook                                                                                                     |
+| a message naming a protocol version this client does not speak          | the server moved to a revision outside `SUPPORTED_PROTOCOL_VERSIONS` | compare the two lists before widening the client's set                                                                                                   |
+| the tool list comes back empty                                          | the server started but listed nothing                                | run the server by hand with the same arguments and read its stderr                                                                                       |
+| `MCPToolError ... reported a failure`                                   | the server rejected the call                                         | the message carries the server's own text                                                                                                                |
+| the root entry accepted the parameter                                   | the isomorphic boundary moved                                        | the architecture test should have caught it; fix the entry, not the test                                                                                 |
 
 ## Notes
 

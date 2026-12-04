@@ -28,7 +28,8 @@ function streamed(text: string): FetchLike {
         new ReadableStream<Uint8Array>({
           start(controller) {
             // One byte at a time: the reader must reassemble frames across reads.
-            for (let at = 0; at < bytes.length; at += 1) controller.enqueue(bytes.slice(at, at + 1));
+            for (let at = 0; at < bytes.length; at += 1)
+              controller.enqueue(bytes.slice(at, at + 1));
             controller.close();
           },
         }),

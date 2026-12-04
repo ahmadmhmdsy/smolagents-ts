@@ -78,12 +78,12 @@ stored. A hosted vector database plugs in by implementing `VectorStore`
 
 ## Options
 
-| option | default | meaning |
-|---|---|---|
-| `k` | 4 | passages per query |
-| `maxChars` | 4000 | cap on the context block; passages that do not fit are left out |
-| `minScore` | 0 | passages scoring below this are dropped |
-| `batchSize` | 64 | texts per `embed` call in `add` |
+| option      | default | meaning                                                         |
+| ----------- | ------- | --------------------------------------------------------------- |
+| `k`         | 4       | passages per query                                              |
+| `maxChars`  | 4000    | cap on the context block; passages that do not fit are left out |
+| `minScore`  | 0       | passages scoring below this are dropped                         |
+| `batchSize` | 64      | texts per `embed` call in `add`                                 |
 
 ## Documentation
 

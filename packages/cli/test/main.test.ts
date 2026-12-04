@@ -109,9 +109,9 @@ describe("main", () => {
       writeFileSync(real, "// probe\n");
       // A path with a redundant segment is the same file once resolved, so the comparison
       // cannot be a plain string compare of the two arguments.
-      expect(isMainModule(pathToFileURL(real).href, join(dir, "..", basename(dir), "main.mjs"))).toBe(
-        true,
-      );
+      expect(
+        isMainModule(pathToFileURL(real).href, join(dir, "..", basename(dir), "main.mjs")),
+      ).toBe(true);
       expect(isMainModule(pathToFileURL(real).href, undefined)).toBe(false);
       const link = join(dir, "smolagent.mjs");
       try {

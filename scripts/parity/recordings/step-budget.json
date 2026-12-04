@@ -10,22 +10,14 @@
     "scenario": "step-budget",
     "outcome": "final-answer",
     "finalAnswer": "```python\nx = 3\n```",
-    "steps": [
-      "action",
-      "action",
-      "action"
-    ],
+    "steps": ["action", "action", "action"],
     "actions": [
       {
-        "toolCalls": [
-          "code"
-        ],
+        "toolCalls": ["code"],
         "error": false
       },
       {
-        "toolCalls": [
-          "code"
-        ],
+        "toolCalls": ["code"],
         "error": false
       },
       {
@@ -34,25 +26,9 @@
       }
     ],
     "modelCalls": [
-      [
-        "system",
-        "user"
-      ],
-      [
-        "system",
-        "user",
-        "assistant",
-        "observation"
-      ],
-      [
-        "system",
-        "user",
-        "assistant",
-        "observation",
-        "assistant",
-        "observation",
-        "user"
-      ]
+      ["system", "user"],
+      ["system", "user", "assistant", "observation"],
+      ["system", "user", "assistant", "observation", "assistant", "observation", "user"]
     ]
   }
 }

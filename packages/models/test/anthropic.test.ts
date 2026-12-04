@@ -151,9 +151,7 @@ describe("AnthropicModel", () => {
 
     expect(bodyOf(calls).messages[1]).toEqual({
       role: "assistant",
-      content: [
-        { type: "tool_use", id: "call_1", name: "get_weather", input: { city: "Paris" } },
-      ],
+      content: [{ type: "tool_use", id: "call_1", name: "get_weather", input: { city: "Paris" } }],
     });
     expect(bodyOf(calls).messages[2]).toEqual({
       role: "user",
@@ -202,7 +200,10 @@ describe("AnthropicModel", () => {
     expect(bodyOf(calls).max_tokens).toBe(4096);
     expect(bodyOf(calls).system).toBe("Be terse.");
 
-    await model.generate([{ role: "user", content: "hi" }], { maxTokens: 99, systemPrompt: "Over." });
+    await model.generate([{ role: "user", content: "hi" }], {
+      maxTokens: 99,
+      systemPrompt: "Over.",
+    });
     expect(bodyOf(calls, 1).max_tokens).toBe(99);
     expect(bodyOf(calls, 1).system).toBe("Over.");
   });

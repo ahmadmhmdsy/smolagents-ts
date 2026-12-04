@@ -44,7 +44,10 @@ class FakeChild implements ChildProcessLike {
 
   on(event: "error", listener: (error: Error) => void): this;
   on(event: "exit", listener: (code: number | null, signal: string | null) => void): this;
-  on(event: "error" | "exit", listener: ((error: Error) => void) | ((code: number | null, signal: string | null) => void)): this {
+  on(
+    event: "error" | "exit",
+    listener: ((error: Error) => void) | ((code: number | null, signal: string | null) => void),
+  ): this {
     if (event === "error") this.errorListeners.push(listener as (error: Error) => void);
     else this.exitListeners.push(listener as (code: number | null, signal: string | null) => void);
     return this;
@@ -173,10 +176,7 @@ describe("the stdio transport", () => {
   it("reports a stdout line over the cap instead of holding it", async () => {
     const child = new FakeChild();
     const { spawn } = spawnWith(child);
-    const transport = createStdioTransport(
-      { command: "server" },
-      { spawn, maxLineChars: 8 },
-    );
+    const transport = createStdioTransport({ command: "server" }, { spawn, maxLineChars: 8 });
     const errors: Error[] = [];
     transport.onerror = (error) => errors.push(error);
     await transport.start();
@@ -235,7 +235,10 @@ describe("the stdio transport", () => {
   it("forwards stderr line by line to the logger", async () => {
     const child = new FakeChild();
     const logger = recordingLogger();
-    const transport = new StdioTransport({ command: "x" }, { spawn: spawnWith(child).spawn, logger });
+    const transport = new StdioTransport(
+      { command: "x" },
+      { spawn: spawnWith(child).spawn, logger },
+    );
     await transport.start();
     child.emitStderr("listening on stdio\n");
     expect(logger.messages).toContain("info: mcp[stderr]: listening on stdio");
@@ -332,8 +335,11 @@ describe("the stdio transport as a client's seam", () => {
       const request = JSON.parse(chunk) as { id?: number; method: string };
       if (request.id === undefined) return;
       child.emitStdout(
-        JSON.stringify({ jsonrpc: "2.0", id: request.id, result: responses[request.method] ?? {} }) +
-          "\n",
+        JSON.stringify({
+          jsonrpc: "2.0",
+          id: request.id,
+          result: responses[request.method] ?? {},
+        }) + "\n",
       );
     };
 
@@ -415,6 +421,8 @@ describe("the stdio transport as a client's seam", () => {
 
   it("refuses a URL parameter with a pointer at MCPClient.create", async () => {
     await expect(stdioClient({ url: "http://x/mcp" } as never)).rejects.toThrow(MCPParameterError);
-    await expect(stdioClient({ url: "http://x/mcp" } as never)).rejects.toThrow(/MCPClient\.create/);
+    await expect(stdioClient({ url: "http://x/mcp" } as never)).rejects.toThrow(
+      /MCPClient\.create/,
+    );
   });
 });

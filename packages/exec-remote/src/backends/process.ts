@@ -173,8 +173,10 @@ export class ProcessSandbox implements RemoteSandbox {
 
   async start(options: SandboxStartOptions): Promise<void> {
     if (this.egress === "deny-all") throw new EgressUnsupportedError("process", this.egress);
-    if (this.disposed) throw new SandboxError("This process sandbox has been disposed; one sandbox serves one run.");
-    if (this.child !== undefined) throw new SandboxError("This process sandbox has already started.");
+    if (this.disposed)
+      throw new SandboxError("This process sandbox has been disposed; one sandbox serves one run.");
+    if (this.child !== undefined)
+      throw new SandboxError("This process sandbox has already started.");
     this.frameNonce = options.frameNonce;
     // The prelude is the program, not a script on stdin: CPython reads a piped program to EOF
     // before it executes a line, so a stdin program would never run. The appended step loop is
@@ -207,7 +209,10 @@ export class ProcessSandbox implements RemoteSandbox {
       this.startError = error;
       const pending = this.pending;
       if (pending !== undefined) {
-        this.finish(pending, new SandboxError("The interpreter could not be started.", { cause: error }));
+        this.finish(
+          pending,
+          new SandboxError("The interpreter could not be started.", { cause: error }),
+        );
       }
     });
     child.on("close", (code) => {
@@ -241,11 +246,15 @@ export class ProcessSandbox implements RemoteSandbox {
     if (this.startError !== undefined) {
       throw new SandboxError("The interpreter could not be started.", { cause: this.startError });
     }
-    if (this.child === undefined) throw new SandboxError("This process sandbox has not been started.");
+    if (this.child === undefined)
+      throw new SandboxError("This process sandbox has not been started.");
     if (this.exited !== null) {
-      throw new SandboxError("The interpreter exited before this step with code " + String(this.exited) + ".");
+      throw new SandboxError(
+        "The interpreter exited before this step with code " + String(this.exited) + ".",
+      );
     }
-    if (this.pending !== undefined) throw new SandboxError("A step is already running on this process sandbox.");
+    if (this.pending !== undefined)
+      throw new SandboxError("A step is already running on this process sandbox.");
     const pending: PendingRun = {
       resolve: () => undefined,
       reject: () => undefined,
@@ -322,13 +331,15 @@ export class ProcessSandbox implements RemoteSandbox {
       const combined = this.stdoutBuffer + chunk;
       const lines = combined.split("\n");
       this.stdoutBuffer = lines.pop() ?? "";
-      for (const line of lines) this.queue = this.queue.then(() => this.handleLine("stdout", stripCarriageReturn(line)));
+      for (const line of lines)
+        this.queue = this.queue.then(() => this.handleLine("stdout", stripCarriageReturn(line)));
       return;
     }
     const combined = this.stderrBuffer + chunk;
     const lines = combined.split("\n");
     this.stderrBuffer = lines.pop() ?? "";
-    for (const line of lines) this.queue = this.queue.then(() => this.handleLine("stderr", stripCarriageReturn(line)));
+    for (const line of lines)
+      this.queue = this.queue.then(() => this.handleLine("stderr", stripCarriageReturn(line)));
   }
 
   private async handleLine(stream: "stdout" | "stderr", line: string): Promise<void> {

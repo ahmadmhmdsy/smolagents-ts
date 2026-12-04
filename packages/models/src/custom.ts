@@ -53,7 +53,10 @@ export class CustomModel implements ModelAdapterV2 {
     this.generateStreamImpl = options.generateStream;
   }
 
-  generate(messages: readonly ChatMessage[], options: GenerateOptions = {}): Promise<ChatCompletion> {
+  generate(
+    messages: readonly ChatMessage[],
+    options: GenerateOptions = {},
+  ): Promise<ChatCompletion> {
     return this.generateImpl(messages, options);
   }
 

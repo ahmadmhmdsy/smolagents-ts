@@ -41,7 +41,10 @@ interface RuntimeOptions {
  * A duplex double: the fake guest answers on the session's own stdin, so the test exercises the
  * frame protocol without a daemon, an HTTP client or a WebSocket.
  */
-function fakeRuntime(options: RuntimeOptions = {}): { runtime: ContainerRuntime; records: Records } {
+function fakeRuntime(options: RuntimeOptions = {}): {
+  runtime: ContainerRuntime;
+  records: Records;
+} {
   const records: Records = {
     builds: [],
     creates: [],
@@ -114,7 +117,9 @@ function fakeRuntime(options: RuntimeOptions = {}): { runtime: ContainerRuntime;
         if (record.type === "step") {
           const code = record.code ?? "";
           if (code.includes("ECHO_TOOL")) {
-            emit(frame({ type: "tool_call", callId: "call-1", name: "echo", args: { text: "hi" } }));
+            emit(
+              frame({ type: "tool_call", callId: "call-1", name: "echo", args: { text: "hi" } }),
+            );
             return;
           }
           if (code.includes("HANG")) return;
@@ -146,7 +151,10 @@ function signal(): AbortSignal {
   return new AbortController().signal;
 }
 
-type Sinks = readonly [{ write(chunk: Uint8Array): unknown }, { write(chunk: Uint8Array): unknown }];
+type Sinks = readonly [
+  { write(chunk: Uint8Array): unknown },
+  { write(chunk: Uint8Array): unknown },
+];
 
 /** A dockerode double: the seam a real client fills, with no daemon behind it. */
 function dockerodeDouble(buildEvents: readonly unknown[] = []): {
@@ -177,8 +185,10 @@ function dockerodeDouble(buildEvents: readonly unknown[] = []): {
       return "build-stream";
     },
     modem: {
-      followProgress: (_stream: unknown, onFinished: (error: unknown, events: readonly unknown[]) => void) =>
-        onFinished(null, buildEvents),
+      followProgress: (
+        _stream: unknown,
+        onFinished: (error: unknown, events: readonly unknown[]) => void,
+      ) => onFinished(null, buildEvents),
       demuxStream: (_stream: unknown, stdout: Sinks[0], stderr: Sinks[1]) => {
         sinks = [stdout, stderr];
       },
@@ -210,9 +220,9 @@ describe("the dockerode seam", () => {
 
   it("refuses a build the daemon failed on a stream that ended cleanly", async () => {
     const { docker } = dockerodeDouble([{ stream: "step 1" }, { error: "no such image" }]);
-    await expect(dockerodeRuntime(docker).buildImage({ tag: "guest", dockerfile: DOCKERFILE })).rejects.toThrow(
-      "no such image",
-    );
+    await expect(
+      dockerodeRuntime(docker).buildImage({ tag: "guest", dockerfile: DOCKERFILE }),
+    ).rejects.toThrow("no such image");
   });
 
   it("creates the container unprivileged, capped and read-only", async () => {
@@ -242,7 +252,10 @@ describe("the dockerode seam", () => {
 
   it("demultiplexes the two streams and keeps a character split across chunks", async () => {
     const { docker, sinks } = dockerodeDouble();
-    const session = await dockerodeRuntime(docker).execSession("container-1", { argv: ["python"], stdin: true });
+    const session = await dockerodeRuntime(docker).execSession("container-1", {
+      argv: ["python"],
+      stdin: true,
+    });
     const seen: [string, string | undefined][] = [];
     session.onData((chunk, stream) => seen.push([chunk, stream]));
     const [stdout, stderr] = sinks();
@@ -305,7 +318,11 @@ describe("the Docker backend", () => {
     expect(calls).toEqual([{ callId: "call-1", name: "echo", args: { text: "hi" } }]);
     expect(records.replies).toHaveLength(1);
     expect(JSON.parse(records.replies[0] as string)).toEqual({ ok: true, value: "hi" });
-    expect(result.frames.map((frame) => frame.type)).toEqual(["tool_call", "final_answer", "step_end"]);
+    expect(result.frames.map((frame) => frame.type)).toEqual([
+      "tool_call",
+      "final_answer",
+      "step_end",
+    ]);
     await docker.dispose();
   });
 
@@ -391,7 +408,9 @@ describe("the Docker backend", () => {
     await docker.start({ shimSource: "print('prelude')" });
     const result = await docker.run({ code: "print('hi')", timeoutMs: 5_000, signal: signal() });
     expect(result.frames[0]).toEqual({ type: "final_answer", value: "done" });
-    expect(result.outputs.some((output) => output.stream === "stderr" && output.text.includes("forged"))).toBe(true);
+    expect(
+      result.outputs.some((output) => output.stream === "stderr" && output.text.includes("forged")),
+    ).toBe(true);
     await docker.dispose();
   });
 });

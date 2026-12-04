@@ -1,6 +1,7 @@
 # 0005 — the React layer's public surface
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -37,12 +38,12 @@ renders the run's output.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| Implement `autoStart` on `useAgentRun` | The hook has no task to start, and a run started by two mounted hooks would either duplicate or need a guard the store already provides. Starting from `AgentRun` gives the option one meaning: the component that holds the task starts the run. |
-| Interleave planning into `steps` behind a `kind` discriminator | The store keeps planning out of `steps` because the loop emits it on its own cadence rather than inside the action sequence; a merged array would make every consumer filter it back out, and the step's index in the list would stop matching the index in the event stream. |
-| Export the session through context instead of a snapshot getter | `<AgentRun>` owns the `AgentSession` that `useAgentRun` memoises, so a consumer could reach the store directly; a snapshot getter is the smaller promise and keeps the session itself private. |
-| Drop `AgentStep.FinalAnswer` | The design lists it, a final-answer step still renders its own observation, and a consumer that wants the raw value in both places overrides the slot. |
+| Alternative                                                     | Why it was not chosen                                                                                                                                                                                                                                                         |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Implement `autoStart` on `useAgentRun`                          | The hook has no task to start, and a run started by two mounted hooks would either duplicate or need a guard the store already provides. Starting from `AgentRun` gives the option one meaning: the component that holds the task starts the run.                             |
+| Interleave planning into `steps` behind a `kind` discriminator  | The store keeps planning out of `steps` because the loop emits it on its own cadence rather than inside the action sequence; a merged array would make every consumer filter it back out, and the step's index in the list would stop matching the index in the event stream. |
+| Export the session through context instead of a snapshot getter | `<AgentRun>` owns the `AgentSession` that `useAgentRun` memoises, so a consumer could reach the store directly; a snapshot getter is the smaller promise and keeps the session itself private.                                                                                |
+| Drop `AgentStep.FinalAnswer`                                    | The design lists it, a final-answer step still renders its own observation, and a consumer that wants the raw value in both places overrides the slot.                                                                                                                        |
 
 ## Consequences
 

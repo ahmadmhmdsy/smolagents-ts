@@ -18,10 +18,7 @@ describe("the process backend", () => {
     });
     expect(result.exitStatus).toBeNull();
     expect(result.outputs.map((output) => output.text)).toContain("hello");
-    expect(result.frames).toEqual([
-      { type: "final_answer", value: "done" },
-      { type: "step_end" },
-    ]);
+    expect(result.frames).toEqual([{ type: "final_answer", value: "done" }, { type: "step_end" }]);
     await sandbox.dispose();
   });
 

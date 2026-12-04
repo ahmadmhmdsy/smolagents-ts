@@ -1,6 +1,7 @@
 # LangGraph.js (`langchain-ai/langgraphjs`) — profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,21 +9,21 @@
 
 **Identity**
 
-| field | value |
-|---|---|
-| repository | https://github.com/langchain-ai/langgraphjs |
-| clone | `reference/competitors/langgraphjs` (shallow, gitignored) |
-| commit | `6e845706b9a7d12f85e9477722908cc9f7003521` |
-| commit date | 2026-10-21T12:30:03Z |
-| read date | 2026-10-21 |
-| read depth | D3 — source read, no build, no test run |
-| licence | MIT (`LICENSE`, clone root); SPDX confirmed by `gh api repos/langchain-ai/langgraphjs` |
-| language | TypeScript, ESM-first, pnpm 10.27.0 workspace + turbo |
-| root engines | Node `^22.11 || ^24 || >=26` (`package.json:4-6`) |
-| core engines | Node `>=18` (`libs/langgraph-core/package.json:6-8`) |
-| runtime package | `@langchain/langgraph@1.5.1` at `libs/langgraph-core` |
-| checkpoint package | `@langchain/langgraph-checkpoint@1.2.0` at `libs/checkpoint` |
-| scale | 41,754 KB clone, 3,371 stars, default branch `main`, not archived (gh api, 2026-10-21) |
+| field              | value                                                                                  |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| repository         | https://github.com/langchain-ai/langgraphjs                                            |
+| clone              | `reference/competitors/langgraphjs` (shallow, gitignored)                              |
+| commit             | `6e845706b9a7d12f85e9477722908cc9f7003521`                                             |
+| commit date        | 2026-10-21T12:30:03Z                                                                   |
+| read date          | 2026-10-21                                                                             |
+| read depth         | D3 — source read, no build, no test run                                                |
+| licence            | MIT (`LICENSE`, clone root); SPDX confirmed by `gh api repos/langchain-ai/langgraphjs` |
+| language           | TypeScript, ESM-first, pnpm 10.27.0 workspace + turbo                                  |
+| root engines       | Node `^22.11                                                                           |     | ^24 |     | >=26` (`package.json:4-6`) |
+| core engines       | Node `>=18` (`libs/langgraph-core/package.json:6-8`)                                   |
+| runtime package    | `@langchain/langgraph@1.5.1` at `libs/langgraph-core`                                  |
+| checkpoint package | `@langchain/langgraph-checkpoint@1.2.0` at `libs/checkpoint`                           |
+| scale              | 41,754 KB clone, 3,371 stars, default branch `main`, not archived (gh api, 2026-10-21) |
 
 **What the project is**
 
@@ -54,19 +55,19 @@ The register keeps this repository for the durability and multi-agent rows of
 `docs/research/competitors/_synthesis/00-our-baseline.md`, where our surface is
 thin or absent. The mapping that drove the read:
 
-| baseline row | ours | what this repository settles |
-|---|---|---|
-| HL-02 | absent | a pending human decision as serialized, resumable state |
-| HL-04 | minimal | resuming a named run in another process, with saver choices |
-| HL-05 | absent | what recovery after a mid-step crash actually replays |
-| HL-06 | absent | interrupt and resume with a caller-supplied value |
-| HL-07 | absent | replay and fork from checkpoint N, with branch history |
-| HL-08 | minimal | thread identity across many runs, and sub-run namespaces |
-| HL-09 | absent | memory, SQLite, Postgres, MongoDB and Redis saver shapes |
-| HL-10 | absent | a versioned checkpoint record and additive migrations |
-| MA-02 | absent | handoff as a tool returning a routing command |
-| MA-06 | absent | supervisor and swarm topologies shipped as packages |
-| RT-09 | implemented | a typed, namespaced stream protocol with SSE encoding |
+| baseline row | ours        | what this repository settles                                |
+| ------------ | ----------- | ----------------------------------------------------------- |
+| HL-02        | absent      | a pending human decision as serialized, resumable state     |
+| HL-04        | minimal     | resuming a named run in another process, with saver choices |
+| HL-05        | absent      | what recovery after a mid-step crash actually replays       |
+| HL-06        | absent      | interrupt and resume with a caller-supplied value           |
+| HL-07        | absent      | replay and fork from checkpoint N, with branch history      |
+| HL-08        | minimal     | thread identity across many runs, and sub-run namespaces    |
+| HL-09        | absent      | memory, SQLite, Postgres, MongoDB and Redis saver shapes    |
+| HL-10        | absent      | a versioned checkpoint record and additive migrations       |
+| MA-02        | absent      | handoff as a tool returning a routing command               |
+| MA-06        | absent      | supervisor and swarm topologies shipped as packages         |
+| RT-09        | implemented | a typed, namespaced stream protocol with SSE encoding       |
 
 **How it is positioned against us**
 

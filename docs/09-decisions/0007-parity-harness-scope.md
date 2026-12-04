@@ -1,6 +1,7 @@
 # 0007 — the parity harness compares structure, and its Python leg stays out of CI
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that supersedes this one; this file is never rewritten.
 - **Read when:** before widening what the parity suite compares, or before wondering why upstream does not run in CI.
@@ -23,13 +24,13 @@ The parity suite compares structure only — the step kinds, the code-execution 
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| Run the recorder in CI against a pinned Python install | A CI job would exercise the release its resolver chose, not the one the recordings pin, and it would put a second toolchain inside a Node gate. The comparison is a claim about a dependency's observed behaviour, not a property of this tree. |
-| Compare the two sides' prompts and generated code as text | Our prompt templates are deliberately our own and upstream's text is stable only within a release. A text comparison would fail on every rewording while proving nothing about the loop, whose contract is its step sequence and events. |
-| Snapshot our own traces and assert they are unchanged | A self-snapshot cannot detect divergence from upstream, which is the only thing this harness is for. |
-| Record live in the test, skipping when Python is absent | A suite that silently skips rots silently, and a loose script under the repository root cannot resolve `zod`, so the replay has to live inside the vitest projects anyway. |
-| Assert equality on every scenario | Two divergences are real and measured: the planning position and the max-steps terminal shape. An equality assertion there is red forever, and pinning a measured difference is the honest form. |
+| Alternative                                               | Why it was not chosen                                                                                                                                                                                                                           |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Run the recorder in CI against a pinned Python install    | A CI job would exercise the release its resolver chose, not the one the recordings pin, and it would put a second toolchain inside a Node gate. The comparison is a claim about a dependency's observed behaviour, not a property of this tree. |
+| Compare the two sides' prompts and generated code as text | Our prompt templates are deliberately our own and upstream's text is stable only within a release. A text comparison would fail on every rewording while proving nothing about the loop, whose contract is its step sequence and events.        |
+| Snapshot our own traces and assert they are unchanged     | A self-snapshot cannot detect divergence from upstream, which is the only thing this harness is for.                                                                                                                                            |
+| Record live in the test, skipping when Python is absent   | A suite that silently skips rots silently, and a loose script under the repository root cannot resolve `zod`, so the replay has to live inside the vitest projects anyway.                                                                      |
+| Assert equality on every scenario                         | Two divergences are real and measured: the planning position and the max-steps terminal shape. An equality assertion there is red forever, and pinning a measured difference is the honest form.                                                |
 
 ## Consequences
 

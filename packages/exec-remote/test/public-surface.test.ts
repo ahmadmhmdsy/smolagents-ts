@@ -30,7 +30,11 @@ describe("the pinned public surface", () => {
   });
 
   it("the process entry carries the sandbox, the frame prefix and the factory", () => {
-    expect(values(processEntry)).toEqual(["FRAME_PREFIX", "ProcessSandbox", "createProcessExecutor"]);
+    expect(values(processEntry)).toEqual([
+      "FRAME_PREFIX",
+      "ProcessSandbox",
+      "createProcessExecutor",
+    ]);
   });
 
   it("the docker entry carries the sandbox, its image helpers and the factory", () => {
@@ -56,7 +60,12 @@ describe("the pinned public surface", () => {
     const manifest = JSON.parse(
       readFileSync(new URL("../package.json", import.meta.url), "utf8"),
     ) as { exports?: Record<string, unknown>; dependencies?: Record<string, string> };
-    expect(Object.keys(manifest.exports ?? {}).sort()).toEqual([".", "./docker", "./e2b", "./process"]);
+    expect(Object.keys(manifest.exports ?? {}).sort()).toEqual([
+      ".",
+      "./docker",
+      "./e2b",
+      "./process",
+    ]);
     // The peers stay optional: a regular dependency would resolve them for every consumer.
     expect(Object.keys(manifest.dependencies ?? {}).sort()).toEqual(["@smolagents-ts/core", "zod"]);
   });

@@ -1,6 +1,7 @@
 # 0031 — the snapshot carries the conversation, and `ChatSurface` defaults to it
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is recorded in a new file that supersedes this one; this file is not edited.
 - **Read when:** wiring the React layer to a live run, or asking what `AgentSessionSnapshot.messages` is and why it is not the model transcript.
@@ -39,12 +40,12 @@ The timing was checked before the implementation shape was chosen. The loop adds
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| Derive the rows in the React package from `steps` | Writes the role-and-part mapping a second time; the second copy drifts from the projection without any test able to notice, and no non-React consumer can reuse it. |
-| A separate client hook builds the projection | The same duplication as deriving in React, plus one more tested surface to keep honest. |
+| Alternative                                             | Why it was not chosen                                                                                                                                                                                            |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Derive the rows in the React package from `steps`       | Writes the role-and-part mapping a second time; the second copy drifts from the projection without any test able to notice, and no non-React consumer can reuse it.                                              |
+| A separate client hook builds the projection            | The same duplication as deriving in React, plus one more tested surface to keep honest.                                                                                                                          |
 | Put the model transcript (`toMessages`) on the snapshot | Turns the chat into a run view: observation turns and plan wrappers in a conversation, which is noise for a reader and a second inspector beside `RunInspector`. It also contradicts 5.3's "deliberately lossy". |
-| Keep the constant and document it as a demo | Leaves the shipped example teaching a pattern the package does not support, which is the defect the row exists to remove. |
+| Keep the constant and document it as a demo             | Leaves the shipped example teaching a pattern the package does not support, which is the defect the row exists to remove.                                                                                        |
 
 ## Consequences
 

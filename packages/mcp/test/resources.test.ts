@@ -64,10 +64,7 @@ describe("MCPClient: resources", () => {
     const client = await clientWithTransport(transport);
 
     const resources = await client.listResources();
-    expect(resources).toEqual([
-      RESOURCE,
-      { uri: "file:///notes/b.txt", name: "b.txt" },
-    ]);
+    expect(resources).toEqual([RESOURCE, { uri: "file:///notes/b.txt", name: "b.txt" }]);
     expect(transport.methods().filter((method) => method === "resources/list")).toHaveLength(2);
     const second = transport.sent.filter(
       (message) => "method" in message && message.method === "resources/list",
@@ -238,10 +235,7 @@ describe("MCPClient: choosing a server", () => {
       "http://second.invalid/mcp": second,
     };
     const client = await MCPClient.create(
-      [
-        { url: "http://first.invalid/mcp" },
-        { url: "http://second.invalid/mcp" },
-      ],
+      [{ url: "http://first.invalid/mcp" }, { url: "http://second.invalid/mcp" }],
       {
         transportFactory: (parameters) =>
           transports[(parameters as { url: string }).url] as FixtureTransport,
@@ -251,11 +245,7 @@ describe("MCPClient: choosing a server", () => {
     const resources = await client.listResources({ server: "http://second.invalid/mcp" });
     expect(resources).toEqual([{ uri: "file:///second.txt", name: "second.txt" }]);
     expect(first.methods()).toEqual(["initialize", "notifications/initialized"]);
-    expect(second.methods()).toEqual([
-      "initialize",
-      "notifications/initialized",
-      "resources/list",
-    ]);
+    expect(second.methods()).toEqual(["initialize", "notifications/initialized", "resources/list"]);
 
     await expect(client.listResources({ server: "http://absent.invalid/mcp" })).rejects.toThrow(
       MCPConnectionError,

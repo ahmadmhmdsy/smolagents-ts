@@ -29,7 +29,10 @@ function reportingAgent(): CodeAgent {
       return { logs: "searching", isFinalAnswer: false, durationMs: 3, toolCallCount: 1 };
     },
   });
-  const turns = [fenced("one", "results = search({ q: 'x' })"), fenced("two", "final_answer('42')")];
+  const turns = [
+    fenced("one", "results = search({ q: 'x' })"),
+    fenced("two", "final_answer('42')"),
+  ];
   return new CodeAgent({ model: new MockModel(turns as never), executor });
 }
 

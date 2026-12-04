@@ -16,14 +16,14 @@
 
 ## Spec coverage
 
-| design spec section | implemented by |
-|---|---|
-| 3.1 Required artefacts | Task 2 — LICENSE, NOTICE, the README disclaimer, docs/attribution.md |
-| 5.1 Repository layout | Task 1 (workspace skeleton), Task 6 (the five packages) |
-| 5.2 Distribution shape | Task 8 (the published-shape gate); the umbrella package itself is S6 |
-| 5.4 Runtime constraints | Task 4 (ESLint and dependency-cruiser), Task 8 (the runtime matrix) |
-| 11 Testing and validation | Task 5 (Vitest wiring), Task 8 (npm-pack smoke) |
-| 12 Quality gates (CI) | Task 3 (strict TS), Task 4 (boundaries), Task 5 (test and build), Task 7 (changesets), Task 8 (CI) |
+| design spec section       | implemented by                                                                                     |
+| ------------------------- | -------------------------------------------------------------------------------------------------- |
+| 3.1 Required artefacts    | Task 2 — LICENSE, NOTICE, the README disclaimer, docs/attribution.md                               |
+| 5.1 Repository layout     | Task 1 (workspace skeleton), Task 6 (the five packages)                                            |
+| 5.2 Distribution shape    | Task 8 (the published-shape gate); the umbrella package itself is S6                               |
+| 5.4 Runtime constraints   | Task 4 (ESLint and dependency-cruiser), Task 8 (the runtime matrix)                                |
+| 11 Testing and validation | Task 5 (Vitest wiring), Task 8 (npm-pack smoke)                                                    |
+| 12 Quality gates (CI)     | Task 3 (strict TS), Task 4 (boundaries), Task 5 (test and build), Task 7 (changesets), Task 8 (CI) |
 
 Everything else in the design spec is agent, model, executor or React work and is deliberately absent here:
 this plan adds no runtime code beyond a version constant.
@@ -59,6 +59,7 @@ smolagents_ts/
 ## Task 1: Root workspace skeleton
 
 **Files:**
+
 - Create: package.json
 - Create: pnpm-workspace.yaml
 - Create: .gitignore
@@ -202,6 +203,7 @@ git commit -m "chore: scaffold the pnpm workspace root"
 ## Task 2: Licence and attribution artefacts
 
 **Files:**
+
 - Create: LICENSE
 - Create: NOTICE
 - Create: README.md
@@ -292,26 +294,26 @@ commit 96f33faaf028479119ec8d34507b47694cf14e34 (v1.27.0.dev0, 2026-10-06), Apac
 The table records, per upstream file, what this project does with it. It is kept current as modules are
 ported; a module is not "done" until its row is accurate.
 
-| upstream file | disposition | this project |
-|---|---|---|
-| src/smolagents/agents.py | port | packages/core/src/agent/* |
-| src/smolagents/memory.py | port | packages/core/src/memory/* |
-| src/smolagents/monitoring.py | port | packages/core/src/monitoring/* |
-| src/smolagents/models.py | split (interface vs adapters) | packages/core/src/model.ts, packages/models/src/* |
-| src/smolagents/tools.py | port | packages/core/src/tool/*, packages/tools/src/index.ts |
-| src/smolagents/default_tools.py | port subset | packages/tools/src/defaults/* |
-| src/smolagents/utils.py | port subset | packages/core/src/utils/* |
-| src/smolagents/agent_types.py | port subset | packages/core/src/types.ts |
-| src/smolagents/prompts/*.yaml | port, translated to the JS dialect | packages/core/src/prompts/* |
-| src/smolagents/local_python_executor.py | replace | packages/exec-quickjs |
-| src/smolagents/gradio_ui.py | replace | packages/react |
-| src/smolagents/_function_type_hints_utils.py | drop (replaced by Zod) | — |
-| src/smolagents/tool_validation.py | drop (replaced by Zod + guards) | — |
-| src/smolagents/serialization.py | defer to v1.5 | planned packages/core/src/serialization |
-| src/smolagents/mcp_client.py | defer to v1.5 | planned packages/mcp |
-| src/smolagents/remote_executors.py | defer to v1.5 | planned packages/exec-remote |
-| src/smolagents/cli.py | defer to v1.5 | planned packages/cli |
-| src/smolagents/vision_web_browser.py | defer to v2 | — |
+| upstream file                                | disposition                        | this project                                          |
+| -------------------------------------------- | ---------------------------------- | ----------------------------------------------------- |
+| src/smolagents/agents.py                     | port                               | packages/core/src/agent/*                             |
+| src/smolagents/memory.py                     | port                               | packages/core/src/memory/*                            |
+| src/smolagents/monitoring.py                 | port                               | packages/core/src/monitoring/*                        |
+| src/smolagents/models.py                     | split (interface vs adapters)      | packages/core/src/model.ts, packages/models/src/*     |
+| src/smolagents/tools.py                      | port                               | packages/core/src/tool/*, packages/tools/src/index.ts |
+| src/smolagents/default_tools.py              | port subset                        | packages/tools/src/defaults/*                         |
+| src/smolagents/utils.py                      | port subset                        | packages/core/src/utils/*                             |
+| src/smolagents/agent_types.py                | port subset                        | packages/core/src/types.ts                            |
+| src/smolagents/prompts/*.yaml                | port, translated to the JS dialect | packages/core/src/prompts/*                           |
+| src/smolagents/local_python_executor.py      | replace                            | packages/exec-quickjs                                 |
+| src/smolagents/gradio_ui.py                  | replace                            | packages/react                                        |
+| src/smolagents/_function_type_hints_utils.py | drop (replaced by Zod)             | —                                                     |
+| src/smolagents/tool_validation.py            | drop (replaced by Zod + guards)    | —                                                     |
+| src/smolagents/serialization.py              | defer to v1.5                      | planned packages/core/src/serialization               |
+| src/smolagents/mcp_client.py                 | defer to v1.5                      | planned packages/mcp                                  |
+| src/smolagents/remote_executors.py           | defer to v1.5                      | planned packages/exec-remote                          |
+| src/smolagents/cli.py                        | defer to v1.5                      | planned packages/cli                                  |
+| src/smolagents/vision_web_browser.py         | defer to v2                        | —                                                     |
 ```
 
 - [ ] **Step 5: Verify the disclaimers are present**
@@ -349,6 +351,7 @@ git commit -m "docs: add Apache-2.0 licence, derivation notice, attribution map 
 ## Task 3: TypeScript configuration
 
 **Files:**
+
 - Create: tsconfig.base.json
 - Create: packages/core/tsconfig.json
 - Create: packages/core/tsconfig.test.json
@@ -391,7 +394,7 @@ git commit -m "docs: add Apache-2.0 licence, derivation notice, attribution map 
 
 Note on lib: DOM is present in the base so that the fetch / AbortSignal / Headers types resolve
 isomorphically (without it, AbortSignal, fetch, Response, Headers, ReadableStream and structuredClone are all
-unresolved under lib ES2023). It does **not** license DOM *runtime* usage — that is enforced by the ESLint
+unresolved under lib ES2023). It does **not** license DOM _runtime_ usage — that is enforced by the ESLint
 boundary rules in Task 4, not by the type system.
 
 Two costs of that choice, accepted deliberately: DOM's fetch/Request/Response types are structurally
@@ -431,7 +434,7 @@ The test tree gets its own config instead.
 }
 ```
 
-Note: @types/node is needed only so the *test* directory can use node:child_process. Add it to the root
+Note: @types/node is needed only so the _test_ directory can use node:child_process. Add it to the root
 devDependencies in Step 3.
 
 - [ ] **Step 3: Add @types/node and verify the configs parse**
@@ -488,6 +491,7 @@ This is the task that makes core genuinely isomorphic. Without it, D7 is a wish.
 **Superseded in part by Task 4R** (the review's F1, F2, F2b, F5, F6 and F7 fixes).
 
 **Files:**
+
 - Create: eslint.config.js
 - Create: .dependency-cruiser.cjs
 - Create: packages/core/test/architecture.test.ts
@@ -510,8 +514,23 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 const FORBIDDEN_CORE_MODULES = [
-  "fs", "path", "os", "child_process", "worker_threads", "net", "http", "https",
-  "crypto", "stream", "util", "url", "zlib", "vm", "module", "process", "buffer",
+  "fs",
+  "path",
+  "os",
+  "child_process",
+  "worker_threads",
+  "net",
+  "http",
+  "https",
+  "crypto",
+  "stream",
+  "util",
+  "url",
+  "zlib",
+  "vm",
+  "module",
+  "process",
+  "buffer",
 ];
 
 const FORBIDDEN_CORE_GLOBALS = [
@@ -532,23 +551,45 @@ export default defineConfig(
   // Throwaway probe trees live under .superpowers/ (the Task 3 tsconfig probe, reviewer scratch) and are
   // gitignored, so they must never be linted: measured, `eslint .` picks up .superpowers/**/*.ts and fails
   // on it, which would make Task 8's gate depend on scratch files that happen to be lying around.
-  { ignores: ["**/dist/**", "**/coverage/**", "**/.superpowers/**", "smolagents/**", "reference/**", "**/*.d.ts"] },
+  {
+    ignores: [
+      "**/dist/**",
+      "**/coverage/**",
+      "**/.superpowers/**",
+      "smolagents/**",
+      "reference/**",
+      "**/*.d.ts",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
     files: ["packages/core/src/**/*.ts"],
     rules: {
-      "no-restricted-imports": ["error", {
-        patterns: [
-          { group: ["node:*"], message: "core must be isomorphic: no node: imports." },
-          { group: FORBIDDEN_CORE_MODULES, message: "core must be isomorphic: no Node builtins." },
-          { group: ["react", "react-dom", "react/*"], message: "core must not depend on React." },
-        ],
-      }],
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["node:*"], message: "core must be isomorphic: no node: imports." },
+            {
+              group: FORBIDDEN_CORE_MODULES,
+              message: "core must be isomorphic: no Node builtins.",
+            },
+            { group: ["react", "react-dom", "react/*"], message: "core must not depend on React." },
+          ],
+        },
+      ],
       "no-restricted-globals": ["error", ...FORBIDDEN_CORE_GLOBALS],
-      "no-restricted-syntax": ["error",
-        { selector: "NewExpression[callee.name='Function']", message: "no Function constructor in core." },
-        { selector: "CallExpression[callee.name='Function']", message: "a bare Function(...) call is the same escape hatch." },
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "NewExpression[callee.name='Function']",
+          message: "no Function constructor in core.",
+        },
+        {
+          selector: "CallExpression[callee.name='Function']",
+          message: "a bare Function(...) call is the same escape hatch.",
+        },
       ],
     },
   },
@@ -646,7 +687,15 @@ describe("architecture boundaries", () => {
     try {
       output = execFileSync(
         "pnpm",
-        ["exec", "depcruise", "packages/core/src", "--config", ".dependency-cruiser.cjs", "--output-type", "json"],
+        [
+          "exec",
+          "depcruise",
+          "packages/core/src",
+          "--config",
+          ".dependency-cruiser.cjs",
+          "--output-type",
+          "json",
+        ],
         { encoding: "utf8", cwd: repoRoot, shell: process.platform === "win32" },
       );
     } catch (error) {
@@ -686,7 +735,10 @@ function depcruise(target: string): { summary: { violations: { rule: { name: str
 describe("the boundary guard is real", () => {
   it("flags a node: import inside core/src", () => {
     const probe = join(repoRoot, "packages/core/src/__probe.ts");
-    writeFileSync(probe, "import { readFileSync } from 'node:fs';\nexport const x = readFileSync;\n");
+    writeFileSync(
+      probe,
+      "import { readFileSync } from 'node:fs';\nexport const x = readFileSync;\n",
+    );
     try {
       const report = depcruise("packages/core/src");
       const names = report.summary.violations.map((v) => v.rule.name);
@@ -735,6 +787,7 @@ The Task 4 reviewer returned **CHANGES_REQUIRED** (1 Critical, 3 Important, 4 Mi
 `writeFileSync` placement and vitest isolation, and Task 5 owns both.
 
 **Files:**
+
 - Modify: .dependency-cruiser.cjs
 - Modify: eslint.config.js
 - Modify: packages/core/test/architecture.test.ts
@@ -846,7 +899,7 @@ The subpath entries are redundant under ESLint 10 and are kept only for explicit
 matches group entries with the `ignore` package (rule source line 334), whose parent-directory semantics make a bare
 `timers` cover `timers/promises`. **MEASURED** by Task 4R's implementer: removing `timers/promises` leaves both
 messages unchanged, so this list is about not depending on that behaviour, not about coverage. What the step must
-prove is that the *core scope* catches a bare builtin at all: before it, only dependency-cruiser did.
+prove is that the _core scope_ catches a bare builtin at all: before it, only dependency-cruiser did.
 Verify with a core/src probe importing bare `timers/promises` and `assert` plus a legitimate import that must
 stay clean, then delete the probe.
 
@@ -885,17 +938,17 @@ const config = loadCjs(join(repoRoot, ".dependency-cruiser.cjs")) as {
 ```
 
 1. **the zod exception matches the pnpm store layout**: `new RegExp(rule.to.pathNot)` must match the string literals
-`node_modules/zod/index.d.ts`, `node_modules/.pnpm/zod@4.6.7/node_modules/zod/index.d.ts` and
-`../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/index.d.ts`, and must not match (these are literals passing through
-the regex — the test never touches the store, so the version in them is illustrative, see the note in Task 4)
-`node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.d.ts` or
-`node_modules/.pnpm/zodfoo@1.0.0/node_modules/zodfoo/index.d.ts`.
+   `node_modules/zod/index.d.ts`, `node_modules/.pnpm/zod@4.6.7/node_modules/zod/index.d.ts` and
+   `../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/index.d.ts`, and must not match (these are literals passing through
+   the regex — the test never touches the store, so the version in them is illustrative, see the note in Task 4)
+   `node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.d.ts` or
+   `node_modules/.pnpm/zodfoo@1.0.0/node_modules/zodfoo/index.d.ts`.
 2. **the source-dependency rule cannot go blind**: some forbidden rule with `from.path === "^packages/[^/]+/src"` must
-have `"npm-no-pkg"` in its `to.dependencyTypes`. This single assertion is what Step 3 is about, and it would
-have failed before it.
+   have `"npm-no-pkg"` in its `to.dependencyTypes`. This single assertion is what Step 3 is about, and it would
+   have failed before it.
 3. **the exclude cannot match inside node_modules**: `new RegExp(config.options.exclude.path)` must not match
-`node_modules/.pnpm/vitest@5.0.3_@types+node@26/node_modules/vitest/dist/index.d.ts`, and must match
-`packages/core/dist/index.js`.
+   `node_modules/.pnpm/vitest@5.0.3_@types+node@26/node_modules/vitest/dist/index.d.ts`, and must match
+   `packages/core/dist/index.js`.
 
 - [ ] **Step 8: Prove each new assertion can fail, then commit**
 
@@ -933,9 +986,11 @@ git commit -m "fix(architecture): keep the zod exception and the source-dependen
 ```
 
 ---
+
 ## Task 5: Test and build tooling
 
 **Files:**
+
 - Create: vitest.config.ts
 - Create: packages/core/vitest.config.ts
 - Create: packages/core/tsup.config.ts
@@ -1002,21 +1057,21 @@ import { dirname, join } from "node:path";
 ```
 
 ```ts
-  it("flags a node: import inside core/src", () => {
-    const probe = join(repoRoot, "packages/core/src/__probe.ts");
-    const srcDir = dirname(probe);
-    const createdDir = !existsSync(srcDir);
-    mkdirSync(srcDir, { recursive: true });
-    writeFileSync(probe, "import { readFileSync } from 'node:fs';\nexport const x = readFileSync;\n");
-    try {
-      const report = depcruise("packages/core/src");
-      const names = report.summary.violations.map((v) => v.rule.name);
-      expect(names).toContain("core-no-node-builtins");
-    } finally {
-      rmSync(probe, { force: true });
-      if (createdDir) rmSync(srcDir, { recursive: true, force: true });
-    }
-  });
+it("flags a node: import inside core/src", () => {
+  const probe = join(repoRoot, "packages/core/src/__probe.ts");
+  const srcDir = dirname(probe);
+  const createdDir = !existsSync(srcDir);
+  mkdirSync(srcDir, { recursive: true });
+  writeFileSync(probe, "import { readFileSync } from 'node:fs';\nexport const x = readFileSync;\n");
+  try {
+    const report = depcruise("packages/core/src");
+    const names = report.summary.violations.map((v) => v.rule.name);
+    expect(names).toContain("core-no-node-builtins");
+  } finally {
+    rmSync(probe, { force: true });
+    if (createdDir) rmSync(srcDir, { recursive: true, force: true });
+  }
+});
 ```
 
 `execFileSync`, `fileURLToPath`, `describe`, `expect` and `it` keep the imports they already have; only the two
@@ -1133,6 +1188,7 @@ git commit -m "build: add vitest and tsup configs and make the architecture guar
 ## Task 6: The five packages
 
 **Files:**
+
 - Modify: tsconfig.base.json (Step 1)
 - Create, for each of core, models, tools, exec-quickjs and react: packages/NAME/package.json,
   packages/NAME/src/index.ts, packages/NAME/src/version.ts, packages/NAME/test/smoke.test.ts
@@ -1171,6 +1227,7 @@ and emits only `dist/index.js` and `dist/index.js.map`; with it all five package
 `DTS Build success`, every `dist/index.d.ts` is 117 bytes and declares `VERSION`, `publint --strict` says
 `All good!` and `attw --pack . --profile esm-only` exits 0. `tsc --noEmit -p tsconfig.test.json` still exits 0, so the
 flag does not disturb the type-check.
+
 - [ ] **Step 2: Create packages/core/package.json**
 
 ```json
@@ -1233,12 +1290,12 @@ the architecture test fails, its output names the offending import: fix the impo
 Create the same six files for each package below. The only differences are the package name, the vitest
 project name, the runtime dependencies and the tsup external list.
 
-| package | package name | vitest project name | runtime dependencies | tsup external |
-|---|---|---|---|---|
-| models | @smolagents-ts/models | models | zod | ["zod"] |
-| tools | @smolagents-ts/tools | tools | zod | ["zod"] |
-| exec-quickjs | @smolagents-ts/exec-quickjs | exec-quickjs | zod, quickjs-emscripten-core, @jitl/quickjs-wasmfile-release-sync | ["zod", "quickjs-emscripten-core", "@jitl/quickjs-wasmfile-release-sync"] |
-| react | @smolagents-ts/react | react | zod | ["zod", "react", "react-dom", "react/jsx-runtime"] |
+| package      | package name                | vitest project name | runtime dependencies                                              | tsup external                                                             |
+| ------------ | --------------------------- | ------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| models       | @smolagents-ts/models       | models              | zod                                                               | ["zod"]                                                                   |
+| tools        | @smolagents-ts/tools        | tools               | zod                                                               | ["zod"]                                                                   |
+| exec-quickjs | @smolagents-ts/exec-quickjs | exec-quickjs        | zod, quickjs-emscripten-core, @jitl/quickjs-wasmfile-release-sync | ["zod", "quickjs-emscripten-core", "@jitl/quickjs-wasmfile-release-sync"] |
+| react        | @smolagents-ts/react        | react               | zod                                                               | ["zod", "react", "react-dom", "react/jsx-runtime"]                        |
 
 Each package's `vitest.config.ts` is core's with the project name changed —
 `defineProject({ test: { name: "models" } })` and so on — and each package's `tsup.config.ts` is core's with the
@@ -1389,6 +1446,7 @@ git commit -m "feat: add the five package skeletons and make type declarations b
 ## Task 7: Changesets
 
 **Files:**
+
 - Create: .changeset/config.json
 - Create: .changeset/README.md
 
@@ -1474,6 +1532,7 @@ This is gap-closer #2 from the BC-1 decision: the packaging contract is tested b
 worth packaging, so it can never be "temporarily" broken.
 
 **Files:**
+
 - Create: scripts/pack-smoke.mjs
 - Create: scripts/runtime-smoke.mjs
 - Create: scripts/check-ci.mjs
@@ -1548,7 +1607,9 @@ try {
   const assertions = [];
   PACKAGES.forEach((name, i) => {
     imports.push("import { VERSION as v" + i + " } from '@smolagents-ts/" + name + "';");
-    assertions.push("if (typeof v" + i + " !== 'string') throw new Error('bad export from " + name + "');");
+    assertions.push(
+      "if (typeof v" + i + " !== 'string') throw new Error('bad export from " + name + "');",
+    );
   });
 
   writeFileSync(
@@ -1560,7 +1621,9 @@ try {
   if (!output.includes("pack-smoke OK")) {
     throw new Error("consumer check did not report OK");
   }
-  console.log("pack-smoke OK: " + PACKAGES.length + " packages installed and imported from tarballs");
+  console.log(
+    "pack-smoke OK: " + PACKAGES.length + " packages installed and imported from tarballs",
+  );
 } finally {
   rmSync(workspace, { recursive: true, force: true });
 }
@@ -1591,7 +1654,7 @@ registry (`added 2 packages`), after which `import { VERSION } from '@smolagents
 
 - [ ] **Step 3: Create scripts/runtime-smoke.mjs**
 
-Running the *test runner* under Bun and Deno proves Vitest can execute there, not that the library is
+Running the _test runner_ under Bun and Deno proves Vitest can execute there, not that the library is
 isomorphic — and Vite leans on Node APIs, so it is also the fragile path. This script proves the tier-1 claim
 directly: it imports the built package and touches only the allowed surface, with no bundler and no runner.
 
@@ -1622,7 +1685,10 @@ check("Headers", () => typeof Headers === "function");
 check("TextEncoder", () => typeof TextEncoder === "function");
 check("structuredClone", () => typeof structuredClone === "function");
 check("crypto.randomUUID", () => typeof globalThis.crypto?.randomUUID === "function");
-check("async iterator symbol", () => typeof (async function* () {})()[Symbol.asyncIterator] === "function");
+check(
+  "async iterator symbol",
+  () => typeof (async function* () {})()[Symbol.asyncIterator] === "function",
+);
 
 const label = typeof Deno !== "undefined" ? "deno" : typeof Bun !== "undefined" ? "bun" : "node";
 
@@ -1732,7 +1798,9 @@ Create `scripts/check-ci.mjs`:
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 
-const workflow = parse(readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8"));
+const workflow = parse(
+  readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8"),
+);
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
 const failures = [];
@@ -1746,12 +1814,22 @@ function check(name, fn) {
 
 check("gate job exists", () => Boolean(workflow.jobs && workflow.jobs.gate));
 check("runtime-matrix job exists", () => Boolean(workflow.jobs && workflow.jobs["runtime-matrix"]));
-check("gate node matrix is 22/24/26", () =>
-  JSON.stringify(workflow.jobs && workflow.jobs.gate && workflow.jobs.gate.strategy.matrix.node) ===
-  JSON.stringify(["22", "24", "26"]));
-check("runtime matrix is node/bun/deno", () =>
-  JSON.stringify(workflow.jobs && workflow.jobs["runtime-matrix"] && workflow.jobs["runtime-matrix"].strategy.matrix.runtime) ===
-  JSON.stringify(["node", "bun", "deno"]));
+check(
+  "gate node matrix is 22/24/26",
+  () =>
+    JSON.stringify(
+      workflow.jobs && workflow.jobs.gate && workflow.jobs.gate.strategy.matrix.node,
+    ) === JSON.stringify(["22", "24", "26"]),
+);
+check(
+  "runtime matrix is node/bun/deno",
+  () =>
+    JSON.stringify(
+      workflow.jobs &&
+        workflow.jobs["runtime-matrix"] &&
+        workflow.jobs["runtime-matrix"].strategy.matrix.runtime,
+    ) === JSON.stringify(["node", "bun", "deno"]),
+);
 
 const declared = /^pnpm@(.+)$/.exec(pkg.packageManager || "");
 const declaredVersion = declared && declared[1];
@@ -1765,7 +1843,9 @@ check("every pnpm/action-setup step agrees with packageManager", () => {
     const version = step.with && step.with.version;
     if (version === undefined) continue; // action-setup reads packageManager itself
     if (String(version) !== String(declaredVersion)) {
-      throw new Error("workflow pins pnpm " + version + " but packageManager declares " + declaredVersion);
+      throw new Error(
+        "workflow pins pnpm " + version + " but packageManager declares " + declaredVersion,
+      );
     }
   }
   return true;
@@ -1825,10 +1905,10 @@ git commit -m "ci: add runtime matrix and published-shape gate"
 - [ ] Five packages build to ESM + .d.ts and are importable from tarballs in a clean consumer.
 - [ ] dependency-cruiser proves core imports no node:*, no React, and no runtime dependency other than zod.
 - [ ] **The guard is proven live:** packages/core/test/architecture-guard.test.ts fails when a probe
-  imports node:fs into core/src and passes once removed. Quote the violation output as evidence.
+      imports node:fs into core/src and passes once removed. Quote the violation output as evidence.
 - [ ] A changeset can be created and pnpm changeset status exits 0.
 - [ ] CI is green on both the gate matrix (Node 22, 24, 26) and the runtime-matrix, where
-  scripts/runtime-smoke.mjs imports the built core package under Node, Bun and Deno.
+      scripts/runtime-smoke.mjs imports the built core package under Node, Bun and Deno.
 
 ## What S0 deliberately does not do
 

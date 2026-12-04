@@ -20,8 +20,16 @@ const GIF_SIGNATURE = [0x47, 0x49, 0x46, 0x38, 0x39, 0x61];
 const WAV_SIGNATURE = [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x41, 0x56, 0x45];
 const WAV_BASE64 = "UklGRgAAAABXQVZF";
 
-const PNG: ImagePart = { type: "image", mediaType: "image/png", bytes: Uint8Array.from(PNG_SIGNATURE) };
-const GIF: ImagePart = { type: "image", mediaType: "image/gif", bytes: Uint8Array.from(GIF_SIGNATURE) };
+const PNG: ImagePart = {
+  type: "image",
+  mediaType: "image/png",
+  bytes: Uint8Array.from(PNG_SIGNATURE),
+};
+const GIF: ImagePart = {
+  type: "image",
+  mediaType: "image/gif",
+  bytes: Uint8Array.from(GIF_SIGNATURE),
+};
 const WAV: AudioPart = {
   type: "audio",
   mediaType: "audio/wav",
@@ -39,11 +47,17 @@ function fixture(name: string): string {
   return readFileSync(new URL("./fixtures/" + name, import.meta.url), "utf8");
 }
 
-function recorder(reply: string): { fetch: FetchLike; bodies: () => WireBody[]; count: () => number } {
+function recorder(reply: string): {
+  fetch: FetchLike;
+  bodies: () => WireBody[];
+  count: () => number;
+} {
   const sent: string[] = [];
   const fetchImpl: FetchLike = (_url, init) => {
     sent.push(String(init.body));
-    return Promise.resolve(new Response(reply, { status: 200, headers: { "content-type": "application/json" } }));
+    return Promise.resolve(
+      new Response(reply, { status: 200, headers: { "content-type": "application/json" } }),
+    );
   };
   return {
     fetch: fetchImpl,
@@ -88,9 +102,9 @@ describe.each(ADAPTERS)("media on the wire: $name", ({ reply, build }) => {
 
   it("refuses media on a non-user message before any request", async () => {
     const wire = recorder(fixture(reply));
-    await expect(build(wire.fetch).generate([{ role: "assistant", content: [PNG] }])).rejects.toBeInstanceOf(
-      UnsupportedContentError,
-    );
+    await expect(
+      build(wire.fetch).generate([{ role: "assistant", content: [PNG] }]),
+    ).rejects.toBeInstanceOf(UnsupportedContentError);
     expect(wire.count()).toBe(0);
   });
 
@@ -105,9 +119,9 @@ describe.each(ADAPTERS)("media on the wire: $name", ({ reply, build }) => {
   it("refuses on the streaming path too", async () => {
     const wire = recorder("");
     const disguised: ImagePart = { ...PNG, mediaType: "image/gif" };
-    await expect(collectCompletion(build(wire.fetch).generateStream(user(disguised)))).rejects.toBeInstanceOf(
-      UnsupportedContentError,
-    );
+    await expect(
+      collectCompletion(build(wire.fetch).generateStream(user(disguised))),
+    ).rejects.toBeInstanceOf(UnsupportedContentError);
     expect(wire.count()).toBe(0);
   });
 });
@@ -160,7 +174,10 @@ describe("OpenAICompatibleModel media mapping", () => {
     await model.generate(user(TEXT, { ...PNG, detail: "low" }, WAV));
     expect(wire.bodies()[0]?.messages[0]?.content).toEqual([
       { type: "text", text: "What is this?" },
-      { type: "image_url", image_url: { url: "data:image/png;base64," + PNG_BASE64, detail: "low" } },
+      {
+        type: "image_url",
+        image_url: { url: "data:image/png;base64," + PNG_BASE64, detail: "low" },
+      },
       { type: "input_audio", input_audio: { data: WAV_BASE64, format: "wav" } },
     ]);
   });
@@ -188,7 +205,11 @@ describe("AnthropicModel media mapping", () => {
 
   it("refuses audio even when the caller claims it", async () => {
     const wire = recorder(fixture("anthropic-messages.json"));
-    const model = new AnthropicModel({ model: "m", fetch: wire.fetch, capabilities: { audio: true } });
+    const model = new AnthropicModel({
+      model: "m",
+      fetch: wire.fetch,
+      capabilities: { audio: true },
+    });
     expect(model.capabilities.audio).toBe(false);
     await expect(model.generate(user(WAV))).rejects.toBeInstanceOf(UnsupportedContentError);
     expect(wire.count()).toBe(0);

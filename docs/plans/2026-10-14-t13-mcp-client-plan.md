@@ -82,13 +82,13 @@ in place.
 
 ## Findings measured before this plan (2026-10-14)
 
-| # | Question | Measurement | Finding |
-|---|---|---|---|
-| 1 | What does a client-only SDK install cost? | `npm view @modelcontextprotocol/sdk version dependencies dist.unpackedSize` → 1.32.1, 17 direct dependencies including `express`, `hono`, `cors` and `express-rate-limit`, 4,490,363 bytes unpacked | The distribution ships a server stack beside its client, so a justification under R-07.2 for a client that needs three methods does not hold. Decision 0015 records the choice. |
-| 2 | Can an MCP input schema become a `tool()` schema without a JSON-Schema library? | `node -e` importing `zod` in `packages/core` → `root fromJSONSchema: function`, and a parsed object schema round-tripped | zod 4.6.6 does it directly; no `json-schema-typed`, no converter of ours. |
-| 3 | What shape must the seam mirror? | The SDK's published `shared/transport.d.ts` → `start()`, `send(message, options?)`, `close()`, `onclose?`, `onerror?`, `onmessage?`, `sessionId?`, `setProtocolVersion?` | A structurally compatible seam makes an SDK transport injectable with no adapter. |
-| 4 | Which protocol revisions should the client offer? | The SDK's `types.d.ts` → `LATEST_PROTOCOL_VERSION = "2025-11-25"`, `DEFAULT_NEGOTIATED_PROTOCOL_VERSION = "2025-03-26"` | Send the latest, accept the published revisions, refuse anything else with both versions named. |
-| 5 | Which primitives does the port already own? | `packages/core/src/utils/async-queue.ts` (`createAsyncQueue`), `packages/core/src/logger.ts` (`Logger`, `noopLogger`), `packages/models/src/sse.ts` (`parseSse`) | The queue and the logger come from core. `parseSse` stays in the models package: an MCP transport importing a provider package for forty lines is the wrong edge, so the HTTP transport carries its own reader. |
+| #   | Question                                                                        | Measurement                                                                                                                                                                                         | Finding                                                                                                                                                                                                         |
+| --- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | What does a client-only SDK install cost?                                       | `npm view @modelcontextprotocol/sdk version dependencies dist.unpackedSize` → 1.32.1, 17 direct dependencies including `express`, `hono`, `cors` and `express-rate-limit`, 4,490,363 bytes unpacked | The distribution ships a server stack beside its client, so a justification under R-07.2 for a client that needs three methods does not hold. Decision 0015 records the choice.                                 |
+| 2   | Can an MCP input schema become a `tool()` schema without a JSON-Schema library? | `node -e` importing `zod` in `packages/core` → `root fromJSONSchema: function`, and a parsed object schema round-tripped                                                                            | zod 4.6.6 does it directly; no `json-schema-typed`, no converter of ours.                                                                                                                                       |
+| 3   | What shape must the seam mirror?                                                | The SDK's published `shared/transport.d.ts` → `start()`, `send(message, options?)`, `close()`, `onclose?`, `onerror?`, `onmessage?`, `sessionId?`, `setProtocolVersion?`                            | A structurally compatible seam makes an SDK transport injectable with no adapter.                                                                                                                               |
+| 4   | Which protocol revisions should the client offer?                               | The SDK's `types.d.ts` → `LATEST_PROTOCOL_VERSION = "2025-11-25"`, `DEFAULT_NEGOTIATED_PROTOCOL_VERSION = "2025-03-26"`                                                                             | Send the latest, accept the published revisions, refuse anything else with both versions named.                                                                                                                 |
+| 5   | Which primitives does the port already own?                                     | `packages/core/src/utils/async-queue.ts` (`createAsyncQueue`), `packages/core/src/logger.ts` (`Logger`, `noopLogger`), `packages/models/src/sse.ts` (`parseSse`)                                    | The queue and the logger come from core. `parseSse` stays in the models package: an MCP transport importing a provider package for forty lines is the wrong edge, so the HTTP transport carries its own reader. |
 
 ## Tasks
 
@@ -305,11 +305,11 @@ commands are pasted into the measured results.
 
 ## Risks and rollback
 
-| Risk | Mitigation | Rollback |
-|---|---|---|
+| Risk                                                           | Mitigation                                                                                       | Rollback                                               |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
 | The hand-rolled client misses a detail a real server relies on | The runbook's live check against the reference server, plus a seam that accepts an SDK transport | Delete `packages/mcp`; nothing published depends on it |
-| The stdio integration case is flaky in CI | It is one case, and the injected-child case carries the coverage | Move it behind an environment flag |
-| The recorded transcript drifts from the real protocol | It is recorded from the live run in task 10 rather than hand-written | Re-record it |
+| The stdio integration case is flaky in CI                      | It is one case, and the injected-child case carries the coverage                                 | Move it behind an environment flag                     |
+| The recorded transcript drifts from the real protocol          | It is recorded from the live run in task 10 rather than hand-written                             | Re-record it                                           |
 
 ## Open questions for the owner
 
@@ -357,13 +357,13 @@ and its documents carry the shipped one.
 
 ### The package's five commands (measured 2026-10-14, tasks 1 to 7 and 9)
 
-| command | exit | result |
-|---|---|---|
-| `pnpm --filter @smolagents-ts/mcp run build` | 0 | ESM `dist/index.js`, `dist/transports/stdio.js` and a shared chunk, with a declaration file for each |
-| `pnpm --filter @smolagents-ts/mcp run typecheck` | 0 | clean |
-| `pnpm vitest run --project mcp` | 0 | 9 files, 106 tests, 0 failures |
-| `pnpm exec eslint packages/mcp` | 0 | clean |
-| `pnpm exec depcruise packages --config .dependency-cruiser.cjs` | 0 | no violations, 205 modules and 517 dependencies cruised |
+| command                                                         | exit | result                                                                                               |
+| --------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------- |
+| `pnpm --filter @smolagents-ts/mcp run build`                    | 0    | ESM `dist/index.js`, `dist/transports/stdio.js` and a shared chunk, with a declaration file for each |
+| `pnpm --filter @smolagents-ts/mcp run typecheck`                | 0    | clean                                                                                                |
+| `pnpm vitest run --project mcp`                                 | 0    | 9 files, 106 tests, 0 failures                                                                       |
+| `pnpm exec eslint packages/mcp`                                 | 0    | clean                                                                                                |
+| `pnpm exec depcruise packages --config .dependency-cruiser.cjs` | 0    | no violations, 205 modules and 517 dependencies cruised                                              |
 
 The root entry reaches no Node builtin, and the architecture test holds that: only
 `dist/transports/stdio.js` imports one.

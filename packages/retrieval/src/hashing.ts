@@ -28,7 +28,9 @@ function fnv1a(text: string): number {
 export function hashingEmbedder(options: HashingEmbedderOptions = {}): Embedder {
   const dimensions = options.dimensions ?? 256;
   if (!Number.isInteger(dimensions) || dimensions < 1) {
-    throw new RangeError("hashingEmbedder: dimensions must be a positive integer, got " + String(dimensions));
+    throw new RangeError(
+      "hashingEmbedder: dimensions must be a positive integer, got " + String(dimensions),
+    );
   }
   const embedOne = (text: string): number[] => {
     const vector = new Array<number>(dimensions).fill(0);

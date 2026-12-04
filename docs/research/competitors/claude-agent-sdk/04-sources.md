@@ -1,6 +1,7 @@
 # claude-agent-sdk — sources
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,15 +9,15 @@
 
 ## Repository and package
 
-| field | value |
-|---|---|
-| repository | https://github.com/anthropics/claude-agent-sdk-typescript |
-| read commit | `9c59e061a0e49a4a99012218de66915bd407c96d` (2026-10-21T03:16:59Z), subject `chore: Update CHANGELOG.md` |
-| clone | none; the tree is 353 KB and holds no agent source, so it was read through the GitHub API instead |
-| package | `@anthropic-ai/claude-agent-sdk` 0.3.306, published 2026-10-21; 328 versions on the registry; 4.78 MB unpacked in 21 files |
-| types | https://unpkg.com/@anthropic-ai/claude-agent-sdk@0.3.306/sdk.d.ts (10,267 lines), `sdk-tools.d.ts` (4,222), `bridge.d.ts` (396), `core.d.ts` (22) |
-| licence | GitHub licence object is null; root `LICENSE.md` reads "© Anthropic PBC. All rights reserved. Use is subject to Anthropic's Commercial Terms of Service"; npm declares `SEE LICENSE IN README.md` |
-| wrapper layout | README, LICENSE.md, CHANGELOG.md (95,936 bytes), CLAUDE.md, `.claude/`, `.github/`, `examples/session-stores/`, `scripts/` |
+| field          | value                                                                                                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| repository     | https://github.com/anthropics/claude-agent-sdk-typescript                                                                                                                                         |
+| read commit    | `9c59e061a0e49a4a99012218de66915bd407c96d` (2026-10-21T03:16:59Z), subject `chore: Update CHANGELOG.md`                                                                                           |
+| clone          | none; the tree is 353 KB and holds no agent source, so it was read through the GitHub API instead                                                                                                 |
+| package        | `@anthropic-ai/claude-agent-sdk` 0.3.306, published 2026-10-21; 328 versions on the registry; 4.78 MB unpacked in 21 files                                                                        |
+| types          | https://unpkg.com/@anthropic-ai/claude-agent-sdk@0.3.306/sdk.d.ts (10,267 lines), `sdk-tools.d.ts` (4,222), `bridge.d.ts` (396), `core.d.ts` (22)                                                 |
+| licence        | GitHub licence object is null; root `LICENSE.md` reads "© Anthropic PBC. All rights reserved. Use is subject to Anthropic's Commercial Terms of Service"; npm declares `SEE LICENSE IN README.md` |
+| wrapper layout | README, LICENSE.md, CHANGELOG.md (95,936 bytes), CLAUDE.md, `.claude/`, `.github/`, `examples/session-stores/`, `scripts/`                                                                        |
 
 ## Documentation pages read
 
@@ -24,23 +25,23 @@ Fetched as markdown on 2026-10-21 from the base
 https://code.claude.com/docs/en/agent-sdk/ ; the package README links the same pages
 under docs.claude.com, which serves HTML only, so the markdown endpoints were used.
 
-| page | used for |
-|---|---|
-| `overview.md` | positioning against CLI, Client SDK and Managed Agents; capability list |
-| `agent-loop.md` | loop shape, turns, budget, effort, permission modes, compaction |
-| `permissions.md` | six-step evaluation ladder, rules, mode details, callback shadowing |
-| `user-input.md` | `canUseTool`, approval responses, the stream-keeping workaround, limits |
-| `hooks.md` | hook flow, the 33-event table, matchers, outputs |
-| `subagents.md` | definitions, inheritance, invocation, forks, resume, caps |
-| `sessions.md` | continue, resume, fork, capture, resume across hosts |
-| `session-storage.md` | `SessionStore` contract, dual write, mirror semantics, retention |
-| `streaming-output.md` | partial messages, stream event order, cut-stream behaviour, bundled CLI version |
-| `mcp.md` | transports, tool search, auth, elicitation, status |
-| `cost-tracking.md` | totals, per-model usage, crash recovery, cache tokens |
-| `hosting.md` | subprocess model, local-disk state, containers, scaling, cost |
-| `secure-deployment.md` | threat model, permission-is-not-a-sandbox, isolation guidance |
-| `claude-code-features.md` | settings sources, CLAUDE.md, feature loading |
-| `configuration.md` | options composition reference |
+| page                      | used for                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| `overview.md`             | positioning against CLI, Client SDK and Managed Agents; capability list         |
+| `agent-loop.md`           | loop shape, turns, budget, effort, permission modes, compaction                 |
+| `permissions.md`          | six-step evaluation ladder, rules, mode details, callback shadowing             |
+| `user-input.md`           | `canUseTool`, approval responses, the stream-keeping workaround, limits         |
+| `hooks.md`                | hook flow, the 33-event table, matchers, outputs                                |
+| `subagents.md`            | definitions, inheritance, invocation, forks, resume, caps                       |
+| `sessions.md`             | continue, resume, fork, capture, resume across hosts                            |
+| `session-storage.md`      | `SessionStore` contract, dual write, mirror semantics, retention                |
+| `streaming-output.md`     | partial messages, stream event order, cut-stream behaviour, bundled CLI version |
+| `mcp.md`                  | transports, tool search, auth, elicitation, status                              |
+| `cost-tracking.md`        | totals, per-model usage, crash recovery, cache tokens                           |
+| `hosting.md`              | subprocess model, local-disk state, containers, scaling, cost                   |
+| `secure-deployment.md`    | threat model, permission-is-not-a-sandbox, isolation guidance                   |
+| `claude-code-features.md` | settings sources, CLAUDE.md, feature loading                                    |
+| `configuration.md`        | options composition reference                                                   |
 
 Two further pages were listed in the index but not read: `structured-outputs.md` and
 `plugins.md`; their claims here rest on the type declarations and the pages above.

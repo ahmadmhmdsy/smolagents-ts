@@ -1,6 +1,7 @@
 # agno-agi/agno — sources for this read
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,15 +9,15 @@
 
 **Repository and read point**
 
-| item | value |
-|---|---|
-| Repository | https://github.com/agno-agi/agno |
-| Read commit | `7a4febfa9de7a6c1f5e420fad88e4e8db956aef4` |
-| Commit date and subject | 2026-10-21 12:14:43Z, `chore: Release v3.1.8 (#11208)` |
-| Version read | `3.1.8` |
-| Licence | `Apache-2.0`; `LICENSE` is the Apache License Version 2.0 text, 11,343 bytes |
-| Scale at this commit | 1,409 files in `libs/agno/agno`, 7,289 tracked files overall |
-| Read on | 2026-10-21, depth D2; no clone, repository metadata via the GitHub API |
+| item                    | value                                                                        |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| Repository              | https://github.com/agno-agi/agno                                             |
+| Read commit             | `7a4febfa9de7a6c1f5e420fad88e4e8db956aef4`                                   |
+| Commit date and subject | 2026-10-21 12:14:43Z, `chore: Release v3.1.8 (#11208)`                       |
+| Version read            | `3.1.8`                                                                      |
+| Licence                 | `Apache-2.0`; `LICENSE` is the Apache License Version 2.0 text, 11,343 bytes |
+| Scale at this commit    | 1,409 files in `libs/agno/agno`, 7,289 tracked files overall                 |
+| Read on                 | 2026-10-21, depth D2; no clone, repository metadata via the GitHub API       |
 
 **Licence note**
 

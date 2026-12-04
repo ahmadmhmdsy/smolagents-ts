@@ -78,7 +78,10 @@ export class StreamableHttpTransport implements MCPTransport {
     }
     this.fetchImpl = found as FetchLike;
     this.headers = options.headers ?? {};
-    if (options.allowInsecureAuthorization !== true && exposesAuthorization(this.url, this.headers)) {
+    if (
+      options.allowInsecureAuthorization !== true &&
+      exposesAuthorization(this.url, this.headers)
+    ) {
       throw new MCPTransportError(
         "Refusing to send an Authorization header over plain http to " +
           this.url +
@@ -106,7 +109,9 @@ export class StreamableHttpTransport implements MCPTransport {
     } catch (error) {
       if (!watchdog.expired) throw error;
       throw new MCPTransportError(
-        "The MCP server was silent for " + String(this.timeoutMs) + " ms, so the request was aborted.",
+        "The MCP server was silent for " +
+          String(this.timeoutMs) +
+          " ms, so the request was aborted.",
         { cause: error },
       );
     } finally {

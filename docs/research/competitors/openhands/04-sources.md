@@ -1,6 +1,7 @@
 # OpenHands — sources
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,10 +9,10 @@
 
 ## Repositories and read commits
 
-| role | repository | clone root | commit | commit date | version |
-|---|---|---|---|---|---|
+| role    | repository                                        | clone root                             | commit                                     | commit date               | version                                                             |
+| ------- | ------------------------------------------------- | -------------------------------------- | ------------------------------------------ | ------------------------- | ------------------------------------------------------------------- |
 | runtime | `https://github.com/OpenHands/software-agent-sdk` | `reference/competitors/openhands-sdk/` | `9cb22f553b6cf0de2475563916eead4089b8a6c0` | 2026-10-21T17:39:42+02:00 | `openhands-sdk`, `openhands-tools`, `openhands-agent-server` 1.57.0 |
-| client | `https://github.com/OpenHands/OpenHands` | `reference/competitors/openhands/` | `b70dd46bd04158f24ff3906895dcf7d5275ac2aa` | 2026-10-21T13:47:02Z | `@openhands/agent-canvas` 1.29.0 |
+| client  | `https://github.com/OpenHands/OpenHands`          | `reference/competitors/openhands/`     | `b70dd46bd04158f24ff3906895dcf7d5275ac2aa` | 2026-10-21T13:47:02Z      | `@openhands/agent-canvas` 1.29.0                                    |
 
 Both clones are shallow (`git clone --depth 1`), so no tag or branch history exists; version identity
 comes from `pyproject.toml` and `package.json`, and both trees were clean at the recorded commit.

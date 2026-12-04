@@ -1,6 +1,7 @@
 # 0004 — the guest program captures a step's declarations by scanning its source
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -51,13 +52,13 @@ destructuring declarations) with a reserved-word guard. It is a heuristic by con
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| evaluate the model's code unwrapped | the synchronous build has no top-level `await`, so the prompt's own examples and the design's awaited host call both fail |
-| evaluate the wrapper and read its declarations afterwards | the wrapper's scope is unreachable once it returns; nothing is left to read |
-| declare the prelude's shims with `const` | a second step's prelude is a redeclaration error in the same realm |
-| capture with a `with` block or a proxy scope | it routes property access, not declarations, and it would put the model's own code behind a scope it cannot see through |
-| move to the asyncify build so no wrapper is needed | asyncify is a different engine build with its own cost, the plan's ladder chose the synchronous build for v1, and the choice would not remove the prelude's redeclaration constraint |
+| Alternative                                               | Why it was not chosen                                                                                                                                                                |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| evaluate the model's code unwrapped                       | the synchronous build has no top-level `await`, so the prompt's own examples and the design's awaited host call both fail                                                            |
+| evaluate the wrapper and read its declarations afterwards | the wrapper's scope is unreachable once it returns; nothing is left to read                                                                                                          |
+| declare the prelude's shims with `const`                  | a second step's prelude is a redeclaration error in the same realm                                                                                                                   |
+| capture with a `with` block or a proxy scope              | it routes property access, not declarations, and it would put the model's own code behind a scope it cannot see through                                                              |
+| move to the asyncify build so no wrapper is needed        | asyncify is a different engine build with its own cost, the plan's ladder chose the synchronous build for v1, and the choice would not remove the prelude's redeclaration constraint |
 
 ## Consequences
 

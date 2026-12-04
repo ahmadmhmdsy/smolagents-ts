@@ -1,6 +1,7 @@
 # openai-agents-js — sources
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,41 +9,41 @@
 
 ## Repository
 
-| field | value |
-|---|---|
-| URL | https://github.com/openai/openai-agents-js |
-| commit | `304e436185ad5d7e54d240896efa728533147cf3` |
-| commit date | 2026-10-20 14:56:32 -0700 |
-| commit subject | `chore: update versions (#2061)` |
-| read date | 2026-10-21 |
-| licence | SPDX `MIT`; the file `LICENSE` at the clone root holds the MIT text |
-| version | `0.21.0` in the five package manifests |
-| clone | `reference/competitors/openai-agents-js`, `git clone --depth 1`, clean worktree at the read |
+| field          | value                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------- |
+| URL            | https://github.com/openai/openai-agents-js                                                  |
+| commit         | `304e436185ad5d7e54d240896efa728533147cf3`                                                  |
+| commit date    | 2026-10-20 14:56:32 -0700                                                                   |
+| commit subject | `chore: update versions (#2061)`                                                            |
+| read date      | 2026-10-21                                                                                  |
+| licence        | SPDX `MIT`; the file `LICENSE` at the clone root holds the MIT text                         |
+| version        | `0.21.0` in the five package manifests                                                      |
+| clone          | `reference/competitors/openai-agents-js`, `git clone --depth 1`, clean worktree at the read |
 
 ## Documentation
 
 All pages below were read from the clone's MDX source, not fetched live; the URLs are where the same page is published. The date is when the source was read.
 
-| URL | date | how it was used |
-|---|---|---|
-| https://openai.github.io/openai-agents-js/ | 2026-10-21 | entry point, environment support and the sandbox quickstart as declared scope |
+| URL                                                                 | date       | how it was used                                                                  |
+| ------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------- |
+| https://openai.github.io/openai-agents-js/                          | 2026-10-21 | entry point, environment support and the sandbox quickstart as declared scope    |
 | https://openai.github.io/openai-agents-js/guides/human-in-the-loop/ | 2026-10-21 | the public approval, serialization and server-owned-snapshot story; read in full |
 
 The other 122 pages were located by file listing only. Any sentence that rests on a doc page rather than a traced path is marked `declared` in `02-features-inventory.md`.
 
 ## Files read
 
-| area | files |
-|---|---|
-| entry and config | `packages/agents-core/src/run.ts`, `runner/steps.ts`, `runner/turnPreparation.ts`, `runner/constants.ts`, `runner/streaming.ts`, `lifecycle.ts`, `model.ts` |
-| agent and delegation | `agent.ts`, `handoff.ts`, `agentToolInput.ts`, `agentToolConfiguration.ts`, `runner/toolExecution.ts` |
-| guardrails and approvals | `guardrail.ts`, `runner/guardrails.ts`, `runContext.ts`, `errors.ts` |
-| state and sessions | `runState.ts`, `runner/sessionPersistence.ts`, `memory/session.ts`, `memory/memorySession.ts`, `packages/agents-openai/src/memory/openaiConversationsSession.ts`, `packages/agents-openai/src/memory/openaiResponsesCompactionSession.ts` |
-| tracing | `tracing/processor.ts`, `tracing/provider.ts`, `tracing/spans.ts`, `tracing/config.ts`, `packages/agents-openai/src/openaiTracingExporter.ts` |
-| tools and schemas | `tool.ts`, `utils/tools.ts`, `packages/agents-openai/src/tools.ts` |
-| results and events | `result.ts`, `events.ts`, `types/protocol.ts` |
-| provider adapter | `packages/agents-openai/src/rawModelEvents.ts`, `packages/agents-openai/src/tools.ts`, `packages/agents-openai/src/index.ts` |
-| repository meta | `README.md`, `package.json` (root and packages), `packages/agents/src/index.ts`, `.agents/references/README.md` and nine of its references |
+| area                     | files                                                                                                                                                                                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| entry and config         | `packages/agents-core/src/run.ts`, `runner/steps.ts`, `runner/turnPreparation.ts`, `runner/constants.ts`, `runner/streaming.ts`, `lifecycle.ts`, `model.ts`                                                                               |
+| agent and delegation     | `agent.ts`, `handoff.ts`, `agentToolInput.ts`, `agentToolConfiguration.ts`, `runner/toolExecution.ts`                                                                                                                                     |
+| guardrails and approvals | `guardrail.ts`, `runner/guardrails.ts`, `runContext.ts`, `errors.ts`                                                                                                                                                                      |
+| state and sessions       | `runState.ts`, `runner/sessionPersistence.ts`, `memory/session.ts`, `memory/memorySession.ts`, `packages/agents-openai/src/memory/openaiConversationsSession.ts`, `packages/agents-openai/src/memory/openaiResponsesCompactionSession.ts` |
+| tracing                  | `tracing/processor.ts`, `tracing/provider.ts`, `tracing/spans.ts`, `tracing/config.ts`, `packages/agents-openai/src/openaiTracingExporter.ts`                                                                                             |
+| tools and schemas        | `tool.ts`, `utils/tools.ts`, `packages/agents-openai/src/tools.ts`                                                                                                                                                                        |
+| results and events       | `result.ts`, `events.ts`, `types/protocol.ts`                                                                                                                                                                                             |
+| provider adapter         | `packages/agents-openai/src/rawModelEvents.ts`, `packages/agents-openai/src/tools.ts`, `packages/agents-openai/src/index.ts`                                                                                                              |
+| repository meta          | `README.md`, `package.json` (root and packages), `packages/agents/src/index.ts`, `.agents/references/README.md` and nine of its references                                                                                                |
 
 Two references were read in full per subsystem before the source: `.agents/references/runner-lifecycle.md`, `run-item-and-stream-lifecycle.md`, `schema-and-zod-boundaries.md`, `tracing-and-runtime-context.md`, `agent-definition-and-run-context.md`, `session-persistence.md`, `conversation-state-ownership.md`, `tool-execution-and-approval-lifecycle.md`, `runstate-schema-and-resume.md`. They are maintainer prose and were treated as evidence of intent, with the source checked where a claim mattered.
 

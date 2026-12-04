@@ -1,6 +1,7 @@
 # inngest/agent-kit — sources for this read
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,16 +9,16 @@
 
 **Repository and read point**
 
-| item | value |
-|---|---|
-| Repository | https://github.com/inngest/agent-kit |
-| Read commit | `6c9802fd79471bd77c0072a2978f45720dc1ca99` |
-| Commit date and subject | 2026-04-29 18:36:04Z, `Improve support for reasoning models (#287)` |
-| Version read | 0.13.2 |
-| Licence | `Apache-2.0`; `LICENSE.md` is the Apache License Version 2.0 text, 10,932 bytes |
-| Scale at this commit | 708 tracked files; 20 example applications |
-| Clone | `reference/competitors/inngest-agent-kit`, shallow, HEAD equal to the read commit |
-| Read on | 2026-10-21, D2 shape with source spot-reads at the pinned commit |
+| item                    | value                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| Repository              | https://github.com/inngest/agent-kit                                              |
+| Read commit             | `6c9802fd79471bd77c0072a2978f45720dc1ca99`                                        |
+| Commit date and subject | 2026-04-29 18:36:04Z, `Improve support for reasoning models (#287)`               |
+| Version read            | 0.13.2                                                                            |
+| Licence                 | `Apache-2.0`; `LICENSE.md` is the Apache License Version 2.0 text, 10,932 bytes   |
+| Scale at this commit    | 708 tracked files; 20 example applications                                        |
+| Clone                   | `reference/competitors/inngest-agent-kit`, shallow, HEAD equal to the read commit |
+| Read on                 | 2026-10-21, D2 shape with source spot-reads at the pinned commit                  |
 
 **Licence note**
 

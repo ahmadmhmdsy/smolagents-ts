@@ -1,6 +1,7 @@
 # Runbook — resume a parked run
 
 **Contract**
+
 - **Role:** the procedure that finishes a durable CLI run parked on an approval.
 - **Mutability:** rewrite in place when the flags or the renderer's waiting text change.
 - **Read when:** a run printed `Run waiting on request …` and exited 3, or a resume was refused.
@@ -74,14 +75,14 @@ step 2 with a `Final answer:` line on stdout.
 
 ## Failure modes
 
-| Symptom | Cause | Action |
-|---|---|---|
-| exit 1, `No state directory at …` | the default `.smolagents` does not exist, or `--state-dir` names the wrong place | pass the directory the first run used |
-| exit 1, `holds no record for run …` | wrong run id, or the record file was deleted | read the directory listing and use the id in the file name |
-| exit 1, `Run "…" is waiting on request …` | `--approve` was omitted | rerun with `--approve <requestId>` |
-| exit 1, `has no run yet` | `--conversation` named an id no record carries, and no task was passed | pass the prompt, or check the id against the record files |
-| exit 1, `was already settled` | the request was approved before | nothing to do; the run is past that request |
-| exit 3 again, a different request id | the run reached the next tool call | approve the new id, or stop the run by deleting its record |
+| Symptom                                   | Cause                                                                            | Action                                                     |
+| ----------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| exit 1, `No state directory at …`         | the default `.smolagents` does not exist, or `--state-dir` names the wrong place | pass the directory the first run used                      |
+| exit 1, `holds no record for run …`       | wrong run id, or the record file was deleted                                     | read the directory listing and use the id in the file name |
+| exit 1, `Run "…" is waiting on request …` | `--approve` was omitted                                                          | rerun with `--approve <requestId>`                         |
+| exit 1, `has no run yet`                  | `--conversation` named an id no record carries, and no task was passed           | pass the prompt, or check the id against the record files  |
+| exit 1, `was already settled`             | the request was approved before                                                  | nothing to do; the run is past that request                |
+| exit 3 again, a different request id      | the run reached the next tool call                                               | approve the new id, or stop the run by deleting its record |
 
 ## Notes
 

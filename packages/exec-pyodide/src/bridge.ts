@@ -20,7 +20,11 @@ export function serializeToolResult(value: unknown): string {
 }
 
 /** The plain-data error a tool event carries. */
-export function toErrorInfo(error: unknown, code: AgentErrorCode, stepIndex: number): AgentErrorInfo {
+export function toErrorInfo(
+  error: unknown,
+  code: AgentErrorCode,
+  stepIndex: number,
+): AgentErrorInfo {
   if (error instanceof AgentError) return { ...error.info, stepIndex };
   const name = error instanceof Error ? error.name : "Error";
   const message = error instanceof Error ? error.message : String(error);
@@ -110,8 +114,7 @@ export class ToolBridge {
       stepIndex: options.stepIndex,
       logger: options.logger,
       ...(options.agentPath === undefined ? {} : { agentPath: options.agentPath }),
-      onProgress: (progress) =>
-        options.onToolCall?.({ type: "progress", callId, name, progress }),
+      onProgress: (progress) => options.onToolCall?.({ type: "progress", callId, name, progress }),
     };
     try {
       const output = await tool.execute(parsed.data, context);

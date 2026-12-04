@@ -1,6 +1,7 @@
 # 0032 — the parity corpus grows a tool-calling scenario family
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new file that supersedes this one; this file is never rewritten.
 - **Read when:** adding to the parity corpus, or asking why the corpus exercises a tool-calling agent rather than a code-called tool.
@@ -41,12 +42,12 @@ The execution environment is available: Python 3.13.7 with upstream `1.14.0` is 
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| Option A as the plan wrote it: a stub tool in CodeAgent scenarios | Changes no compared field, so the scenario asserts nothing about tools while the corpus stops refusing the case -- the appearance of coverage without the content. |
-| A plus a real executor and a `toolsCalled` trace field | The only way to observe code-called tools, but it grows `CodeResult`, couples the parity suite to an engine, and contradicts `0007`'s declared boundary; that is a future decision, not this row. |
-| Keep the corpus tool-free and state the scope (`C`) | Honest, and cheap, but leaves the branch that matters for a tool-using agent unpinned while the harness exists to pin exactly that. |
-| One scenario only (the success path) | The failure path is where the two sides' vocabularies differ most, so a success-only family would report a clean comparison and hide the interesting divergence. |
+| Alternative                                                       | Why it was not chosen                                                                                                                                                                             |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Option A as the plan wrote it: a stub tool in CodeAgent scenarios | Changes no compared field, so the scenario asserts nothing about tools while the corpus stops refusing the case -- the appearance of coverage without the content.                                |
+| A plus a real executor and a `toolsCalled` trace field            | The only way to observe code-called tools, but it grows `CodeResult`, couples the parity suite to an engine, and contradicts `0007`'s declared boundary; that is a future decision, not this row. |
+| Keep the corpus tool-free and state the scope (`C`)               | Honest, and cheap, but leaves the branch that matters for a tool-using agent unpinned while the harness exists to pin exactly that.                                                               |
+| One scenario only (the success path)                              | The failure path is where the two sides' vocabularies differ most, so a success-only family would report a clean comparison and hide the interesting divergence.                                  |
 
 ## Consequences
 

@@ -77,9 +77,7 @@ export async function main(options = {}) {
   } catch (error) {
     // The cause is dropped on purpose: it carries the request, and the request carries the key.
     // eslint-disable-next-line preserve-caught-error -- attaching the cause would leak the key
-    throw new Error(
-      "gateway failed: " + scrub(error && error.message ? error.message : error),
-    );
+    throw new Error("gateway failed: " + scrub(error && error.message ? error.message : error));
   } finally {
     await executor.dispose();
   }

@@ -1,6 +1,7 @@
 # adk-js — architecture
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,20 +9,20 @@
 
 ## Repository layout
 
-| path | what lives there |
-|---|---|
-| `core/src` | the runtime and the only published API: `@google/adk` (`core/package.json:2`) |
-| `core/src/agents` | `LlmAgent`, composite agents, remote and LangGraph agents, the processor pipeline, tool-call execution, user-input inspection |
-| `core/src/workflow` | the graph primitive: `BaseNode`, `Workflow`, nodes, interrupts, resume replay |
-| `core/src/events` | `Event`, event actions, structured event projection |
-| `core/src/sessions`, `core/src/memory`, `core/src/artifacts` | the three persistence services and their stores |
-| `core/src/plugins`, `core/src/context` | the global hook surface and context compaction |
-| `core/src/tools`, `core/src/auth`, `core/src/skills` | tool definitions, auth flows, skill loading |
-| `core/src/a2a`, `core/src/telemetry`, `core/src/cli` | protocol surface, OpenTelemetry, the eval runner |
-| `dev/src` | `@google/adk-devtools`: CLI (`dev/src/cli/cli.ts`), HTTP API server, agent loader, conformance harness, replay plugin |
-| `integrations/src` | a version export only at this commit (`integrations/src/index.ts:7`) |
-| `tests` | `integration` and `e2e` suites plus `cross_language`, the latter including a Go A2A peer |
-| `samples` | seventeen runnable agent folders, one per capability area |
+| path                                                         | what lives there                                                                                                              |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `core/src`                                                   | the runtime and the only published API: `@google/adk` (`core/package.json:2`)                                                 |
+| `core/src/agents`                                            | `LlmAgent`, composite agents, remote and LangGraph agents, the processor pipeline, tool-call execution, user-input inspection |
+| `core/src/workflow`                                          | the graph primitive: `BaseNode`, `Workflow`, nodes, interrupts, resume replay                                                 |
+| `core/src/events`                                            | `Event`, event actions, structured event projection                                                                           |
+| `core/src/sessions`, `core/src/memory`, `core/src/artifacts` | the three persistence services and their stores                                                                               |
+| `core/src/plugins`, `core/src/context`                       | the global hook surface and context compaction                                                                                |
+| `core/src/tools`, `core/src/auth`, `core/src/skills`         | tool definitions, auth flows, skill loading                                                                                   |
+| `core/src/a2a`, `core/src/telemetry`, `core/src/cli`         | protocol surface, OpenTelemetry, the eval runner                                                                              |
+| `dev/src`                                                    | `@google/adk-devtools`: CLI (`dev/src/cli/cli.ts`), HTTP API server, agent loader, conformance harness, replay plugin         |
+| `integrations/src`                                           | a version export only at this commit (`integrations/src/index.ts:7`)                                                          |
+| `tests`                                                      | `integration` and `e2e` suites plus `cross_language`, the latter including a Go A2A peer                                      |
+| `samples`                                                    | seventeen runnable agent folders, one per capability area                                                                     |
 
 The package exposes subpath entries so that optional concerns do not load the barrel:
 `./a2a`, `./agents/agent-engine`, `./artifacts/gcs`, `./sessions/database`,

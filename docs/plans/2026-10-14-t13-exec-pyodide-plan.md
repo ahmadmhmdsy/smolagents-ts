@@ -80,13 +80,13 @@ the one source file two tasks touch.
 All measurements are the reconnaissance's, cited by section in
 `docs/research/2026-10-14-pyodide-recon.md`.
 
-| # | Measurement (section) | Finding |
-|---|---|---|
-| 1 | 13.40 MiB installed; wasm 9.154 MiB ("The `pyodide` package") | Own package, so V15-R4 leaves core and exec-quickjs untouched. |
-| 2 | 1.94–2.35 s cold; first `runPython` sub-millisecond; no `fetch` on Node ("The Node load path, verified") | Reuse hides the cold start; the browser needs the loader's CDN base. |
-| 3 | A 200 ms timer did not fire in a 3.9 s run; a worker wake took 519 ms ("The browser load path"; "Timeout, cancellation and disposal") | No `cpuTimeLimitMs`; a wall-clock interrupt needs a worker, so v1 cannot promise one. |
-| 4 | A replaced `builtins.__import__` worked; the guest can restore it ("Enforcing an import allow-list") | The guard is fidelity, not a security boundary. |
-| 5 | Browser cold start, async tool calls, reclaim and teardown, pnpm ("Not measured") | Task 7 probes the first two; the rest stay open. |
+| #   | Measurement (section)                                                                                                                 | Finding                                                                               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 1   | 13.40 MiB installed; wasm 9.154 MiB ("The `pyodide` package")                                                                         | Own package, so V15-R4 leaves core and exec-quickjs untouched.                        |
+| 2   | 1.94–2.35 s cold; first `runPython` sub-millisecond; no `fetch` on Node ("The Node load path, verified")                              | Reuse hides the cold start; the browser needs the loader's CDN base.                  |
+| 3   | A 200 ms timer did not fire in a 3.9 s run; a worker wake took 519 ms ("The browser load path"; "Timeout, cancellation and disposal") | No `cpuTimeLimitMs`; a wall-clock interrupt needs a worker, so v1 cannot promise one. |
+| 4   | A replaced `builtins.__import__` worked; the guest can restore it ("Enforcing an import allow-list")                                  | The guard is fidelity, not a security boundary.                                       |
+| 5   | Browser cold start, async tool calls, reclaim and teardown, pnpm ("Not measured")                                                     | Task 7 probes the first two; the rest stay open.                                      |
 
 ## Tasks
 
@@ -291,13 +291,13 @@ claim are pasted into the measured results beside the validator's final JSON.
 
 ## Risks and rollback
 
-| Risk | Mitigation | Rollback |
-|---|---|---|
-| V15-R4: the bundle dwarfs QuickJS | It is a dependency of its own package, so core and exec-quickjs are unaffected and a consumer that never imports it downloads none of it | Delete the package and its changeset |
-| The pack smoke reaches the registry for `pyodide` | The consumer install gets the workspace's installed copy as a `file:` spec, as the react peer does | Drop `exec-pyodide` from `PACKAGES` |
-| Async host tool calls do not work | `asyncToolCalls` stays `false` until task 7's probe measures them | Keep the flag `false` and record the limitation |
-| `dispose()` cannot reclaim the WASM memory | It drops the reference and the proxies, and claims nothing about reclamation | None needed; the behaviour is stated |
-| A timed-out run keeps executing in the guest | The session is poisoned and rebuilt, and the abandoned promise and its handlers are dropped | None needed; the cost is one cold start |
+| Risk                                              | Mitigation                                                                                                                               | Rollback                                        |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| V15-R4: the bundle dwarfs QuickJS                 | It is a dependency of its own package, so core and exec-quickjs are unaffected and a consumer that never imports it downloads none of it | Delete the package and its changeset            |
+| The pack smoke reaches the registry for `pyodide` | The consumer install gets the workspace's installed copy as a `file:` spec, as the react peer does                                       | Drop `exec-pyodide` from `PACKAGES`             |
+| Async host tool calls do not work                 | `asyncToolCalls` stays `false` until task 7's probe measures them                                                                        | Keep the flag `false` and record the limitation |
+| `dispose()` cannot reclaim the WASM memory        | It drops the reference and the proxies, and claims nothing about reclamation                                                             | None needed; the behaviour is stated            |
+| A timed-out run keeps executing in the guest      | The session is poisoned and rebuilt, and the abandoned promise and its handlers are dropped                                              | None needed; the cost is one cold start         |
 
 ## Open questions for the owner
 
@@ -317,7 +317,6 @@ claim are pasted into the measured results beside the validator's final JSON.
 
 Results are appended here by the session that executes the plan.
 
-
 ### 2026-10-14 — tasks 1–7 measured (executing session)
 
 **Package.** packages/exec-pyodide created and wired into the pack smoke.
@@ -334,14 +333,14 @@ sentence, and the refusal covers a submodule (import os.path), a from-import
 the known bypass, not asserted as a defence.
 
 **Measured correction — the guard's scope.** The plan's literal shape replaces
-the guest's builtins.__import__ globally. Measured against the real runtime that
+the guest's builtins.**import** globally. Measured against the real runtime that
 breaks import datetime, import queue and import statistics with
 ImportError: Import of _io is not allowed, because an authorized module's own
 internal imports are routed through the replacement. The implementation captures
 the guest's globals at install time (_TS_GUEST_GLOBALS = globals()) and raises
 only when the caller's globals is that dict, while still refusing every
 guest-level import above. The fidelity goal is unchanged, and the bypass
-(restoring __import__, or calling it with explicit non-guest globals) stays
+(restoring **import**, or calling it with explicit non-guest globals) stays
 recorded in imports.test.ts and the src comment.
 
 **Task 5 — the executor, against the real runtime.** executor.integration.test.ts

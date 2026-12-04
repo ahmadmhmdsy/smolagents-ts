@@ -27,7 +27,9 @@ describe("the host-owned value wire", () => {
     expect(decodeValue({ __t: "tuple", v: [1, 2] })).toEqual([1, 2]);
     expect(decodeValue({ __t: "frozenset", v: ["a"] })).toEqual(new Set(["a"]));
     expect(decodeValue({ __t: "complex", re: 1, im: 2 })).toEqual({ real: 1, imag: 2 });
-    expect(decodeValue({ __t: "date", v: "2026-10-14" })).toEqual(new Date("2026-10-14T00:00:00.000Z"));
+    expect(decodeValue({ __t: "date", v: "2026-10-14" })).toEqual(
+      new Date("2026-10-14T00:00:00.000Z"),
+    );
     expect(decodeValue({ __t: "time", v: "12:30:00" })).toBe("12:30:00");
     expect(decodeValue({ __t: "timedelta", v: 90 })).toBe(90);
     expect(decodeValue({ __t: "decimal", v: "1.25" })).toBe("1.25");

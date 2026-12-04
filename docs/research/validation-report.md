@@ -13,17 +13,17 @@ against the network and against the pinned upstream checkout.
 Seven independent validation passes were run, each with its own evidence trail; findings were then
 re-checked by hand against the pinned upstream source before being accepted. One subagent finding
 (that the design's LOC table was "wrong/outdated") was **rejected** on re-check: all 17 values match the
-non-blank line counts at the pinned commit exactly — only the column *label* was imprecise.
+non-blank line counts at the pinned commit exactly — only the column _label_ was imprecise.
 
-| pass | what it validated |
-|---|---|
-| Zod 4 | `z.toJSONSchema`, `{io:"input"}`, Standard Schema, version/peer claims |
-| Vitest | workspace/projects config, browser mode, provider packages, current major |
-| QuickJS-WASM | package names, runtime API surface, asyncify limits, size, memory-limit behaviour |
-| Runtime + web standards | ECMA-429 existence/ownership, Node release schedule, ECMA-402 vs 429 boundary |
-| Upstream repository | file inventory, commit pin, prompt/YAML/exception facts, parity-suite names, licence notices |
-| Toolchain + packaging | current majors of tsup/publint/attw/changesets/eslint/dependency-cruiser, rule semantics, exports-map rules |
-| TypeScript config + language | every compiler option in `tsconfig.base.json`, lib coverage, decorators, stray-import behaviour |
+| pass                         | what it validated                                                                                           |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Zod 4                        | `z.toJSONSchema`, `{io:"input"}`, Standard Schema, version/peer claims                                      |
+| Vitest                       | workspace/projects config, browser mode, provider packages, current major                                   |
+| QuickJS-WASM                 | package names, runtime API surface, asyncify limits, size, memory-limit behaviour                           |
+| Runtime + web standards      | ECMA-429 existence/ownership, Node release schedule, ECMA-402 vs 429 boundary                               |
+| Upstream repository          | file inventory, commit pin, prompt/YAML/exception facts, parity-suite names, licence notices                |
+| Toolchain + packaging        | current majors of tsup/publint/attw/changesets/eslint/dependency-cruiser, rule semantics, exports-map rules |
+| TypeScript config + language | every compiler option in `tsconfig.base.json`, lib coverage, decorators, stray-import behaviour             |
 
 Environment: Node v24.18.0, git 2.47.1.windows.1, Windows. Upstream clone pinned at
 `96f33faaf028479119ec8d34507b47694cf14e34` (2026-10-06, `v1.27.0.dev0`, Apache-2.0), verified equal to
@@ -31,47 +31,47 @@ current `main` HEAD (≈29,799 stars).
 
 ## 2. Summary
 
-| id | claim / area | verdict |
-|---|---|---|
-| D-1 | "ECMA-429" used as the name of the *language* target | FAIL (corrected) |
-| D-2 | `Intl` listed inside the ECMA-429 allowed set | FAIL (corrected) |
-| D-3 | Node 22/24 as the supported floor | IMPRECISE (corrected) |
-| D-4 | "four YAML prompt files" incl. `final_answer.yaml` | FAIL (corrected) |
-| D-5 | prompts "ported verbatim in meaning and structure" | FAIL (corrected) |
-| D-6 | `populateTemplate` "ports upstream's `populate_template`" | FAIL (corrected) |
-| D-7 | guest language "ES2020 subset" | IMPRECISE (corrected) |
-| D-8 | `runtime.executePendingJob()` | FAIL (corrected) |
-| D-9 | §9.3 host-bridge API names | IMPRECISE (corrected) |
-| D-10 | §9.3 missing a Workers loader branch | MISSING (added) |
-| D-11 | `pnpm build:all` | FAIL (corrected) |
-| D-12 | coverage floor + bundle-size gate | MISSING (deferred explicitly) |
-| D-13 | pack-smoke target described as `examples/node-script` | FAIL (corrected) |
-| D-14 | LOC column unlabelled; "4 files" | IMPRECISE (corrected) |
-| D-15 | §14 overlap between S3/S4 and S1 | IMPRECISE (clarified) |
-| D-16 | parity suite names / CI matrix contents | PASS, with additions |
-| D-17 | `z.ZodTypeAny` | FAIL (deprecated, corrected) |
-| D-18 | Zod→JSON-Schema edge cases not documented | MISSING (added) |
-| D-19 | vocabulary divergences vs upstream not documented | MISSING (added) |
-| D-20 | upstream prompt renders *callable signatures*; ours renders a schema list | MISSING (documented as divergence) |
-| S0-1 | `vitest.workspace.ts` + `defineWorkspace` | FAIL (removed in Vitest 4) |
-| S0-2 | `engines.node ">=22"` | IMPRECISE |
-| S0-3 | `typescript ^5.7.0` | FAIL (2 majors behind) |
-| S0-4 | `eslint ^9` + `tseslint.config()` | IMPRECISE (deprecated) |
-| S0-5 | `@changesets/cli ^2.28.0` + schema URL | FAIL (major is 3; config is 4) |
-| S0-6 | `dependency-cruiser ^16.0.0` | IMPRECISE (major is 18) |
-| S0-7 | `attw --pack .` with no profile | FAIL (needs `--profile esm-only`) |
-| S0-8 | `quickjs-emscripten` all-in-one dependency | IMPRECISE (size) |
-| S0-9 | `lib: ["ES2023","DOM","DOM.Iterable"]` in the shared base | PASS, with a documented cost |
-| S0-10 | `no-restricted-syntax` Function selector | IMPRECISE (misses the bare call) |
-| S0-11 | `no-restricted-imports` bare-name coverage | PASS |
-| S0-12 | Apache-2.0 notice duties / `NOTICE` | PASS |
-| S1-1 | `--project core` selectors | IMPRECISE (needs explicit names) |
-| S1-2 | `zod@^3` hedge | FAIL (contradicts S0) |
-| S1-3 | `toSpec()` output vs strict provider schemas | IMPRECISE (needs `additionalProperties: false`) |
-| S1-4 | Task 8 prompt fidelity vs the design's promise | FAIL (aligned) |
-| S1-5 | Task 14 edits a file missing from its Files block | FAIL (added) |
-| S1-6 | `crypto.randomUUID` secure-context comment | IMPRECISE (corrected) |
-| S1-7 | Task 12 = contract only; design §14 lists it under S4 | IMPRECISE (clarified) |
+| id    | claim / area                                                              | verdict                                         |
+| ----- | ------------------------------------------------------------------------- | ----------------------------------------------- |
+| D-1   | "ECMA-429" used as the name of the _language_ target                      | FAIL (corrected)                                |
+| D-2   | `Intl` listed inside the ECMA-429 allowed set                             | FAIL (corrected)                                |
+| D-3   | Node 22/24 as the supported floor                                         | IMPRECISE (corrected)                           |
+| D-4   | "four YAML prompt files" incl. `final_answer.yaml`                        | FAIL (corrected)                                |
+| D-5   | prompts "ported verbatim in meaning and structure"                        | FAIL (corrected)                                |
+| D-6   | `populateTemplate` "ports upstream's `populate_template`"                 | FAIL (corrected)                                |
+| D-7   | guest language "ES2020 subset"                                            | IMPRECISE (corrected)                           |
+| D-8   | `runtime.executePendingJob()`                                             | FAIL (corrected)                                |
+| D-9   | §9.3 host-bridge API names                                                | IMPRECISE (corrected)                           |
+| D-10  | §9.3 missing a Workers loader branch                                      | MISSING (added)                                 |
+| D-11  | `pnpm build:all`                                                          | FAIL (corrected)                                |
+| D-12  | coverage floor + bundle-size gate                                         | MISSING (deferred explicitly)                   |
+| D-13  | pack-smoke target described as `examples/node-script`                     | FAIL (corrected)                                |
+| D-14  | LOC column unlabelled; "4 files"                                          | IMPRECISE (corrected)                           |
+| D-15  | §14 overlap between S3/S4 and S1                                          | IMPRECISE (clarified)                           |
+| D-16  | parity suite names / CI matrix contents                                   | PASS, with additions                            |
+| D-17  | `z.ZodTypeAny`                                                            | FAIL (deprecated, corrected)                    |
+| D-18  | Zod→JSON-Schema edge cases not documented                                 | MISSING (added)                                 |
+| D-19  | vocabulary divergences vs upstream not documented                         | MISSING (added)                                 |
+| D-20  | upstream prompt renders _callable signatures_; ours renders a schema list | MISSING (documented as divergence)              |
+| S0-1  | `vitest.workspace.ts` + `defineWorkspace`                                 | FAIL (removed in Vitest 4)                      |
+| S0-2  | `engines.node ">=22"`                                                     | IMPRECISE                                       |
+| S0-3  | `typescript ^5.7.0`                                                       | FAIL (2 majors behind)                          |
+| S0-4  | `eslint ^9` + `tseslint.config()`                                         | IMPRECISE (deprecated)                          |
+| S0-5  | `@changesets/cli ^2.28.0` + schema URL                                    | FAIL (major is 3; config is 4)                  |
+| S0-6  | `dependency-cruiser ^16.0.0`                                              | IMPRECISE (major is 18)                         |
+| S0-7  | `attw --pack .` with no profile                                           | FAIL (needs `--profile esm-only`)               |
+| S0-8  | `quickjs-emscripten` all-in-one dependency                                | IMPRECISE (size)                                |
+| S0-9  | `lib: ["ES2023","DOM","DOM.Iterable"]` in the shared base                 | PASS, with a documented cost                    |
+| S0-10 | `no-restricted-syntax` Function selector                                  | IMPRECISE (misses the bare call)                |
+| S0-11 | `no-restricted-imports` bare-name coverage                                | PASS                                            |
+| S0-12 | Apache-2.0 notice duties / `NOTICE`                                       | PASS                                            |
+| S1-1  | `--project core` selectors                                                | IMPRECISE (needs explicit names)                |
+| S1-2  | `zod@^3` hedge                                                            | FAIL (contradicts S0)                           |
+| S1-3  | `toSpec()` output vs strict provider schemas                              | IMPRECISE (needs `additionalProperties: false`) |
+| S1-4  | Task 8 prompt fidelity vs the design's promise                            | FAIL (aligned)                                  |
+| S1-5  | Task 14 edits a file missing from its Files block                         | FAIL (added)                                    |
+| S1-6  | `crypto.randomUUID` secure-context comment                                | IMPRECISE (corrected)                           |
+| S1-7  | Task 12 = contract only; design §14 lists it under S4                     | IMPRECISE (clarified)                           |
 
 ---
 
@@ -81,21 +81,23 @@ current `main` HEAD (≈29,799 stars).
 
 **Where:** lines 29, 124, 253, 707.
 **Claim as written:** "The core is isomorphic (ECMA-429 subset)"; "**isomorphic core** — ECMA-429 + Node 22/24
-+ browsers"; "**The core's allowed API surface** (ECMA-429 / WinterTC Minimum Common API)".
-**Reality:** these are two different standards with two different owners.
-- **ECMA-262** is the *language* (17th edition / ES2026, approved June 2026).
-- **ECMA-429** "Minimum common web API" is the *API* standard, 1st edition December 2025, published by
+
+- browsers"; "**The core's allowed API surface** (ECMA-429 / WinterTC Minimum Common API)".
+  **Reality:** these are two different standards with two different owners.
+
+* **ECMA-262** is the _language_ (17th edition / ES2026, approved June 2026).
+* **ECMA-429** "Minimum common web API" is the _API_ standard, 1st edition December 2025, published by
   **Ecma International TC55** — not by "WinterTC". TC55 grew out of the WinterTC community group, but the
   standard is an Ecma standard and must be cited as such.
-**Authority:** Ecma International TC55 / ECMA-429.
-**Correction applied:** the target is now stated as the ECMA-262 language subset plus the ECMA-429
-minimum-common-web-API subset, with the correct standard body and edition.
+  **Authority:** Ecma International TC55 / ECMA-429.
+  **Correction applied:** the target is now stated as the ECMA-262 language subset plus the ECMA-429
+  minimum-common-web-API subset, with the correct standard body and edition.
 
 ### D-2 — `Intl` is not part of ECMA-429 — FAIL
 
 **Where:** line 257.
 **Claim as written:** the allowed API list includes `Intl` alongside `JSON`, `Math`, `Promise`.
-**Reality:** `Intl` appears **zero** times in ECMA-429; it is ECMA-402, an *optional* add-on. `JSON`,
+**Reality:** `Intl` appears **zero** times in ECMA-429; it is ECMA-402, an _optional_ add-on. `JSON`,
 `Math`, `Promise` and async iteration are ECMA-262 builtins reachable through the conformance
 clause, not ECMA-429 members. `Intl` behaviour genuinely diverges across Node, Bun, Deno and Workers
 (ICU data, locale sets), so it cannot be a guaranteed surface.
@@ -115,7 +117,7 @@ Maintenance LTS with EOL **2027-04-30**; **Node 26 is Current** since 2026-05-05
 **Reality:** `smolagents/src/smolagents/prompts/` contains exactly three YAML files —
 `code_agent.yaml`, `structured_code_agent.yaml`, `toolcalling_agent.yaml` — each with the same four
 top-level sections (`system_prompt`, `planning`, `managed_agent`, `final_answer`). There is no
-`final_answer.yaml`: `final_answer` is a *section inside each file*. `structured_code_agent.yaml` is
+`final_answer.yaml`: `final_answer` is a _section inside each file_. `structured_code_agent.yaml` is
 selected when `use_structured_outputs_internally` is on.
 **Correction applied:** "four files" → "three files", with the section/file distinction and the
 `structured_code_agent.yaml` selection rule stated.
@@ -128,10 +130,10 @@ selected when `use_structured_outputs_internally` is on.
 `CODE_AGENT_SYSTEM_TEMPLATE` is a ≈45-line re-authoring with a shorter example set and a shorter rule
 list, while Task 8's own instruction is "keep the wording as close to upstream as the dialect allows".
 Calling that "verbatim in meaning and structure" is not true of the artifact the plan specifies.
-**Correction applied:** the design now promises a *faithful re-authoring in the JavaScript dialect that
-preserves the contract*, and S1 Task 8 gains an explicit fidelity checklist (every upstream rule must have
-a JS counterpart; the 11 rules' *intent* must all survive; rule 9's import guidance is replaced because the
-QuickJS guest has no `import`). Any claim of *verbatim* porting was removed.
+**Correction applied:** the design now promises a _faithful re-authoring in the JavaScript dialect that
+preserves the contract_, and S1 Task 8 gains an explicit fidelity checklist (every upstream rule must have
+a JS counterpart; the 11 rules' _intent_ must all survive; rule 9's import guidance is replaced because the
+QuickJS guest has no `import`). Any claim of _verbatim_ porting was removed.
 
 ### D-6 — `populateTemplate` does not "port" upstream's `populate_template` — FAIL
 
@@ -147,7 +149,7 @@ and **method-call / dotted placeholders** such as `{{ tool.to_code_prompt() }}`,
 conditionals, no filters, no dotted paths.
 It is a **replacement for a Jinja2 subset**, not a port. Two further upstream facts were confirmed:
 there is **no `strict` parameter** (strictness is unconditional `StrictUndefined`), and malformed or
-unterminated placeholders raise `TemplateSyntaxError` at `Template(...)` construction, i.e. *outside* the
+unterminated placeholders raise `TemplateSyntaxError` at `Template(...)` construction, i.e. _outside_ the
 try block, so they propagate unwrapped.
 **Correction applied:** the design and S1 Task 7 now describe `populateTemplate` as a replacement for a
 Jinja2 subset, with the unsupported features and the deliberate pass-through of non-identifier placeholders
@@ -260,12 +262,13 @@ explicit: `context.dump()` is best-effort and falls back to `toString()`, with `
 **Where:** §14.
 **Reality:** several names deliberately differ from upstream and were undocumented, which will bite anyone
 diffing the two codebases or porting tests:
-| ours | upstream |
-|---|---|
-| base class `AgentStep` | base class `MemoryStep` |
-| `AgentTimeoutError` (no counterpart) | sibling omitted: `AgentToolExecutionError` |
-| `RunResult.state = "max_steps_reached"` | `"max_steps_error"` |
-**Correction applied:** a divergence table was added to §14.
+
+| ours                                                         | upstream                                   |
+| ------------------------------------------------------------ | ------------------------------------------ |
+| base class `AgentStep`                                       | base class `MemoryStep`                    |
+| `AgentTimeoutError` (no counterpart)                         | sibling omitted: `AgentToolExecutionError` |
+| `RunResult.state = "max_steps_reached"`                      | `"max_steps_error"`                        |
+| **Correction applied:** a divergence table was added to §14. |
 
 ### D-20 — upstream renders callable signatures; we render a schema list — MISSING
 
@@ -274,8 +277,8 @@ diffing the two codebases or porting tests:
 **callable function signature plus docstring** (`def name(arg: type) -> ret:`). Our
 `ToolRegistry.renderDescriptions()` emits a schema-derived bullet list
 (`- name: description` / `  Arguments: city (string, required): ...`). Both are defensible, but the
-difference is a real dialect divergence: a signature teaches the model the *call shape*, a schema list teaches
-it the *fields*. This is also why the upstream prompt can use a Jinja loop where we pass a pre-rendered
+difference is a real dialect divergence: a signature teaches the model the _call shape_, a schema list teaches
+it the _fields_. This is also why the upstream prompt can use a Jinja loop where we pass a pre-rendered
 string.
 **Correction applied:** the divergence was documented in §6.8, and S1 Task 11 now notes that
 `renderDescriptions()` is the analogue of `to_code_prompt()` rather than a port of it.
@@ -301,7 +304,7 @@ as a required peer, so `vite` is added to the root devDependencies explicitly.
 
 **Where:** line 129.
 **Reality:** `">=22"` understates the dev floor that the toolchain imposes (Vitest 5 needs ≥22.12). For
-*published* packages a loose floor is defensible; for the repo it is not.
+_published_ packages a loose floor is defensible; for the repo it is not.
 **Correction applied:** the root `engines` reads `">=22.12"` and the published packages keep `">=22"`
 with the dev floor documented.
 
@@ -351,7 +354,7 @@ stale: `changeset init` writes the schema of the installed config version.
 **Claim as written:** `attw --pack .` per package.
 **Reality:** with an `exports`-only, `"type":"module"` package that has no top-level `main`, the
 `node10` resolution mode cannot resolve the package and `attw` reports it as a resolution failure.
-That is *expected* for an ESM-only package and is exactly what the `esm-only` profile exists to ignore —
+That is _expected_ for an ESM-only package and is exactly what the `esm-only` profile exists to ignore —
 without the profile the gate fails on the first run.
 **Correction applied:** the script becomes
 `attw --pack . --profile esm-only`, and the plan notes that bare `npx attw` must never be used because the
@@ -374,7 +377,7 @@ Both package names were verified on the registry.
 **Verified:** `target: ES2022` + `lib: ["ES2023"]` alone leaves `AbortSignal`, `fetch`, `Response`,
 `Headers`, `ReadableStream` and `structuredClone` unresolved; adding `DOM` + `DOM.Iterable` fixes all
 six. `AsyncIterable`/`AsyncIterableIterator` come from ES2023 itself.
-The S0 note that DOM is present *for types only*, enforced by ESLint rather than by the type system, is
+The S0 note that DOM is present _for types only_, enforced by ESLint rather than by the type system, is
 accurate and deliberate. Two residual costs are now documented rather than left implicit: DOM's
 `fetch`/`Request`/`Response` types are structurally incompatible with undici's, and `setTimeout`
 resolves to the DOM `number` signature rather than `NodeJS.Timeout`. Every other compiler option in the
@@ -397,7 +400,7 @@ documented valid pair.
 **Where:** lines 366-424, 431-467.
 **Verified:** `no-restricted-imports` with `patterns[].group` is gitignore-style, so a pattern such as
 `crypto/*` matches subpaths only and would **not** ban the bare specifier `"crypto"`. S0 already lists
-the bare builtin names in `FORBIDDEN_CORE_MODULES` *and* the `node:*` glob, so both spellings are caught.
+the bare builtin names in `FORBIDDEN_CORE_MODULES` _and_ the `node:*` glob, so both spellings are caught.
 `no-restricted-globals` accepting `{ name, message }` objects, the `dependencyTypes: ["core"]` rule, and
 `not-to-dev-dep` were all confirmed against the tools' current documentation and behaviour — **but A-37 later
 measured that this one goes blind once per-package manifests exist, and Task 4R replaces it**.
@@ -414,13 +417,13 @@ port duplicates no official work; it does overlap the third-party `smolagents.js
 
 ### S0 — additional findings introduced by the corrections
 
-- **Runtime-matrix honesty.** Running the *test runner* under Bun and Deno (`pnpm test` with Bun,
-  `deno run -A npm:vitest run`) proves that Vitest can execute there, not that the *library* is
+- **Runtime-matrix honesty.** Running the _test runner_ under Bun and Deno (`pnpm test` with Bun,
+  `deno run -A npm:vitest run`) proves that Vitest can execute there, not that the _library_ is
   isomorphic. It is also the fragile path, since Vite leans on Node APIs. The plan now runs a small
   built-artefact smoke script (`scripts/runtime-smoke.mjs`) under Bun and Deno instead, which is a direct
   test of the tier-1 claim.
 - **`types: ["node"]` in `packages/core/tsconfig.json` applies to `src`, not only to `test`.** The
-  surrounding note claims it is "needed only so the *test* directory can use `node:child_process`", but the
+  surrounding note claims it is "needed only so the _test_ directory can use `node:child_process`", but the
   option is directory-wide, so Node globals typecheck inside `core/src` as well. The ESLint rules still
   catch runtime use, so this is a defence-in-depth gap, not a hole. The plan now splits
   `tsconfig.test.json` so `src` stays free of Node types.
@@ -462,7 +465,7 @@ TS ≥5.5 is required; the S0 pin `^4.0.0` resolves to a current 4.x.
 ### S1-4 — Task 8's prompt fidelity vs the design's promise — FAIL
 
 **Where:** Task 8, lines 1555-1600 region.
-**Reality:** see D-5. The template is a good start but the design *promised* verbatim fidelity, and upstream's
+**Reality:** see D-5. The template is a good start but the design _promised_ verbatim fidelity, and upstream's
 prompt carries six worked examples and eleven rules. Two upstream rules have no direct JS analogue
 (rule 9's "you can use imports ... from this list" — the QuickJS guest has no `import`) and one is
 JS-specific (never try to smuggle state through a closure that does not survive the block).
@@ -519,13 +522,13 @@ Next.js server components are tier 1 and the design explicitly targets them. Rea
 `useSyncExternalStore` requires a third argument, `getServerSnapshot`, for server rendering; without it,
 any hook rendered on the server throws, and hydration mismatches appear if the server snapshot differs from
 the client's first snapshot. The design specifies only `getSnapshot` and `subscribe`. The snapshot used
-during SSR must be the *initial* snapshot, not live state.
+during SSR must be the _initial_ snapshot, not live state.
 **Recommended fix:** mandate `getServerSnapshot` in the L1 contract and document that it must return the
 initial snapshot.
 
 ### N-2 — async iteration over `ReadableStream` is not in ECMA-429 — MISSING
 
-The design lists `ReadableStream` and async iteration as allowed API. Async iteration *of a stream*
+The design lists `ReadableStream` and async iteration as allowed API. Async iteration _of a stream_
 (`for await (const chunk of response.body)`) reached browsers only recently (Chrome 124, Firefox 119,
 Safari 17.4) and is not part of the minimum common API. A stream that typechecks under `DOM` may still
 throw `TypeError: body is not async iterable` on a browser from 2023.
@@ -652,7 +655,7 @@ The design's section 12 listed two gates (coverage floor, bundle-size report) th
 pack-smoke did not match its description. All three are now reconciled in one direction or the other: the two
 deferred gates say so explicitly, and the pack-smoke description matches `scripts/pack-smoke.mjs`.
 
-### A-5 — what was *not* changed, and why
+### A-5 — what was _not_ changed, and why
 
 - **The event union, the layer model, the `CodeExecutor` seam, the schema-first tool contract and the task
   ordering** were all re-checked and left alone: they are internally consistent and externally defensible.
@@ -666,12 +669,12 @@ deferred gates say so explicitly, and the pack-smoke description matches `script
 
 ## 11. Change summary
 
-| document | before | after |
-|---|---|---|
-| `docs/design/2026-10-12-smolagents-ts-v1-design.md` | 919 lines | 1002 lines |
-| `docs/plans/2026-10-12-s0-foundations-plan.md` | 991 lines | 1115 lines |
-| `docs/plans/2026-10-12-s1-core-runtime-plan.md` | 6050 lines | 6096 lines |
-| `docs/research/validation-report.md` | — | this file |
+| document                                            | before     | after      |
+| --------------------------------------------------- | ---------- | ---------- |
+| `docs/design/2026-10-12-smolagents-ts-v1-design.md` | 919 lines  | 1002 lines |
+| `docs/plans/2026-10-12-s0-foundations-plan.md`      | 991 lines  | 1115 lines |
+| `docs/plans/2026-10-12-s1-core-runtime-plan.md`     | 6050 lines | 6096 lines |
+| `docs/research/validation-report.md`                | —          | this file  |
 
 All three documents remain fence-balanced with no unresolved placeholders or section marks. Nothing in this pass
 touched implementation code; the pinned upstream checkout, `reference/vercel-eve/` and every workspace router
@@ -710,18 +713,18 @@ The first draft of the fidelity checklist translated upstream's rule 3 literally
 dict … use the arguments directly". Translated into "never pass a single object literal", that contradicts every
 other line in the plan, where the model writes `await get_weather({ city: "Paris" })` and the registry calls
 `definition.execute(args, toolContext)` with one object. The rule was written for Python, where tools take keyword
-arguments; JavaScript has none, so the object literal *is* the argument list. The JS rule now demands exactly one
+arguments; JavaScript has none, so the object literal _is_ the argument list. The JS rule now demands exactly one
 object literal whose keys are the declared parameter names, and forbids positional arguments and an extra
 wrapping object — the real failure mode the upstream rule was guarding against.
 
 ### Decision status after this pass
 
-| item | status |
-|---|---|
-| prompt fidelity | **decided by the user** — full port of all six examples and all eleven rules, written into S1 Task 8 with a fidelity test |
+| item                     | status                                                                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| prompt fidelity          | **decided by the user** — full port of all six examples and all eleven rules, written into S1 Task 8 with a fidelity test                 |
 | guest state across steps | **recommended default applied** (D14, persist within a run); reversible with a two-file edit if the user prefers a fresh context per step |
-| managed agents | **recommended default applied** (deferred to S2, now named in the design); reversible by adding a 20th S1 task |
-| upstream example count | corrected from "eight" to **six** in all three documents — the original pass overstated it, which is noted here rather than quietly fixed |
+| managed agents           | **recommended default applied** (deferred to S2, now named in the design); reversible by adding a 20th S1 task                            |
+| upstream example count   | corrected from "eight" to **six** in all three documents — the original pass overstated it, which is noted here rather than quietly fixed |
 
 S1 is now 6257 lines across 19 tasks plus the definition of done; the design is 1013 lines; S0 is 1139.
 
@@ -782,8 +785,9 @@ A correction recorded as applied is more dangerous than one not yet made, becaus
 was done and nobody would look again. Both documents now read `^4.0.0`.
 
 What the same scan did not find, recorded so the negative result is not mistaken for an omission: the umbrella's
-`"engines": { "node": ">=22" }` is a deliberate loose floor for *published* packages — S0-2 keeps `>=22.12` as
+`"engines": { "node": ">=22" }` is a deliberate loose floor for _published_ packages — S0-2 keeps `>=22.12` as
 the repository floor — and the React peer floors (`>=18`) are intentionally permissive.
+
 ### A-13 — a verbatim copy would have imported CRLF, and the stated check could not have caught it — FAIL (corrected)
 
 This is A-11's shape again: a verification step that cannot fail. Task 2 Step 1 copied the upstream LICENSE and
@@ -804,6 +808,7 @@ The same pass adds `.gitattributes` (`* text=auto eol=lf`) to Task 2. `.editorco
 constrains editors, not commits. Without a git-level policy the repository has no defence against the exact
 condition the upstream clone exhibits. Recorded here because neither plan mentioned line endings or
 `.gitattributes` at all, and the omission stayed invisible until a copy step was actually attempted.
+
 ### Consequence for both plans
 
 Neither plan stated where pnpm configuration lives, and the design's stack section does not mention it.
@@ -1088,13 +1093,14 @@ The rest of Task 8's mechanism was pre-validated against a real private scoped p
   `node10` and `node16-cjs` ignored by the profile as intended.
 
 So the two gate stages that had never faced this package shape are known to pass before Task 6 creates it.
+
 ### A-27 — Task 4's guard test could never pass, and it raced the test it guards — FAIL (measured, corrected)
 
 `packages/core/test/architecture-guard.test.ts` plants `packages/core/src/__probe.ts` and then cruises that directory. Two
 defects, both measured against the delivered artifact.
 
 1. `writeFileSync` does not create parent directories, and `packages/core/src` does not exist until Task 6. At Task 4's
-and Task 5's state the file is red for the wrong reason — 2 of 2 tests failed:
+   and Task 5's state the file is red for the wrong reason — 2 of 2 tests failed:
 
 ```
  ❯ packages/core/test/architecture-guard.test.ts (2 tests | 2 failed) 819ms
@@ -1107,8 +1113,8 @@ So the rule the guard exists to prove — that `core-no-node-builtins` really fi
 never been exercised even once.
 
 2. `architecture.test.ts` asserts that the same directory has zero violations, and Vitest runs test files in
-parallel by default. In a clone simulating Task 6's state (`packages/core/src` holding real files),
-`pnpm exec vitest run --project core` failed 3 of 3 runs with the guard's own probe as the violation:
+   parallel by default. In a clone simulating Task 6's state (`packages/core/src` holding real files),
+   `pnpm exec vitest run --project core` failed 3 of 3 runs with the guard's own probe as the violation:
 
 ```
  ❯ |core| test/architecture.test.ts (1 test | 1 failed) 1457ms
@@ -1153,6 +1159,7 @@ two measurements it was missing: `pnpm lint` (exit 0 with three new config files
 
 A-27 and A-28 are the same shape as A-21: a verification whose stated expectation was never measured at the position
 where it will run. A-27 is worse, because the expectation was also the only thing that would have revealed the race.
+
 ### A-29 — tsup's dts build cannot run under TypeScript 6 without a silence flag — FAIL (critical, corrected)
 
 tsup 8.5.1's dts step always passes `baseUrl: compilerOptions.baseUrl || ".",` (its own dist/index.js line 6837).
@@ -1226,6 +1233,7 @@ So the record is not only defects. In a clone at Task 5's state with all five pa
   `Refusing to use task run state directory at <root>\node_modules because it is a symbolic link or not a directory`.
   That is a property of the clone, not of the project; the real tree has a real `node_modules`, and Task 6 Step 8
   exercises those two recursive scripts for real.
+
 ### A-33 — Task 7's step list skipped a number and repeated its config block — FAIL (corrected)
 
 Task 7 numbered its steps 1, 2, 4 — there was no Step 3 — and the whole `.changeset/config.json` block appeared
@@ -1281,6 +1289,7 @@ post-Task-6 manifest shape that same import reports the new rule and exits 1, wh
 (`npm`), peers and optionals stay allowed. Task 4R also adds the lexical regression asserting that a rule whose
 `from` is `^packages/[^/]+/src` covers `npm-no-pkg`, so a later simplification cannot quietly reintroduce it.
 This is A-27/A-28's sibling: a guard that reads green because it cannot fire.
+
 ### A-38 — a brief asserted a false reason for keeping subpath entries — FAIL (corrected by the implementer)
 
 Task 4R's Step 5 claimed that `no-restricted-imports` group entries match whole module names, so `timers` would
@@ -1547,7 +1556,7 @@ Task 19's Step 8, in both the plan and the brief, read: "Expected: prints a PASS
 `smolagents-ts` subpath that resolves to core." Three measurements say that output cannot exist:
 
 1. `scripts/pack-smoke.mjs` (S0 Task 8) prints exactly one line, `pack-smoke OK: 5 packages installed and imported from
-   tarballs`, and its consumer check asserts only `typeof VERSION === "string"` for the five `@smolagents-ts/*`
+tarballs`, and its consumer check asserts only `typeof VERSION === "string"` for the five `@smolagents-ts/*`
    packages. S0's own brief expected precisely that line and S0 Task 8's report reproduced it, so the script is right
    and the S1 text was written against something else.
 2. All five packages declare `exports: { ".": ... }` and nothing more, so there are no subpath exports to resolve.
@@ -1566,10 +1575,7 @@ another fix. Audit: all 56 `Expected:` lines in the S1 plan were enumerated; 23 
 one is either a negative control already rewritten for A-55 or a task's own self-authored test count. The class is
 closed as of round 23, with A-58 its last member.
 
-
 ### Consequence for the S0 sequence
-
-
 
 Three of the first eight S0 tasks contained a verification step that could not fail, or that failed for a reason
 it did not name: A-11, A-13, A-15. A-18 and A-19 are the same defect in a different position — a configuration

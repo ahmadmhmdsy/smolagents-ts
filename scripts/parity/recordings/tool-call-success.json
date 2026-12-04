@@ -10,35 +10,20 @@
     "scenario": "tool-call-success",
     "outcome": "final-answer",
     "finalAnswer": "ready",
-    "steps": [
-      "action",
-      "action"
-    ],
+    "steps": ["action", "action"],
     "actions": [
       {
-        "toolCalls": [
-          "echo"
-        ],
+        "toolCalls": ["echo"],
         "error": false
       },
       {
-        "toolCalls": [
-          "final_answer"
-        ],
+        "toolCalls": ["final_answer"],
         "error": false
       }
     ],
     "modelCalls": [
-      [
-        "system",
-        "user"
-      ],
-      [
-        "system",
-        "user",
-        "assistant",
-        "observation"
-      ]
+      ["system", "user"],
+      ["system", "user", "assistant", "observation"]
     ]
   }
 }

@@ -219,5 +219,4 @@ describe("parseArguments", () => {
       expect(usage).toContain("--state-dir");
     }
   });
-
 });

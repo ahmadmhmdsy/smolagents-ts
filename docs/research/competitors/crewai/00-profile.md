@@ -1,6 +1,7 @@
 # crewAI — profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -21,17 +22,17 @@ processes — sequential in declaration order, or hierarchical under a manager a
 
 ## Identity
 
-| field | value |
-|---|---|
-| product name | crewAI |
-| repository | `https://github.com/crewAIInc/crewAI` |
-| clone root | `reference/competitors/crewai/`, gitignored, shallow |
-| read commit | `af4efdc685000172d803db06119faf0c9d082ca5` |
-| commit date | 2026-10-21T08:35:41Z |
-| version | 1.15.28, read from sibling pins rather than a static field: `lib/crewai/pyproject.toml:11-12` requires `crewai-core==1.15.28` and `crewai-cli==1.15.28`; the facade version is dynamic |
-| licence | MIT; `LICENSE` is 19 lines beginning "MIT License" and "Copyright (c) 2025 crewAI, Inc." |
-| language and toolchain | Python >=3.10,<3.14 (`lib/crewai/pyproject.toml:9`); uv workspace declared by the root `pyproject.toml` |
-| date read | 2026-10-21 |
+| field                  | value                                                                                                                                                                                  |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| product name           | crewAI                                                                                                                                                                                 |
+| repository             | `https://github.com/crewAIInc/crewAI`                                                                                                                                                  |
+| clone root             | `reference/competitors/crewai/`, gitignored, shallow                                                                                                                                   |
+| read commit            | `af4efdc685000172d803db06119faf0c9d082ca5`                                                                                                                                             |
+| commit date            | 2026-10-21T08:35:41Z                                                                                                                                                                   |
+| version                | 1.15.28, read from sibling pins rather than a static field: `lib/crewai/pyproject.toml:11-12` requires `crewai-core==1.15.28` and `crewai-cli==1.15.28`; the facade version is dynamic |
+| licence                | MIT; `LICENSE` is 19 lines beginning "MIT License" and "Copyright (c) 2025 crewAI, Inc."                                                                                               |
+| language and toolchain | Python >=3.10,<3.14 (`lib/crewai/pyproject.toml:9`); uv workspace declared by the root `pyproject.toml`                                                                                |
+| date read              | 2026-10-21                                                                                                                                                                             |
 
 ## What the product is
 

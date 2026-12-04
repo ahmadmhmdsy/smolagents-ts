@@ -16,12 +16,17 @@ export const MAX_PRINT_OUTPUT_LENGTH = 50_000;
 export const MAX_LOG_BUFFER_LENGTH = 1024 * 1024;
 
 /** Upstream's head-and-tail clip, with the notice counted inside the cap. */
-export function truncateContent(content: string, maxLength: number = MAX_PRINT_OUTPUT_LENGTH): string {
+export function truncateContent(
+  content: string,
+  maxLength: number = MAX_PRINT_OUTPUT_LENGTH,
+): string {
   if (content.length <= maxLength) {
     return content;
   }
   const notice =
-    "\n..._This content has been truncated to stay below " + String(maxLength) + " characters_...\n";
+    "\n..._This content has been truncated to stay below " +
+    String(maxLength) +
+    " characters_...\n";
   const half = Math.floor((maxLength - notice.length) / 2);
   if (half <= 0) return content.slice(0, maxLength);
   return content.slice(0, half) + notice + content.slice(content.length - half);

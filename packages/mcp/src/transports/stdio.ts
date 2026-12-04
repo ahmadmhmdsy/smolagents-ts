@@ -60,8 +60,12 @@ function inheritedEnvironment(): Record<string, string> {
 /** The features of a spawned child this transport uses. Structural, so a test can fake it. */
 export interface ChildProcessLike {
   readonly stdin: WritableStreamLike | null;
-  readonly stdout: { on(event: "data", listener: (chunk: Uint8Array | string) => void): unknown } | null;
-  readonly stderr: { on(event: "data", listener: (chunk: Uint8Array | string) => void): unknown } | null;
+  readonly stdout: {
+    on(event: "data", listener: (chunk: Uint8Array | string) => void): unknown;
+  } | null;
+  readonly stderr: {
+    on(event: "data", listener: (chunk: Uint8Array | string) => void): unknown;
+  } | null;
   readonly killed: boolean;
   readonly exitCode: number | null;
   on(event: "error", listener: (error: Error) => void): unknown;

@@ -18,10 +18,9 @@ const greet = tool({
   execute: ({ name }) => "Hello, " + name + "!",
 });
 
-const program = [
-  'const message = await greet({ name: "world" });',
-  "final_answer(message);",
-].join("\n");
+const program = ['const message = await greet({ name: "world" });', "final_answer(message);"].join(
+  "\n",
+);
 
 const model = new MockModel([
   "Thought: greet the caller, then answer with the greeting.\nCode:\n" +

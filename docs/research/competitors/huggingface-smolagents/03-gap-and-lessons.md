@@ -1,6 +1,7 @@
 # huggingface/smolagents — gap analysis and lessons for this port
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -13,24 +14,24 @@ clone root at commit `96f33fa`.
 
 ## Gaps, bucketed
 
-| bucket | capability | baseline row | fit | effort | evidence | what would change |
-|---|---|---|---|---|---|---|
-| D | several tool calls per step | RT-02 | `packages/core/src/agent/tool-calling-agent.ts` | S | `src/smolagents/agents.py:1426-1434` | one step may return a batch, executed concurrently and answered in call order |
-| E | plan before the first action | RT-03 (T-16) | `packages/core/src/agent/multi-step-agent.ts:412` | S | `src/smolagents/agents.py:550-552` | a first plan is generated before step one when an interval is set |
-| E | a usable answer when the budget ends | RT-06 (T-18) | `packages/core/src/agent/multi-step-agent.ts` | S | `src/smolagents/agents.py:606-637`, `:523-526` | result carries a state value; the extra answer call becomes optional and budgeted |
-| E | interrupt plus in-process continuation | HL-06 (HL-03) | `packages/core/src/agent/multi-step-agent.ts:400-410` | M | `src/smolagents/agents.py:754-756`, `:440`, `:477-480` | a step-boundary stop distinct from an abort, then resume from stored state |
-| A | review gate on a plan | HL-06, HL-02 | `packages/core/src/middleware.ts` | M | `examples/plan_customization/plan_customization.py:62-97` | a plan callback can edit the plan, reject it or pause for a person |
-| D | replay a finished run | HL-07 | `packages/core/src/session/run-store.ts` | S | `src/smolagents/memory.py:248-277` | the inspector renders a stored run step by step |
-| C | agent definition written to disk | none | `packages/smolagents-ts/` | L | `src/smolagents/agents.py:892-968`, `:1010-1158` | a folder or single file that reloads to an equivalent agent |
-| C | tool artifact with its requirements | TL-01, TL-02 | `packages/tools/src/collection.ts` | M | `src/smolagents/tools.py:292-359` | a portable tool record carrying schema, source and dependencies |
-| C | getting tools and variables into a remote guest | EX-03, EX-04 | `packages/exec-remote/src/backends/` | M | `src/smolagents/remote_executors.py:94-133` | a defined boundary contract with tests, not an implicit one |
-| C | interpreter exposed as a tool | RT-02, EX-02 | `packages/tools/src/collection.ts` | S | `src/smolagents/default_tools.py:39-80` | tool-calling agents get the existing executor behind a tool |
-| C | browser demonstration | EX-09 | `packages/tools/src/collection.ts` | M | `src/smolagents/vision_web_browser.py:66-80`, `:240` | a demo package outside core, with a note that the browser is not sandboxed |
-| E | CLI parity defects fixed locally | CL-01 | `packages/cli/src/interactive.ts` | S | `src/smolagents/cli.py:158`, `:168`, `:195-216` | the chosen action type survives setup and every offered model class loads |
-| E | an exporter seam for telemetry | OB-02, OB-07 | `packages/core/src/monitoring/trace.ts` | S | `pyproject.toml:69-73`, `tests/test_telemetry.py:26-36` | spans reach a sink the caller supplies; no vendor SDK in core |
-| D | one usage accounting path | RT-11, RT-13 | `packages/core/src/monitoring/monitor.ts` | S | `src/smolagents/monitoring.py:100-118` against `src/smolagents/agents.py:506-521` | monitor and result derive from the same step records |
-| D | a step-typed observer | RT-08 | `packages/core/src/middleware.ts` | S | `src/smolagents/memory.py:280-316` | middleware may already cover this; decide before adding a second mechanism |
-| B | image and audio in task, observation and answer | MD-04 | decision 0018 keeps it out | XL | `src/smolagents/agent_types.py:74-140`, `src/smolagents/memory.py:112-124` | recorded, not queued; revisit only if 0018 changes |
+| bucket | capability                                      | baseline row  | fit                                                   | effort | evidence                                                                          | what would change                                                                 |
+| ------ | ----------------------------------------------- | ------------- | ----------------------------------------------------- | ------ | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| D      | several tool calls per step                     | RT-02         | `packages/core/src/agent/tool-calling-agent.ts`       | S      | `src/smolagents/agents.py:1426-1434`                                              | one step may return a batch, executed concurrently and answered in call order     |
+| E      | plan before the first action                    | RT-03 (T-16)  | `packages/core/src/agent/multi-step-agent.ts:412`     | S      | `src/smolagents/agents.py:550-552`                                                | a first plan is generated before step one when an interval is set                 |
+| E      | a usable answer when the budget ends            | RT-06 (T-18)  | `packages/core/src/agent/multi-step-agent.ts`         | S      | `src/smolagents/agents.py:606-637`, `:523-526`                                    | result carries a state value; the extra answer call becomes optional and budgeted |
+| E      | interrupt plus in-process continuation          | HL-06 (HL-03) | `packages/core/src/agent/multi-step-agent.ts:400-410` | M      | `src/smolagents/agents.py:754-756`, `:440`, `:477-480`                            | a step-boundary stop distinct from an abort, then resume from stored state        |
+| A      | review gate on a plan                           | HL-06, HL-02  | `packages/core/src/middleware.ts`                     | M      | `examples/plan_customization/plan_customization.py:62-97`                         | a plan callback can edit the plan, reject it or pause for a person                |
+| D      | replay a finished run                           | HL-07         | `packages/core/src/session/run-store.ts`              | S      | `src/smolagents/memory.py:248-277`                                                | the inspector renders a stored run step by step                                   |
+| C      | agent definition written to disk                | none          | `packages/smolagents-ts/`                             | L      | `src/smolagents/agents.py:892-968`, `:1010-1158`                                  | a folder or single file that reloads to an equivalent agent                       |
+| C      | tool artifact with its requirements             | TL-01, TL-02  | `packages/tools/src/collection.ts`                    | M      | `src/smolagents/tools.py:292-359`                                                 | a portable tool record carrying schema, source and dependencies                   |
+| C      | getting tools and variables into a remote guest | EX-03, EX-04  | `packages/exec-remote/src/backends/`                  | M      | `src/smolagents/remote_executors.py:94-133`                                       | a defined boundary contract with tests, not an implicit one                       |
+| C      | interpreter exposed as a tool                   | RT-02, EX-02  | `packages/tools/src/collection.ts`                    | S      | `src/smolagents/default_tools.py:39-80`                                           | tool-calling agents get the existing executor behind a tool                       |
+| C      | browser demonstration                           | EX-09         | `packages/tools/src/collection.ts`                    | M      | `src/smolagents/vision_web_browser.py:66-80`, `:240`                              | a demo package outside core, with a note that the browser is not sandboxed        |
+| E      | CLI parity defects fixed locally                | CL-01         | `packages/cli/src/interactive.ts`                     | S      | `src/smolagents/cli.py:158`, `:168`, `:195-216`                                   | the chosen action type survives setup and every offered model class loads         |
+| E      | an exporter seam for telemetry                  | OB-02, OB-07  | `packages/core/src/monitoring/trace.ts`               | S      | `pyproject.toml:69-73`, `tests/test_telemetry.py:26-36`                           | spans reach a sink the caller supplies; no vendor SDK in core                     |
+| D      | one usage accounting path                       | RT-11, RT-13  | `packages/core/src/monitoring/monitor.ts`             | S      | `src/smolagents/monitoring.py:100-118` against `src/smolagents/agents.py:506-521` | monitor and result derive from the same step records                              |
+| D      | a step-typed observer                           | RT-08         | `packages/core/src/middleware.ts`                     | S      | `src/smolagents/memory.py:280-316`                                                | middleware may already cover this; decide before adding a second mechanism        |
+| B      | image and audio in task, observation and answer | MD-04         | decision 0018 keeps it out                            | XL     | `src/smolagents/agent_types.py:74-140`, `src/smolagents/memory.py:112-124`        | recorded, not queued; revisit only if 0018 changes                                |
 
 ## What upstream lacks that we already ship
 

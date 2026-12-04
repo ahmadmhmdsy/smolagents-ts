@@ -48,7 +48,7 @@ export class UnsupportedActionTypeError extends CliError {
   readonly actionType: string;
 
   constructor(actionType: string) {
-    super('Unsupported action type: ' + actionType + '. Use "code" or "tool_calling".');
+    super("Unsupported action type: " + actionType + '. Use "code" or "tool_calling".');
     this.actionType = actionType;
   }
 }

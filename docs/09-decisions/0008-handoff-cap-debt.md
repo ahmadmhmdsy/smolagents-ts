@@ -1,6 +1,7 @@
 # 0008 — the handoff's over-cap entry stays as it stands
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -30,11 +31,11 @@ later session repairs it by accident.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| **Shorten the archived entry** | The pack's mutability contract says rotation moves entries verbatim and never rewrites them; trimming history to fit a cap breaks the property that makes the archive trustworthy. |
-| **Raise the cap in `scripts/_packmodel.py`** | It would be a third local patch to a shipped pack script, on top of the two decision 0003 already accepts, and it would weaken the cap for every future entry to fix one old one. |
-| **Delete the entry** | Rotation never deletes, and the entry is the only record of that milestone's handoff. |
+| Alternative                                  | Why it was not chosen                                                                                                                                                              |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Shorten the archived entry**               | The pack's mutability contract says rotation moves entries verbatim and never rewrites them; trimming history to fit a cap breaks the property that makes the archive trustworthy. |
+| **Raise the cap in `scripts/_packmodel.py`** | It would be a third local patch to a shipped pack script, on top of the two decision 0003 already accepts, and it would weaken the cap for every future entry to fix one old one.  |
+| **Delete the entry**                         | Rotation never deletes, and the entry is the only record of that milestone's handoff.                                                                                              |
 
 ## Consequences
 

@@ -61,7 +61,9 @@ const NETWORK_CODES = new Set([
 ]);
 
 function field(value: unknown, key: string): unknown {
-  return value !== null && typeof value === "object" ? (value as Record<string, unknown>)[key] : undefined;
+  return value !== null && typeof value === "object"
+    ? (value as Record<string, unknown>)[key]
+    : undefined;
 }
 
 /**
@@ -76,7 +78,8 @@ export function isRetryableModelError(error: unknown): boolean {
   if (name === "AbortError") return false;
 
   const status = field(error, "status") ?? field(error, "statusCode");
-  if (typeof status === "number") return RETRYABLE_STATUSES.has(status) || (status >= 500 && status <= 599);
+  if (typeof status === "number")
+    return RETRYABLE_STATUSES.has(status) || (status >= 500 && status <= 599);
 
   for (let current: unknown = error, depth = 0; current !== undefined && depth < 4; depth += 1) {
     const code = field(current, "code");
@@ -88,14 +91,23 @@ export function isRetryableModelError(error: unknown): boolean {
 }
 
 function intersect(models: readonly Model[]): ModelCapabilities {
-  const all = (key: keyof ModelCapabilities): boolean => models.every((model) => model.capabilities[key]);
-  return { streaming: all("streaming"), toolCalls: all("toolCalls"), images: all("images"), audio: all("audio") };
+  const all = (key: keyof ModelCapabilities): boolean =>
+    models.every((model) => model.capabilities[key]);
+  return {
+    streaming: all("streaming"),
+    toolCalls: all("toolCalls"),
+    images: all("images"),
+    audio: all("audio"),
+  };
 }
 
 function exhausted(models: readonly Model[], errors: readonly unknown[]): AggregateError {
   return new AggregateError(
     errors,
-    "All " + String(models.length) + " models failed: " + models.map((model) => model.id).join(", "),
+    "All " +
+      String(models.length) +
+      " models failed: " +
+      models.map((model) => model.id).join(", "),
   );
 }
 
@@ -133,7 +145,10 @@ export class FallbackModel implements ModelAdapterV2 {
     this.isRetryable = options.isRetryable ?? isRetryableModelError;
   }
 
-  async generate(messages: readonly ChatMessage[], options: GenerateOptions = {}): Promise<ChatCompletion> {
+  async generate(
+    messages: readonly ChatMessage[],
+    options: GenerateOptions = {},
+  ): Promise<ChatCompletion> {
     const errors: unknown[] = [];
     for (const [index, member] of this.members.entries()) {
       try {
@@ -172,7 +187,12 @@ export class FallbackModel implements ModelAdapterV2 {
   }
 
   /** Returns when the wrapper should try the next model; throws the error when it should not. */
-  private moveOrThrow(index: number, error: unknown, signal: AbortSignal | undefined, errors: unknown[]): void {
+  private moveOrThrow(
+    index: number,
+    error: unknown,
+    signal: AbortSignal | undefined,
+    errors: unknown[],
+  ): void {
     if (signal?.aborted === true || !this.isRetryable(error)) throw error;
     const next = this.models[index + 1];
     if (next === undefined) throw exhausted(this.models, errors);

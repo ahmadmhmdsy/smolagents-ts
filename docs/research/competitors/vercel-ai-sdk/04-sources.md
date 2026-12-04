@@ -1,6 +1,7 @@
 # vercel/ai — sources
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,24 +9,24 @@
 
 ## Repository and revision
 
-| field | value |
-|---|---|
-| repository | https://github.com/vercel/ai |
-| clone path | `reference/competitors/vercel-ai-sdk/` |
-| commit | `e741656ed17aad861d3a0bc3f571e5301fe1eb9d` |
-| commit subject | `fix(docs): correct fx image input support (#23777)` |
-| commit date | 2026-10-21 |
-| date read | 2026-10-21 |
-| clone depth | one commit; history is not available |
-| licence file | `LICENSE`, 552 bytes, an Apache-2.0 notice rather than the full template |
+| field                  | value                                                                      |
+| ---------------------- | -------------------------------------------------------------------------- |
+| repository             | https://github.com/vercel/ai                                               |
+| clone path             | `reference/competitors/vercel-ai-sdk/`                                     |
+| commit                 | `e741656ed17aad861d3a0bc3f571e5301fe1eb9d`                                 |
+| commit subject         | `fix(docs): correct fx image input support (#23777)`                       |
+| commit date            | 2026-10-21                                                                 |
+| date read              | 2026-10-21                                                                 |
+| clone depth            | one commit; history is not available                                       |
+| licence file           | `LICENSE`, 552 bytes, an Apache-2.0 notice rather than the full template   |
 | licence classification | GitHub reports `NOASSERTION`; the clone's `AGENTS.md:11` states Apache-2.0 |
 
 ## Documentation URLs
 
-| url | date read | note |
-|---|---|---|
-| https://ai-sdk.dev/docs | not read | the project's documentation home; this dive read source instead of prose |
-| https://github.com/vercel/ai | 2026-10-21 | repository page, licence metadata fetched through the GitHub API |
+| url                          | date read  | note                                                                     |
+| ---------------------------- | ---------- | ------------------------------------------------------------------------ |
+| https://ai-sdk.dev/docs      | not read   | the project's documentation home; this dive read source instead of prose |
+| https://github.com/vercel/ai | 2026-10-21 | repository page, licence metadata fetched through the GitHub API         |
 
 ## Files read
 
@@ -60,4 +61,3 @@ Other packages and files: `packages/gateway/src/gateway-provider.ts` (head); wor
 2. Re-run the licence check before reading further: `gh api repos/vercel/ai --jq '.license.spdx_id'`.
 3. Prefer the same paths as the evidence column in `docs/research/competitors/vercel-ai-sdk/02-features-inventory.md`; a moved file is itself a finding to record.
 4. Write a new file set with the new commit in `docs/research/competitors/vercel-ai-sdk/00-profile.md`; never edit these five, because they are frozen at the read commit.
-

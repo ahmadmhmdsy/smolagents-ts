@@ -124,9 +124,9 @@ class ManualTransport implements MCPTransport {
   }
 
   requestId(method: string): string | number {
-    const found = this.sent.find(
-      (message) => "method" in message && message.method === method,
-    ) as { id: string | number };
+    const found = this.sent.find((message) => "method" in message && message.method === method) as {
+      id: string | number;
+    };
     return found.id;
   }
 }
@@ -236,9 +236,11 @@ describe("MCPClient: progress", () => {
     await a;
     transport.deliver({
       jsonrpc: "2.0",
-      id: (transport.sent.filter(
-        (message) => "method" in message && message.method === "tools/call",
-      )[1] as { id: string | number }).id,
+      id: (
+        transport.sent.filter(
+          (message) => "method" in message && message.method === "tools/call",
+        )[1] as { id: string | number }
+      ).id,
       result: { content: [{ type: "text", text: "b" }] },
     });
     await b;

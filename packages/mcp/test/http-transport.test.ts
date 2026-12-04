@@ -102,10 +102,12 @@ describe("the HTTP transport's limits", () => {
       return transport;
     };
 
-    await expect((await open(stream(small, small, small, small))).send(ping)).resolves.toBeUndefined();
-    await expect((await open(stream("data: " + "x".repeat(32), "y".repeat(64)))).send(ping)).rejects.toThrow(
-      /more than 64 bytes/,
-    );
+    await expect(
+      (await open(stream(small, small, small, small))).send(ping),
+    ).resolves.toBeUndefined();
+    await expect(
+      (await open(stream("data: " + "x".repeat(32), "y".repeat(64)))).send(ping),
+    ).rejects.toThrow(/more than 64 bytes/);
   });
 
   it("aborts after the silence budget, and a chunk restarts it", async () => {
@@ -135,9 +137,8 @@ describe("the HTTP transport's limits", () => {
     });
     const talking = new StreamableHttpTransport({
       url: "https://remote.test/mcp",
-      fetch: fakeFetch(
-        new Response(slow, { headers: { "content-type": "text/event-stream" } }),
-      ).fetch,
+      fetch: fakeFetch(new Response(slow, { headers: { "content-type": "text/event-stream" } }))
+        .fetch,
       timeoutMs: 50,
     });
     await talking.start();

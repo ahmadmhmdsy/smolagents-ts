@@ -1,6 +1,7 @@
 # The landscape in six archetypes — a reading map for the study
 
 **Contract**
+
 - **Role:** the map of this study, for a reader entering the tree after the register.
 - **Mutability:** frozen at the dives it describes; the tree may grow past it.
 - **Read when:** choosing a neighbour to read, or asking where this port sits.

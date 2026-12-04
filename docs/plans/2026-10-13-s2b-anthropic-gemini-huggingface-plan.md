@@ -48,36 +48,36 @@ S2a, which landed at `79a4f9c`: the `Model` seam, `transport.ts` (`FetchLike`, `
 
 ## Spec coverage
 
-| spec | what it asks for | task |
-|---|---|---|
-| §7, §7.1 | `AnthropicModel` over the Messages API | 1, 2, 7 |
-| §7, §7.1 | `GeminiModel` over generateContent | 3, 4 |
-| §7, §7.1 | `HuggingFaceModel` over the Inference Providers router | 5 |
-| §5.2 | a consumer can import each adapter by name | 6 |
-| §13 | a text-only transcript is enough for a tool-calling turn | 1, 3, 5 |
-| §14 | S2 is complete | 8 |
-| `rules/components/models.md` | data not policy, no credential at import time, one fixture per adapter | 1–5 |
-| T-7 gate | this plan exists and its Definition of done holds | 8 |
+| spec                         | what it asks for                                                       | task    |
+| ---------------------------- | ---------------------------------------------------------------------- | ------- |
+| §7, §7.1                     | `AnthropicModel` over the Messages API                                 | 1, 2, 7 |
+| §7, §7.1                     | `GeminiModel` over generateContent                                     | 3, 4    |
+| §7, §7.1                     | `HuggingFaceModel` over the Inference Providers router                 | 5       |
+| §5.2                         | a consumer can import each adapter by name                             | 6       |
+| §13                          | a text-only transcript is enough for a tool-calling turn               | 1, 3, 5 |
+| §14                          | S2 is complete                                                         | 8       |
+| `rules/components/models.md` | data not policy, no credential at import time, one fixture per adapter | 1–5     |
+| T-7 gate                     | this plan exists and its Definition of done holds                      | 8       |
 
 ## File structure
 
-| path | responsibility | task |
-|---|---|---|
-| `packages/models/src/transport.ts` | the injected fetch, URL joining, the HTTP error, and one shared JSON POST | 1 |
-| `packages/models/src/openai-compatible.ts` | unchanged behaviour; its payload becomes an extension point | 1, 5 |
-| `packages/models/src/anthropic.ts` | the Messages API: blocks, top-level system, named events | 1, 2 |
-| `packages/models/src/gemini.ts` | generateContent: contents, parts, usageMetadata | 3, 4 |
-| `packages/models/src/huggingface.ts` | the Inference Providers router, as a specialization of the OpenAI mapping | 5 |
-| `packages/models/src/index.ts` | the public barrel | 6 |
-| `packages/models/test/anthropic.test.ts` | the request and response mapping, non-streaming | 1 |
-| `packages/models/test/anthropic-stream.test.ts` | the named event stream | 2 |
-| `packages/models/test/gemini.test.ts` | the request and response mapping, non-streaming | 3 |
-| `packages/models/test/gemini-stream.test.ts` | the alt=sse stream | 4 |
-| `packages/models/test/huggingface.test.ts` | the host, the provider name and the usage request | 5 |
-| `packages/models/test/anthropic-e2e.test.ts` | the adapter driven by a real agent loop | 7 |
-| `packages/models/test/public-surface.test.ts` | the pinned export list | 6 |
-| `packages/models/test/fixtures/` | one request/response pair per adapter, flat, provider-prefixed | 1–5 |
-| `packages/models/AGENTS.md` | the component entry: what ships and the real test count | 8 |
+| path                                            | responsibility                                                            | task |
+| ----------------------------------------------- | ------------------------------------------------------------------------- | ---- |
+| `packages/models/src/transport.ts`              | the injected fetch, URL joining, the HTTP error, and one shared JSON POST | 1    |
+| `packages/models/src/openai-compatible.ts`      | unchanged behaviour; its payload becomes an extension point               | 1, 5 |
+| `packages/models/src/anthropic.ts`              | the Messages API: blocks, top-level system, named events                  | 1, 2 |
+| `packages/models/src/gemini.ts`                 | generateContent: contents, parts, usageMetadata                           | 3, 4 |
+| `packages/models/src/huggingface.ts`            | the Inference Providers router, as a specialization of the OpenAI mapping | 5    |
+| `packages/models/src/index.ts`                  | the public barrel                                                         | 6    |
+| `packages/models/test/anthropic.test.ts`        | the request and response mapping, non-streaming                           | 1    |
+| `packages/models/test/anthropic-stream.test.ts` | the named event stream                                                    | 2    |
+| `packages/models/test/gemini.test.ts`           | the request and response mapping, non-streaming                           | 3    |
+| `packages/models/test/gemini-stream.test.ts`    | the alt=sse stream                                                        | 4    |
+| `packages/models/test/huggingface.test.ts`      | the host, the provider name and the usage request                         | 5    |
+| `packages/models/test/anthropic-e2e.test.ts`    | the adapter driven by a real agent loop                                   | 7    |
+| `packages/models/test/public-surface.test.ts`   | the pinned export list                                                    | 6    |
+| `packages/models/test/fixtures/`                | one request/response pair per adapter, flat, provider-prefixed            | 1–5  |
+| `packages/models/AGENTS.md`                     | the component entry: what ships and the real test count                   | 8    |
 
 Fixture files stay flat in `test/fixtures/` with a provider prefix, matching the two files S2a shipped (`openai-chat-completion.json` and `openai-chat-completion.sse.txt`). A subdirectory per provider would have been tidier and would have forced a move of the S2a files for no gain.
 
@@ -185,14 +185,14 @@ const completion = readFileSync(
 );
 ```
 
-  The cases, each one `it(...)`:
+The cases, each one `it(...)`:
 
-  1. **sends the transcript and parses the documented reply.** Build the model with `{model: "claude-sonnet-4-5", apiKey: "sk-ant-test", baseUrl: "https://example.test", fetch}` and call `generate` with a system turn and a user turn plus `{tools: [weatherTool], temperature: 0}`. Assert `calls[0]?.url === "https://example.test/v1/messages"`, the headers carry `x-api-key: "sk-ant-test"` and `anthropic-version: "2023-06-01"`, and the body has **no** system message — the system text is the top-level `system` string. Assert `tools[0]` is `{name, description, input_schema}`, and that the result is `content: "I'll check."` with `toolCalls: [{id: "toolu_01A09q90qw90lq917835lq9", name: "get_weather", arguments: '{"city":"Paris"}'}]`, `usage: {inputTokens: 42, outputTokens: 7, totalTokens: 49}` and `finishReason: "tool_calls"`.
-  2. **renders an assistant tool call and its result as blocks.** Call `generate` with a user turn, an assistant turn carrying `toolCalls`, and a tool turn. Assert the assistant message is `{role: "assistant", content: [{type: "text", ...}, {type: "tool_use", id, name, input: {city: "Paris"}}]}` and that the tool result is a **user** message whose content is `[{type: "tool_result", tool_use_id: "call_1", content: "sunny"}]`.
-  3. **merges consecutive tool results into one user turn.** Two tool messages in a row must produce one user message with two `tool_result` blocks, because the wire format rejects a tool result that does not immediately follow its assistant turn.
-  4. **defaults max_tokens, the base URL and the version, and omits the key when there is none.** With `new AnthropicModel({model: "m", fetch})`, assert the URL is `https://api.anthropic.com/v1/messages`, `sent.max_tokens === 4096`, the `anthropic-version` header is present and `x-api-key` is absent. Then assert a per-request `maxTokens: 99` wins over the constructor's.
-  5. **raises an HttpError** carrying the status, the body and the URL, using the same shape as the OpenAI test.
-  6. **reports its identity and refuses a blank model id**: `id` is the model id, `provider` is `"anthropic"`, `capabilities` is `{streaming: true, toolCalls: true, images: false, structuredOutput: false}`, and `new AnthropicModel({model: "  "})` throws `/model id/`.
+1. **sends the transcript and parses the documented reply.** Build the model with `{model: "claude-sonnet-4-5", apiKey: "sk-ant-test", baseUrl: "https://example.test", fetch}` and call `generate` with a system turn and a user turn plus `{tools: [weatherTool], temperature: 0}`. Assert `calls[0]?.url === "https://example.test/v1/messages"`, the headers carry `x-api-key: "sk-ant-test"` and `anthropic-version: "2023-06-01"`, and the body has **no** system message — the system text is the top-level `system` string. Assert `tools[0]` is `{name, description, input_schema}`, and that the result is `content: "I'll check."` with `toolCalls: [{id: "toolu_01A09q90qw90lq917835lq9", name: "get_weather", arguments: '{"city":"Paris"}'}]`, `usage: {inputTokens: 42, outputTokens: 7, totalTokens: 49}` and `finishReason: "tool_calls"`.
+2. **renders an assistant tool call and its result as blocks.** Call `generate` with a user turn, an assistant turn carrying `toolCalls`, and a tool turn. Assert the assistant message is `{role: "assistant", content: [{type: "text", ...}, {type: "tool_use", id, name, input: {city: "Paris"}}]}` and that the tool result is a **user** message whose content is `[{type: "tool_result", tool_use_id: "call_1", content: "sunny"}]`.
+3. **merges consecutive tool results into one user turn.** Two tool messages in a row must produce one user message with two `tool_result` blocks, because the wire format rejects a tool result that does not immediately follow its assistant turn.
+4. **defaults max_tokens, the base URL and the version, and omits the key when there is none.** With `new AnthropicModel({model: "m", fetch})`, assert the URL is `https://api.anthropic.com/v1/messages`, `sent.max_tokens === 4096`, the `anthropic-version` header is present and `x-api-key` is absent. Then assert a per-request `maxTokens: 99` wins over the constructor's.
+5. **raises an HttpError** carrying the status, the body and the URL, using the same shape as the OpenAI test.
+6. **reports its identity and refuses a blank model id**: `id` is the model id, `provider` is `"anthropic"`, `capabilities` is `{streaming: true, toolCalls: true, images: false, structuredOutput: false}`, and `new AnthropicModel({model: "  "})` throws `/model id/`.
 
 - [ ] 1.7 Run `pnpm vitest run --project models` and watch it fail: the module does not exist yet.
 - [ ] 1.8 Write `packages/models/src/anthropic.ts`:
@@ -325,7 +325,12 @@ function toWireMessages(
       const blocks: WireBlock[] = [];
       if (message.content !== "") blocks.push({ type: "text", text: message.content });
       for (const call of message.toolCalls ?? []) {
-        blocks.push({ type: "tool_use", id: call.id, name: call.name, input: toInput(call.arguments) });
+        blocks.push({
+          type: "tool_use",
+          id: call.id,
+          name: call.name,
+          input: toInput(call.arguments),
+        });
       }
       if (blocks.length > 0) wire.push({ role: "assistant", content: blocks });
       continue;
@@ -345,7 +350,11 @@ function fromWireContent(content: WireBlock[] | undefined): {
   for (const block of content ?? []) {
     if (block.type === "text") text += block.text;
     else if (block.type === "tool_use") {
-      toolCalls.push({ id: block.id, name: block.name, arguments: JSON.stringify(block.input ?? {}) });
+      toolCalls.push({
+        id: block.id,
+        name: block.name,
+        arguments: JSON.stringify(block.input ?? {}),
+      });
     }
   }
   return { content: text, toolCalls };
@@ -599,7 +608,7 @@ async *generateStream(
 }
 ```
 
-  with the wire shape this reads:
+with the wire shape this reads:
 
 ```ts
 interface WireStreamEvent {
@@ -669,12 +678,12 @@ function methodUrl(baseUrl: string, model: string, method: string): string {
 }
 ```
 
-  - `toWireMessages` returns `{systemInstruction?: {parts: [{text}]}, contents: WireContent[]}`. A user turn is `{role: "user", parts: [{text}]}`; an assistant turn is `{role: "model", parts: [...]}` with a text part when there is text and one `functionCall` part per call; a tool turn folds into a user content as `functionResponse` parts, merging consecutive results.
-  - `fromWireParts` concatenates `text` parts and turns each `functionCall` into a call, taking `id` when the wire supplies one and otherwise `call-<index>`, with `arguments: JSON.stringify(part.functionCall.args ?? {})`.
-  - The finish reason is read from the candidate, but a reply that contains a function call is `tool_calls` whatever `finishReason` says, because the wire has no tool-specific value.
-  - Usage maps `promptTokenCount`, `candidatesTokenCount` and `totalTokenCount`, summing the first two when the total is absent.
-  - `generate` posts to `methodUrl(this.baseUrl, this.id, "generateContent")` with the key in `x-goog-api-key`.
-  - `generateStream` throws "GeminiModel cannot stream yet" until Task 4, exactly as the Anthropic placeholder did.
+- `toWireMessages` returns `{systemInstruction?: {parts: [{text}]}, contents: WireContent[]}`. A user turn is `{role: "user", parts: [{text}]}`; an assistant turn is `{role: "model", parts: [...]}` with a text part when there is text and one `functionCall` part per call; a tool turn folds into a user content as `functionResponse` parts, merging consecutive results.
+- `fromWireParts` concatenates `text` parts and turns each `functionCall` into a call, taking `id` when the wire supplies one and otherwise `call-<index>`, with `arguments: JSON.stringify(part.functionCall.args ?? {})`.
+- The finish reason is read from the candidate, but a reply that contains a function call is `tool_calls` whatever `finishReason` says, because the wire has no tool-specific value.
+- Usage maps `promptTokenCount`, `candidatesTokenCount` and `totalTokenCount`, summing the first two when the total is absent.
+- `generate` posts to `methodUrl(this.baseUrl, this.id, "generateContent")` with the key in `x-goog-api-key`.
+- `generateStream` throws "GeminiModel cannot stream yet" until Task 4, exactly as the Anthropic placeholder did.
 
 - [ ] 3.5 Run `pnpm vitest run --project models`. Expected: **10 files, 50 tests, exit 0**.
 - [ ] 3.6 Run `pnpm --filter @smolagents-ts/models run typecheck`. Expected exit 0.
@@ -738,10 +747,16 @@ function* chunksFor(parsed: WireResponse): Generator<ChatCompletionChunk> {
       argumentsDelta: JSON.stringify(first.args ?? {}),
     };
   }
-  if (reason !== undefined) chunk.finishReason = calls.length > 0 ? "tool_calls" : toFinishReason(reason);
+  if (reason !== undefined)
+    chunk.finishReason = calls.length > 0 ? "tool_calls" : toFinishReason(reason);
   if (parsed.usageMetadata !== undefined) chunk.usage = fromWireUsage(parsed.usageMetadata);
 
-  if (text !== "" || chunk.toolCallDelta !== undefined || chunk.finishReason !== undefined || chunk.usage !== undefined) {
+  if (
+    text !== "" ||
+    chunk.toolCallDelta !== undefined ||
+    chunk.finishReason !== undefined ||
+    chunk.usage !== undefined
+  ) {
     yield chunk;
   }
   for (let index = 1; index < calls.length; index += 1) {
@@ -761,7 +776,7 @@ function* chunksFor(parsed: WireResponse): Generator<ChatCompletionChunk> {
 }
 ```
 
-  `generateStream` then reads the stream, skips an empty `data:` line, ignores a payload that is not JSON, and yields every chunk the builder produces.
+`generateStream` then reads the stream, skips an empty `data:` line, ignores a payload that is not JSON, and yields every chunk the builder produces.
 
 - [ ] 4.5 Run `pnpm vitest run --project models`. Expected: **11 files, 56 tests, exit 0**.
 - [ ] 4.6 Run `pnpm --filter @smolagents-ts/models run typecheck`. Expected exit 0.
@@ -855,7 +870,7 @@ export class HuggingFaceModel extends OpenAICompatibleModel {
 }
 ```
 
-  The spread order matters: the defaults are applied after `options`, because `exactOptionalPropertyTypes` makes an explicit `undefined` a type error and a later spread would otherwise erase the default.
+The spread order matters: the defaults are applied after `options`, because `exactOptionalPropertyTypes` makes an explicit `undefined` a type error and a later spread would otherwise erase the default.
 
 - [ ] 5.5 Run `pnpm vitest run --project models`. Expected: **12 files, 61 tests, exit 0**.
 - [ ] 5.6 Run `pnpm --filter @smolagents-ts/models run typecheck`. Expected exit 0.
@@ -888,7 +903,8 @@ expect(Object.keys(barrel).sort()).toEqual([
 ]);
 ```
 
-  and the comment above it gains one sentence saying that S2b added the three adapters.
+and the comment above it gains one sentence saying that S2b added the three adapters.
+
 - [ ] 6.3 Run `pnpm vitest run --project models`. Expected: **12 files, 61 tests, exit 0** — the same count, because this task changes one test rather than adding any.
 - [ ] 6.4 Run `pnpm --filter @smolagents-ts/models run typecheck` and `pnpm --filter @smolagents-ts/models run build`. Both exit 0; the build proves the new modules bundle.
 - [ ] 6.5 Commit: `feat(models): export the three adapters`.
@@ -910,6 +926,7 @@ expect(Object.keys(barrel).sort()).toEqual([
 
   1. **the loop answers through a tool call.** Script the first response as the tool-calling fixture and the second as an `end_turn` reply with text content. Run a real `ToolCallingAgent` with one weather tool and assert the agent's final answer is the second response's text, that the tool ran once, and that two requests reached the wire.
   2. **the second request carries the result as a user turn.** Assert the recorded second request's `messages` last element is `{role: "user", content: [{type: "tool_result", tool_use_id: "toolu_01A09q90qw90lq917835lq9", content: <the tool's observation>}]}`, and that the request before it holds the assistant's `tool_use` block.
+
 - [ ] 7.3 Run `pnpm vitest run --project models`. Expected: **13 files, 63 tests, exit 0**. If the counts differ, record the measured numbers rather than the predicted ones.
 - [ ] 7.4 Run `pnpm --filter @smolagents-ts/models run typecheck`. Expected exit 0.
 - [ ] 7.5 Commit: `test(models): drive the Anthropic adapter through the agent loop`.
@@ -970,13 +987,12 @@ expect(Object.keys(barrel).sort()).toEqual([
 
 ## Risks carried forward
 
-| risk | what it would look like | where it is recorded |
-|---|---|---|
-| Gemini accepts only an OpenAPI subset of JSON Schema | a live call rejects a tool whose schema carries `$schema` or `additionalProperties` | Task 3's verification note |
-| Anthropic requires `max_tokens` | a request without a limit is rejected | the adapter defaults it to 4096 |
-| Gemini's function-call id is optional | two calls in one turn would collide without a synthesized id | the adapter numbers them `call-0`, `call-1` |
-| Token accounting differs per provider | totals that do not add up across a run | each adapter's usage mapping, tested |
-| HuggingFace deployments vary | a direct TGI or Inference Endpoint URL does not answer OpenAI-shaped | the adapter is documented as the router's format, and `baseUrl` is overridable |
-| Gemini's auth form has a legacy variant | a key in a query string instead of a header | the adapter sends `x-goog-api-key` only |
-| Every fixture here is hand-shaped | a real provider differs from its own documentation | the fixtures state their provenance |
-
+| risk                                                 | what it would look like                                                             | where it is recorded                                                           |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Gemini accepts only an OpenAPI subset of JSON Schema | a live call rejects a tool whose schema carries `$schema` or `additionalProperties` | Task 3's verification note                                                     |
+| Anthropic requires `max_tokens`                      | a request without a limit is rejected                                               | the adapter defaults it to 4096                                                |
+| Gemini's function-call id is optional                | two calls in one turn would collide without a synthesized id                        | the adapter numbers them `call-0`, `call-1`                                    |
+| Token accounting differs per provider                | totals that do not add up across a run                                              | each adapter's usage mapping, tested                                           |
+| HuggingFace deployments vary                         | a direct TGI or Inference Endpoint URL does not answer OpenAI-shaped                | the adapter is documented as the router's format, and `baseUrl` is overridable |
+| Gemini's auth form has a legacy variant              | a key in a query string instead of a header                                         | the adapter sends `x-goog-api-key` only                                        |
+| Every fixture here is hand-shaped                    | a real provider differs from its own documentation                                  | the fixtures state their provenance                                            |

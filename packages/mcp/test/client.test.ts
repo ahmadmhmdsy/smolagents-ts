@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CLIENT_INFO, MCPClient, NOTIFICATION_HISTORY_LIMIT } from "../src/client.js";
-import { MCPConnectionError, MCPParameterError, MCPProtocolError, MCPTimeoutError } from "../src/errors.js";
+import {
+  MCPConnectionError,
+  MCPParameterError,
+  MCPProtocolError,
+  MCPTimeoutError,
+} from "../src/errors.js";
 import { LATEST_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS } from "../src/parameters.js";
 import type { MCPMessage } from "../src/json-rpc.js";
 import type { MCPTransport } from "../src/transport.js";
@@ -86,9 +91,7 @@ describe("MCPClient: the session and the protocol", () => {
           expect: { method: "tools/list" },
           reply: {
             result: {
-              tools: [
-                { name: "echo", description: "Echo.", inputSchema: { type: "object" } },
-              ],
+              tools: [{ name: "echo", description: "Echo.", inputSchema: { type: "object" } }],
             },
           },
         },
@@ -144,9 +147,7 @@ describe("MCPClient: the session and the protocol", () => {
     client.disconnect();
     expect(() => client.disconnect()).not.toThrow();
 
-    await expect(
-      client.request("tools/list", {}),
-    ).rejects.toThrow(MCPConnectionError);
+    await expect(client.request("tools/list", {})).rejects.toThrow(MCPConnectionError);
     await expect(client.request("tools/list", {})).rejects.toThrow(/closed/i);
   });
 
@@ -235,7 +236,9 @@ describe("MCPClient: the notification history", () => {
     expect(kept).toHaveLength(NOTIFICATION_HISTORY_LIMIT);
     expect(kept[0]).toBe(5);
     expect(kept.at(-1)).toBe(total - 1);
-    expect(logger.messages.filter((m) => m.includes("notification history is capped"))).toHaveLength(1);
+    expect(
+      logger.messages.filter((m) => m.includes("notification history is capped")),
+    ).toHaveLength(1);
     client.disconnect();
   });
 

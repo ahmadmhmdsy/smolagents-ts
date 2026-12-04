@@ -1,6 +1,7 @@
 # 0013 — the CLI keeps its own version line
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -30,10 +31,10 @@ while the six stay at 0.1.0.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| **Add the CLI to the fixed group** | A fixed group applies its highest bump to every member, so the CLI's `minor` would cut 0.2.0 for the six library packages — and their changelogs would carry an entry for a change none of them made — before anything has been published. The group's meaning is that these six are one surface; the CLI consumes that surface rather than being part of it. |
-| **Leave the CLI at 0.0.0 with no changeset** | A package with no pending changeset is not released, and the CLI is a deliverable rather than a placeholder. 0.0.0 is also the version a registry treats as "do not depend on this". |
+| Alternative                                  | Why it was not chosen                                                                                                                                                                                                                                                                                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Add the CLI to the fixed group**           | A fixed group applies its highest bump to every member, so the CLI's `minor` would cut 0.2.0 for the six library packages — and their changelogs would carry an entry for a change none of them made — before anything has been published. The group's meaning is that these six are one surface; the CLI consumes that surface rather than being part of it. |
+| **Leave the CLI at 0.0.0 with no changeset** | A package with no pending changeset is not released, and the CLI is a deliverable rather than a placeholder. 0.0.0 is also the version a registry treats as "do not depend on this".                                                                                                                                                                          |
 
 ## Consequences
 

@@ -1,6 +1,7 @@
 # agno-agi/agno — repository profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,22 +9,22 @@
 
 **Identity**
 
-| field | value |
-|---|---|
-| Repository | https://github.com/agno-agi/agno |
-| Owner | Agno |
-| Licence | Apache-2.0, SPDX id returned by the GitHub repository endpoint on 2026-10-21 |
-| Licence file | `LICENSE`, 11,343 bytes, Apache License Version 2.0; no `NOTICE` file at the root |
-| Read commit | `7a4febfa9de7a6c1f5e420fad88e4e8db956aef4` |
-| Commit date | 2026-10-21 12:14:43Z |
-| Commit subject | `chore: Release v3.1.8 (#11208)` |
-| Upstream branch | `main`, pushed 2026-10-21T14:35:18Z |
-| Version read | `3.1.8` (`libs/agno/pyproject.toml`) |
-| Language | Python 3.9 to 3.13 (`libs/agno/pyproject.toml`) |
-| Packaging | one PyPI distribution, `agno`, with optional extras for models, tools, OS and storage |
-| Scale | 7,289 tracked files; `libs/agno/agno` holds 1,409 of them across 47 top-level entries |
-| Repository description | Build, run, and manage agent platforms |
-| Read on | 2026-10-21, depth D2 (published documentation and repository metadata, no clone) |
+| field                  | value                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| Repository             | https://github.com/agno-agi/agno                                                      |
+| Owner                  | Agno                                                                                  |
+| Licence                | Apache-2.0, SPDX id returned by the GitHub repository endpoint on 2026-10-21          |
+| Licence file           | `LICENSE`, 11,343 bytes, Apache License Version 2.0; no `NOTICE` file at the root     |
+| Read commit            | `7a4febfa9de7a6c1f5e420fad88e4e8db956aef4`                                            |
+| Commit date            | 2026-10-21 12:14:43Z                                                                  |
+| Commit subject         | `chore: Release v3.1.8 (#11208)`                                                      |
+| Upstream branch        | `main`, pushed 2026-10-21T14:35:18Z                                                   |
+| Version read           | `3.1.8` (`libs/agno/pyproject.toml`)                                                  |
+| Language               | Python 3.9 to 3.13 (`libs/agno/pyproject.toml`)                                       |
+| Packaging              | one PyPI distribution, `agno`, with optional extras for models, tools, OS and storage |
+| Scale                  | 7,289 tracked files; `libs/agno/agno` holds 1,409 of them across 47 top-level entries |
+| Repository description | Build, run, and manage agent platforms                                                |
+| Read on                | 2026-10-21, depth D2 (published documentation and repository metadata, no clone)      |
 
 **What the project is**
 
@@ -75,22 +76,22 @@ Pricing that surface is the point of the bucket rows in the gap file.
 
 **How it is positioned against us**
 
-| dimension | agno-agi/agno | this port |
-|---|---|---|
-| unit of composition | agent, team, workflow classes | agent plus a managed-agent tool |
-| authoring | Python calls inside a hosted service | TypeScript calls inside a host process |
-| runtime | your FastAPI app, your database | a library the caller's process runs |
-| sessions | rows in `agno_sessions` and `agno_runs` | an in-memory `RunStore` checkpoint |
-| memory | per-user records in `agno_memories` | none; the caller supplies context |
-| retrieval | `Knowledge` over a vector database | absent by decision 0018 |
-| tools | Python functions, 100+ toolkits, MCP | Zod tools, a registry, MCP client |
-| guardrails | input pre-hooks with built-ins | input and output tripwires |
-| HITL | paused runs plus persisted approvals | a gate that allows or denies |
-| durability | checkpoint at tool batches, continue by id | checkpoint between steps |
-| observability | OpenTelemetry into your database | an in-process span tree |
-| access control | JWT, scopes, service accounts, quotas | none; the host decides |
-| deployment | templates for nine targets plus a CLI | none; unpublished |
-| licence | Apache-2.0 | MIT, if T-14 lands |
+| dimension           | agno-agi/agno                              | this port                              |
+| ------------------- | ------------------------------------------ | -------------------------------------- |
+| unit of composition | agent, team, workflow classes              | agent plus a managed-agent tool        |
+| authoring           | Python calls inside a hosted service       | TypeScript calls inside a host process |
+| runtime             | your FastAPI app, your database            | a library the caller's process runs    |
+| sessions            | rows in `agno_sessions` and `agno_runs`    | an in-memory `RunStore` checkpoint     |
+| memory              | per-user records in `agno_memories`        | none; the caller supplies context      |
+| retrieval           | `Knowledge` over a vector database         | absent by decision 0018                |
+| tools               | Python functions, 100+ toolkits, MCP       | Zod tools, a registry, MCP client      |
+| guardrails          | input pre-hooks with built-ins             | input and output tripwires             |
+| HITL                | paused runs plus persisted approvals       | a gate that allows or denies           |
+| durability          | checkpoint at tool batches, continue by id | checkpoint between steps               |
+| observability       | OpenTelemetry into your database           | an in-process span tree                |
+| access control      | JWT, scopes, service accounts, quotas      | none; the host decides                 |
+| deployment          | templates for nine targets plus a CLI      | none; unpublished                      |
+| licence             | Apache-2.0                                 | MIT, if T-14 lands                     |
 
 **Limits of this read**
 

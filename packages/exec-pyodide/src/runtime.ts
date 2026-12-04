@@ -32,7 +32,9 @@ export class PyodideSession {
   get(): Promise<PyodideRuntime> {
     if (this.disposed) {
       return Promise.reject(
-        new AgentExecutionError("The Pyodide session has been disposed; one session serves one run."),
+        new AgentExecutionError(
+          "The Pyodide session has been disposed; one session serves one run.",
+        ),
       );
     }
     this.runtimePromise ??= this.create();

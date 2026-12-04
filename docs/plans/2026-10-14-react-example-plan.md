@@ -97,16 +97,16 @@ memory shard are shared with the session's other work.
 - **Exit criterion:** the validator reports no new finding and the task row
   carries a non-empty evidence cell.
 - **Verification:** `python scripts/validate_context.py --root . --json
-  --baseline docs/.baseline.json`.
+--baseline docs/.baseline.json`.
 
 ## Risks
 
-| Risk | Impact | Mitigation | Trigger that means it happened |
-|---|---|---|---|
-| The QuickJS engine does not bundle for a browser | high | The example falls back to the core's `ScriptedExecutor` for the same UI, and the browser gap becomes its own task row carrying the measurement. | `vite build` fails on a `node:` import or a missing `.wasm` asset. |
-| The React plugin's major does not match Vite 6 | medium | Pin the plugin's major to the one that declares Vite 6 support and read the resolution back from the lockfile. | `pnpm install` reports an unmet peer, or `vite build` throws from the plugin. |
-| The scripted model's turns do not match the loop's calls | medium | Script two turns — a tool call, then the answer — and let the assertion on the step count fail loudly if the loop asks for a third. | The run ends `failed` with `MockModel script exhausted`. |
-| A step's declaration does not survive into the next step | medium | Keep the second turn self-contained if the measurement says declarations do not persist. | The second step's program throws `greeting is not defined`. |
+| Risk                                                     | Impact | Mitigation                                                                                                                                      | Trigger that means it happened                                                |
+| -------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| The QuickJS engine does not bundle for a browser         | high   | The example falls back to the core's `ScriptedExecutor` for the same UI, and the browser gap becomes its own task row carrying the measurement. | `vite build` fails on a `node:` import or a missing `.wasm` asset.            |
+| The React plugin's major does not match Vite 6           | medium | Pin the plugin's major to the one that declares Vite 6 support and read the resolution back from the lockfile.                                  | `pnpm install` reports an unmet peer, or `vite build` throws from the plugin. |
+| The scripted model's turns do not match the loop's calls | medium | Script two turns — a tool call, then the answer — and let the assertion on the step count fail loudly if the loop asks for a third.             | The run ends `failed` with `MockModel script exhausted`.                      |
+| A step's declaration does not survive into the next step | medium | Keep the second turn self-contained if the measurement says declarations do not persist.                                                        | The second step's program throws `greeting is not defined`.                   |
 
 ## Rollback
 
@@ -126,8 +126,8 @@ package changes, so nothing published or pinned is touched; T-12 returns to
 Created in docs/04-tasks.md. List the task IDs here once they exist.
 
 | Task ID | Phase | Status |
-|---|---|---|
-| T-12 | 1–5 | done |
+| ------- | ----- | ------ |
+| T-12    | 1–5   | done   |
 
 ## Notes
 
@@ -140,12 +140,12 @@ the measurement, and nothing above it was edited.
 
 Executed on 2026-10-14, Node v24.18.0, pnpm 12.3.4.
 
-| command | result |
-|---|---|
-| `pnpm install` | exit 0; the lockfile gains the `examples/vite-app` importer, and the React plugin resolves to a major that declares Vite 6 |
-| `pnpm --filter example-vite-app run typecheck` | exit 0 |
-| `pnpm vitest run --project example-vite-app` | exit 0; one file, two tests, about 2.9 s under jsdom |
-| `pnpm --filter example-vite-app run build` | exit 0; 179 modules, `index.html` 0.43 kB, the engine as a 503.13 kB `.wasm` asset, the app chunk 363.67 kB (111.49 kB gzip), built in 1.78 s |
+| command                                        | result                                                                                                                                        |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install`                                 | exit 0; the lockfile gains the `examples/vite-app` importer, and the React plugin resolves to a major that declares Vite 6                    |
+| `pnpm --filter example-vite-app run typecheck` | exit 0                                                                                                                                        |
+| `pnpm vitest run --project example-vite-app`   | exit 0; one file, two tests, about 2.9 s under jsdom                                                                                          |
+| `pnpm --filter example-vite-app run build`     | exit 0; 179 modules, `index.html` 0.43 kB, the engine as a 503.13 kB `.wasm` asset, the app chunk 363.67 kB (111.49 kB gzip), built in 1.78 s |
 
 The first risk is retired rather than mitigated: the engine bundles for a browser
 with no configuration, so the fallback and the task row it would have created are
@@ -157,4 +157,3 @@ program, because the realm is created once per run and reused.
 Both open questions are answered. The browser build does need the WASM, and gets
 it as an asset. The example stays offline: it ships no provider, no key and no
 network call, so the reader's path needs no credential.
-

@@ -1,6 +1,7 @@
 # 0020 — a capability is a claim the runtime consults or enforces
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -71,14 +72,14 @@ Applied to the two blocking questions:
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
+| Alternative                                                                      | Why it was not chosen                                                                                                                                                                                                                                                                              |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Full egress policy now: allow and deny lists, per-domain rules, live updates** | It is a platform feature priced at XL: Docker needs a sidecar to keep the host's kernel path while the container has no route, the vendor's proxy has recorded protocol holes, and the resulting guarantee cannot be tested in CI. With no fetch tool shipped, an allow-list has nothing to allow. |
-| **Drop or rename `network`, document the boundary, enforce nothing** | Cheapest and honest, but it gives up the only confinement we could actually deliver on one backend, and it leaves a remote guest with ambient egress and no way to ask for less. |
-| **Defer both questions until a user asks** | Phase 0 exists to stop shipping declarations that lie; deferring keeps both in the first release. |
-| **Replace the boolean with a mode enum now** | The enum would have no consumer: neither flavour asks a model for a schema-shaped reply, and the seam cannot carry one. It would add a third unread field while closing the second. |
-| **Keep the boolean as a deprecated alias for one minor** | Deprecation protects installed callers; there are none, because 0.1.0 is unpublished. It would ship the wrong surface in release one and buy a migration with no beneficiary. |
-| **Add a parallel `outputModes` field beside the boolean** | Two sources of truth for one fact, and the boolean keeps lying. |
+| **Drop or rename `network`, document the boundary, enforce nothing**             | Cheapest and honest, but it gives up the only confinement we could actually deliver on one backend, and it leaves a remote guest with ambient egress and no way to ask for less.                                                                                                                   |
+| **Defer both questions until a user asks**                                       | Phase 0 exists to stop shipping declarations that lie; deferring keeps both in the first release.                                                                                                                                                                                                  |
+| **Replace the boolean with a mode enum now**                                     | The enum would have no consumer: neither flavour asks a model for a schema-shaped reply, and the seam cannot carry one. It would add a third unread field while closing the second.                                                                                                                |
+| **Keep the boolean as a deprecated alias for one minor**                         | Deprecation protects installed callers; there are none, because 0.1.0 is unpublished. It would ship the wrong surface in release one and buy a migration with no beneficiary.                                                                                                                      |
+| **Add a parallel `outputModes` field beside the boolean**                        | Two sources of truth for one fact, and the boolean keeps lying.                                                                                                                                                                                                                                    |
 
 ## Consequences
 
@@ -116,15 +117,15 @@ through an internal seam, so disabling it is a one-line revert.
 ## Follow-up
 
 - [ ] **Phase 0.2** — bind `outputSchema` to `final_answer` in both flavours, return a
-  schema mismatch as an observation, and remove `structuredOutput` from
-  `ModelCapabilities`.
+      schema mismatch as an observation, and remove `structuredOutput` from
+      `ModelCapabilities`.
 - [ ] **Phase 0.3** — bound the repair attempt, with its own budget, that the
-  mismatch observation enables.
+      mismatch observation enables.
 - [ ] **Phase 0.4** — add the `egress` axis; E2B enforces deny-all, Docker and process
-  refuse typed, and `network` is documented as reach only.
+      refuse typed, and `network` is documented as reach only.
 - [ ] **Phase 0.10** — prove the path on a model that cannot call tools: the repair
-  loop, not a forced tool, is what makes structured output universal.
+      loop, not a forced tool, is what makes structured output universal.
 - [ ] **Code comments** — point `model.ts` and `executor.ts` at this record, so the
-  shape of each bag has one explanation.
+      shape of each bag has one explanation.
 - [ ] **Docker deny-all** — decide between a sidecar and an exec-based transport when the
-  guest contract lands, not before.
+      guest contract lands, not before.

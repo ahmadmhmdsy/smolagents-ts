@@ -4,22 +4,57 @@
   "type": "module",
   "sideEffects": false,
   "description": "Agents that think in code, natively in TypeScript: the agent runtime, the provider adapters, the default tools, the QuickJS executor and the React layer under one name.",
-  "keywords": ["smolagents", "agents", "ai", "llm", "typescript", "code-generation"],
+  "keywords": [
+    "smolagents",
+    "agents",
+    "ai",
+    "llm",
+    "typescript",
+    "code-generation"
+  ],
   "license": "Apache-2.0",
-  "repository": { "type": "git", "url": "git+https://github.com/ahmadmhmdsy/smolagents-ts.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahmadmhmdsy/smolagents-ts.git"
+  },
   "homepage": "https://github.com/ahmadmhmdsy/smolagents-ts#readme",
-  "bugs": { "url": "https://github.com/ahmadmhmdsy/smolagents-ts/issues" },
-  "engines": { "node": ">=22.12" },
-  "publishConfig": { "access": "public" },
+  "bugs": {
+    "url": "https://github.com/ahmadmhmdsy/smolagents-ts/issues"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./models": { "types": "./dist/models/index.d.ts", "default": "./dist/models/index.js" },
-    "./tools": { "types": "./dist/tools/index.d.ts", "default": "./dist/tools/index.js" },
-    "./exec/quickjs": { "types": "./dist/exec/quickjs.d.ts", "default": "./dist/exec/quickjs.js" },
-    "./react": { "types": "./dist/react/index.d.ts", "default": "./dist/react/index.js" },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./models": {
+      "types": "./dist/models/index.d.ts",
+      "default": "./dist/models/index.js"
+    },
+    "./tools": {
+      "types": "./dist/tools/index.d.ts",
+      "default": "./dist/tools/index.js"
+    },
+    "./exec/quickjs": {
+      "types": "./dist/exec/quickjs.d.ts",
+      "default": "./dist/exec/quickjs.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react/index.js"
+    },
     "./package.json": "./package.json"
   },
-  "files": ["dist", "LICENSE", "NOTICE"],
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE"
+  ],
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
@@ -41,9 +76,17 @@
     "@jitl/quickjs-wasmfile-release-sync": "^0.32.0"
   },
   "peerDependenciesMeta": {
-    "react": { "optional": true },
-    "react-dom": { "optional": true },
-    "quickjs-emscripten-core": { "optional": true },
-    "@jitl/quickjs-wasmfile-release-sync": { "optional": true }
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "quickjs-emscripten-core": {
+      "optional": true
+    },
+    "@jitl/quickjs-wasmfile-release-sync": {
+      "optional": true
+    }
   }
 }

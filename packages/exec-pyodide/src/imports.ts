@@ -45,7 +45,10 @@ export function buildImportTree(authorized: readonly string[]): ImportTree {
  * key authorizes the rest, and running out of tree refuses. A name that merely starts with an
  * authorized word is not authorized, so os does not ride in on itertools.
  */
-export function checkImportAuthorized(importToCheck: string, authorized: readonly string[]): boolean {
+export function checkImportAuthorized(
+  importToCheck: string,
+  authorized: readonly string[],
+): boolean {
   let current: ImportTree | undefined = buildImportTree(authorized);
   for (const part of importToCheck.split(".")) {
     if (current === undefined) {

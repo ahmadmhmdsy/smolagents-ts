@@ -1,6 +1,7 @@
 # vercel/ai — profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,21 +9,21 @@
 
 ## Identity
 
-| field | value |
-|---|---|
-| repository | https://github.com/vercel/ai (GitHub slug `vercel/ai`, npm scope `@ai-sdk`) |
-| slug | `vercel-ai-sdk` |
-| read commit | `e741656ed17aad861d3a0bc3f571e5301fe1eb9d` |
-| commit subject and date | `fix(docs): correct fx image input support (#23777)`, 2026-10-21 |
-| date read | 2026-10-21 |
-| clone | `reference/competitors/vercel-ai-sdk/`, shallow `--depth 1`, so exactly one commit and no history |
-| licence | root `LICENSE` is a 552-byte Apache-2.0 notice, not the full template; GitHub reports `NOASSERTION`; the clone's own `AGENTS.md:11` states Apache-2.0. Treated as permissive, read at depth D3 |
-| workspace | pnpm 12 workspaces (`pnpm-workspace.yaml:1`), Turborepo task graph (`turbo.json:4`), Node 22 engine floor (`package.json:59`) |
-| packages | 83 directories under `packages/`, 82 published as `@ai-sdk/*` |
-| core versions | `ai` 7.0.148 (`packages/ai/package.json:3`), `@ai-sdk/provider` 4.0.31 (`packages/provider/package.json:3`) |
-| code volume | 605 source files under `packages/ai/src`; 3,809 TypeScript files under all `packages/*`; 1,049 `*.test.ts`; 129 `*.test-d.ts` |
-| docs volume | 546 `.md`/`.mdx` files under `content/`, 25 example app directories, 13 CI workflows |
-| what was read | `packages/ai`, `packages/provider`, `packages/gateway`, the `architecture/` notes, package manifests, CI config |
+| field                   | value                                                                                                                                                                                          |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| repository              | https://github.com/vercel/ai (GitHub slug `vercel/ai`, npm scope `@ai-sdk`)                                                                                                                    |
+| slug                    | `vercel-ai-sdk`                                                                                                                                                                                |
+| read commit             | `e741656ed17aad861d3a0bc3f571e5301fe1eb9d`                                                                                                                                                     |
+| commit subject and date | `fix(docs): correct fx image input support (#23777)`, 2026-10-21                                                                                                                               |
+| date read               | 2026-10-21                                                                                                                                                                                     |
+| clone                   | `reference/competitors/vercel-ai-sdk/`, shallow `--depth 1`, so exactly one commit and no history                                                                                              |
+| licence                 | root `LICENSE` is a 552-byte Apache-2.0 notice, not the full template; GitHub reports `NOASSERTION`; the clone's own `AGENTS.md:11` states Apache-2.0. Treated as permissive, read at depth D3 |
+| workspace               | pnpm 12 workspaces (`pnpm-workspace.yaml:1`), Turborepo task graph (`turbo.json:4`), Node 22 engine floor (`package.json:59`)                                                                  |
+| packages                | 83 directories under `packages/`, 82 published as `@ai-sdk/*`                                                                                                                                  |
+| core versions           | `ai` 7.0.148 (`packages/ai/package.json:3`), `@ai-sdk/provider` 4.0.31 (`packages/provider/package.json:3`)                                                                                    |
+| code volume             | 605 source files under `packages/ai/src`; 3,809 TypeScript files under all `packages/*`; 1,049 `*.test.ts`; 129 `*.test-d.ts`                                                                  |
+| docs volume             | 546 `.md`/`.mdx` files under `content/`, 25 example app directories, 13 CI workflows                                                                                                           |
+| what was read           | `packages/ai`, `packages/provider`, `packages/gateway`, the `architecture/` notes, package manifests, CI config                                                                                |
 
 ## What the project is
 
@@ -49,17 +50,17 @@ It is the closest large neighbour to the problem our `packages/models` and `pack
 
 ## How it is positioned against us
 
-| axis | this repository | our baseline row |
-|---|---|---|
-| action model | model writes text or tool calls; no program-writing loop, no executor abstraction | `RT-01`, `RT-02` vs `EX-01` to `EX-04` |
-| model layer | versioned provider spec, one adapter per vendor, registry over ids | `MD-01`, `MD-02`, `MD-05` |
-| provider routing | an AI Gateway provider is the default target for a bare model id | `MD-05`, `MD-08` |
-| tool approval | approval is modelled in the spec and in the UI protocol, with signed round-trips | `HL-01`, `HL-02` |
-| structured output | provider JSON response format, with a separate Output spec for text functions | `GR-02`, `GR-05`, `GR-06` |
-| run durability | none in the core; persistence is a callback the caller implements | `HL-03`, `HL-04`, `HL-09` |
-| event and UI surface | typed internal stream parts, then a typed UI chunk protocol over SSE | `RT-09`, `UI-05`, `UI-06` |
-| guardrails | none in core; approval and tool choice are the closest mechanisms | `GR-01`, `GR-03`, `GR-04` |
-| evaluation | none in core | `OB-04`, `OB-05` |
+| axis                 | this repository                                                                   | our baseline row                       |
+| -------------------- | --------------------------------------------------------------------------------- | -------------------------------------- |
+| action model         | model writes text or tool calls; no program-writing loop, no executor abstraction | `RT-01`, `RT-02` vs `EX-01` to `EX-04` |
+| model layer          | versioned provider spec, one adapter per vendor, registry over ids                | `MD-01`, `MD-02`, `MD-05`              |
+| provider routing     | an AI Gateway provider is the default target for a bare model id                  | `MD-05`, `MD-08`                       |
+| tool approval        | approval is modelled in the spec and in the UI protocol, with signed round-trips  | `HL-01`, `HL-02`                       |
+| structured output    | provider JSON response format, with a separate Output spec for text functions     | `GR-02`, `GR-05`, `GR-06`              |
+| run durability       | none in the core; persistence is a callback the caller implements                 | `HL-03`, `HL-04`, `HL-09`              |
+| event and UI surface | typed internal stream parts, then a typed UI chunk protocol over SSE              | `RT-09`, `UI-05`, `UI-06`              |
+| guardrails           | none in core; approval and tool choice are the closest mechanisms                 | `GR-01`, `GR-03`, `GR-04`              |
+| evaluation           | none in core                                                                      | `OB-04`, `OB-05`                       |
 
 ## Limits of this read
 

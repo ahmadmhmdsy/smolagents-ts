@@ -37,9 +37,7 @@
                     "description": "Text to echo."
                   }
                 },
-                "required": [
-                  "text"
-                ],
+                "required": ["text"],
                 "additionalProperties": false
               }
             },
@@ -56,10 +54,7 @@
                     "type": "number"
                   }
                 },
-                "required": [
-                  "a",
-                  "b"
-                ],
+                "required": ["a", "b"],
                 "additionalProperties": false
               }
             }

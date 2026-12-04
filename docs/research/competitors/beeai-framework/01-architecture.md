@@ -1,6 +1,7 @@
 # beeai-framework — architecture
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -10,20 +11,20 @@
 
 The checkout has two implementation trees plus one shared documentation site. The TypeScript tree is the one walked here.
 
-| path | non-test modules | role |
-|---|---|---|
-| `typescript/src/agents` | 29 | `BaseAgent`, ReAct with three runners, `RequirementAgent`, deprecated `ToolCallingAgent`, two experimental agents |
-| `typescript/src/tools` | 24 | `Tool` base, `DynamicTool`, handoff/think/llm/arxiv/calculator/similarity, Python interpreter client, MCP and OpenAPI bridges, database and search tools |
-| `typescript/src/adapters` | 60 | provider chat/embedding backends, LangChain bridge, MCP/A2A/ACP/agentstack servers and clients, OpenAI-compatible server |
-| `typescript/src/internals` | 24 | helpers: retryable, counter, schema, serializable, promise, hash, prototype |
-| `typescript/src/memory` | 6 | abstract memory, unconstrained, sliding, token, summarize, Dakera |
-| `typescript/src/backend` | 9 | `Backend`, `ChatModel`, `ChatModelOutput`, `EmbeddingModel`, messages, client, model-name parsing |
-| `typescript/src/workflows` | 2 | step state machine and the agent pipeline built on it |
-| `typescript/src/emitter` | 4 | path-addressed event bus with trace metadata |
-| `typescript/src/serializer` | 3 | class registry, ref resolution, wire format |
-| `typescript/src/cache` | 6 | cache protocol, null cache, decorator cache, key hashers |
-| `typescript/src/parsers` | 3 | line-prefix parser and field types used by the ReAct runner |
-| `typescript/src/middleware`, `serve`, `logger` | 4 | trajectory logger, server base class, pino wrapper |
+| path                                           | non-test modules | role                                                                                                                                                     |
+| ---------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `typescript/src/agents`                        | 29               | `BaseAgent`, ReAct with three runners, `RequirementAgent`, deprecated `ToolCallingAgent`, two experimental agents                                        |
+| `typescript/src/tools`                         | 24               | `Tool` base, `DynamicTool`, handoff/think/llm/arxiv/calculator/similarity, Python interpreter client, MCP and OpenAPI bridges, database and search tools |
+| `typescript/src/adapters`                      | 60               | provider chat/embedding backends, LangChain bridge, MCP/A2A/ACP/agentstack servers and clients, OpenAI-compatible server                                 |
+| `typescript/src/internals`                     | 24               | helpers: retryable, counter, schema, serializable, promise, hash, prototype                                                                              |
+| `typescript/src/memory`                        | 6                | abstract memory, unconstrained, sliding, token, summarize, Dakera                                                                                        |
+| `typescript/src/backend`                       | 9                | `Backend`, `ChatModel`, `ChatModelOutput`, `EmbeddingModel`, messages, client, model-name parsing                                                        |
+| `typescript/src/workflows`                     | 2                | step state machine and the agent pipeline built on it                                                                                                    |
+| `typescript/src/emitter`                       | 4                | path-addressed event bus with trace metadata                                                                                                             |
+| `typescript/src/serializer`                    | 3                | class registry, ref resolution, wire format                                                                                                              |
+| `typescript/src/cache`                         | 6                | cache protocol, null cache, decorator cache, key hashers                                                                                                 |
+| `typescript/src/parsers`                       | 3                | line-prefix parser and field types used by the ReAct runner                                                                                              |
+| `typescript/src/middleware`, `serve`, `logger` | 4                | trajectory logger, server base class, pino wrapper                                                                                                       |
 
 Three more trees complete the picture:
 
@@ -35,7 +36,7 @@ The Python tree mirrors the same directory vocabulary but is larger in adapters 
 
 **Core abstractions**
 
-*Serializable and Serializer*
+_Serializable and Serializer_
 
 - Most framework objects extend `Serializable`, which requires `createSnapshot()` and `loadSnapshot()` and exposes `clone()`, `serialize()`, `fromSnapshot()` and `fromSerialized()` (`typescript/src/internals/serializable.ts:30-104`).
 - Registration is a side effect of class definition, usually a static block calling `register()` (`typescript/src/memory/unconstrainedMemory.ts:15-17`); a class that was never imported is not in the registry.
@@ -43,7 +44,7 @@ The Python tree mirrors the same directory vocabulary but is larger in adapters 
 - The wire format is a tagged tree using `__serializer`, `__class`, `__ref` and `__value` nodes under a versioned root, with a weak map deduplicating shared references and a placeholder object for cycles.
 - Function serialization stores source text and function deserialization is gated behind an explicit per-call opt-in because it would execute arbitrary code (`serializer.ts:40-52`, `:477-490`).
 
-*RunContext, Run, Middleware*
+_RunContext, Run, Middleware_
 
 - `RunContext.enter` is the single entry point that links the current run to its parent through a static `AsyncLocalStorage` store (`typescript/src/context.ts:147-211`).
 - Each context owns an `AbortController` wired to the caller signal and the parent signal (`:113-140`), mints a 5-character `runId`, inherits `groupId`, records `parentId`, and creates a child emitter whose trace repeats those identities.
@@ -51,7 +52,7 @@ The Python tree mirrors the same directory vocabulary but is larger in adapters 
 - `Middleware` is an abstract `bind(ctx)` class or a plain function; run lifecycle events are `start`, `success`, `error` and `finish` (`:20-31`, `:162-209`).
 - An abort is turned into a rejected race rather than a thrown signal check, and `destroy()` aborts the context with a "Context destroyed." error (`:142-145`, `:175-197`).
 
-*Emitter*
+_Emitter_
 
 - Events are addressed by namespace plus name, forming a dotted path; listeners may match a literal name, a full path, a regular expression, a function predicate, or the wildcards `*` and `*.*` (`typescript/src/emitter/emitter.ts:158-219`).
 - A child emitter prefixes its parent's namespace and pipes every event to the parent unless scoped to the same run (`:77-122`, `:186-198`).
@@ -59,13 +60,13 @@ The Python tree mirrors the same directory vocabulary but is larger in adapters 
 - Each event carries `id`, `groupId`, `path`, `createdAt`, `source`, `creator`, `context` and `trace` (`:250-262`).
 - The trajectory middleware subscribes at the run level, renders one indented line per start/success/error/finish, and can filter by class include/exclude lists (`typescript/src/middleware/trajectory.ts:92-139`).
 
-*BaseAgent*
+_BaseAgent_
 
 - An abstract `run()` hard-fails on re-entry with a boolean, enters a context, wraps unexpected errors in `AgentError`, and delegates to `_run(input, options, context)` (`typescript/src/agents/base.ts:20-72`).
 - The class owns the middleware list and an abstract memory accessor, so every agent shares those seams.
 - Agents are serializable; the snapshot stores the emitter, middleware and each subclass's own input (`:85-95`).
 
-*ChatModel and Backend*
+_ChatModel and Backend_
 
 - `ChatModel` is one interface over every provider: it validates tool-choice support, can force tool calling through a generated JSON response format, retries empty responses, repairs invalid tool calls by appending temporary error messages, caches whole outputs, and streams chunk objects while emitting `start`/`newToken`/`success`/`error`/`finish` (`typescript/src/backend/chat.ts:134-359`).
 - Structured output is a separate entry point: it prepends a JSON-schema system prompt, parses the reply with a tolerant JSON reader, validates with ajv, and retries with the validation errors appended as a user message (`:361-476`).
@@ -73,14 +74,14 @@ The Python tree mirrors the same directory vocabulary but is larger in adapters 
 - `Backend` is only a chat-plus-embedding pair with name-based construction (`typescript/src/backend/backend.ts:19-52`).
 - Model selection is string-driven: `provider:model` is parsed and the provider adapter class is loaded dynamically (`typescript/src/backend/chat.ts:380-388`).
 
-*BaseMemory*
+_BaseMemory_
 
 - The interface is messages, `add`, `delete`, `reset`, `splice`, iteration and snapshots (`typescript/src/memory/base.ts:21-70`).
 - Six strategies exist: unbounded, sliding window with a removal selector, token-budgeted with estimate/tokenize/removal handlers, summarizing, read-only wrapper, and the Dakera remote vector memory.
 - `TokenMemory` evicts until the arriving message fits a capacity budget, restores state if eviction fails, and periodically re-tokenizes dirty messages in a sync pass (`typescript/src/memory/tokenMemory.ts:40-211`).
 - `DakeraMemory` persists messages to an external service, injects top-K semantic recalls as a system message, and treats remote failures as warnings rather than errors (`typescript/src/memory/dakeraMemory.ts:138-215`).
 
-*Tool*
+_Tool_
 
 - Abstract `name`, `description` and `inputSchema()` (Zod or JSON schema), returning a `ToolOutput` subclass (`typescript/src/tools/base.ts:176-193`).
 - The public `run()` parses and validates input with ajv, wraps execution in a retry policy, optionally memoises by input hash, optionally races each attempt against a timeout, emits lifecycle events and rethrows typed `ToolInputValidationError`/`ToolError` (`:236-326`, `:328-352`, `:392-432`).
@@ -90,14 +91,14 @@ The Python tree mirrors the same directory vocabulary but is larger in adapters 
 - `Tool.pipe()` and `Tool.extend()` compose tools (`typescript/src/tools/base.ts:448-501`); `Tool.contextKeys.Memory` is the context key through which a tool can read the agent's memory (`:187-190`).
 - Tool input schemas accept either a Zod schema or a raw JSON schema, normalised through one helper so ajv validation works for both (`:392-410`).
 
-*Workflow and AgentWorkflow*
+_Workflow and AgentWorkflow_
 
 - `Workflow` is a linear state machine: named steps share one Zod-validated state, and a handler returns the next step name or one of the reserved transitions exposed as `Workflow.START`, `SELF`, `PREV`, `NEXT`, `END` with values `__start__` through `__end__` (`typescript/src/workflows/workflow.ts:69-103`).
 - Each transition emits `start`, then `success` or `error`, and the loop stops on `END` (`typescript/src/workflows/workflow.ts:214-280`).
 - Steps may be nested workflows through `asStep()` and typed through `pipeable` helpers (`:290-343`).
 - `AgentWorkflow` maps a list of agents onto steps and feeds them one queued input each, carrying messages in state (`typescript/src/workflows/agent.ts:38-131`).
 
-*Server and adapters*
+_Server and adapters_
 
 - `Server` keeps a member registry and a factory map from supported input classes to internal representations, so one server base serves agents, tools and templates (`typescript/src/serve/server.ts:17-79`).
 - Concrete servers expose that registry over OpenAI chat-completions or responses, MCP (stdio/sse/streamable-http) and A2A (`typescript/src/adapters/openai/serve/server.ts:44-125`, `typescript/src/adapters/mcp/serve/server.ts:63-167`).

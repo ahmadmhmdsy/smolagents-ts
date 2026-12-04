@@ -1,10 +1,7 @@
 /** `@smolagents-ts/exec-remote/docker`: a guest reached over one long-lived `docker exec` session. */
 import type { CodeExecutor } from "@smolagents-ts/core";
 
-import {
-  DockerSandbox,
-  type DockerSandboxOptions,
-} from "./backends/docker/index.js";
+import { DockerSandbox, type DockerSandboxOptions } from "./backends/docker/index.js";
 import { RemoteExecutor } from "./executor.js";
 
 export {

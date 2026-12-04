@@ -10,7 +10,13 @@ import {
   SCRIPTED_TASK,
   type DemoRun,
 } from "./agent.js";
-import { clearSession, restoreSession, signIn, spaceOAuthAvailable, type HfSession } from "./auth.js";
+import {
+  clearSession,
+  restoreSession,
+  signIn,
+  spaceOAuthAvailable,
+  type HfSession,
+} from "./auth.js";
 
 const NO_COMPOSER = "This page shows the run's conversation; type a new task above instead.";
 
@@ -38,7 +44,8 @@ export function explainRunError(text: string): string | null {
 function RunError() {
   const { status, error } = useAgentRunSnapshot();
   if (status !== "failed" || error === null) return null;
-  const cause = error.cause !== undefined && !error.message.includes(error.cause) ? error.cause : undefined;
+  const cause =
+    error.cause !== undefined && !error.message.includes(error.cause) ? error.cause : undefined;
   const detail = cause === undefined ? error.message : error.message + " — " + cause;
   const advice = explainRunError(detail);
   return (
@@ -125,10 +132,10 @@ export function App(props: AppProps) {
         <h1>smolagents-ts: a code agent in your browser tab</h1>
         <p>
           A <code>CodeAgent</code> from{" "}
-          <a href="https://www.npmjs.com/package/smolagents-ts">smolagents-ts</a>, a TypeScript port of
-          the <a href="https://github.com/huggingface/smolagents">smolagents</a> approach. The model
-          writes JavaScript, which runs in a QuickJS sandbox compiled to WebAssembly, right here in
-          the page. There is no server: the browser calls the model and the tools directly.
+          <a href="https://www.npmjs.com/package/smolagents-ts">smolagents-ts</a>, a TypeScript port
+          of the <a href="https://github.com/huggingface/smolagents">smolagents</a> approach. The
+          model writes JavaScript, which runs in a QuickJS sandbox compiled to WebAssembly, right
+          here in the page. There is no server: the browser calls the model and the tools directly.
         </p>
         <p className="fineprint">
           Unofficial and independently developed; not affiliated with or endorsed by Hugging Face.{" "}
@@ -182,12 +189,20 @@ export function App(props: AppProps) {
             </p>
           )
         ) : null}
-        {authError !== null ? <p className="note" role="alert">{authError}</p> : null}
+        {authError !== null ? (
+          <p className="note" role="alert">
+            {authError}
+          </p>
+        ) : null}
 
         {mode === "live" && session !== null ? (
           <div className="live-task">
             <label htmlFor="live-model">Model</label>
-            <select id="live-model" value={model} onChange={(event) => setModel(event.target.value)}>
+            <select
+              id="live-model"
+              value={model}
+              onChange={(event) => setModel(event.target.value)}
+            >
               {LIVE_MODELS.map((id) => (
                 <option key={id} value={id}>
                   {id}
@@ -195,7 +210,12 @@ export function App(props: AppProps) {
               ))}
             </select>
             <label htmlFor="live-task">Task</label>
-            <textarea id="live-task" rows={3} value={draft} onChange={(event) => setDraft(event.target.value)} />
+            <textarea
+              id="live-task"
+              rows={3}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+            />
             <button type="button" className="run" onClick={runLive} disabled={draft.trim() === ""}>
               Run
             </button>

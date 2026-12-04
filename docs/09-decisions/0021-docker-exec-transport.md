@@ -1,6 +1,7 @@
 # 0021 — the Docker backend reaches its guest over exec, so deny-all can be enforced
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -42,10 +43,10 @@ session and a network mode while losing `endpoint()`.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| **Keep the refusal 0020 recorded** | Truthful but thin: the one locally isolated backend would be the one that cannot confine, and a team asking for deny-all would be told to change backends. |
-| **A sidecar proxy or firewall container** | Adds a second daemon and a network path to configure, and it is the platform shape decision 0018 refuses; it also cannot be exercised in CI. |
+| Alternative                                                        | Why it was not chosen                                                                                                                                                                          |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Keep the refusal 0020 recorded**                                 | Truthful but thin: the one locally isolated backend would be the one that cannot confine, and a team asking for deny-all would be told to change backends.                                     |
+| **A sidecar proxy or firewall container**                          | Adds a second daemon and a network path to configure, and it is the platform shape decision 0018 refuses; it also cannot be exercised in CI.                                                   |
 | **Keep Jupyter for unmanaged runs and use exec only for deny-all** | Two transports and two failure modes in one backend, with the tool round trip implemented twice; a transport choice that changes with an option is the special-casing the plan's rules forbid. |
 
 ## Consequences
@@ -84,11 +85,11 @@ deleted options are public on that subpath.
 ## Follow-up
 
 - [ ] **Phase 0.4** — ship the policy axis and E2B enforcement; Docker refuses
-  deny-all until 4.8 lands, exactly as 0020 recorded.
+      deny-all until 4.8 lands, exactly as 0020 recorded.
 - [ ] **Phase 4.8** — the exec transport: exec session on the runtime seam, a
-  network mode on container creation, a handshake instead of the readiness poll,
-  `jupyter.ts` deleted, a fake-runtime test asserting no port bindings and
-  network mode `none` under deny-all.
+      network mode on container creation, a handshake instead of the readiness poll,
+      `jupyter.ts` deleted, a fake-runtime test asserting no port bindings and
+      network mode `none` under deny-all.
 - [ ] **Component docs** — update the Docker hazards in
-  `packages/exec-remote/AGENTS.md` and `rules/components/exec-remote.md` when
-  the transport lands, since both describe the kernel's stdin channel.
+      `packages/exec-remote/AGENTS.md` and `rules/components/exec-remote.md` when
+      the transport lands, since both describe the kernel's stdin channel.

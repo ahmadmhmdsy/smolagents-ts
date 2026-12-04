@@ -1,6 +1,7 @@
 # vercel/eve — repository profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,23 +9,23 @@
 
 **Identity**
 
-| field | value |
-|---|---|
-| Repository | https://github.com/vercel/eve |
-| Owner | Vercel |
-| Licence | Apache-2.0, SPDX id from the GitHub repository endpoint on 2026-10-21 |
-| Licence file | `LICENSE`, Apache License Version 2.0, read in full; `NOTICE` sits beside it |
-| Read commit | `c543585422cae0faf200965027bd53ac5cadc82a` |
-| Commit date | 2026-10-20 23:00:02 -0400 |
-| Commit subject | `feat(eve)!: replace numeric session limits with a limits.sessionUsage function (#5028)` |
-| Upstream branch | `main`, pushed 2026-10-21T14:05:37Z |
-| Version read | `0.81.1` (`packages/eve/package.json:3`) |
-| Language | TypeScript; Node 24 or newer (`package.json:50`) |
-| Packaging | pnpm 12.7.0 workspace driven by turbo (`package.json:46`, `:52`) |
-| Scale | 6,739 checked-out files; `packages/eve/src` holds 2,902 TypeScript files, 1,075 of them tests, 564,329 lines |
-| Documentation | https://eve.dev/, generated from `clone:/docs` by `apps/docs` |
-| Clone | `reference/competitors/vercel-eve`, shallow `main`, clean tree |
-| Read on | 2026-10-21, depth D3 |
+| field           | value                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------ |
+| Repository      | https://github.com/vercel/eve                                                                                |
+| Owner           | Vercel                                                                                                       |
+| Licence         | Apache-2.0, SPDX id from the GitHub repository endpoint on 2026-10-21                                        |
+| Licence file    | `LICENSE`, Apache License Version 2.0, read in full; `NOTICE` sits beside it                                 |
+| Read commit     | `c543585422cae0faf200965027bd53ac5cadc82a`                                                                   |
+| Commit date     | 2026-10-20 23:00:02 -0400                                                                                    |
+| Commit subject  | `feat(eve)!: replace numeric session limits with a limits.sessionUsage function (#5028)`                     |
+| Upstream branch | `main`, pushed 2026-10-21T14:05:37Z                                                                          |
+| Version read    | `0.81.1` (`packages/eve/package.json:3`)                                                                     |
+| Language        | TypeScript; Node 24 or newer (`package.json:50`)                                                             |
+| Packaging       | pnpm 12.7.0 workspace driven by turbo (`package.json:46`, `:52`)                                             |
+| Scale           | 6,739 checked-out files; `packages/eve/src` holds 2,902 TypeScript files, 1,075 of them tests, 564,329 lines |
+| Documentation   | https://eve.dev/, generated from `clone:/docs` by `apps/docs`                                                |
+| Clone           | `reference/competitors/vercel-eve`, shallow `main`, clean tree                                               |
+| Read on         | 2026-10-21, depth D3                                                                                         |
 
 **What the project is**
 
@@ -79,20 +80,20 @@ something the source does not implement, the divergence is filed as a finding.
 
 **How it is positioned against us**
 
-| dimension | vercel/eve | this port |
-|---|---|---|
-| authoring | a directory of files compiled into a manifest | TypeScript calls composing an agent |
-| loop | a durable workflow whose step checkpoints a model call | an in-process loop checkpointing between steps |
-| state | workflow run state plus one durable session record | a `RunStore` checkpoint per step |
-| execution | a managed `/workspace` with shell, files and seeded skills | a QuickJS-WASM guest or a remote kernel |
-| network | sandbox network policy, credentials brokered app-side | a declared policy, unconfined in the process backend |
-| multi-agent | tasks and declared subagents with their own slots | a managed agent called inline as a tool |
-| HITL | a parked turn resumed by a hook | an approval gate that allows or denies one call |
-| streaming | a durable NDJSON event log with resumable cursors | a typed in-process event stream |
-| client | `eve/client` over HTTP, reconnect from an index | React layers over `AgentSession` |
-| deployment | Vercel Workflow, the local world, or a Postgres world | a library the host process runs |
-| release | published pre-1.0 with changesets | unpublished 0.1.0; T-14 blocks it |
-| docs | a published site plus issue-backed research notes | numbered documents and records |
+| dimension   | vercel/eve                                                 | this port                                            |
+| ----------- | ---------------------------------------------------------- | ---------------------------------------------------- |
+| authoring   | a directory of files compiled into a manifest              | TypeScript calls composing an agent                  |
+| loop        | a durable workflow whose step checkpoints a model call     | an in-process loop checkpointing between steps       |
+| state       | workflow run state plus one durable session record         | a `RunStore` checkpoint per step                     |
+| execution   | a managed `/workspace` with shell, files and seeded skills | a QuickJS-WASM guest or a remote kernel              |
+| network     | sandbox network policy, credentials brokered app-side      | a declared policy, unconfined in the process backend |
+| multi-agent | tasks and declared subagents with their own slots          | a managed agent called inline as a tool              |
+| HITL        | a parked turn resumed by a hook                            | an approval gate that allows or denies one call      |
+| streaming   | a durable NDJSON event log with resumable cursors          | a typed in-process event stream                      |
+| client      | `eve/client` over HTTP, reconnect from an index            | React layers over `AgentSession`                     |
+| deployment  | Vercel Workflow, the local world, or a Postgres world      | a library the host process runs                      |
+| release     | published pre-1.0 with changesets                          | unpublished 0.1.0; T-14 blocks it                    |
+| docs        | a published site plus issue-backed research notes          | numbered documents and records                       |
 
 **How to read the rest of this folder**
 

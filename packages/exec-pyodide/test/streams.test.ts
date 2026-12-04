@@ -52,7 +52,9 @@ describe("LogStream", () => {
     stream.write("a".repeat(40_000));
     stream.write("Z".repeat(40_000));
     expect(stream.text.length).toBeLessThan(80_000);
-    expect(stream.text).toContain("_This content has been truncated to stay below 50000 characters_");
+    expect(stream.text).toContain(
+      "_This content has been truncated to stay below 50000 characters_",
+    );
   });
 
   it("keeps one megabyte per run by default", () => {

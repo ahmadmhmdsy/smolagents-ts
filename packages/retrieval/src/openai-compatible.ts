@@ -40,11 +40,16 @@ export function openAICompatibleEmbedder(options: OpenAICompatibleEmbedderOption
   const url = options.baseUrl.replace(/\/+$/, "") + "/embeddings";
   const batchSize = options.batchSize ?? 64;
   if (!Number.isInteger(batchSize) || batchSize < 1) {
-    throw new RangeError("openAICompatibleEmbedder: batchSize must be a positive integer, got " + String(batchSize));
+    throw new RangeError(
+      "openAICompatibleEmbedder: batchSize must be a positive integer, got " + String(batchSize),
+    );
   }
   const fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis);
 
-  const embedBatch = async (texts: readonly string[], signal: AbortSignal | undefined): Promise<number[][]> => {
+  const embedBatch = async (
+    texts: readonly string[],
+    signal: AbortSignal | undefined,
+  ): Promise<number[][]> => {
     const headers: Record<string, string> = { "content-type": "application/json" };
     if (options.apiKey !== undefined) headers["authorization"] = "Bearer " + options.apiKey;
     const body: Record<string, unknown> = { model: options.model, input: texts };
@@ -70,7 +75,11 @@ export function openAICompatibleEmbedder(options: OpenAICompatibleEmbedderOption
       const embedding = item.embedding;
       if (!Array.isArray(embedding) || !embedding.every((value) => typeof value === "number")) {
         throw new EmbeddingRequestError(
-          "Embeddings response from " + url + " item " + String(position) + " is not a number array",
+          "Embeddings response from " +
+            url +
+            " item " +
+            String(position) +
+            " is not a number array",
         );
       }
       return embedding as number[];
@@ -83,7 +92,9 @@ export function openAICompatibleEmbedder(options: OpenAICompatibleEmbedderOption
     async embed(texts: readonly string[], embedOptions?: EmbedOptions): Promise<number[][]> {
       const vectors: number[][] = [];
       for (let start = 0; start < texts.length; start += batchSize) {
-        vectors.push(...(await embedBatch(texts.slice(start, start + batchSize), embedOptions?.signal)));
+        vectors.push(
+          ...(await embedBatch(texts.slice(start, start + batchSize), embedOptions?.signal)),
+        );
       }
       return vectors;
     },

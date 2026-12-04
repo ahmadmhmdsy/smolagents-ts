@@ -1,6 +1,7 @@
 # strands-agents/harness-sdk — profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,18 +9,18 @@
 
 ## Identity
 
-| field | value |
-|---|---|
-| repository | https://github.com/strands-agents/harness-sdk |
-| register row | none yet: promoted out of the long-tail sweep (`docs/research/competitors/_synthesis/05-long-tail-coverage.md:129`), whose filing note leaves the row to the Lead (`:296`) |
-| licence | Apache-2.0; `gh api repos/strands-agents/harness-sdk --jq '.license.spdx_id'` returned it on 2026-10-21, the file is `LICENSE.APACHE:1` and `NOTICE:1` credits Amazon |
-| read commit | `79e0f89b7f927795839daf78ed83e13f9cc83344`, 2026-10-21 12:18:36 -0400, subject `docs(agent-loop): recommend invocation limits for long-running agents (#5295)` |
-| clone | `git clone --depth 1 https://github.com/strands-agents/harness-sdk reference/competitors/strands`; one commit, clean tree |
-| stack | TypeScript ESM on Node >=22 (`strands-ts/package.json:296-297`); the root npm workspace contains only `strands-ts` (`package.json:8-10`); every provider client is an optional peer (`strands-ts/package.json:315`) |
-| packages | `@strands-agents/sdk` is the TypeScript SDK, `@strands-agents/harness` is a composed agent over it, then the CLI and an MCP server; the Python pair is `strands-agents` and `strands-harness` |
-| distributions | npm `1.21.0` (registry read 2026-10-21) and PyPI `1.61.1`; 20 TypeScript release tags since 2026-06-01 beside 85 Python tags since 2025-05-16 (GitHub releases API, 2026-10-21) |
-| size signal | 277 TypeScript source files and 51,324 lines outside tests and fixtures, against 348 Python files and 60,773 lines under `src`; 3,369 files in the checkout |
-| version read | `0.0.1-development` in tree (`strands-ts/package.json:3`), a placeholder stamped at publish; the published line is 1.21.0 |
+| field         | value                                                                                                                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| repository    | https://github.com/strands-agents/harness-sdk                                                                                                                                                                       |
+| register row  | none yet: promoted out of the long-tail sweep (`docs/research/competitors/_synthesis/05-long-tail-coverage.md:129`), whose filing note leaves the row to the Lead (`:296`)                                          |
+| licence       | Apache-2.0; `gh api repos/strands-agents/harness-sdk --jq '.license.spdx_id'` returned it on 2026-10-21, the file is `LICENSE.APACHE:1` and `NOTICE:1` credits Amazon                                               |
+| read commit   | `79e0f89b7f927795839daf78ed83e13f9cc83344`, 2026-10-21 12:18:36 -0400, subject `docs(agent-loop): recommend invocation limits for long-running agents (#5295)`                                                      |
+| clone         | `git clone --depth 1 https://github.com/strands-agents/harness-sdk reference/competitors/strands`; one commit, clean tree                                                                                           |
+| stack         | TypeScript ESM on Node >=22 (`strands-ts/package.json:296-297`); the root npm workspace contains only `strands-ts` (`package.json:8-10`); every provider client is an optional peer (`strands-ts/package.json:315`) |
+| packages      | `@strands-agents/sdk` is the TypeScript SDK, `@strands-agents/harness` is a composed agent over it, then the CLI and an MCP server; the Python pair is `strands-agents` and `strands-harness`                       |
+| distributions | npm `1.21.0` (registry read 2026-10-21) and PyPI `1.61.1`; 20 TypeScript release tags since 2026-06-01 beside 85 Python tags since 2025-05-16 (GitHub releases API, 2026-10-21)                                     |
+| size signal   | 277 TypeScript source files and 51,324 lines outside tests and fixtures, against 348 Python files and 60,773 lines under `src`; 3,369 files in the checkout                                                         |
+| version read  | `0.0.1-development` in tree (`strands-ts/package.json:3`), a placeholder stamped at publish; the published line is 1.21.0                                                                                           |
 
 ## What it is
 
@@ -88,30 +89,30 @@ every feature, and it is only rational because parity is their product.
 
 ## How it is positioned against us
 
-| family | strands | this port at the baseline |
-|---|---|---|
-| shape | in-process SDK with a hand-written loop, plus a harness, CLI and MCP server | library with one loop, pluggable executors and optional vendor peers |
-| loop | model call, tool execution, repeat until no tool use; budgets are opt-in (`strands-ts/src/agent/agent.ts:1705-1715`) | loop bound fixed by a step budget with a typed error (RT-06) |
-| lifecycle | run-level turn and token budgets, a 15-value stop reason, cooperative cancel, interrupt and checkpoint (`strands-ts/src/types/messages.ts:710-726`) | step budget, `AbortSignal`, typed errors (RT-06, RT-07, RT-10) |
-| extension | hooks, middleware stages, interventions, plugins and lifecycle observers, layered explicitly | one middleware array around each step (RT-08) |
-| tools | abstract generator-based `Tool`, concurrent by default, Zod or JSON Schema factory, direct invocation proxy | `tool()` returning a value or promise (TL-01, TL-04) |
-| streaming | typed `AgentStreamEvent` union with hookable subclasses, plus model-level events | typed event stream folded into run events (RT-04, RT-09) |
-| sessions | snapshot manager with latest plus immutable snapshots and three storage backends | `AgentSession` checkpoint in memory (RT-14, HL-04) |
-| multi-agent | Graph, Swarm, A2A and an agent-as-tool bundle | managed agents called as tools (MA-01) |
-| models | 5 provider families plus a router and a cache-aware config | 5 adapters, no retry or router (MD-01, MD-05) |
-| sandbox | Docker, SSH and a local POSIX shell, shared by tools | a non-goal; executors instead (EX-05) |
+| family      | strands                                                                                                                                             | this port at the baseline                                            |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| shape       | in-process SDK with a hand-written loop, plus a harness, CLI and MCP server                                                                         | library with one loop, pluggable executors and optional vendor peers |
+| loop        | model call, tool execution, repeat until no tool use; budgets are opt-in (`strands-ts/src/agent/agent.ts:1705-1715`)                                | loop bound fixed by a step budget with a typed error (RT-06)         |
+| lifecycle   | run-level turn and token budgets, a 15-value stop reason, cooperative cancel, interrupt and checkpoint (`strands-ts/src/types/messages.ts:710-726`) | step budget, `AbortSignal`, typed errors (RT-06, RT-07, RT-10)       |
+| extension   | hooks, middleware stages, interventions, plugins and lifecycle observers, layered explicitly                                                        | one middleware array around each step (RT-08)                        |
+| tools       | abstract generator-based `Tool`, concurrent by default, Zod or JSON Schema factory, direct invocation proxy                                         | `tool()` returning a value or promise (TL-01, TL-04)                 |
+| streaming   | typed `AgentStreamEvent` union with hookable subclasses, plus model-level events                                                                    | typed event stream folded into run events (RT-04, RT-09)             |
+| sessions    | snapshot manager with latest plus immutable snapshots and three storage backends                                                                    | `AgentSession` checkpoint in memory (RT-14, HL-04)                   |
+| multi-agent | Graph, Swarm, A2A and an agent-as-tool bundle                                                                                                       | managed agents called as tools (MA-01)                               |
+| models      | 5 provider families plus a router and a cache-aware config                                                                                          | 5 adapters, no retry or router (MD-01, MD-05)                        |
+| sandbox     | Docker, SSH and a local POSIX shell, shared by tools                                                                                                | a non-goal; executors instead (EX-05)                                |
 
 ## Where the depth sits
 
-| area | depth | evidence |
-|---|---|---|
-| the loop | 2,912 lines, cycle bookkeeping, checkpoint and interrupt precedence | `strands-ts/src/agent/agent.ts:1705` |
-| extension | 17 hook events, 3 middleware stages, 5 intervention actions | `strands-ts/src/hooks/index.ts:14-34`, `strands-ts/src/middleware/stages.ts:76` |
-| durability | snapshot versions, strategies, three stores, restore paths | `strands-ts/src/session/session-manager.ts:29-60` |
-| tool execution | concurrent race with per-tool order and failure isolation | `strands-ts/src/tools/executors/concurrent.ts:29-33` |
-| providers | narrow 6-method base plus router and per-provider error mapping | `strands-ts/src/models/model.ts:312-359` |
-| context | conversation manager, offload strategies, agentic compression, memory manager | `strands-ts/src/context-manager/presets.ts:21-31` |
-| observability | OpenTelemetry tracer and meter with local trace trees always on | `strands-ts/src/telemetry/tracer.ts:1-13` |
+| area           | depth                                                                         | evidence                                                                        |
+| -------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| the loop       | 2,912 lines, cycle bookkeeping, checkpoint and interrupt precedence           | `strands-ts/src/agent/agent.ts:1705`                                            |
+| extension      | 17 hook events, 3 middleware stages, 5 intervention actions                   | `strands-ts/src/hooks/index.ts:14-34`, `strands-ts/src/middleware/stages.ts:76` |
+| durability     | snapshot versions, strategies, three stores, restore paths                    | `strands-ts/src/session/session-manager.ts:29-60`                               |
+| tool execution | concurrent race with per-tool order and failure isolation                     | `strands-ts/src/tools/executors/concurrent.ts:29-33`                            |
+| providers      | narrow 6-method base plus router and per-provider error mapping               | `strands-ts/src/models/model.ts:312-359`                                        |
+| context        | conversation manager, offload strategies, agentic compression, memory manager | `strands-ts/src/context-manager/presets.ts:21-31`                               |
+| observability  | OpenTelemetry tracer and meter with local trace trees always on               | `strands-ts/src/telemetry/tracer.ts:1-13`                                       |
 
 ## Limits of this read
 

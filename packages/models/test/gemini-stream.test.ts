@@ -81,7 +81,11 @@ describe("GeminiModel streaming", () => {
 
   it("asks for the event-stream form", async () => {
     const { fetch, calls } = recorder(transcript);
-    const model = new GeminiModel({ model: "gemini-2.5-flash", baseUrl: "https://example.test/v1beta", fetch });
+    const model = new GeminiModel({
+      model: "gemini-2.5-flash",
+      baseUrl: "https://example.test/v1beta",
+      fetch,
+    });
 
     await drain(model);
 

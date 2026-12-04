@@ -1,6 +1,7 @@
 # 0002 — the pack baseline records pre-existing document warnings
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -36,11 +37,11 @@ with a review date thirty days out. The documents are left unchanged.
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| add a Contract block to each of the ten documents | they are historical records; the block describes change control they were never written under, and the edit is a rewrite of history |
-| leave the warnings unbaselined | every run reports them as new, so the next genuine finding arrives in the same list as fourteen known ones |
-| disable the contracts check, or raise its severity threshold | removing a check to quieten its output removes it for future adopters too |
+| Alternative                                                  | Why it was not chosen                                                                                                               |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| add a Contract block to each of the ten documents            | they are historical records; the block describes change control they were never written under, and the edit is a rewrite of history |
+| leave the warnings unbaselined                               | every run reports them as new, so the next genuine finding arrives in the same list as fourteen known ones                          |
+| disable the contracts check, or raise its severity threshold | removing a check to quieten its output removes it for future adopters too                                                           |
 
 ## Consequences
 

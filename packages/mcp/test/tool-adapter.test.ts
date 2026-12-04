@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import type { ToolContext } from "@smolagents-ts/core";
-import { adaptTools, assertNoCollisions, sanitizeToolName, type MCPTool } from "../src/tool-adapter.js";
+import {
+  adaptTools,
+  assertNoCollisions,
+  sanitizeToolName,
+  type MCPTool,
+} from "../src/tool-adapter.js";
 import { MCPToolCollisionError, MCPToolError, MCPConnectionError } from "../src/errors.js";
 import type { MCPMessage } from "../src/json-rpc.js";
 import type { MCPTransport } from "../src/transport.js";
@@ -85,7 +90,12 @@ describe("the tool adapter", () => {
       echo: { content: [{ type: "text", text: "hi" }] },
       structured: { structuredContent: { total: 3 } },
       noSchema: { content: [{ type: "text", text: "called with no schema" }] },
-      rich: { content: [{ type: "text", text: "before" }, { type: "image", data: "aGk=" }] },
+      rich: {
+        content: [
+          { type: "text", text: "before" },
+          { type: "image", data: "aGk=" },
+        ],
+      },
     });
     const logger = recordingLogger();
     const adapted = adaptTools(ENTRIES, "http://fixture.invalid/mcp", {
@@ -97,7 +107,12 @@ describe("the tool adapter", () => {
             if ("result" in message) resolve(message.result);
             else reject(new Error("unexpected error response"));
           };
-          void transport.send({ jsonrpc: "2.0", id: 1, method, ...(params === undefined ? {} : { params }) });
+          void transport.send({
+            jsonrpc: "2.0",
+            id: 1,
+            method,
+            ...(params === undefined ? {} : { params }),
+          });
         });
         return response;
       },
@@ -112,7 +127,10 @@ describe("the tool adapter", () => {
     const call = transport.sent.find(
       (message) => "method" in message && message.method === "tools/call",
     );
-    expect(call).toMatchObject({ method: "tools/call", params: { name: "echo", arguments: { text: "anything" } } });
+    expect(call).toMatchObject({
+      method: "tools/call",
+      params: { name: "echo", arguments: { text: "anything" } },
+    });
   });
 
   it("joins the text of the content items, and keeps an unread type as its JSON", async () => {
@@ -158,7 +176,10 @@ describe("the tool adapter", () => {
     const adapted = adaptTools(ENTRIES, "server", {
       logger: recordingLogger(),
       structuredOutput: false,
-      request: async () => ({ structuredContent: { total: 3 }, content: [{ type: "text", text: "3" }] }),
+      request: async () => ({
+        structuredContent: { total: 3 },
+        content: [{ type: "text", text: "3" }],
+      }),
     });
     const structured = adapted.find((entry) => entry.name === "structured");
     if (structured === undefined) throw new Error("the structured tool is missing");
@@ -231,7 +252,9 @@ describe("the tool adapter", () => {
       { logger, structuredOutput: false, request: async () => ({}) },
     );
     expect(adapted.map((entry) => entry.name)).toEqual(["fine"]);
-    expect(logger.messages.some((message) => message.includes("skipping the tool broken"))).toBe(true);
+    expect(logger.messages.some((message) => message.includes("skipping the tool broken"))).toBe(
+      true,
+    );
   });
 
   it("refuses two tools that would share an identifier, naming both pairs", () => {
@@ -327,9 +350,15 @@ const FIDELITY_CASES: readonly { readonly name: string; readonly schema: unknown
   },
   {
     name: "anyOf union",
-    schema: { type: "object", properties: { v: { anyOf: [{ type: "string" }, { type: "number" }] } } },
+    schema: {
+      type: "object",
+      properties: { v: { anyOf: [{ type: "string" }, { type: "number" }] } },
+    },
   },
-  { name: "string enum", schema: { type: "object", properties: { mode: { enum: ["fast", "slow"] } } } },
+  {
+    name: "string enum",
+    schema: { type: "object", properties: { mode: { enum: ["fast", "slow"] } } },
+  },
   {
     name: "date-time format, closed object",
     schema: {
@@ -361,7 +390,8 @@ describe("schema fidelity, measured", () => {
       } catch (error) {
         return {
           name: entry.name,
-          outcome: "threw: " + (error instanceof Error ? error.message.split("\n")[0] : String(error)),
+          outcome:
+            "threw: " + (error instanceof Error ? error.message.split("\n")[0] : String(error)),
           zod: false,
         };
       }
@@ -385,6 +415,8 @@ describe("schema fidelity, measured", () => {
   });
 
   it("still refuses a schema it cannot represent, which is the skip path", () => {
-    expect(() => z.fromJSONSchema({ type: "object", properties: { x: { type: "bigint" } } } as never)).toThrow();
+    expect(() =>
+      z.fromJSONSchema({ type: "object", properties: { x: { type: "bigint" } } } as never),
+    ).toThrow();
   });
 });

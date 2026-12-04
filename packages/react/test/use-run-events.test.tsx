@@ -8,7 +8,11 @@ import { MemoryRunStore } from "@smolagents-ts/core";
 const TASK = "answer with one";
 const RUN = "run-events";
 
-function agentThatAnswersWith(store: MemoryRunStore, value: number, maxRecordedEvents?: number): CodeAgent {
+function agentThatAnswersWith(
+  store: MemoryRunStore,
+  value: number,
+  maxRecordedEvents?: number,
+): CodeAgent {
   return new CodeAgent({
     model: new MockModel([fenced("answer", "final_answer(" + String(value) + ")")]),
     executor: answering(value),

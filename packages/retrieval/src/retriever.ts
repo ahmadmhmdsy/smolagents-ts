@@ -59,7 +59,10 @@ export class Retriever {
   }
 
   /** Embeds and stores passages, replacing any with the same id. */
-  async add(documents: readonly RetrievalDocument[], options: { signal?: AbortSignal } = {}): Promise<void> {
+  async add(
+    documents: readonly RetrievalDocument[],
+    options: { signal?: AbortSignal } = {},
+  ): Promise<void> {
     for (let start = 0; start < documents.length; start += this.batchSize) {
       const batch = documents.slice(start, start + this.batchSize);
       const vectors = await this.embedder.embed(
@@ -69,7 +72,9 @@ export class Retriever {
       if (vectors.length !== batch.length) {
         throw new EmbeddingCountError(batch.length, vectors.length, this.embedder.id);
       }
-      await this.store.upsert(batch.map((document, index) => ({ document, vector: vectors[index] ?? [] })));
+      await this.store.upsert(
+        batch.map((document, index) => ({ document, vector: vectors[index] ?? [] })),
+      );
     }
   }
 
@@ -109,7 +114,10 @@ export class Retriever {
    * string stays a string; a parts task gains a leading text part. With nothing matched, the
    * task comes back unchanged.
    */
-  async augment(task: MessageContent, options: RetrieveOptions & { query?: string } = {}): Promise<MessageContent> {
+  async augment(
+    task: MessageContent,
+    options: RetrieveOptions & { query?: string } = {},
+  ): Promise<MessageContent> {
     const query = options.query ?? taskText(task);
     const block = await this.context(query, options);
     if (block === "") return task;
@@ -149,7 +157,15 @@ export function formatContext(results: readonly ScoredDocument[], maxChars: numb
   let block = CONTEXT_HEADING;
   let added = 0;
   for (const [index, result] of results.entries()) {
-    const entry = "\n\n[" + String(index + 1) + "] " + result.id + " (score " + result.score.toFixed(3) + ")\n" + result.text;
+    const entry =
+      "\n\n[" +
+      String(index + 1) +
+      "] " +
+      result.id +
+      " (score " +
+      result.score.toFixed(3) +
+      ")\n" +
+      result.text;
     if (block.length + entry.length <= maxChars) {
       block += entry;
       added += 1;

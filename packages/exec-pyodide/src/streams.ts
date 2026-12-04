@@ -19,7 +19,10 @@ export const MAX_PRINT_OUTPUT_LENGTH = 50_000;
 export const MAX_LOG_BUFFER_LENGTH = 1024 * 1024;
 
 /** Upstream's head-and-tail clip. */
-export function truncateContent(content: string, maxLength: number = MAX_PRINT_OUTPUT_LENGTH): string {
+export function truncateContent(
+  content: string,
+  maxLength: number = MAX_PRINT_OUTPUT_LENGTH,
+): string {
   if (content.length <= maxLength) {
     return content;
   }

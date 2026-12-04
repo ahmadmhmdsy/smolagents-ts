@@ -18,7 +18,7 @@ describe("the sandbox seam", () => {
 
   it("treats a line without the sentinel as output", () => {
     expect(parseFrameLine("just a print")).toBeUndefined();
-    expect(parseFrameLine("@@SMOLAGENTS_FRAME@@{\"type\":\"step_end\"}")).toEqual({ type: "step_end" });
+    expect(parseFrameLine('@@SMOLAGENTS_FRAME@@{"type":"step_end"}')).toEqual({ type: "step_end" });
   });
 
   it("leaves a marked line that is not a frame as output, so guest text cannot end the step", () => {
@@ -39,9 +39,9 @@ describe("the sandbox seam", () => {
   });
 
   it("still refuses a real frame whose value cannot be decoded", () => {
-    expect(() => parseFrameLine('@@SMOLAGENTS_FRAME@@{"type":"final_answer","value":{"__t":"mystery"}}')).toThrow(
-      SerializationError,
-    );
+    expect(() =>
+      parseFrameLine('@@SMOLAGENTS_FRAME@@{"type":"final_answer","value":{"__t":"mystery"}}'),
+    ).toThrow(SerializationError);
   });
 
   it("embeds the step as one string literal rather than indenting every line", () => {
@@ -49,6 +49,6 @@ describe("the sandbox seam", () => {
     // The literal form preserves the interior of a multi-line string, so the code is not
     // re-indented; the trailing 4-space quote would only exist in the old indented form.
     expect(buildStepSource("x = 1")).toContain('compile("x = 1", "<smolagent-step>", "exec")');
-    expect(buildStepSource("x = 1")).not.toContain('    x = 1');
+    expect(buildStepSource("x = 1")).not.toContain("    x = 1");
   });
 });

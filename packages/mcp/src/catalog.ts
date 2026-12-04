@@ -95,10 +95,7 @@ function stringOf(value: unknown, field: string, method: string): string {
   return value;
 }
 
-function optionalString(
-  record: Record<string, unknown>,
-  field: string,
-): string | undefined {
+function optionalString(record: Record<string, unknown>, field: string): string | undefined {
   const value = record[field];
   return typeof value === "string" ? value : undefined;
 }
@@ -178,11 +175,10 @@ export function parsePrompt(value: unknown): MCPPrompt {
     ...withDescription,
     arguments: argumentsValue.map((argument) => {
       const entry = objectOf(argument, "prompts/list");
-      return withOptionalFields(
-        entry,
-        { name: stringOf(entry["name"], "name", "prompts/list") },
-        ["description", "required"],
-      ) as MCPPromptArgument;
+      return withOptionalFields(entry, { name: stringOf(entry["name"], "name", "prompts/list") }, [
+        "description",
+        "required",
+      ]) as MCPPromptArgument;
     }),
   };
 }
@@ -206,13 +202,20 @@ export function parsePromptContent(value: unknown, method = "prompts/get"): MCPP
     };
   }
   throw new MCPProtocolError(
-    "The MCP server's " + method + " answer carried a content block of unknown type '" + type + "'.",
+    "The MCP server's " +
+      method +
+      " answer carried a content block of unknown type '" +
+      type +
+      "'.",
     -32603,
   );
 }
 
 /** Parses a prompts/get answer into its messages. */
-export function parsePromptResult(result: Record<string, unknown>, method = "prompts/get"): MCPPromptResult {
+export function parsePromptResult(
+  result: Record<string, unknown>,
+  method = "prompts/get",
+): MCPPromptResult {
   const messages = result["messages"];
   if (!Array.isArray(messages)) {
     throw new MCPProtocolError(

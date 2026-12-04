@@ -20,20 +20,20 @@
 Every S1 requirement in the design spec maps to a task here. Anything absent from this table is a
 deliberate later stage, listed underneath.
 
-| design spec section | implemented by |
-|---|---|
-| 6.1 Public API | Task 19 — `src/index.ts` plus the exact-export test |
-| 6.2 The agent loop | Task 15 (the ReAct loop), Task 16 (CodeAgent), Task 17 (ToolCallingAgent) |
-| 6.3 The event contract | Task 4 (the union), Task 15 (emission order and the one-`usage.updated`-per-turn invariant), Task 18 (subscription) |
-| 6.4 Memory and steps | Task 2 (the step classes), Task 5 (AgentMemory) |
-| 6.5 RunResult | Task 3 (the type), Task 15 (construction on the success path) |
-| 6.6 Error model | Task 1 (the hierarchy), Task 15 (raising it from the loop) |
-| 6.7 AgentSession | Task 18 |
-| 6.8 Prompt templates | Task 7 (populateTemplate), Task 8 (code template and builder), Task 17 (tool-calling template and builder) |
-| 8 Tool system | Task 11 |
-| 9.1 The CodeExecutor contract | Task 12 (the interface and ScriptedExecutor) |
-| 5.4 Runtime constraints | Task 19, enforced by the S0 architecture tests rather than by review |
-| 11 Testing and validation | Task 10 and Task 12 (test doubles), Task 6 (Monitor), Task 16 (golden transcript), Task 19 (surface and integration) |
+| design spec section           | implemented by                                                                                                       |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 6.1 Public API                | Task 19 — `src/index.ts` plus the exact-export test                                                                  |
+| 6.2 The agent loop            | Task 15 (the ReAct loop), Task 16 (CodeAgent), Task 17 (ToolCallingAgent)                                            |
+| 6.3 The event contract        | Task 4 (the union), Task 15 (emission order and the one-`usage.updated`-per-turn invariant), Task 18 (subscription)  |
+| 6.4 Memory and steps          | Task 2 (the step classes), Task 5 (AgentMemory)                                                                      |
+| 6.5 RunResult                 | Task 3 (the type), Task 15 (construction on the success path)                                                        |
+| 6.6 Error model               | Task 1 (the hierarchy), Task 15 (raising it from the loop)                                                           |
+| 6.7 AgentSession              | Task 18                                                                                                              |
+| 6.8 Prompt templates          | Task 7 (populateTemplate), Task 8 (code template and builder), Task 17 (tool-calling template and builder)           |
+| 8 Tool system                 | Task 11                                                                                                              |
+| 9.1 The CodeExecutor contract | Task 12 (the interface and ScriptedExecutor)                                                                         |
+| 5.4 Runtime constraints       | Task 19, enforced by the S0 architecture tests rather than by review                                                 |
+| 11 Testing and validation     | Task 10 and Task 12 (test doubles), Task 6 (Monitor), Task 16 (golden transcript), Task 19 (surface and integration) |
 
 Deliberately **not** in S1: 3.x provenance and the NOTICE/attribution artefacts (S6, release), 5.2 distribution
 shape (S6), 7 model layer (S3), 9.2–9.4 executors (S4), 10 React layer (S5). Sections 12–16 are cross-cutting
@@ -95,6 +95,7 @@ packages/core/
 ## Task 1: Types and errors
 
 **Files:**
+
 - Create: packages/core/src/types.ts
 - Create: packages/core/src/errors.ts
 - Test: packages/core/test/types.test.ts
@@ -311,10 +312,17 @@ export class AgentError extends Error {
     return info;
   }
 
-  static from(error: unknown, code: AgentErrorCode = "AGENT_ERROR", stepIndex?: number): AgentError {
+  static from(
+    error: unknown,
+    code: AgentErrorCode = "AGENT_ERROR",
+    stepIndex?: number,
+  ): AgentError {
     if (error instanceof AgentError) return error;
     const message = error instanceof Error ? error.message : String(error);
-    return new AgentError(message, stepIndex === undefined ? { code, cause: error } : { code, stepIndex, cause: error });
+    return new AgentError(
+      message,
+      stepIndex === undefined ? { code, cause: error } : { code, stepIndex, cause: error },
+    );
   }
 }
 
@@ -388,6 +396,7 @@ git commit -m "feat(core): add provider-neutral types and the AgentError hierarc
 ## Task 2: Memory steps
 
 **Files:**
+
 - Create: packages/core/src/memory/steps.ts
 - Test: packages/core/test/steps.test.ts
 
@@ -539,11 +548,7 @@ export class FinalAnswerStep extends AgentStep {
 }
 
 export type AnyAgentStep =
-  | TaskStep
-  | SystemPromptStep
-  | PlanningStep
-  | ActionStep
-  | FinalAnswerStep;
+  TaskStep | SystemPromptStep | PlanningStep | ActionStep | FinalAnswerStep;
 ```
 
 - [ ] **Step 4: Run the test to verify it passes**
@@ -563,6 +568,7 @@ git commit -m "feat(core): add the typed memory step hierarchy"
 ## Task 3: RunResult
 
 **Files:**
+
 - Create: packages/core/src/agent/run-result.ts
 - Test: packages/core/test/run-result.test.ts
 
@@ -682,6 +688,7 @@ git commit -m "feat(core): add RunResult"
 ## Task 4: The event contract
 
 **Files:**
+
 - Create: packages/core/src/events.ts
 - Test: packages/core/test/events.test.ts
 
@@ -704,25 +711,41 @@ const SAMPLES: Record<AgentEventType, AgentEvent> = {
   "action.requested": { type: "action.requested", callId: "c", name: "n", args: {} },
   "action.result": { type: "action.result", callId: "c", name: "n", output: 1, durationMs: 2 },
   "action.failed": {
-    type: "action.failed", callId: "c", name: "n",
+    type: "action.failed",
+    callId: "c",
+    name: "n",
     error: { name: "AgentError", message: "m", code: "AGENT_TOOL_CALL" },
   },
   "toolcalls.requested": { type: "toolcalls.requested", stepIndex: 0, calls: [] },
   "logs.appended": { type: "logs.appended", stepIndex: 0, text: "log" },
-  "observation.completed": { type: "observation.completed", stepIndex: 0, text: "o", isFinalAnswer: false },
+  "observation.completed": {
+    type: "observation.completed",
+    stepIndex: 0,
+    text: "o",
+    isFinalAnswer: false,
+  },
   "message.delta": { type: "message.delta", text: "x" },
   "message.completed": { type: "message.completed", text: "x" },
-  "usage.updated": { type: "usage.updated", usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 } },
+  "usage.updated": {
+    type: "usage.updated",
+    usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+  },
   "run.completed": {
     type: "run.completed",
     result: {
-      output: 1, steps: [], messages: [],
+      output: 1,
+      steps: [],
+      messages: [],
       tokenUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
       timing: { start: 0, end: 1, durationMs: 1 },
-      state: "success", runId: "r",
+      state: "success",
+      runId: "r",
     },
   },
-  "run.failed": { type: "run.failed", error: { name: "AgentError", message: "m", code: "AGENT_ERROR" } },
+  "run.failed": {
+    type: "run.failed",
+    error: { name: "AgentError", message: "m", code: "AGENT_ERROR" },
+  },
   "run.maxStepsReached": { type: "run.maxStepsReached", steps: 10 },
   "run.cancelled": { type: "run.cancelled" },
 };
@@ -740,7 +763,12 @@ describe("the event contract is complete", () => {
 
   it("classifies exactly the four terminal events", () => {
     const terminal = (Object.keys(SAMPLES) as AgentEventType[]).filter(isTerminal).sort();
-    expect(terminal).toEqual(["run.cancelled", "run.completed", "run.failed", "run.maxStepsReached"]);
+    expect(terminal).toEqual([
+      "run.cancelled",
+      "run.completed",
+      "run.failed",
+      "run.maxStepsReached",
+    ]);
   });
 
   it("treats every completed event as authoritative", () => {
@@ -830,27 +858,48 @@ export function assertNever(value: never): never {
 /** Human-readable label, used by devtools and the React step list. */
 export function describeEvent(event: AgentEvent): string {
   switch (event.type) {
-    case "run.started": return "run started";
-    case "planning.started": return "planning";
-    case "planning.delta": return "planning";
-    case "planning.completed": return "plan";
-    case "step.started": return "step " + String(event.stepIndex + 1);
-    case "code.delta": return "writing code";
-    case "code.completed": return "code";
-    case "action.requested": return event.name;
-    case "action.result": return event.name + " done";
-    case "action.failed": return event.name + " failed";
-    case "toolcalls.requested": return String(event.calls.length) + " tool call(s)";
-    case "logs.appended": return "output";
-    case "observation.completed": return event.isFinalAnswer ? "final answer" : "observation";
-    case "message.delta": return "message";
-    case "message.completed": return "message";
-    case "usage.updated": return "usage";
-    case "run.completed": return "run completed";
-    case "run.failed": return "run failed";
-    case "run.maxStepsReached": return "max steps reached";
-    case "run.cancelled": return "run cancelled";
-    default: return assertNever(event);
+    case "run.started":
+      return "run started";
+    case "planning.started":
+      return "planning";
+    case "planning.delta":
+      return "planning";
+    case "planning.completed":
+      return "plan";
+    case "step.started":
+      return "step " + String(event.stepIndex + 1);
+    case "code.delta":
+      return "writing code";
+    case "code.completed":
+      return "code";
+    case "action.requested":
+      return event.name;
+    case "action.result":
+      return event.name + " done";
+    case "action.failed":
+      return event.name + " failed";
+    case "toolcalls.requested":
+      return String(event.calls.length) + " tool call(s)";
+    case "logs.appended":
+      return "output";
+    case "observation.completed":
+      return event.isFinalAnswer ? "final answer" : "observation";
+    case "message.delta":
+      return "message";
+    case "message.completed":
+      return "message";
+    case "usage.updated":
+      return "usage";
+    case "run.completed":
+      return "run completed";
+    case "run.failed":
+      return "run failed";
+    case "run.maxStepsReached":
+      return "max steps reached";
+    case "run.cancelled":
+      return "run cancelled";
+    default:
+      return assertNever(event);
   }
 }
 ```
@@ -873,6 +922,7 @@ git commit -m "feat(core): add the AgentEvent contract with the advisory/authori
 ## Task 5: AgentMemory
 
 **Files:**
+
 - Create: packages/core/src/memory/memory.ts
 - Test: packages/core/test/memory.test.ts
 
@@ -954,7 +1004,10 @@ describe("toMessages", () => {
     action.observations = "4";
     memory.addStep(action);
     const messages = memory.toMessages();
-    expect(messages[2]).toEqual({ role: "assistant", content: "Thought: I will compute.\nCode: console.log(4)" });
+    expect(messages[2]).toEqual({
+      role: "assistant",
+      content: "Thought: I will compute.\nCode: console.log(4)",
+    });
     expect(messages[3]).toEqual({ role: "user", content: "Observation:\n4" });
   });
 
@@ -1146,6 +1199,7 @@ git commit -m "feat(core): add AgentMemory with model-transcript and chat views"
 ## Task 6: Monitoring
 
 **Files:**
+
 - Create: packages/core/src/monitoring/monitor.ts
 - Test: packages/core/test/monitor.test.ts
 
@@ -1308,9 +1362,11 @@ git commit -m "feat(core): add the Monitor token and timing accountant"
 > deliberately has none of them, because a Monitor is created per run. Four tests were added covering the fresh-total
 > guarantee, a total that is not the sum of input and output, the default `Date.now()` clock, and the copies returned by
 > `get`/`snapshot`. Verified: 11/11 monitor tests, `pnpm lint` exit 0, core typecheck exit 0.
+
 ## Task 7: Template population
 
 **Files:**
+
 - Create: packages/core/src/prompts/populate-template.ts
 - Test: packages/core/test/populate-template.test.ts
 
@@ -1470,7 +1526,11 @@ describe("templateVariables", () => {
 Add the import:
 
 ```ts
-import { TemplateError, populateTemplate, templateVariables } from "../src/prompts/populate-template.js";
+import {
+  TemplateError,
+  populateTemplate,
+  templateVariables,
+} from "../src/prompts/populate-template.js";
 ```
 
 Run: pnpm vitest run packages/core/test/populate-template.test.ts
@@ -1491,9 +1551,11 @@ git commit -m "feat(core): add populateTemplate with strict variable checking"
 > substituted inherited Object.prototype members instead of throwing TemplateError, defeating the strict-identifier
 > contract this task exists to provide. Two tests were added (inherited names throw; an own property shadowing a
 > prototype member still substitutes). Verified: 14/14 populate-template tests, per-file eslint exit 0.
+
 ## Task 8: Prompt templates and the system prompt builder
 
 **Files:**
+
 - Create: packages/core/src/prompts/templates.ts
 - Create: packages/core/src/prompts/system-prompt.ts
 - Test: packages/core/test/system-prompt.test.ts
@@ -1601,7 +1663,9 @@ describe("buildCodeAgentSystemPrompt", () => {
     });
     // Upstream places custom_instructions after the rules and before "Now Begin!".
     expect(prompt).toContain("Always answer in French.");
-    expect(prompt.indexOf("Always answer in French.")).toBeGreaterThan(prompt.indexOf("Don't give up!"));
+    expect(prompt.indexOf("Always answer in French.")).toBeGreaterThan(
+      prompt.indexOf("Don't give up!"),
+    );
     expect(prompt.trimEnd().endsWith("Now Begin!")).toBe(true);
   });
 
@@ -1625,20 +1689,20 @@ eleven rules**, keeping the wording as close to upstream as the dialect allows.
 
 The six examples, in upstream order, and what each one teaches the model:
 
-| # | upstream task | teaches |
-|---|---|---|
-| 1 | "Generate an image of the oldest person in this document." | a two-tool chain ending in `final_answer(image)` |
-| 2 | "What is the result of the following operation: 5 + 3 + 1294.678?" | pure computation, no tools at all |
-| 3 | the French `question`/`image` task | additional arguments arrive as pre-defined variables; string concatenation in the answer |
-| 4 | the 1979 Stanislaus Ulam interview | a failed tool call, a broadened retry, a loop over two URLs with a printed separator, then a one-word answer |
-| 5 | "Which city has the highest population: Guangzhou or Shanghai?" | a loop calling one tool for several inputs, then comparing the printed results in a later step |
-| 6 | "What is the current age of the pope, raised to the power 0.36?" | a cross-check between two tools, then arithmetic over the retrieved value |
+| #   | upstream task                                                      | teaches                                                                                                      |
+| --- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| 1   | "Generate an image of the oldest person in this document."         | a two-tool chain ending in `final_answer(image)`                                                             |
+| 2   | "What is the result of the following operation: 5 + 3 + 1294.678?" | pure computation, no tools at all                                                                            |
+| 3   | the French `question`/`image` task                                 | additional arguments arrive as pre-defined variables; string concatenation in the answer                     |
+| 4   | the 1979 Stanislaus Ulam interview                                 | a failed tool call, a broadened retry, a loop over two URLs with a printed separator, then a one-word answer |
+| 5   | "Which city has the highest population: Guangzhou or Shanghai?"    | a loop calling one tool for several inputs, then comparing the printed results in a later step               |
+| 6   | "What is the current age of the pope, raised to the power 0.36?"   | a cross-check between two tools, then arithmetic over the retrieved value                                    |
 
 Three rules are adapted rather than translated, and every adaptation is called out in the prompt itself:
 
 - **Rule 3** cannot be translated literally. Upstream says "DO NOT pass the arguments as a dict … use the
   arguments directly", because Python tools take keyword arguments. JavaScript has none: a tool takes exactly
-  one object literal, and that object *is* the argument list. The JS rule therefore demands one object literal
+  one object literal, and that object _is_ the argument list. The JS rule therefore demands one object literal
   whose keys are the declared parameter names, and forbids both positional arguments and an extra wrapping
   object.
 - **Rule 9** confines imports to an allow-list. The QuickJS guest has no module system at all, so the JS rule
@@ -1652,7 +1716,7 @@ omitted here. When they land, the template gains one pre-rendered `{{managedAgen
 position, alongside `{{toolDescriptions}}`, using the same caller-pre-renders-the-block scheme.
 
 **Variable note:** upstream's third example writes `{{question}}` and `{{image}}` because Jinja substitutes them
-from the task's additional arguments. Our renderer substitutes only variables the template *declares* and
+from the task's additional arguments. Our renderer substitutes only variables the template _declares_ and
 passes unknown placeholders through untouched (Task 7), so they appear here as plain prose. That also means
 every `{{`-looking sequence in this template must be a declared variable, or the "leaves no placeholder
 behind" test below fails.
@@ -1882,9 +1946,11 @@ git commit -m "feat(core): port the code agent prompt to the JavaScript dialect"
 > example 4 compresses one paragraph and drops a fragment. Neither affects a rule, and both are carried to the
 > whole-branch review rather than churned here, so the illustrative examples may differ in wording while every binding
 > rule matches.
+
 ## Task 9: The Model interface
 
 **Files:**
+
 - Create: packages/core/src/model.ts
 - Test: packages/core/test/model.test.ts
 
@@ -1916,7 +1982,10 @@ describe("collectCompletion", () => {
   it("reassembles a tool call split across chunks", async () => {
     const completion = await collectCompletion(
       from([
-        { delta: "", toolCallDelta: { index: 0, id: "call_1", name: "get_weather", argumentsDelta: '{"ci' } },
+        {
+          delta: "",
+          toolCallDelta: { index: 0, id: "call_1", name: "get_weather", argumentsDelta: '{"ci' },
+        },
         { delta: "", toolCallDelta: { index: 0, argumentsDelta: 'ty":"Paris"}' } },
       ]),
     );
@@ -2065,9 +2134,7 @@ export async function collectCompletion(
     if (chunk.finishReason !== undefined) finishReason = chunk.finishReason;
   }
 
-  const toolCalls = [...openCalls.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([, call]) => call);
+  const toolCalls = [...openCalls.entries()].sort(([a], [b]) => a - b).map(([, call]) => call);
 
   return { content, toolCalls, usage, finishReason };
 }
@@ -2088,7 +2155,7 @@ git commit -m "feat(core): add the Model interface and stream collection"
 ---
 
 > **Post-review hardening (controller, after the Task 9 review).** `collectCompletion` now returns
-> `usage: { ...usage }` instead of `usage`. Its default parameter *was* the shared `EMPTY_TOKEN_USAGE` constant, so a
+> `usage: { ...usage }` instead of `usage`. Its default parameter _was_ the shared `EMPTY_TOKEN_USAGE` constant, so a
 > call without a usage argument returned that module-level object by reference: the review's probe mutated
 > `result.usage.inputTokens` and read 999 back out of the constant. Same defect class as Monitor.total, fixed in the
 > same way. Four tests were added - the shared constant is not mutated, a caller-supplied usage object is not aliased,
@@ -2098,9 +2165,11 @@ git commit -m "feat(core): add the Model interface and stream collection"
 > later task use `capabilities`/`modelCapabilities()` (plan/spec drift), and `ChatCompletionChunk` carries no usage where
 > upstream's `ChatMessageStreamDelta` does (Task 15's brief documents this as a v1 limitation). Verified: 10/10 model
 > tests, `pnpm lint` exit 0, core typecheck exit 0.
+
 ## Task 10: MockModel — the scripted test double
 
 **Files:**
+
 - Create: packages/core/src/testing/mock-model.ts
 - Test: packages/core/test/mock-model.test.ts
 
@@ -2159,7 +2228,11 @@ describe("MockModel", () => {
 
   it("supports scripted tool calls", async () => {
     const model = new MockModel([
-      { content: "", toolCalls: [{ id: "c1", name: "get_weather", arguments: '{"city":"Paris"}' }], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [{ id: "c1", name: "get_weather", arguments: '{"city":"Paris"}' }],
+        finishReason: "tool_calls",
+      },
     ]);
     const completion = await model.generate([]);
     expect(completion.toolCalls).toHaveLength(1);
@@ -2169,7 +2242,9 @@ describe("MockModel", () => {
   it("counts one response per generate and per generateStream call", async () => {
     const model = new MockModel(["a", "b"]);
     await model.generate([]);
-    for await (const _ of model.generateStream([])) { /* consume */ }
+    for await (const _ of model.generateStream([])) {
+      /* consume */
+    }
     expect(model.callCount).toBe(2);
     await expect(model.generate([])).rejects.toThrow(/exhausted/i);
   });
@@ -2192,7 +2267,15 @@ Expected: FAIL, because `../src/testing/mock-model.js` cannot be resolved — th
 
 ```ts
 import { AgentGenerationError } from "../errors.js";
-import { type ChatCompletion, type ChatCompletionChunk, type FinishReason, type GenerateOptions, type Model, type ToolCallRequest, modelCapabilities } from "../model.js";
+import {
+  type ChatCompletion,
+  type ChatCompletionChunk,
+  type FinishReason,
+  type GenerateOptions,
+  type Model,
+  type ToolCallRequest,
+  modelCapabilities,
+} from "../model.js";
 import { type TokenUsage, EMPTY_TOKEN_USAGE } from "../types.js";
 import type { ChatMessage } from "../types.js";
 
@@ -2253,7 +2336,10 @@ export class MockModel implements Model {
     this.calls.length = 0;
   }
 
-  async generate(messages: readonly ChatMessage[], _options?: GenerateOptions): Promise<ChatCompletion> {
+  async generate(
+    messages: readonly ChatMessage[],
+    _options?: GenerateOptions,
+  ): Promise<ChatCompletion> {
     const turn = this.take(messages);
     return {
       content: turn.content ?? "",
@@ -2313,11 +2399,11 @@ Expected: PASS, 9 tests.
 Step 3 contains a placeholder loop that does nothing:
 
 ```ts
-    if (turn.toolCalls !== undefined) {
-      turn.toolCalls.forEach((call, index) => {
-        void index;
-      });
-    }
+if (turn.toolCalls !== undefined) {
+  turn.toolCalls.forEach((call, index) => {
+    void index;
+  });
+}
 ```
 
 Delete it. Tool calls are delivered by `generate()`; `generateStream()` carries text deltas and the finish
@@ -2344,9 +2430,11 @@ git commit -m "feat(core): add MockModel, the deterministic scripted model"
 > `src/testing/mock-model.ts` therefore differs from the block above by exactly that one adjustment. This is the
 > highest-cost brief defect found so far, and it is the reason the remaining briefs now state that, when an `Expected:`
 > line contradicts the code, the code blocks and their tests are authoritative.
+
 ## Task 11: Tools and the tool registry
 
 **Files:**
+
 - Create: packages/core/src/logger.ts
 - Create: packages/core/src/tool/tool.ts
 - Create: packages/core/src/tool/registry.ts
@@ -2403,7 +2491,10 @@ describe("tool()", () => {
     const t = tool({
       name: "get_weather",
       description: "Get the weather.",
-      inputSchema: z.object({ city: z.string(), units: z.enum(["celsius", "fahrenheit"]).optional() }),
+      inputSchema: z.object({
+        city: z.string(),
+        units: z.enum(["celsius", "fahrenheit"]).optional(),
+      }),
       execute: () => "sunny",
     });
     const spec = t.toSpec();
@@ -2455,7 +2546,9 @@ export const noopLogger: Logger = {
 };
 
 /** A logger that forwards to a console-like sink. Accepts the global console. */
-export function consoleLogger(sink: Pick<Console, "debug" | "info" | "warn" | "error"> = console): Logger {
+export function consoleLogger(
+  sink: Pick<Console, "debug" | "info" | "warn" | "error"> = console,
+): Logger {
   return {
     debug: (message, ...args) => sink.debug(message, ...args),
     info: (message, ...args) => sink.info(message, ...args),
@@ -2498,7 +2591,12 @@ describe("logger", () => {
     logger.info("i");
     logger.warn("w");
     logger.error("e");
-    expect(calls).toEqual([["debug", "d"], ["info", "i"], ["warn", "w"], ["error", "e"]]);
+    expect(calls).toEqual([
+      ["debug", "d"],
+      ["info", "i"],
+      ["warn", "w"],
+      ["error", "e"],
+    ]);
   });
 
   it("forwards extra arguments unchanged", () => {
@@ -2548,8 +2646,10 @@ export interface ToolDefinition<TIn extends z.ZodType, TOut = unknown> {
   execute: (input: z.infer<TIn>, ctx: ToolContext) => Promise<TOut> | TOut;
 }
 
-export interface Tool<TIn extends z.ZodType = z.ZodType, TOut = unknown>
-  extends ToolDefinition<TIn, TOut> {
+export interface Tool<TIn extends z.ZodType = z.ZodType, TOut = unknown> extends ToolDefinition<
+  TIn,
+  TOut
+> {
   readonly name: string;
   /** The provider-neutral advertisement handed to the model. */
   toSpec(): ToolSpec;
@@ -2577,9 +2677,7 @@ export function tool<TIn extends z.ZodType, TOut = unknown>(
     );
   }
   if (!IDENTIFIER.test(name)) {
-    throw new ToolDefinitionError(
-      "Tool name must be a valid JavaScript identifier, got: " + name,
-    );
+    throw new ToolDefinitionError("Tool name must be a valid JavaScript identifier, got: " + name);
   }
   return {
     ...definition,
@@ -2589,7 +2687,10 @@ export function tool<TIn extends z.ZodType, TOut = unknown>(
       // "additionalProperties: false" (which strict OpenAI-style function schemas require). Normalise both
       // here, so the prompt, the wire format and validation all stay derived from one source. Note that
       // z.toJSONSchema throws on types JSON Schema cannot express, such as z.bigint().
-      const jsonSchema = z.toJSONSchema(definition.inputSchema, { io: "input" }) as Record<string, unknown>;
+      const jsonSchema = z.toJSONSchema(definition.inputSchema, { io: "input" }) as Record<
+        string,
+        unknown
+      >;
       delete jsonSchema["$schema"];
       if (jsonSchema["type"] === "object" && jsonSchema["additionalProperties"] === undefined) {
         jsonSchema["additionalProperties"] = false;
@@ -2660,7 +2761,10 @@ describe("ToolRegistry", () => {
   });
 
   it("lists every tool", () => {
-    expect(new ToolRegistry([weather, add]).list().map((t) => t.name)).toEqual(["get_weather", "add"]);
+    expect(new ToolRegistry([weather, add]).list().map((t) => t.name)).toEqual([
+      "get_weather",
+      "add",
+    ]);
   });
 
   it("renders every spec for the model", () => {
@@ -2742,7 +2846,10 @@ export class ToolRegistry {
     for (const entry of this.list()) {
       const spec = entry.toSpec();
       lines.push("- " + spec.name + ": " + spec.description);
-      const properties = (spec.inputSchema.properties ?? {}) as Record<string, Record<string, unknown>>;
+      const properties = (spec.inputSchema.properties ?? {}) as Record<
+        string,
+        Record<string, unknown>
+      >;
       const required = new Set((spec.inputSchema.required ?? []) as string[]);
       const names = Object.keys(properties);
       if (names.length === 0) {
@@ -2753,7 +2860,8 @@ export class ToolRegistry {
         const property = properties[name] ?? {};
         const type = describeType(property);
         const suffix = required.has(name) ? "required" : "optional";
-        const description = typeof property.description === "string" ? ": " + property.description : "";
+        const description =
+          typeof property.description === "string" ? ": " + property.description : "";
         return name + " (" + type + ", " + suffix + ")" + description;
       });
       lines.push("  Arguments: " + rendered.join(", "));
@@ -2803,9 +2911,11 @@ git commit -m "feat(core): add schema-first tools and the tool registry"
 > in the prompt, where arrays of scalar types are handled correctly - is deliberately NOT fixed here: every candidate
 > rendering ('object | object', or a deduped constituent list) loses information in a different place, the wire schema
 > is correct, and no test pins it. Carried to the whole-branch review as an open MINOR with the options.
+
 ## Task 12: The CodeExecutor contract
 
 **Files:**
+
 - Create: packages/core/src/executor.ts
 - Create: packages/core/src/testing/scripted-executor.ts
 - Test: packages/core/test/scripted-executor.test.ts
@@ -2813,7 +2923,7 @@ git commit -m "feat(core): add schema-first tools and the tool registry"
 This task defines the seam that S4 fills with QuickJS. S1 ships only a scripted double, which is what makes
 the loop testable before any sandbox exists — and it proves the seam is genuinely swappable.
 
-**Scope:** this task owns the *interface* only. The QuickJS implementation, the final_answer bridge and the
+**Scope:** this task owns the _interface_ only. The QuickJS implementation, the final_answer bridge and the
 async tool-call bridge are S4 (design spec section 14); the design's S4 row lists implementations, not the
 contract, which lands here.
 
@@ -2831,7 +2941,12 @@ const options = () => ({
   signal: new AbortController().signal,
   timeoutMs: 1000,
   stepIndex: 0,
-  logger: { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined },
+  logger: {
+    debug: () => undefined,
+    info: () => undefined,
+    warn: () => undefined,
+    error: () => undefined,
+  },
 });
 
 describe("ScriptedExecutor", () => {
@@ -2860,7 +2975,12 @@ describe("ScriptedExecutor", () => {
   it("falls back to the handler for unrecorded code", async () => {
     const executor = new ScriptedExecutor({
       results: { known: finalAnswerResult(1) },
-      handler: (code) => ({ logs: "ran " + code, isFinalAnswer: false, durationMs: 1, toolCallCount: 0 }),
+      handler: (code) => ({
+        logs: "ran " + code,
+        isFinalAnswer: false,
+        durationMs: 1,
+        toolCallCount: 0,
+      }),
     });
     const result = await executor.execute("unknown", options());
     expect(result.logs).toBe("ran unknown");
@@ -3038,9 +3158,7 @@ export class ScriptedExecutor implements CodeExecutor {
     const recorded = this.results[code];
     if (recorded !== undefined) return Promise.resolve(recorded);
     if (this.handler !== undefined) return Promise.resolve(this.handler(code, options));
-    return Promise.reject(
-      new Error("ScriptedExecutor has no scripted result for code: " + code),
-    );
+    return Promise.reject(new Error("ScriptedExecutor has no scripted result for code: " + code));
   }
 }
 ```
@@ -3060,22 +3178,25 @@ git commit -m "feat(core): add the CodeExecutor contract and a scripted executor
 ---
 
 > **Post-review hardening (controller, after the Task 10 review).** `generate()` now returns `usage: { ...(turn.usage ??
-> EMPTY_TOKEN_USAGE) }` and `normalizeTurn` copies the scripted turn (including its tool calls). This is the THIRD
+EMPTY_TOKEN_USAGE) }` and `normalizeTurn` copies the scripted turn (including its tool calls). This is the THIRD
 > instance of one aliasing class in this plan - Monitor.total (9d20b32), collectCompletion (d96312b), MockModel.generate
+>
 > - so it is systematic in the briefs' code blocks, not incidental: a stored object or shared constant handed out or
-> kept by reference. A repo-wide sweep after this fix found only harmless remaining instances (a `console` default and
-> a `null` default). Three tests were added: the shared constant survives mutation, a scripted turn's usage is not
-> aliased, and mutating a turn after construction does not rewrite the script. Task 10 also confirmed the brief's
-> contradiction independently and verified that the barrel export is correctly deferred to Task 19.
-> **Controller note after Task 14.** The task's own commit left `pnpm lint` failing on two test-local problems in
-> `packages/core/test/middleware.test.ts`: `require-yield` on the short-circuit middleware, which deliberately yields no
-> events, and an unused `eslint-disable-next-line no-unreachable`. The controller fixed both (a justified disable
-> directive for the first, deletion of the stale directive for the second) in a separate commit, because a task commit
-> that leaves the gate red cannot be the base for the next task. The task's reviewer still sees the original commit and
-> is told so.
+>   kept by reference. A repo-wide sweep after this fix found only harmless remaining instances (a `console` default and
+>   a `null` default). Three tests were added: the shared constant survives mutation, a scripted turn's usage is not
+>   aliased, and mutating a turn after construction does not rewrite the script. Task 10 also confirmed the brief's
+>   contradiction independently and verified that the barrel export is correctly deferred to Task 19.
+>   **Controller note after Task 14.** The task's own commit left `pnpm lint` failing on two test-local problems in
+>   `packages/core/test/middleware.test.ts`: `require-yield` on the short-circuit middleware, which deliberately yields no
+>   events, and an unused `eslint-disable-next-line no-unreachable`. The controller fixed both (a justified disable
+>   directive for the first, deletion of the stale directive for the second) in a separate commit, because a task commit
+>   that leaves the gate red cannot be the base for the next task. The task's reviewer still sees the original commit and
+>   is told so.
+
 ## Task 13: Parsing the model's code blocks
 
 **Files:**
+
 - Create: packages/core/src/utils/parse-code-blocks.ts
 - Test: packages/core/test/parse-code-blocks.test.ts
 
@@ -3246,9 +3367,11 @@ git commit -m "feat(core): add code block, thought and final-answer parsing"
 > carried: `extractThought` leaks a literal `Code:` label for the `Thought:/Code:` form, CRLF input leaks `\r` into
 > extracted code and thought, and the repeated-label cut would truncate genuine later reasoning. Nothing consumes
 > `extractThought` yet.
+
 ## Task 14: Action types and agent middleware
 
 **Files:**
+
 - Create: packages/core/src/agent/action.ts
 - Create: packages/core/src/middleware.ts
 - Test: packages/core/test/middleware.test.ts
@@ -3278,7 +3401,12 @@ function context(): MiddlewareContext {
     stepIndex: 0,
     step: new ActionStep("raw"),
     signal: new AbortController().signal,
-    logger: { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined },
+    logger: {
+      debug: () => undefined,
+      info: () => undefined,
+      warn: () => undefined,
+      error: () => undefined,
+    },
     memory: new AgentMemory(),
     state: new Map<string, unknown>(),
   };
@@ -3310,15 +3438,16 @@ describe("composeMiddleware", () => {
 
   it("runs middleware as an onion, before and after", async () => {
     const order: string[] = [];
-    const tag = (name: string) => async function* (
-      _ctx: MiddlewareContext,
-      next: () => AsyncGenerator<AgentEvent, ActionOutcome>,
-    ): AsyncGenerator<AgentEvent, ActionOutcome> {
-      order.push("before " + name);
-      const outcome = yield* next();
-      order.push("after " + name);
-      return outcome;
-    };
+    const tag = (name: string) =>
+      async function* (
+        _ctx: MiddlewareContext,
+        next: () => AsyncGenerator<AgentEvent, ActionOutcome>,
+      ): AsyncGenerator<AgentEvent, ActionOutcome> {
+        order.push("before " + name);
+        const outcome = yield* next();
+        order.push("after " + name);
+        return outcome;
+      };
     const composed = composeMiddleware([tag("outer"), tag("inner")])(context(), terminal);
     await drain(composed);
     expect(order).toEqual(["before outer", "before inner", "after inner", "after outer"]);
@@ -3550,6 +3679,7 @@ git commit -m "feat(core): add action types and generator-based agent middleware
 ## Task 15: MultiStepAgent — the ReAct loop
 
 **Files:**
+
 - Edit: packages/core/src/errors.ts (add `AgentError.fromInfo`)
 - Create: packages/core/src/agent/multi-step-agent.ts
 - Test: packages/core/test/multi-step-agent.test.ts
@@ -3582,7 +3712,11 @@ Append to `packages/core/src/errors.ts`, inside the `AgentError` class, directly
 // packages/core/test/multi-step-agent.test.ts
 import { describe, expect, it } from "vitest";
 import type { InterpretedAction } from "../src/agent/action.js";
-import { MultiStepAgent, type AgentOptions, type RunContext } from "../src/agent/multi-step-agent.js";
+import {
+  MultiStepAgent,
+  type AgentOptions,
+  type RunContext,
+} from "../src/agent/multi-step-agent.js";
 import { AgentCancelledError, AgentMaxStepsError } from "../src/errors.js";
 import type { AgentEvent } from "../src/events.js";
 import type { ActionOutcome } from "../src/agent/action.js";
@@ -3703,7 +3837,10 @@ describe("MultiStepAgent", () => {
   });
 
   it("records the task and the system prompt in memory, in order", async () => {
-    const { agent } = buildAgent({ responses: [fenced("final_answer(1)")], results: { "final_answer(1)": finalAnswerResult(1) } });
+    const { agent } = buildAgent({
+      responses: [fenced("final_answer(1)")],
+      results: { "final_answer(1)": finalAnswerResult(1) },
+    });
     const result = await agent.run("the task");
     expect(result.steps[0]?.kind).toBe("task");
     expect(result.steps[1]?.kind).toBe("system_prompt");
@@ -3725,7 +3862,10 @@ describe("MultiStepAgent", () => {
   });
 
   it("answers directly when the model calls final_answer in its first action", async () => {
-    const { agent } = buildAgent({ responses: [fenced("final_answer(7)")], results: { "final_answer(7)": finalAnswerResult(7) } });
+    const { agent } = buildAgent({
+      responses: [fenced("final_answer(7)")],
+      results: { "final_answer(7)": finalAnswerResult(7) },
+    });
     const events = await collect(agent, "Q");
     expect(types(events).filter((type) => type === "step.started")).toHaveLength(1);
     expect(events.at(-1)?.type).toBe("run.completed");
@@ -3781,13 +3921,18 @@ describe("MultiStepAgent", () => {
       results: { "a()": { logs: "a", isFinalAnswer: false, durationMs: 0, toolCallCount: 0 } },
       agent: { middleware: [attachingAbort(controller)] },
     });
-    await expect(agent.run("Q", { signal: controller.signal })).rejects.toBeInstanceOf(AgentCancelledError);
+    await expect(agent.run("Q", { signal: controller.signal })).rejects.toBeInstanceOf(
+      AgentCancelledError,
+    );
   });
 
   it("accumulates token usage across steps", async () => {
     const model = new MockModel([
       { content: fenced("a()"), usage: { inputTokens: 10, outputTokens: 2, totalTokens: 12 } },
-      { content: fenced("final_answer(1)"), usage: { inputTokens: 20, outputTokens: 3, totalTokens: 23 } },
+      {
+        content: fenced("final_answer(1)"),
+        usage: { inputTokens: 20, outputTokens: 3, totalTokens: 23 },
+      },
     ]);
     const executor = new ScriptedExecutor({
       results: {
@@ -3849,7 +3994,11 @@ describe("MultiStepAgent", () => {
     });
     const events = await collect(agent, "Q");
     expect(executor.executed).toEqual(["final_answer(1)"]);
-    expect(events.some((event) => event.type === "observation.completed" && event.text === "blocked by policy")).toBe(true);
+    expect(
+      events.some(
+        (event) => event.type === "observation.completed" && event.text === "blocked by policy",
+      ),
+    ).toBe(true);
   });
 
   it("notifies on() listeners, and stops after unsubscribe", async () => {
@@ -3874,7 +4023,10 @@ describe("MultiStepAgent", () => {
   });
 
   it("returns a complete RunResult", async () => {
-    const { agent } = buildAgent({ responses: [fenced("final_answer(1)")], results: { "final_answer(1)": finalAnswerResult(1) } });
+    const { agent } = buildAgent({
+      responses: [fenced("final_answer(1)")],
+      results: { "final_answer(1)": finalAnswerResult(1) },
+    });
     const result = await agent.run("Q");
     expect(result.runId).toMatch(/[0-9a-f-]{36}/);
     expect(result.timing.durationMs).toBeGreaterThanOrEqual(0);
@@ -4124,7 +4276,10 @@ export abstract class MultiStepAgent<TOut = unknown> {
           "action",
         );
       } catch (error) {
-        yield this.emit({ type: "run.failed", error: AgentError.from(error, "AGENT_GENERATION", stepIndex).info });
+        yield this.emit({
+          type: "run.failed",
+          error: AgentError.from(error, "AGENT_GENERATION", stepIndex).info,
+        });
         return;
       }
 
@@ -4318,7 +4473,7 @@ export abstract class MultiStepAgent<TOut = unknown> {
 ```
 
 **Why `usage.updated` appears even when nothing changed:** `ChatCompletionChunk` carries no usage, so a streamed
-turn cannot add to the running total, and the streaming branch emits `usage.updated` with the *unchanged* total.
+turn cannot add to the running total, and the streaming branch emits `usage.updated` with the _unchanged_ total.
 Consumers then have one invariant instead of two: exactly one `usage.updated` per model turn. When S3 lands real
 adapters, revisit whether `ChatCompletionChunk` should carry an optional usage field; reporting zero is correct
 today, and guessing would not be.
@@ -4343,6 +4498,7 @@ git commit -m "feat(core): implement the MultiStepAgent ReAct loop"
 ## Task 16: CodeAgent
 
 **Files:**
+
 - Create: packages/core/src/utils/async-queue.ts
 - Create: packages/core/src/agent/code-agent.ts
 - Create: packages/core/test/golden/fibonacci.transcript.json
@@ -4664,10 +4820,15 @@ describe("CodeAgent", () => {
     const executor = new ScriptedExecutor({
       handler: (code, options) => {
         seen.push({ code, stepIndex: options.stepIndex });
-        return code === "final_answer(5)" ? finalAnswerResult(5) : { logs: "", isFinalAnswer: false, durationMs: 0, toolCallCount: 0 };
+        return code === "final_answer(5)"
+          ? finalAnswerResult(5)
+          : { logs: "", isFinalAnswer: false, durationMs: 0, toolCallCount: 0 };
       },
     });
-    const agent = new CodeAgent({ model: new MockModel([fenced("go", "compute()"), fenced("done", "final_answer(5)")]), executor });
+    const agent = new CodeAgent({
+      model: new MockModel([fenced("go", "compute()"), fenced("done", "final_answer(5)")]),
+      executor,
+    });
     await agent.run("Q");
     expect(seen).toEqual([
       { code: "compute()", stepIndex: 0 },
@@ -4680,10 +4841,18 @@ describe("CodeAgent", () => {
       handler: (_code, options) => {
         options.onLog?.("first line");
         options.onLog?.("second line");
-        return { logs: "first line\nsecond line", isFinalAnswer: false, durationMs: 0, toolCallCount: 0 };
+        return {
+          logs: "first line\nsecond line",
+          isFinalAnswer: false,
+          durationMs: 0,
+          toolCallCount: 0,
+        };
       },
     });
-    const agent = new CodeAgent({ model: new MockModel([fenced("go", "a()"), fenced("done", "final_answer(1)")]), executor });
+    const agent = new CodeAgent({
+      model: new MockModel([fenced("go", "a()"), fenced("done", "final_answer(1)")]),
+      executor,
+    });
     const { types } = await drain(agent, "Q");
     expect(types.indexOf("logs.appended")).toBeGreaterThan(types.indexOf("code.completed"));
     expect(types.filter((type) => type === "logs.appended")).toHaveLength(4);
@@ -4692,19 +4861,42 @@ describe("CodeAgent", () => {
   it("turns executor tool-call callbacks into action events and ActionStep records", async () => {
     const executor = new ScriptedExecutor({
       handler: (_code, options) => {
-        options.onToolCall?.({ type: "requested", callId: "c1", name: "get_weather", args: { city: "Paris" } });
-        options.onToolCall?.({ type: "result", callId: "c1", name: "get_weather", output: "sunny", durationMs: 3 });
+        options.onToolCall?.({
+          type: "requested",
+          callId: "c1",
+          name: "get_weather",
+          args: { city: "Paris" },
+        });
+        options.onToolCall?.({
+          type: "result",
+          callId: "c1",
+          name: "get_weather",
+          output: "sunny",
+          durationMs: 3,
+        });
         return { logs: "sunny", isFinalAnswer: false, durationMs: 3, toolCallCount: 1 };
       },
     });
-    const agent = new CodeAgent({ model: new MockModel([fenced("go", "get_weather()"), fenced("done", "final_answer(1)")]), executor, tools: [weatherTool] });
+    const agent = new CodeAgent({
+      model: new MockModel([fenced("go", "get_weather()"), fenced("done", "final_answer(1)")]),
+      executor,
+      tools: [weatherTool],
+    });
     const { events, result } = await drain(agent, "Q");
     expect(events.filter((event) => event.type === "action.requested")).toHaveLength(2);
     expect(events.filter((event) => event.type === "action.result")).toHaveLength(2);
     const firstAction = result?.steps.find((step) => step.kind === "action");
     expect(firstAction).toMatchObject({
       kind: "action",
-      toolCalls: [{ id: "c1", name: "get_weather", arguments: { city: "Paris" }, result: "sunny", durationMs: 3 }],
+      toolCalls: [
+        {
+          id: "c1",
+          name: "get_weather",
+          arguments: { city: "Paris" },
+          result: "sunny",
+          durationMs: 3,
+        },
+      ],
     });
   });
 
@@ -4715,14 +4907,22 @@ describe("CodeAgent", () => {
         return { logs: "", isFinalAnswer: false, durationMs: 0, toolCallCount: 0 };
       },
     });
-    const agent = new CodeAgent({ model: new MockModel([fenced("done", "final_answer(41)")]), executor });
+    const agent = new CodeAgent({
+      model: new MockModel([fenced("done", "final_answer(41)")]),
+      executor,
+    });
     const result = await agent.run("Q");
     expect(result.output).toBe(41);
   });
 
   it("prefers the executor's value when it does flag a final answer", async () => {
-    const executor = new ScriptedExecutor({ results: { "final_answer(1)": finalAnswerResult("from executor") } });
-    const agent = new CodeAgent({ model: new MockModel([fenced("done", "final_answer(1)")]), executor });
+    const executor = new ScriptedExecutor({
+      results: { "final_answer(1)": finalAnswerResult("from executor") },
+    });
+    const agent = new CodeAgent({
+      model: new MockModel([fenced("done", "final_answer(1)")]),
+      executor,
+    });
     const result = await agent.run("Q");
     expect(result.output).toBe("from executor");
   });
@@ -4755,7 +4955,9 @@ describe("CodeAgent", () => {
     expect(types).toEqual(transcript.expected.eventTypes);
     expect(result?.output).toBe(transcript.expected.output);
     expect(result?.state).toBe(transcript.expected.state);
-    expect(result?.steps.filter((step) => step.kind === "action")).toHaveLength(transcript.expected.actionSteps);
+    expect(result?.steps.filter((step) => step.kind === "action")).toHaveLength(
+      transcript.expected.actionSteps,
+    );
   });
 });
 ```
@@ -4937,6 +5139,7 @@ git commit -m "feat(core): add CodeAgent, the async queue, and the golden fibona
 ## Task 17: ToolCallingAgent
 
 **Files:**
+
 - Edit: packages/core/src/prompts/templates.ts (add `TOOL_CALLING_AGENT_SYSTEM_TEMPLATE`)
 - Edit: packages/core/src/prompts/system-prompt.ts (add `buildToolCallingAgentSystemPrompt`)
 - Create: packages/core/src/agent/tool-calling-agent.ts
@@ -5005,21 +5208,39 @@ describe("ToolCallingAgent", () => {
 
   it("executes a tool call and turns the result into an observation", async () => {
     const model = new MockModel([
-      { content: "", toolCalls: [call("get_weather", { city: "Paris" })], finishReason: "tool_calls" },
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "sunny" }, "c2")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call("get_weather", { city: "Paris" })],
+        finishReason: "tool_calls",
+      },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "sunny" }, "c2")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [weatherTool] });
     const result = await agent.run("Q");
     expect(result.output).toBe("sunny");
     expect(result.steps.find((step) => step.kind === "action")).toMatchObject({
-      toolCalls: [{ id: "c1", name: "get_weather", arguments: { city: "Paris" }, result: "sunny in Paris" }],
+      toolCalls: [
+        { id: "c1", name: "get_weather", arguments: { city: "Paris" }, result: "sunny in Paris" },
+      ],
     });
   });
 
   it("emits toolcalls.requested, action.requested and action.result in order", async () => {
     const model = new MockModel([
-      { content: "", toolCalls: [call("get_weather", { city: "Paris" })], finishReason: "tool_calls" },
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "sunny" }, "c2")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call("get_weather", { city: "Paris" })],
+        finishReason: "tool_calls",
+      },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "sunny" }, "c2")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [weatherTool] });
     const { types } = await drain(agent, "Q");
@@ -5047,7 +5268,11 @@ describe("ToolCallingAgent", () => {
   it("records an unknown tool as a failed call and keeps the run alive", async () => {
     const model = new MockModel([
       { content: "", toolCalls: [call("nope", {})], finishReason: "tool_calls" },
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c2")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c2")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [weatherTool] });
     const { events } = await drain(agent, "Q");
@@ -5059,8 +5284,16 @@ describe("ToolCallingAgent", () => {
 
   it("reports arguments that are not valid JSON without throwing", async () => {
     const model = new MockModel([
-      { content: "", toolCalls: [{ id: "c1", name: "get_weather", arguments: "{not json" }], finishReason: "tool_calls" },
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c2")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [{ id: "c1", name: "get_weather", arguments: "{not json" }],
+        finishReason: "tool_calls",
+      },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c2")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [weatherTool] });
     const { events } = await drain(agent, "Q");
@@ -5080,8 +5313,16 @@ describe("ToolCallingAgent", () => {
       },
     });
     const model = new MockModel([
-      { content: "", toolCalls: [call("strict", { n: "not a number" })], finishReason: "tool_calls" },
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c2")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call("strict", { n: "not a number" })],
+        finishReason: "tool_calls",
+      },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c2")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [strict] });
     const { events } = await drain(agent, "Q");
@@ -5092,7 +5333,11 @@ describe("ToolCallingAgent", () => {
   it("reports a tool that throws without failing the run", async () => {
     const model = new MockModel([
       { content: "", toolCalls: [call("explode", {})], finishReason: "tool_calls" },
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c2")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c2")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [failingTool] });
     const { events } = await drain(agent, "Q");
@@ -5103,7 +5348,11 @@ describe("ToolCallingAgent", () => {
 
   it("accepts a bare value as the final answer when there is no answer key", async () => {
     const model = new MockModel([
-      { content: "", toolCalls: [{ id: "c1", name: FINAL_ANSWER_TOOL_NAME, arguments: "42" }], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [{ id: "c1", name: FINAL_ANSWER_TOOL_NAME, arguments: "42" }],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model });
     const result = await agent.run("Q");
@@ -5113,7 +5362,11 @@ describe("ToolCallingAgent", () => {
   it("treats a reply with no tool calls as an empty action and keeps going", async () => {
     const model = new MockModel([
       "I am only chatting.",
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "done" }, "c2")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "done" }, "c2")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [weatherTool] });
     const { events } = await drain(agent, "Q");
@@ -5126,10 +5379,17 @@ describe("ToolCallingAgent", () => {
     const model = new MockModel([
       {
         content: "",
-        toolCalls: [call("get_weather", { city: "Paris" }, "c1"), call("get_weather", { city: "Rome" }, "c2")],
+        toolCalls: [
+          call("get_weather", { city: "Paris" }, "c1"),
+          call("get_weather", { city: "Rome" }, "c2"),
+        ],
         finishReason: "tool_calls",
       },
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "both sunny" }, "c3")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "both sunny" }, "c3")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [weatherTool] });
     const { events } = await drain(agent, "Q");
@@ -5269,14 +5529,25 @@ export class ToolCallingAgent<TOut = unknown> extends MultiStepAgent<TOut> {
           { stepIndex },
         ).info;
         yield { type: "action.failed", callId, name: request.name, error: info };
-        calls.push({ id: callId, name: request.name, arguments: request.arguments, error: info.message });
+        calls.push({
+          id: callId,
+          name: request.name,
+          arguments: request.arguments,
+          error: info.message,
+        });
         observations.push("Error: " + info.message);
         continue;
       }
 
       if (request.name === FINAL_ANSWER_TOOL_NAME) {
         const value = extractAnswer(args);
-        calls.push({ id: callId, name: request.name, arguments: args, result: value, durationMs: 0 });
+        calls.push({
+          id: callId,
+          name: request.name,
+          arguments: args,
+          result: value,
+          durationMs: 0,
+        });
         yield { type: "action.result", callId, name: request.name, output: value, durationMs: 0 };
         observations.push("Final answer: " + display(value));
         isFinalAnswer = true;
@@ -5311,11 +5582,29 @@ export class ToolCallingAgent<TOut = unknown> extends MultiStepAgent<TOut> {
       const durationMs = Date.now() - startedAt;
 
       if (result.ok) {
-        calls.push({ id: callId, name: request.name, arguments: parsed.data, result: result.output, durationMs });
-        yield { type: "action.result", callId, name: request.name, output: result.output, durationMs };
+        calls.push({
+          id: callId,
+          name: request.name,
+          arguments: parsed.data,
+          result: result.output,
+          durationMs,
+        });
+        yield {
+          type: "action.result",
+          callId,
+          name: request.name,
+          output: result.output,
+          durationMs,
+        };
         observations.push("Tool " + request.name + " returned: " + display(result.output));
       } else {
-        calls.push({ id: callId, name: request.name, arguments: parsed.data, error: result.error.message, durationMs });
+        calls.push({
+          id: callId,
+          name: request.name,
+          arguments: parsed.data,
+          error: result.error.message,
+          durationMs,
+        });
         yield { type: "action.failed", callId, name: request.name, error: result.error };
         observations.push("Error: " + result.error.message);
       }
@@ -5348,8 +5637,9 @@ export class ToolCallingAgent<TOut = unknown> extends MultiStepAgent<TOut> {
     } catch (error) {
       return {
         ok: false,
-        error: new AgentToolCallError(error instanceof Error ? error.message : String(error), { stepIndex })
-          .info,
+        error: new AgentToolCallError(error instanceof Error ? error.message : String(error), {
+          stepIndex,
+        }).info,
       };
     }
   }
@@ -5405,6 +5695,7 @@ git commit -m "feat(core): add ToolCallingAgent"
 ## Task 18: AgentSession — the framework-agnostic store
 
 **Files:**
+
 - Create: packages/core/src/session/agent-session.ts
 - Test: packages/core/test/agent-session.test.ts
 
@@ -5490,7 +5781,10 @@ describe("AgentSession", () => {
 
   it("drives the agent and returns the RunResult", async () => {
     const session = new AgentSession(
-      buildAgent([fenced("final_answer(9)")], new ScriptedExecutor({ results: { "final_answer(9)": finalAnswerResult(9) } })),
+      buildAgent(
+        [fenced("final_answer(9)")],
+        new ScriptedExecutor({ results: { "final_answer(9)": finalAnswerResult(9) } }),
+      ),
     );
     const result = await session.send("Q");
     expect(result.output).toBe(9);
@@ -5504,7 +5798,9 @@ describe("AgentSession", () => {
         return { logs: "34", isFinalAnswer: false, durationMs: 0, toolCallCount: 0 };
       },
     });
-    const session = new AgentSession(buildAgent([fenced("compute()"), fenced("final_answer(34)")], executor));
+    const session = new AgentSession(
+      buildAgent([fenced("compute()"), fenced("final_answer(34)")], executor),
+    );
     await session.send("Q");
     const snapshot = session.getSnapshot();
     expect(snapshot.status).toBe("success");
@@ -5516,7 +5812,10 @@ describe("AgentSession", () => {
 
   it("lets the authoritative .completed event overwrite an advisory delta", async () => {
     const session = new AgentSession(buildAgent([]));
-    const apply = session as unknown as { apply(event: AgentEvent): void; getSnapshot(): { steps: { thought: string }[] } };
+    const apply = session as unknown as {
+      apply(event: AgentEvent): void;
+      getSnapshot(): { steps: { thought: string }[] };
+    };
 
     apply.apply({ type: "run.started", runId: "r", task: "t", modelId: "m" });
     apply.apply({ type: "step.started", stepIndex: 0 });
@@ -5530,24 +5829,48 @@ describe("AgentSession", () => {
 
   it("tracks tool calls from pending to complete", async () => {
     const session = new AgentSession(buildAgent([]));
-    const apply = session as unknown as { apply(event: AgentEvent): void; getSnapshot(): { steps: { toolCalls: unknown[] }[] } };
+    const apply = session as unknown as {
+      apply(event: AgentEvent): void;
+      getSnapshot(): { steps: { toolCalls: unknown[] }[] };
+    };
 
     apply.apply({ type: "run.started", runId: "r", task: "t", modelId: "m" });
     apply.apply({ type: "step.started", stepIndex: 0 });
-    apply.apply({ type: "action.requested", callId: "c1", name: "get_weather", args: { city: "Paris" } });
+    apply.apply({
+      type: "action.requested",
+      callId: "c1",
+      name: "get_weather",
+      args: { city: "Paris" },
+    });
     expect(apply.getSnapshot().steps[0]?.toolCalls).toEqual([
       { id: "c1", name: "get_weather", args: { city: "Paris" }, status: "pending" },
     ]);
 
-    apply.apply({ type: "action.result", callId: "c1", name: "get_weather", output: "sunny", durationMs: 3 });
+    apply.apply({
+      type: "action.result",
+      callId: "c1",
+      name: "get_weather",
+      output: "sunny",
+      durationMs: 3,
+    });
     expect(apply.getSnapshot().steps[0]?.toolCalls).toEqual([
-      { id: "c1", name: "get_weather", args: { city: "Paris" }, status: "ok", output: "sunny", durationMs: 3 },
+      {
+        id: "c1",
+        name: "get_weather",
+        args: { city: "Paris" },
+        status: "ok",
+        output: "sunny",
+        durationMs: 3,
+      },
     ]);
   });
 
   it("marks a failed tool call as an error", async () => {
     const session = new AgentSession(buildAgent([]));
-    const apply = session as unknown as { apply(event: AgentEvent): void; getSnapshot(): { steps: { toolCalls: { status: string; error?: string }[] }[] } };
+    const apply = session as unknown as {
+      apply(event: AgentEvent): void;
+      getSnapshot(): { steps: { toolCalls: { status: string; error?: string }[] }[] };
+    };
 
     apply.apply({ type: "run.started", runId: "r", task: "t", modelId: "m" });
     apply.apply({ type: "step.started", stepIndex: 0 });
@@ -5558,11 +5881,16 @@ describe("AgentSession", () => {
       name: "boom",
       error: { name: "AgentToolCallError", message: "tool exploded", code: "AGENT_TOOL_CALL" },
     });
-    expect(apply.getSnapshot().steps[0]?.toolCalls[0]).toMatchObject({ status: "error", error: "tool exploded" });
+    expect(apply.getSnapshot().steps[0]?.toolCalls[0]).toMatchObject({
+      status: "error",
+      error: "tool exploded",
+    });
   });
 
   it("refuses to start a second run while one is in flight", async () => {
-    const session = new AgentSession(buildAgent([fenced("final_answer(1)"), fenced("final_answer(2)")]));
+    const session = new AgentSession(
+      buildAgent([fenced("final_answer(1)"), fenced("final_answer(2)")]),
+    );
     const first = session.send("Q");
     await expect(session.send("Q")).rejects.toThrow(/already running/i);
     await first.catch(() => undefined);
@@ -5570,7 +5898,10 @@ describe("AgentSession", () => {
 
   it("cancels the run and reports it in the snapshot", async () => {
     const session = new AgentSession(
-      buildAgent([fenced("final_answer(1)")], new ScriptedExecutor({ results: { "final_answer(1)": finalAnswerResult(1) } })),
+      buildAgent(
+        [fenced("final_answer(1)")],
+        new ScriptedExecutor({ results: { "final_answer(1)": finalAnswerResult(1) } }),
+      ),
     );
     const promise = session.send("Q");
     session.cancel();
@@ -5581,7 +5912,10 @@ describe("AgentSession", () => {
 
   it("resets back to idle", async () => {
     const session = new AgentSession(
-      buildAgent([fenced("final_answer(1)")], new ScriptedExecutor({ results: { "final_answer(1)": finalAnswerResult(1) } })),
+      buildAgent(
+        [fenced("final_answer(1)")],
+        new ScriptedExecutor({ results: { "final_answer(1)": finalAnswerResult(1) } }),
+      ),
     );
     await session.send("Q");
     session.reset();
@@ -5838,7 +6172,12 @@ export class AgentSession<TOut = unknown> {
       case "action.requested": {
         const step = this.openStep();
         if (step === undefined) return;
-        step.toolCalls.push({ id: event.callId, name: event.name, args: event.args, status: "pending" });
+        step.toolCalls.push({
+          id: event.callId,
+          name: event.name,
+          args: event.args,
+          status: "pending",
+        });
         return;
       }
 
@@ -5982,6 +6321,7 @@ git commit -m "feat(core): add AgentSession, the useSyncExternalStore-shaped run
 ## Task 19: The public surface, an end-to-end run, and the shape gate
 
 **Files:**
+
 - Replace: packages/core/src/index.ts (S0 wrote a placeholder)
 - Create: packages/core/test/public-surface.test.ts
 - Create: packages/core/test/integration.test.ts
@@ -6229,7 +6569,13 @@ describe("end to end", () => {
           stepIndex: options.stepIndex,
           logger: options.logger,
         });
-        options.onToolCall?.({ type: "result", callId: "c1", name: "add", output, durationMs: Date.now() - startedAt });
+        options.onToolCall?.({
+          type: "result",
+          callId: "c1",
+          name: "add",
+          output,
+          durationMs: Date.now() - startedAt,
+        });
         options.onLog?.("20");
         return { logs: "20", isFinalAnswer: false, durationMs: 0, toolCallCount: 1 };
       },
@@ -6264,13 +6610,22 @@ describe("end to end", () => {
     expect(snapshot.status).toBe("success");
     expect(snapshot.steps).toHaveLength(2);
     expect(snapshot.steps[0]?.toolCalls).toEqual([
-      { id: "c1", name: "add", args: { a: 12, b: 8 }, status: "ok", output: 20, durationMs: expect.any(Number) },
+      {
+        id: "c1",
+        name: "add",
+        args: { a: 12, b: 8 },
+        status: "ok",
+        output: 20,
+        durationMs: expect.any(Number),
+      },
     ]);
     expect(snapshot.steps[1]?.isFinalAnswer).toBe(true);
   });
 
   it("builds a prompt a model can actually follow", () => {
-    const prompt = buildCodeAgentSystemPrompt({ toolDescriptions: new ToolRegistry([add]).renderDescriptions() });
+    const prompt = buildCodeAgentSystemPrompt({
+      toolDescriptions: new ToolRegistry([add]).renderDescriptions(),
+    });
     expect(prompt).toContain("add");
     expect(prompt).toContain("Add two numbers.");
     expect(prompt).toContain("a (number, required)");
@@ -6366,4 +6721,3 @@ S1 is complete when **all** of the following hold, each with its own evidence:
   makes it reachable (for example `AgentMaxStepsError.result`) or drops it from `RunState` — once there is a
   consumer who needs the partial run.
 - **No differential harness.** The Python-versus-TypeScript comparison is S1.5 (decision D9).
-

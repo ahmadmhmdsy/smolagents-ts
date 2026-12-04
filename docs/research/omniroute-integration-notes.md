@@ -27,13 +27,13 @@
 `packages/core/src/model.ts:80-89` is the whole seam. A provider supplies
 `id`, a free-text `provider` label, `capabilities`, and two methods:
 
-| member | shape | evidence |
-|---|---|---|
-| `id` | the provider's model id; a blank one is refused | `packages/core/src/model.ts:81`; `packages/models/src/openai-compatible.ts:213-217` |
-| `provider` | a label for the run; there is no enum or registry | `packages/core/src/model.ts:82`; `packages/models/src/openai-compatible.ts:218` |
-| `capabilities` | `{streaming, toolCalls, images, structuredOutput}` via `modelCapabilities()` | `packages/core/src/model.ts:60-65`, `:91-100` |
-| `generate` | `Promise<ChatCompletion>` — `content`, `toolCalls`, `usage`, `finishReason` only | `:84`, `:13-18` |
-| `generateStream` | `AsyncIterable<ChatCompletionChunk>` — `delta`, `toolCallDelta?`, `finishReason?`, `usage?` on the final chunk | `:85-88`, `:27-36` |
+| member           | shape                                                                                                          | evidence                                                                            |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `id`             | the provider's model id; a blank one is refused                                                                | `packages/core/src/model.ts:81`; `packages/models/src/openai-compatible.ts:213-217` |
+| `provider`       | a label for the run; there is no enum or registry                                                              | `packages/core/src/model.ts:82`; `packages/models/src/openai-compatible.ts:218`     |
+| `capabilities`   | `{streaming, toolCalls, images, structuredOutput}` via `modelCapabilities()`                                   | `packages/core/src/model.ts:60-65`, `:91-100`                                       |
+| `generate`       | `Promise<ChatCompletion>` — `content`, `toolCalls`, `usage`, `finishReason` only                               | `:84`, `:13-18`                                                                     |
+| `generateStream` | `AsyncIterable<ChatCompletionChunk>` — `delta`, `toolCallDelta?`, `finishReason?`, `usage?` on the final chunk | `:85-88`, `:27-36`                                                                  |
 
 `GenerateOptions` carries `systemPrompt`, `tools`, `stopSequences`,
 `temperature`, `maxTokens` and `signal`
@@ -42,7 +42,7 @@
 (`packages/models/src/openai-compatible.ts:233`, `:250-252`). `FinishReason` is
 four values — `stop`, `tool_calls`, `length`, `other`
 (`packages/core/src/model.ts:11`) — and every wire vocabulary is translated
-into them. Retry, budget and credential lookup are deliberately *not* members:
+into them. Retry, budget and credential lookup are deliberately _not_ members:
 an adapter is data, not policy (`rules/components/models.md:3-5`).
 
 The names `ModelCallOptions` and `ModelResult` do not exist anywhere in
@@ -107,7 +107,7 @@ row below is a required file or edit, with the code that would fail without it.
    record you add is rendered automatically and must start with a top-level
    `#` heading, or the site build fails and names the file
    (`apps/docs-site/AGENTS.md` "Hazards"). Likewise `docs/attribution.md` needs
-   no new row: it maps upstream *files*, and its one models row already covers
+   no new row: it maps upstream _files_, and its one models row already covers
    the whole subtree (`docs/attribution.md:14`); it is frozen and kept verbatim
    (`AGENTS.md:51-69`).
 
@@ -192,7 +192,7 @@ constructor only supplies a different host and `provider` label
 - **ESLint boundaries:** the restricted-imports and restricted-globals blocks
   are scoped to `packages/core/src/**` (`eslint.config.js:80-98`); the models
   sources are under the general TypeScript config only.
-- **The pinned public surface:** adding an exported name *fails*
+- **The pinned public surface:** adding an exported name _fails_
   `packages/models/test/public-surface.test.ts:9-16` until that list is extended;
   the comment above it says an added name is deliberate and must say why in the
   same commit (`:5-8`). That is an edit, not a violation — and it is
@@ -212,7 +212,7 @@ constructor only supplies a different host and `provider` label
 - **A structural limit worth knowing before choosing this shape:** `payload()`
   is `protected` but `post()` is private and the endpoint path is a literal
   (`packages/models/src/openai-compatible.ts:233`, `:248-253`, `:272-296`,
-  `:298-315`). A subclass can change the request *body* and the host/headers, not
+  `:298-315`). A subclass can change the request _body_ and the host/headers, not
   the path. A gateway needing a different path or handshake must override
   `generate` and `generateStream` outright, at which point a separate file is
   the honest shape.

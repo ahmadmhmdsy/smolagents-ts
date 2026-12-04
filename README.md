@@ -37,25 +37,25 @@ that implement them, so one install carries the runtime, the provider adapters,
 the built-in tools, the QuickJS sandbox and the headless React layer, and every
 declaration resolves:
 
-| entry | what it carries |
-|---|---|
-| `smolagents-ts` | the runtime: the agents, the loop, memory and steps, the event stream, the errors, the tool and executor interfaces |
-| `smolagents-ts/models` | the provider adapters |
-| `smolagents-ts/tools` | the built-in tools |
-| `smolagents-ts/exec/quickjs` | the sandbox the agent's programs run in |
-| `smolagents-ts/react` | the React layer over a run; React and react-dom are optional peers, so install the version you already use |
+| entry                        | what it carries                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `smolagents-ts`              | the runtime: the agents, the loop, memory and steps, the event stream, the errors, the tool and executor interfaces |
+| `smolagents-ts/models`       | the provider adapters                                                                                               |
+| `smolagents-ts/tools`        | the built-in tools                                                                                                  |
+| `smolagents-ts/exec/quickjs` | the sandbox the agent's programs run in                                                                             |
+| `smolagents-ts/react`        | the React layer over a run; React and react-dom are optional peers, so install the version you already use          |
 
 The rest install beside it, because each one adds weight only some callers need:
 
-| package | add it with | what it adds |
-|---|---|---|
-| `@smolagents-ts/mcp` | `npm install smolagents-ts @smolagents-ts/mcp` | the MCP client: Streamable HTTP, a stdio transport behind `@smolagents-ts/mcp/stdio`, and an adapter that turns a server's tools into this port's `Tool`s |
-| `@smolagents-ts/retrieval` | `npm install smolagents-ts @smolagents-ts/retrieval` | passages put into the task or offered as a tool, with a dependency-free hashing embedder and an OpenAI-compatible one |
-| `@smolagents-ts/models-gateway` | `npm install smolagents-ts @smolagents-ts/models-gateway` | a model through an OpenAI-compatible gateway, with the provider, cost and cache the gateway reports |
-| `@smolagents-ts/exec-pyodide` | `npm install smolagents-ts @smolagents-ts/exec-pyodide` | the Python sandbox: WASM CPython on Node and in a browser, 13.40 MiB of runtime |
-| `@smolagents-ts/exec-remote` | `npm install smolagents-ts @smolagents-ts/exec-remote` | the remote Python sandboxes: a local child, Docker or E2B; `dockerode` and `@e2b/code-interpreter` are optional peers of the subpaths that need them |
-| `@smolagents-ts/react-ui` | `npm install smolagents-ts @smolagents-ts/react-ui` | the styled copy-in layer and its stylesheet over the headless React layer; React is an optional peer |
-| `@smolagents-ts/cli` | `npm install -g @smolagents-ts/cli` or `npx @smolagents-ts/cli` | the `smolagent` command line |
+| package                         | add it with                                                     | what it adds                                                                                                                                              |
+| ------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@smolagents-ts/mcp`            | `npm install smolagents-ts @smolagents-ts/mcp`                  | the MCP client: Streamable HTTP, a stdio transport behind `@smolagents-ts/mcp/stdio`, and an adapter that turns a server's tools into this port's `Tool`s |
+| `@smolagents-ts/retrieval`      | `npm install smolagents-ts @smolagents-ts/retrieval`            | passages put into the task or offered as a tool, with a dependency-free hashing embedder and an OpenAI-compatible one                                     |
+| `@smolagents-ts/models-gateway` | `npm install smolagents-ts @smolagents-ts/models-gateway`       | a model through an OpenAI-compatible gateway, with the provider, cost and cache the gateway reports                                                       |
+| `@smolagents-ts/exec-pyodide`   | `npm install smolagents-ts @smolagents-ts/exec-pyodide`         | the Python sandbox: WASM CPython on Node and in a browser, 13.40 MiB of runtime                                                                           |
+| `@smolagents-ts/exec-remote`    | `npm install smolagents-ts @smolagents-ts/exec-remote`          | the remote Python sandboxes: a local child, Docker or E2B; `dockerode` and `@e2b/code-interpreter` are optional peers of the subpaths that need them      |
+| `@smolagents-ts/react-ui`       | `npm install smolagents-ts @smolagents-ts/react-ui`             | the styled copy-in layer and its stylesheet over the headless React layer; React is an optional peer                                                      |
+| `@smolagents-ts/cli`            | `npm install -g @smolagents-ts/cli` or `npx @smolagents-ts/cli` | the `smolagent` command line                                                                                                                              |
 
 Every package is ESM only and requires Node >=22.12.
 
@@ -76,7 +76,11 @@ const greet = tool({
 const program = 'const message = await greet({ name: "world" });\nfinal_answer(message);';
 const model = new MockModel([
   "Thought: greet the caller, then answer with the greeting.\nCode:\n" +
-    CODE_FENCE + "\n" + program + "\n" + CODE_FENCE,
+    CODE_FENCE +
+    "\n" +
+    program +
+    "\n" +
+    CODE_FENCE,
 ]);
 
 const executor = new QuickJSExecutor();
@@ -107,24 +111,24 @@ run actually took, in order, with the code and the result beside them.
 
 ## What you can build
 
-| you want | use | runnable |
-|---|---|---|
-| an agent that writes code | `CodeAgent` | [examples/node-script](examples/node-script) |
-| an agent that calls tools as JSON | `ToolCallingAgent` | [examples/tool-calling](examples/tool-calling) |
-| a run you can read back afterwards | the typed step list | [examples/multi-step](examples/multi-step) |
-| to watch a run while it happens | `Monitor`, `AgentEvent`, `AgentSession` | [examples/events](examples/events) |
-| to talk to a real provider | `GeminiModel`, `OpenAICompatibleModel`, `AnthropicModel`, `HuggingFaceModel`, `CustomModel` | [examples/live-provider](examples/live-provider) |
-| to show a model an image or audio | `agent.run(parts)`, `withAttachments` | [examples/vision](examples/vision) |
-| to declare your own tools | `tool()` with a zod schema | [examples/multi-step](examples/multi-step) |
-| the built-in web tools | `duckDuckGoSearchTool`, `visitWebpageTool`, `userInputTool` | [examples/tool-calling](examples/tool-calling) |
-| a run inspector in React | `AgentRun`, `RunInspector`, `useAgentSession` | [examples/vite-app](examples/vite-app) |
-| a styled inspector with no design work | the layer over those primitives | [examples/vite-app](examples/vite-app) |
-| to add retrieval to a run | `Retriever`, `retriever.asTool()` | [packages/retrieval](packages/retrieval) |
-| a run through an AI gateway, with its cost | `GatewayModel`, `listGatewayModels` | [packages/models-gateway](packages/models-gateway) |
-| an MCP server's tools in an agent | `withMCPClient`, `mcpTools` | [docs/guides/mcp-client.md](docs/guides/mcp-client.md) |
-| Python instead of JavaScript | the Pyodide and remote executors | [docs/guides/migrate-from-python-smolagents.md](docs/guides/migrate-from-python-smolagents.md) |
-| a run that survives its process | `FileRunStore`, `resume` | [docs/guides/durable-run-and-resume.md](docs/guides/durable-run-and-resume.md) |
-| a command line | `smolagent` | see below |
+| you want                                   | use                                                                                         | runnable                                                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| an agent that writes code                  | `CodeAgent`                                                                                 | [examples/node-script](examples/node-script)                                                   |
+| an agent that calls tools as JSON          | `ToolCallingAgent`                                                                          | [examples/tool-calling](examples/tool-calling)                                                 |
+| a run you can read back afterwards         | the typed step list                                                                         | [examples/multi-step](examples/multi-step)                                                     |
+| to watch a run while it happens            | `Monitor`, `AgentEvent`, `AgentSession`                                                     | [examples/events](examples/events)                                                             |
+| to talk to a real provider                 | `GeminiModel`, `OpenAICompatibleModel`, `AnthropicModel`, `HuggingFaceModel`, `CustomModel` | [examples/live-provider](examples/live-provider)                                               |
+| to show a model an image or audio          | `agent.run(parts)`, `withAttachments`                                                       | [examples/vision](examples/vision)                                                             |
+| to declare your own tools                  | `tool()` with a zod schema                                                                  | [examples/multi-step](examples/multi-step)                                                     |
+| the built-in web tools                     | `duckDuckGoSearchTool`, `visitWebpageTool`, `userInputTool`                                 | [examples/tool-calling](examples/tool-calling)                                                 |
+| a run inspector in React                   | `AgentRun`, `RunInspector`, `useAgentSession`                                               | [examples/vite-app](examples/vite-app)                                                         |
+| a styled inspector with no design work     | the layer over those primitives                                                             | [examples/vite-app](examples/vite-app)                                                         |
+| to add retrieval to a run                  | `Retriever`, `retriever.asTool()`                                                           | [packages/retrieval](packages/retrieval)                                                       |
+| a run through an AI gateway, with its cost | `GatewayModel`, `listGatewayModels`                                                         | [packages/models-gateway](packages/models-gateway)                                             |
+| an MCP server's tools in an agent          | `withMCPClient`, `mcpTools`                                                                 | [docs/guides/mcp-client.md](docs/guides/mcp-client.md)                                         |
+| Python instead of JavaScript               | the Pyodide and remote executors                                                            | [docs/guides/migrate-from-python-smolagents.md](docs/guides/migrate-from-python-smolagents.md) |
+| a run that survives its process            | `FileRunStore`, `resume`                                                                    | [docs/guides/durable-run-and-resume.md](docs/guides/durable-run-and-resume.md)                 |
+| a command line                             | `smolagent`                                                                                 | see below                                                                                      |
 
 Each row's guide walks through the case it names. The design record for the
 whole port is
@@ -215,13 +219,13 @@ did. `alt` is for a person reading the transcript and never reaches the model;
 back with `withAttachments(text, parts)`: a `CodeAgent`'s program sees the text,
 and the model sees the image on its next call.
 
-| adapter | images | audio | what to know |
-|---|---|---|---|
-| `OpenAICompatibleModel` | yes | yes | a claim about the wire, not the route: a gateway or a local model can still refuse |
-| `AnthropicModel` | yes | no | audio is refused even if you claim it; `detail` is not sent |
-| `GeminiModel` | yes | yes | `image/gif` is refused, because the provider does not list it |
-| `HuggingFaceModel` | yes | yes | inherited from the OpenAI wire, and the route decides |
-| `CustomModel` | no | no | yours to claim through `capabilities` |
+| adapter                 | images | audio | what to know                                                                       |
+| ----------------------- | ------ | ----- | ---------------------------------------------------------------------------------- |
+| `OpenAICompatibleModel` | yes    | yes   | a claim about the wire, not the route: a gateway or a local model can still refuse |
+| `AnthropicModel`        | yes    | no    | audio is refused even if you claim it; `detail` is not sent                        |
+| `GeminiModel`           | yes    | yes   | `image/gif` is refused, because the provider does not list it                      |
+| `HuggingFaceModel`      | yes    | yes   | inherited from the OpenAI wire, and the route decides                              |
+| `CustomModel`           | no     | no    | yours to claim through `capabilities`                                              |
 
 `capabilities` on any adapter overrides the defaults for a route you know better.
 A part is limited to 5 MiB and a run to 20 MiB, both measured as encoded base64
@@ -301,21 +305,21 @@ the one command that proves a change.
 The 2026-12-04 release is the current one. These are the published names and
 their versions, as npm reports them:
 
-| package | version |
-|---|---|
-| `smolagents-ts` | 0.2.0 |
-| `@smolagents-ts/core` | 0.2.0 |
-| `@smolagents-ts/models` | 0.2.0 |
-| `@smolagents-ts/tools` | 0.2.0 |
-| `@smolagents-ts/exec-quickjs` | 0.2.0 |
-| `@smolagents-ts/exec-pyodide` | 0.2.0 |
-| `@smolagents-ts/retrieval` | 0.2.0 |
-| `@smolagents-ts/models-gateway` | 0.2.0 |
-| `@smolagents-ts/react` | 0.2.0 |
-| `@smolagents-ts/react-ui` | 0.2.0 |
-| `@smolagents-ts/cli` | 0.1.2 |
-| `@smolagents-ts/mcp` | 0.1.1 |
-| `@smolagents-ts/exec-remote` | 0.1.1 |
+| package                         | version |
+| ------------------------------- | ------- |
+| `smolagents-ts`                 | 0.2.0   |
+| `@smolagents-ts/core`           | 0.2.0   |
+| `@smolagents-ts/models`         | 0.2.0   |
+| `@smolagents-ts/tools`          | 0.2.0   |
+| `@smolagents-ts/exec-quickjs`   | 0.2.0   |
+| `@smolagents-ts/exec-pyodide`   | 0.2.0   |
+| `@smolagents-ts/retrieval`      | 0.2.0   |
+| `@smolagents-ts/models-gateway` | 0.2.0   |
+| `@smolagents-ts/react`          | 0.2.0   |
+| `@smolagents-ts/react-ui`       | 0.2.0   |
+| `@smolagents-ts/cli`            | 0.1.2   |
+| `@smolagents-ts/mcp`            | 0.1.1   |
+| `@smolagents-ts/exec-remote`    | 0.1.1   |
 
 The six names in the fixed group — the facade, the core, the models and tools
 adapters, the QuickJS executor and the headless React layer — version together.
@@ -359,13 +363,13 @@ Python:
 
 Where things live:
 
-| directory | holds |
-|---|---|
-| `packages/` | the library, one package per component |
-| `examples/` | the runnable examples this README links |
-| `apps/docs-site/` | the site that publishes `docs/` and the browser example |
-| `docs/` | the project's records: design, plans, reports, decisions, runbooks |
-| `rules/`, `SOUL.md`, `AGENTS.md` | the pack that governs how the work is done |
+| directory                        | holds                                                              |
+| -------------------------------- | ------------------------------------------------------------------ |
+| `packages/`                      | the library, one package per component                             |
+| `examples/`                      | the runnable examples this README links                            |
+| `apps/docs-site/`                | the site that publishes `docs/` and the browser example            |
+| `docs/`                          | the project's records: design, plans, reports, decisions, runbooks |
+| `rules/`, `SOUL.md`, `AGENTS.md` | the pack that governs how the work is done                         |
 
 [AGENTS.md](AGENTS.md) is the entry point to that pack, and
 [docs/10-runbooks/gate.md](docs/10-runbooks/gate.md) explains the gate step by

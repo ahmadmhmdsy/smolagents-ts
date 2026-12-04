@@ -1,4 +1,10 @@
-import { ToolCallingAgent, MockModel, type ToolContext, type Tool, type AgentEvent } from "@smolagents-ts/core";
+import {
+  ToolCallingAgent,
+  MockModel,
+  type ToolContext,
+  type Tool,
+  type AgentEvent,
+} from "@smolagents-ts/core";
 import { describe, expect, it } from "vitest";
 import { MCPClient } from "../src/client.js";
 import type { MCPMessage } from "../src/json-rpc.js";
@@ -87,7 +93,11 @@ function context(onProgress?: (progress: unknown) => void, signal?: AbortSignal)
   };
 }
 
-async function serverWithTools(): Promise<{ transport: ExitTransport; tools: Tool[]; close: () => void }> {
+async function serverWithTools(): Promise<{
+  transport: ExitTransport;
+  tools: Tool[];
+  close: () => void;
+}> {
   const transport = new ExitTransport();
   const client = await MCPClient.create([{ url: "http://exit.invalid/mcp" }], {
     transportFactory: () => transport,
@@ -121,7 +131,9 @@ describe("the Phase 4 exit criterion, mcp half", () => {
     expect(advertised).toContain("public");
     expect(advertised).not.toContain("secret");
     const policy = events.find((event) => event.type === "tool.policy");
-    expect(policy?.type === "tool.policy" && policy.hidden.map((entry) => entry.name)).toEqual(["secret"]);
+    expect(policy?.type === "tool.policy" && policy.hidden.map((entry) => entry.name)).toEqual([
+      "secret",
+    ]);
   });
 
   it("reports progress from a long call and ends it on abort", async () => {

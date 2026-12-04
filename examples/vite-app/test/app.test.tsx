@@ -96,7 +96,9 @@ describe("the browser example", () => {
     const reasonId = input.getAttribute("aria-describedby");
     expect(reasonId).toBeTruthy();
     const reason = document.getElementById(reasonId ?? "");
-    expect(reason?.textContent).toBe("This page shows the run's conversation, so there is nothing to send.");
+    expect(reason?.textContent).toBe(
+      "This page shows the run's conversation, so there is nothing to send.",
+    );
     expect(reason?.getAttribute("aria-live")).toBeNull();
   });
 });

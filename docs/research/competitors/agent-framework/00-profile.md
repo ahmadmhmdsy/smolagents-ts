@@ -1,6 +1,7 @@
 # microsoft/agent-framework — profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -8,20 +9,20 @@
 
 ## Identity
 
-| field | value |
-|---|---|
-| repository | https://github.com/microsoft/agent-framework |
-| slug | agent-framework |
-| commit | `02005995380d5a09167e5c43b5d0f88328979145` |
-| commit subject | `Python: Improve settled approval matching (#9535)` |
-| commit date | 2026-10-21 11:31 +0000 |
-| date read | 2026-10-21 |
-| licence | MIT, `LICENSE:1`; `gh api repos/microsoft/agent-framework --jq '.license.spdx_id'` returned `MIT` |
-| clone | `reference/competitors/agent-framework/`, one commit |
-| languages | C# 2,187 files, Python 1,310 files, TypeScript 86 files (front-ends only) |
-| distributions | 43 Python projects, 34 in-tree .NET source projects, 337 `.csproj` files |
-| docs | 53 decision records, plus `design/`, `features/` and `specs/` |
-| version read | `agent-framework-core` 1.22.0 (`python/packages/core/pyproject.toml:7`) |
+| field          | value                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------- |
+| repository     | https://github.com/microsoft/agent-framework                                                      |
+| slug           | agent-framework                                                                                   |
+| commit         | `02005995380d5a09167e5c43b5d0f88328979145`                                                        |
+| commit subject | `Python: Improve settled approval matching (#9535)`                                               |
+| commit date    | 2026-10-21 11:31 +0000                                                                            |
+| date read      | 2026-10-21                                                                                        |
+| licence        | MIT, `LICENSE:1`; `gh api repos/microsoft/agent-framework --jq '.license.spdx_id'` returned `MIT` |
+| clone          | `reference/competitors/agent-framework/`, one commit                                              |
+| languages      | C# 2,187 files, Python 1,310 files, TypeScript 86 files (front-ends only)                         |
+| distributions  | 43 Python projects, 34 in-tree .NET source projects, 337 `.csproj` files                          |
+| docs           | 53 decision records, plus `design/`, `features/` and `specs/`                                     |
+| version read   | `agent-framework-core` 1.22.0 (`python/packages/core/pyproject.toml:7`)                           |
 
 ## What it is
 
@@ -45,14 +46,13 @@ That ordering matters for a reader: the agent abstraction is deliberately thin, 
 
 ## Repository layout
 
-| tree | holds |
-|---|---|
-| `dotnet/` | solution `dotnet/agent-framework-dotnet.slnx`, 34 source projects, ~731 test files |
-| `python/` | workspace root, 43 projects under `python/packages/`, ~325 test files |
-| `clone:/docs/decisions/` | the accepted design record, the de facto parity contract |
-| `clone:/docs/design/`, `clone:/docs/features/`, `clone:/docs/specs/` | implementation notes and one behavioural spec for the Python function loop |
-| `declarative-agents/` | YAML samples for declarative agents and workflows |
-
+| tree                                                                 | holds                                                                              |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `dotnet/`                                                            | solution `dotnet/agent-framework-dotnet.slnx`, 34 source projects, ~731 test files |
+| `python/`                                                            | workspace root, 43 projects under `python/packages/`, ~325 test files              |
+| `clone:/docs/decisions/`                                             | the accepted design record, the de facto parity contract                           |
+| `clone:/docs/design/`, `clone:/docs/features/`, `clone:/docs/specs/` | implementation notes and one behavioural spec for the Python function loop         |
+| `declarative-agents/`                                                | YAML samples for declarative agents and workflows                                  |
 
 ## What it offers, in its own framing
 
@@ -64,17 +64,18 @@ That ordering matters for a reader: the agent abstraction is deliberately thin, 
 
 ## Where the depth sits
 
-| area | depth | evidence |
-|---|---|---|
-| workflow execution | executor protocol, routing, supersteps, eventing, checkpoint and resume | `dotnet/src/Microsoft.Agents.AI.Workflows/Executor.cs:165` |
-| agent composition | providers for context and history, session stores, decorator base | `dotnet/src/Microsoft.Agents.AI.Abstractions/DelegatingAIAgent.cs:28` |
-| protocol boundaries | A2A, MCP, AG-UI, OpenAI-compatible hosting, all as adapter packages | `dotnet/src/Microsoft.Agents.AI.Hosting.OpenAI/EndpointRouteBuilderExtensions.Responses.cs:19` |
-| product surface | 43 Python projects and 34 .NET projects on separate release trains | `python/packages/core/pyproject.toml:2` |
+| area                | depth                                                                   | evidence                                                                                       |
+| ------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| workflow execution  | executor protocol, routing, supersteps, eventing, checkpoint and resume | `dotnet/src/Microsoft.Agents.AI.Workflows/Executor.cs:165`                                     |
+| agent composition   | providers for context and history, session stores, decorator base       | `dotnet/src/Microsoft.Agents.AI.Abstractions/DelegatingAIAgent.cs:28`                          |
+| protocol boundaries | A2A, MCP, AG-UI, OpenAI-compatible hosting, all as adapter packages     | `dotnet/src/Microsoft.Agents.AI.Hosting.OpenAI/EndpointRouteBuilderExtensions.Responses.cs:19` |
+| product surface     | 43 Python projects and 34 .NET projects on separate release trains      | `python/packages/core/pyproject.toml:2`                                                        |
 
 ## A reader's summary
 
 For agents this repository is conventional: a thin abstract agent, a session of state, a response of messages plus metadata.
 For systems it is not: the same repository treats a run as a resumable graph, a pause as a value, and a protocol as an adapter.
+
 ## Read scope
 
 Read at file level: the .NET abstractions project, the workflow engine's public types, the five orchestration builders, the Python core modules for agents, clients, sessions, middleware and feature staging, the Python workflow package, eight decision records, and both package manifests.

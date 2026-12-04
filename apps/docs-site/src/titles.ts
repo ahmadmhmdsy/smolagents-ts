@@ -20,7 +20,9 @@ export function firstHeading(markdown: string): string | undefined {
 }
 
 function inlinePlain(raw: string): string {
-  return plainText(inline.parseInline(raw, { async: false })).replace(/\s+/g, " ").trim();
+  return plainText(inline.parseInline(raw, { async: false }))
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /** The group a source path belongs to: its first path segment. */

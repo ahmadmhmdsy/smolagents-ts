@@ -1,6 +1,7 @@
 # crewAI — gaps and lessons
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -14,22 +15,22 @@ the finding.
 
 ## Gap rows
 
-| baseline | what they have | bucket | effort | fit |
-|---|---|---|---|---|
-| MA-06 | a manager agent built by the framework: i18n role prompt, two delegation tools, every task routed through it; a caller-supplied manager with tools is rejected | A | M | a supervisor helper over the managed-agent seam; copy the topology, not the transport |
-| MA-03 | a delegated child gets a freshly built untyped task and its answer returns as a tool-observation string | D | M | parity evidence that a typed child report is not the default, even where a typed slot exists |
-| GR-02, GR-06 | schema text in the task prompt, strict validation at the task boundary, then a repair path that extracts embedded JSON or asks a model to coerce it | A | M | the run-level output schema seam can grow repair without a new interface |
-| GR-01 | output validators that re-execute the whole task with the validator error as context, bounded by a retry count | D | M | depth: our tripwire halts, theirs spends another execution to keep going |
-| MA-05, MD-06, no memory row | one memory class with a scope tree, LLM-inferred categories and importance, composite recall scoring, consolidation, local vector storage, automatic save and recall per task, and memory tools | C | M | scoped shared memory is vocabulary we lack; embeddings would live behind it |
-| HL-04, HL-09 | a checkpoint listener on the event bus that snapshots crew, flow and agent state, a kickoff flag that resumes from it, plus fork, restore and prune | A | M | file-backed resume and a serialisable snapshot reached without threading durability through call sites |
-| HL-07 | replay from a task id: reload stored outputs, find the first incomplete task, rerun the remainder | A | S | coarse time travel for a task list, cheaper than step-level replay |
-| OB-05 | an evaluator model scores each task from 1 to 10 over N iterations, alongside training-data capture and feedback injection | A | M | LLM judging and regression runs on top of our eval fixture shape |
-| OB-02 | an OpenTelemetry exporter on a private tracer provider: OTLP/HTTP batches, environment opt-out, attributes limited to names and booleans, exception class names only | A | S | an exporter seam that never registers a global provider |
-| RT-09, OB-07 | one typed event bus carries every lifecycle event; tracing, telemetry and checkpointing are listeners | C | M | extension by subscription instead of middleware wrapping |
-| RT-03 | a planning flag that has an agent write a plan into the task description before execution | D | M | planning as a prompt mutation, with no plan object or progress tracking |
-| TL-02, TL-06 | a per-crew tool-result cache keyed by name and serialised input, refusing failures, shared with the manager | C | S | memoisation at the tool-use seam, not a second registry |
-| RT-03, RT-08 nearest, no row | a decorator flow DSL compiled into a graph: starts, listeners, routers, typed state, persistence, crew composition and aggregated usage | C | L | orchestration above agents, a separate layer rather than a mode of the loop |
-| MA-01 nearest, no row | prompt pack as data: role, format, criteria, schema and delegation descriptions all overridable from one translatable JSON file | C | S | prompt wording becomes a config surface with one audit point |
+| baseline                     | what they have                                                                                                                                                                                  | bucket | effort | fit                                                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------ |
+| MA-06                        | a manager agent built by the framework: i18n role prompt, two delegation tools, every task routed through it; a caller-supplied manager with tools is rejected                                  | A      | M      | a supervisor helper over the managed-agent seam; copy the topology, not the transport                  |
+| MA-03                        | a delegated child gets a freshly built untyped task and its answer returns as a tool-observation string                                                                                         | D      | M      | parity evidence that a typed child report is not the default, even where a typed slot exists           |
+| GR-02, GR-06                 | schema text in the task prompt, strict validation at the task boundary, then a repair path that extracts embedded JSON or asks a model to coerce it                                             | A      | M      | the run-level output schema seam can grow repair without a new interface                               |
+| GR-01                        | output validators that re-execute the whole task with the validator error as context, bounded by a retry count                                                                                  | D      | M      | depth: our tripwire halts, theirs spends another execution to keep going                               |
+| MA-05, MD-06, no memory row  | one memory class with a scope tree, LLM-inferred categories and importance, composite recall scoring, consolidation, local vector storage, automatic save and recall per task, and memory tools | C      | M      | scoped shared memory is vocabulary we lack; embeddings would live behind it                            |
+| HL-04, HL-09                 | a checkpoint listener on the event bus that snapshots crew, flow and agent state, a kickoff flag that resumes from it, plus fork, restore and prune                                             | A      | M      | file-backed resume and a serialisable snapshot reached without threading durability through call sites |
+| HL-07                        | replay from a task id: reload stored outputs, find the first incomplete task, rerun the remainder                                                                                               | A      | S      | coarse time travel for a task list, cheaper than step-level replay                                     |
+| OB-05                        | an evaluator model scores each task from 1 to 10 over N iterations, alongside training-data capture and feedback injection                                                                      | A      | M      | LLM judging and regression runs on top of our eval fixture shape                                       |
+| OB-02                        | an OpenTelemetry exporter on a private tracer provider: OTLP/HTTP batches, environment opt-out, attributes limited to names and booleans, exception class names only                            | A      | S      | an exporter seam that never registers a global provider                                                |
+| RT-09, OB-07                 | one typed event bus carries every lifecycle event; tracing, telemetry and checkpointing are listeners                                                                                           | C      | M      | extension by subscription instead of middleware wrapping                                               |
+| RT-03                        | a planning flag that has an agent write a plan into the task description before execution                                                                                                       | D      | M      | planning as a prompt mutation, with no plan object or progress tracking                                |
+| TL-02, TL-06                 | a per-crew tool-result cache keyed by name and serialised input, refusing failures, shared with the manager                                                                                     | C      | S      | memoisation at the tool-use seam, not a second registry                                                |
+| RT-03, RT-08 nearest, no row | a decorator flow DSL compiled into a graph: starts, listeners, routers, typed state, persistence, crew composition and aggregated usage                                                         | C      | L      | orchestration above agents, a separate layer rather than a mode of the loop                            |
+| MA-01 nearest, no row        | prompt pack as data: role, format, criteria, schema and delegation descriptions all overridable from one translatable JSON file                                                                 | C      | S      | prompt wording becomes a config surface with one audit point                                           |
 
 ## What we have that they lack
 

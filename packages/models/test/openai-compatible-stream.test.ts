@@ -58,9 +58,13 @@ describe("OpenAICompatibleModel.generateStream", () => {
     expect(chunks.map((chunk) => chunk.delta).join("")).toBe("Let me check.");
     // The wire reports the finish reason on the last content chunk and usage on the
     // chunk after it, so the two are not on the same chunk.
-    expect(chunks.find((chunk) => chunk.finishReason !== undefined)?.finishReason).toBe("tool_calls");
+    expect(chunks.find((chunk) => chunk.finishReason !== undefined)?.finishReason).toBe(
+      "tool_calls",
+    );
     expect(chunks.at(-1)?.usage).toEqual({ inputTokens: 42, outputTokens: 7, totalTokens: 49 });
-    expect(chunks.flatMap((chunk) => (chunk.toolCallDelta === undefined ? [] : [chunk.toolCallDelta]))).toEqual([
+    expect(
+      chunks.flatMap((chunk) => (chunk.toolCallDelta === undefined ? [] : [chunk.toolCallDelta])),
+    ).toEqual([
       { index: 0, id: "call_1", name: "get_weather", argumentsDelta: "" },
       { index: 0, argumentsDelta: '{"city":"Paris"}' },
     ]);
@@ -109,7 +113,9 @@ describe("OpenAICompatibleModel.generateStream", () => {
   it("survives the transcript arriving in small pieces", async () => {
     const model = new OpenAICompatibleModel({ model: "m", fetch: streamed(transcript, 7) });
 
-    const completion = await collectCompletion(model.generateStream([{ role: "user", content: "Q" }]));
+    const completion = await collectCompletion(
+      model.generateStream([{ role: "user", content: "Q" }]),
+    );
 
     expect(completion.content).toBe("Let me check.");
     expect(completion.toolCalls).toEqual([
@@ -125,7 +131,9 @@ describe("OpenAICompatibleModel.generateStream", () => {
       fetch: streamed(": ping\n\n" + transcript),
     });
 
-    const completion = await collectCompletion(model.generateStream([{ role: "user", content: "Q" }]));
+    const completion = await collectCompletion(
+      model.generateStream([{ role: "user", content: "Q" }]),
+    );
 
     expect(completion.content).toBe("Let me check.");
   });
@@ -136,7 +144,9 @@ describe("OpenAICompatibleModel.generateStream", () => {
       fetch: streamed(transcript + 'data: {"choices":[{"delta":{"content":"never"}}]}\n\n'),
     });
 
-    const completion = await collectCompletion(model.generateStream([{ role: "user", content: "Q" }]));
+    const completion = await collectCompletion(
+      model.generateStream([{ role: "user", content: "Q" }]),
+    );
 
     expect(completion.content).toBe("Let me check.");
   });
@@ -147,9 +157,9 @@ describe("OpenAICompatibleModel.generateStream", () => {
       fetch: () => Promise.resolve(new Response(null, { status: 200 })),
     });
 
-    const error = await collectCompletion(model.generateStream([{ role: "user", content: "Q" }])).catch(
-      (e: unknown) => e,
-    );
+    const error = await collectCompletion(
+      model.generateStream([{ role: "user", content: "Q" }]),
+    ).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(Error);
     expect((error as Error).message).toMatch(/no body/i);
   });
@@ -188,7 +198,9 @@ describe("CustomModel", () => {
     expect(completion.content).toBe("hello");
     expect(seen).toEqual([1, 0]);
 
-    const streamed = await collectCompletion(model.generateStream([{ role: "user", content: "hi" }]));
+    const streamed = await collectCompletion(
+      model.generateStream([{ role: "user", content: "hi" }]),
+    );
     expect(streamed.content).toBe("hello");
     expect(streamed.finishReason).toBe("stop");
     expect(model.provider).toBe("custom");
@@ -217,14 +229,20 @@ describe("OpenAICompatibleModel stream errors", () => {
     const text =
       'data: {"choices":[{"index":0,"delta":{"content":"Hal"}}]}\n\n' +
       'data: {"error":{"code":502,"message":"Upstream provider went away"}}\n\n';
-    const model = new OpenAICompatibleModel({ model: "m", apiKey: "sk-secret-key", fetch: streamed(text) });
+    const model = new OpenAICompatibleModel({
+      model: "m",
+      apiKey: "sk-secret-key",
+      fetch: streamed(text),
+    });
 
     const error = await collectCompletion(
       model.generateStream([{ role: "user", content: "hi" }]),
     ).catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(Error);
-    expect((error as Error).message).toMatch(/stream reported an error \(502\): Upstream provider went away/);
+    expect((error as Error).message).toMatch(
+      /stream reported an error \(502\): Upstream provider went away/,
+    );
     expect((error as Error).message).not.toContain("sk-secret-key");
   });
 });

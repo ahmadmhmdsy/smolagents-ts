@@ -65,16 +65,16 @@ with the runtime packages marked external, and no Node builtin anywhere in `src`
     dist.unpackedSize = 13879282
     dist.fileCount = 14
 
-| fact | value |
-|---|---|
-| latest version | `314.0.7` (published 2026-09-14) |
-| other lines | `next` 315.0.0-alpha.2, `stable-0.29` 0.29.5, `stable-0.27` 0.27.8 |
-| licence | MPL-2.0 |
-| engine range | node >=18.0.0, compatible with this repository's >=22.12 |
-| runtime dependencies | `ws` ^8.5.0 and the types-only `@types/emscripten` |
-| exports | `.` → `pyodide.mjs`, plus `./ffi`, `./pyodide.js`, `./pyodide.asm.mjs`, `./pyodide.asm.wasm`, `./pyodide-lock.json`, `./python_stdlib.zip` |
-| installed size | 13.40 MiB in 38 files; the package itself 13.24 MiB |
-| largest files | `pyodide.asm.wasm` 9.154 MiB, `python_stdlib.zip` 2.428 MiB, `pyodide.asm.mjs` 1.192 MiB |
+| fact                 | value                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| latest version       | `314.0.7` (published 2026-09-14)                                                                                                           |
+| other lines          | `next` 315.0.0-alpha.2, `stable-0.29` 0.29.5, `stable-0.27` 0.27.8                                                                         |
+| licence              | MPL-2.0                                                                                                                                    |
+| engine range         | node >=18.0.0, compatible with this repository's >=22.12                                                                                   |
+| runtime dependencies | `ws` ^8.5.0 and the types-only `@types/emscripten`                                                                                         |
+| exports              | `.` → `pyodide.mjs`, plus `./ffi`, `./pyodide.js`, `./pyodide.asm.mjs`, `./pyodide.asm.wasm`, `./pyodide-lock.json`, `./python_stdlib.zip` |
+| installed size       | 13.40 MiB in 38 files; the package itself 13.24 MiB                                                                                        |
+| largest files        | `pyodide.asm.wasm` 9.154 MiB, `python_stdlib.zip` 2.428 MiB, `pyodide.asm.mjs` 1.192 MiB                                                   |
 
 The version scheme moved from `0.29.x` to `314.x`, which tracks the bundled
 CPython; a plan has to pin an exact version, because `indexURL` and the runtime
@@ -87,13 +87,13 @@ A script that replaced `globalThis.fetch` with a throwing spy before calling
 `node_modules`, and `indexURL` does not have to be passed. Python reported
 itself as 3.14.2.
 
-| measurement | value |
-|---|---|
-| `loadPyodide()` | 1.94–2.35 s over four runs, warm filesystem |
-| first `runPython` after load | 0.7–0.9 ms |
-| `print` plus a `sys.version` read | 2.3–3.5 ms |
-| a second `runPython` | 0.4–0.8 ms |
-| two `loadPyodide()` calls | independent interpreters, isolated globals, second load 1.64 s |
+| measurement                       | value                                                          |
+| --------------------------------- | -------------------------------------------------------------- |
+| `loadPyodide()`                   | 1.94–2.35 s over four runs, warm filesystem                    |
+| first `runPython` after load      | 0.7–0.9 ms                                                     |
+| `print` plus a `sys.version` read | 2.3–3.5 ms                                                     |
+| a second `runPython`              | 0.4–0.8 ms                                                     |
+| two `loadPyodide()` calls         | independent interpreters, isolated globals, second load 1.64 s |
 
 `loadPackage` is the exception to the offline story: it needs the network and it
 **writes into the consumer's `node_modules`**, because `packageCacheDir`
@@ -120,18 +120,18 @@ CDN, and left `micropip-0.11.1-py3-none-any.whl` in the package directory. A bar
 
 ## The API surface the executor needs
 
-| call | what it does, and what it costs |
-|---|---|
-| `loadPyodide(options?)` | loads the runtime; options include `indexURL`, `packageCacheDir`, `stdout`, `stderr`, `packages`, `checkAPIVersion` |
-| `runPython(code, options?)` | synchronous; returns the last expression's value |
-| `runPythonAsync(code, options?)` | top-level await; importing a package from the code needs `loadPackagesFromImports` first |
-| `pyodide.globals` | the Python global namespace, readable and writable from JavaScript |
-| `setStdout` / `setStderr` | a batched handler receives whole lines, a raw handler one character code at a time; the default writes to the console |
-| `setInterruptBuffer` / `checkInterrupt` | the interrupt mechanism; there is no `setInterrupt` |
-| `loadPackage` / `loadPackagesFromImports` | fetch and install wheels, from the CDN by default |
-| `pyodide.FS` | the Emscripten filesystem |
-| `setDebug` | toggles debug output |
-| teardown | **nothing**: no `dispose`, `destroy`, `close` or `unload` exists |
+| call                                      | what it does, and what it costs                                                                                       |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `loadPyodide(options?)`                   | loads the runtime; options include `indexURL`, `packageCacheDir`, `stdout`, `stderr`, `packages`, `checkAPIVersion`   |
+| `runPython(code, options?)`               | synchronous; returns the last expression's value                                                                      |
+| `runPythonAsync(code, options?)`          | top-level await; importing a package from the code needs `loadPackagesFromImports` first                              |
+| `pyodide.globals`                         | the Python global namespace, readable and writable from JavaScript                                                    |
+| `setStdout` / `setStderr`                 | a batched handler receives whole lines, a raw handler one character code at a time; the default writes to the console |
+| `setInterruptBuffer` / `checkInterrupt`   | the interrupt mechanism; there is no `setInterrupt`                                                                   |
+| `loadPackage` / `loadPackagesFromImports` | fetch and install wheels, from the CDN by default                                                                     |
+| `pyodide.FS`                              | the Emscripten filesystem                                                                                             |
+| `setDebug`                                | toggles debug output                                                                                                  |
+| teardown                                  | **nothing**: no `dispose`, `destroy`, `close` or `unload` exists                                                      |
 
 ## Timeout, cancellation and disposal
 
@@ -159,12 +159,12 @@ It also refuses `eval`, `exec`, `compile`, `globals`, `locals` and
 
 Inside Pyodide the options are:
 
-| option | pros | cons |
-|---|---|---|
-| replace `builtins.__import__` | one small hook; **measured to work**, with upstream's message text; catches `import x` and `__import__("x")` | guest code can restore it; the guard also sees interpreter-internal imports |
-| pre-seed `sys.modules` | no per-import cost | cannot stop a name that is not already resolved |
-| a `sys.meta_path` finder | cannot be bypassed by reassigning the builtin | more code; can interfere with stdlib lazy imports |
-| an AST pre-screen of the action | deterministic, cheap, blocks the import before any side effect | bypassable through `importlib` or a computed name |
+| option                          | pros                                                                                                         | cons                                                                        |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| replace `builtins.__import__`   | one small hook; **measured to work**, with upstream's message text; catches `import x` and `__import__("x")` | guest code can restore it; the guard also sees interpreter-internal imports |
+| pre-seed `sys.modules`          | no per-import cost                                                                                           | cannot stop a name that is not already resolved                             |
+| a `sys.meta_path` finder        | cannot be bypassed by reassigning the builtin                                                                | more code; can interfere with stdlib lazy imports                           |
+| an AST pre-screen of the action | deterministic, cheap, blocks the import before any side effect                                               | bypassable through `importlib` or a computed name                           |
 
 Upstream's own final-answer mechanism is a `BaseException` subclass, so a
 `except Exception` in the guest cannot swallow it, and its print capture is a
@@ -172,18 +172,18 @@ per-execution container truncated at 50,000 characters.
 
 ## Risks and unknowns
 
-| # | the plan must decide | evidence |
-|---|---|---|
-| 1 | a 13.24 MiB install against the sibling's ~1 MB, and whether the package is a dependency, a peer, or loaded from a CDN | measured |
-| 2 | a cold start of about two seconds in Node, and an unmeasured browser cold start | measured |
-| 3 | whether `loadPackage` is offered at all, given that it needs the network and writes into `node_modules` | measured |
-| 4 | how a timeout is enforced when the main thread cannot be interrupted by a timer | measured |
-| 5 | which import allow-list mechanism, and how much of upstream's guard set comes with it | section above |
-| 6 | whether Node is supported at all, given that the package drags `node:fs`, `node:vm` and `ws` into a Node consumer and none of them into a browser one | measured |
-| 7 | whether the first release requires a worker, or documents the main-thread limits | measured |
-| 8 | what `dispose` does when the runtime has no dispose | measured |
-| 9 | how host tools are exposed to Python, and whether async tool calls work through stack switching | not measured |
-| 10 | the exact version pin, and whether `checkAPIVersion` stays on | measured |
+| #   | the plan must decide                                                                                                                                  | evidence      |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| 1   | a 13.24 MiB install against the sibling's ~1 MB, and whether the package is a dependency, a peer, or loaded from a CDN                                | measured      |
+| 2   | a cold start of about two seconds in Node, and an unmeasured browser cold start                                                                       | measured      |
+| 3   | whether `loadPackage` is offered at all, given that it needs the network and writes into `node_modules`                                               | measured      |
+| 4   | how a timeout is enforced when the main thread cannot be interrupted by a timer                                                                       | measured      |
+| 5   | which import allow-list mechanism, and how much of upstream's guard set comes with it                                                                 | section above |
+| 6   | whether Node is supported at all, given that the package drags `node:fs`, `node:vm` and `ws` into a Node consumer and none of them into a browser one | measured      |
+| 7   | whether the first release requires a worker, or documents the main-thread limits                                                                      | measured      |
+| 8   | what `dispose` does when the runtime has no dispose                                                                                                   | measured      |
+| 9   | how host tools are exposed to Python, and whether async tool calls work through stack switching                                                       | not measured  |
+| 10  | the exact version pin, and whether `checkAPIVersion` stays on                                                                                         | measured      |
 
 ## Not measured
 

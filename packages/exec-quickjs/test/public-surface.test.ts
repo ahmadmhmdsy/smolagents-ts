@@ -6,10 +6,6 @@ describe("the exec-quickjs public surface", () => {
     // Adding an export is a deliberate act: extend this list in the same commit and say why
     // in the message, so a name never reaches a consumer unnoticed. The seam's types
     // (CodeExecutor, ExecuteOptions, CodeResult) stay in the core.
-    expect(Object.keys(barrel).sort()).toEqual([
-      "QuickJSExecutor",
-      "VERSION",
-      "buildGuestSource",
-    ]);
+    expect(Object.keys(barrel).sort()).toEqual(["QuickJSExecutor", "VERSION", "buildGuestSource"]);
   });
 });

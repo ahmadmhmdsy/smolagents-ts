@@ -23,7 +23,11 @@ interface SentBody {
   systemInstruction?: { parts: Array<{ text: string }> };
   contents: SentContent[];
   tools?: Array<{
-    functionDeclarations: Array<{ name: string; description: string; parametersJsonSchema: unknown }>;
+    functionDeclarations: Array<{
+      name: string;
+      description: string;
+      parametersJsonSchema: unknown;
+    }>;
   }>;
   generationConfig?: { temperature?: number; maxOutputTokens?: number; stopSequences?: string[] };
 }
@@ -85,9 +89,7 @@ describe("GeminiModel", () => {
     const body = bodyOf(calls);
     // The system turn is an instruction, not a content.
     expect(body.systemInstruction?.parts[0]?.text).toBe("You are terse.");
-    expect(body.contents).toEqual([
-      { role: "user", parts: [{ text: "Weather in Paris?" }] },
-    ]);
+    expect(body.contents).toEqual([{ role: "user", parts: [{ text: "Weather in Paris?" }] }]);
     expect(body.tools?.[0]?.functionDeclarations[0]).toEqual({
       name: "get_weather",
       description: "Get the current weather for a city.",
@@ -105,9 +107,7 @@ describe("GeminiModel", () => {
   it("reports cached content tokens from the usage metadata", async () => {
     const { fetch } = recorder(
       JSON.stringify({
-        candidates: [
-          { content: { role: "model", parts: [{ text: "hi" }] }, finishReason: "STOP" },
-        ],
+        candidates: [{ content: { role: "model", parts: [{ text: "hi" }] }, finishReason: "STOP" }],
         usageMetadata: {
           promptTokenCount: 100,
           candidatesTokenCount: 20,
@@ -163,7 +163,10 @@ describe("GeminiModel", () => {
           content: {
             role: "model",
             parts: [
-              { functionCall: { name: "get_weather", args: { city: "Paris" } }, thoughtSignature: "sig-1" },
+              {
+                functionCall: { name: "get_weather", args: { city: "Paris" } },
+                thoughtSignature: "sig-1",
+              },
             ],
           },
           finishReason: "STOP",

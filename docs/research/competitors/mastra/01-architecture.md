@@ -1,6 +1,7 @@
 # mastra — architecture
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -11,20 +12,20 @@
 The workspace is a pnpm monorepo with Turborepo orchestration, and the clone states that
 in its root `AGENTS.md`. The parts that matter for this dive:
 
-| path | contents |
-|---|---|
-| `packages/core/src/agent/` | `Agent` class, option types, message list, trip-wire error, tool approval helpers |
-| `packages/core/src/loop/` | loop entry, the workflow-backed agentic loop builder, chunk stream, tool-call step, network loop |
-| `packages/core/src/workflows/` | step contract, workflow class, in-process engine, evented engine, scheduler, state reader |
+| path                            | contents                                                                                             |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `packages/core/src/agent/`      | `Agent` class, option types, message list, trip-wire error, tool approval helpers                    |
+| `packages/core/src/loop/`       | loop entry, the workflow-backed agentic loop builder, chunk stream, tool-call step, network loop     |
+| `packages/core/src/workflows/`  | step contract, workflow class, in-process engine, evented engine, scheduler, state reader            |
 | `packages/core/src/processors/` | processor contract, runner, retry budget, stability defaults, built-in processors, memory processors |
-| `packages/core/src/memory/` | base memory class, config types, message-history config |
-| `packages/core/src/evals/` | scorer contract and builders, run-evals entry point |
-| `packages/core/src/datasets/` | datasets, snapshots, experiments and comparison analytics |
-| `packages/core/src/storage/` | storage domains (workflows, memory), snapshot helpers, run fencing |
-| `packages/core/src/mcp/` | server base types shared by the MCP package |
-| `packages/memory/` | the `Memory` implementation, observational-memory processors, memory tools |
-| `packages/mcp/` | MCP client, MCP server, shared protocol helpers, conformance harness |
-| `packages/evals/` | prebuilt LLM and code scorer catalogue |
+| `packages/core/src/memory/`     | base memory class, config types, message-history config                                              |
+| `packages/core/src/evals/`      | scorer contract and builders, run-evals entry point                                                  |
+| `packages/core/src/datasets/`   | datasets, snapshots, experiments and comparison analytics                                            |
+| `packages/core/src/storage/`    | storage domains (workflows, memory), snapshot helpers, run fencing                                   |
+| `packages/core/src/mcp/`        | server base types shared by the MCP package                                                          |
+| `packages/memory/`              | the `Memory` implementation, observational-memory processors, memory tools                           |
+| `packages/mcp/`                 | MCP client, MCP server, shared protocol helpers, conformance harness                                 |
+| `packages/evals/`               | prebuilt LLM and code scorer catalogue                                                               |
 
 The dependency direction is core outward: `packages/core` defines the contracts, and
 `packages/memory`, `packages/mcp` and `packages/evals` implement them. Memory is injected

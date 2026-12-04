@@ -5,6 +5,7 @@
 and 6.4 (6.2 deferred).
 
 **Contract**
+
 - **Role:** the working plan for Phase 6 — the scope decision, item order, the design each
   item lands, and the acceptance tests registered before any code is written.
 - **Mutability:** history plus a live checklist. Append to `## Changes` when an item lands or a
@@ -189,12 +190,12 @@ in order, each with its own commit and gate.
 
 ## Public-surface accounting
 
-| after | core pins | core test files | core tests | models test files | models tests |
-|---|---|---|---|---|---|
-| Phase 5 close | 119 | 59 | 655 | 13 | 74 |
-| 6.1 | 121 (+2) | 60 (+1) | 660 (+5) | 14 (+1) | 80 (+6) |
-| 6.3 | 121 | 61 (+1) | 662 (+2) | 15 (+1) | 86 (+6) |
-| exit + close | 121 | 61 | 662 | 16 (+1) | 89 (+3) |
+| after         | core pins | core test files | core tests | models test files | models tests |
+| ------------- | --------- | --------------- | ---------- | ----------------- | ------------ |
+| Phase 5 close | 119       | 59              | 655        | 13                | 74           |
+| 6.1           | 121 (+2)  | 60 (+1)         | 660 (+5)   | 14 (+1)           | 80 (+6)      |
+| 6.3           | 121       | 61 (+1)         | 662 (+2)   | 15 (+1)           | 86 (+6)      |
+| exit + close  | 121       | 61              | 662        | 16 (+1)           | 89 (+3)      |
 
 Repository totals after the close: 171 files and 1317 tests (the Phase 5 close measured 166 and
 1295). The 6.1 column gained two cases over its estimate because the core case file holds three,

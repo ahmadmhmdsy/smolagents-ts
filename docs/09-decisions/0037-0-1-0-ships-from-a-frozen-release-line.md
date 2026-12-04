@@ -1,6 +1,7 @@
 # 0037 — 0.1.0 ships from a frozen release line, and main moves on before the publish
 
 **Contract**
+
 - **Role:** one decision, with its context and consequences.
 - **Mutability:** frozen once accepted. A reversal is a new record that
   supersedes this one; this file is never rewritten.
@@ -26,11 +27,11 @@ One defect also had to reach the 0.1.0 line: a `ToolCallingAgent` without an `ou
 
 ## Alternatives considered
 
-| Alternative | Why it was not chosen |
-|---|---|
-| Hold `main` until the owner publishes | The owner asked for the work to proceed, and the publish date depends on external credentials. |
+| Alternative                                                   | Why it was not chosen                                                                                                                                          |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hold `main` until the owner publishes                         | The owner asked for the work to proceed, and the publish date depends on external credentials.                                                                 |
 | Publish 0.1.0 from a `main` that carries the multimodal phase | The first release would contain 0.2.0's surface and adapter contract version 2, which is the defect [0024](0024-publication-waits-for-corrections.md) refuses. |
-| Tag a commit on `main` and publish from the tag | A tag cannot take a fix. The `final_answer` defect already needed one, and a branch can take the next. |
+| Tag a commit on `main` and publish from the tag               | A tag cannot take a fix. The `final_answer` defect already needed one, and a branch can take the next.                                                         |
 
 ## Consequences
 

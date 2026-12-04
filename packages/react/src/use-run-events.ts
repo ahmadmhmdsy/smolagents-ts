@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  readEvents,
-  type AgentEvent,
-  type RunEventLog,
-  type RunStore,
-} from "@smolagents-ts/core";
+import { readEvents, type AgentEvent, type RunEventLog, type RunStore } from "@smolagents-ts/core";
 
 /** What the hook returns: the events delivered so far, the next cursor, and the truncation flag. */
 export interface RunEventsState {

@@ -1,4 +1,11 @@
-import { CODE_FENCE, CodeAgent, FINAL_ANSWER_TOOL_NAME, MockModel, ToolCallingAgent, tool } from "smolagents-ts";
+import {
+  CODE_FENCE,
+  CodeAgent,
+  FINAL_ANSWER_TOOL_NAME,
+  MockModel,
+  ToolCallingAgent,
+  tool,
+} from "smolagents-ts";
 import { GeminiModel } from "smolagents-ts/models";
 import { QuickJSExecutor } from "smolagents-ts/exec/quickjs";
 import { z } from "zod";
@@ -127,7 +134,11 @@ export function createDelegationRun(): DemoRun {
     executor,
     tools: [greet],
     managedAgents: [
-      { name: "researcher", description: "Greets people and reports back.", agent: createChildAgent() },
+      {
+        name: "researcher",
+        description: "Greets people and reports back.",
+        agent: createChildAgent(),
+      },
     ],
   });
   return { agent, executor };

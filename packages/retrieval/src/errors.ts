@@ -34,7 +34,13 @@ export class EmbeddingCountError extends RetrievalError {
 
   constructor(expected: number, actual: number, embedderId: string) {
     super(
-      "Embedder " + embedderId + " returned " + String(actual) + " vectors for " + String(expected) + " texts.",
+      "Embedder " +
+        embedderId +
+        " returned " +
+        String(actual) +
+        " vectors for " +
+        String(expected) +
+        " texts.",
     );
     this.name = "EmbeddingCountError";
     this.expected = expected;

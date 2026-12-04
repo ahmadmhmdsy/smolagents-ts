@@ -1,6 +1,7 @@
 # Plan — fix the 2026-10-31 review findings
 
 **Contract**
+
 - **Role:** the fix plan for the 2026-10-31 full review: each finding, its fix, and the evidence that closes it.
 - **Mutability:** live while `in_progress`. A finding's row and evidence are updated in place; a finding is never dropped without a recorded reason.
 - **Read when:** checking whether a 2026-10-31 review finding is fixed, or picking up one that is not.
@@ -68,13 +69,13 @@ The tools, MCP and CLI items are local guards with their own tests. CI and docs 
 
 ## Risks
 
-| Risk | Impact | Mitigation | Trigger that means it happened |
-|---|---|---|---|
-| The dockerode double drifts from dockerode | The shim is green and still wrong on a daemon | Shape the double from the installed `dockerode` and `docker-modem` source; state "double only" in the handoff | The docker runbook fails on first live use |
-| Read-only root or a non-root user breaks the Python shim | Containers fail to start | Mount a tmpfs at `/tmp`, and write the program there | Same runbook, a permission error on `/tmp` |
-| The SSRF guard blocks a real localhost use | A local fetch starts failing | An explicit `allowPrivateNetwork` option | A caller reports a refused local URL |
-| Tightening MCP env inheritance breaks a server needing `PATH` | The stdio server fails to spawn | Pass the SDK's safe default set, and let `env` add to it | An MCP stdio test or a user report of a spawn failure |
-| A finding fix overlaps the owner's uncommitted work | Their change is lost | Touch no line of `scripts/` or the lockfile; prepend only in the handoff | `git diff` shows a change in those lines beyond theirs |
+| Risk                                                          | Impact                                        | Mitigation                                                                                                    | Trigger that means it happened                         |
+| ------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| The dockerode double drifts from dockerode                    | The shim is green and still wrong on a daemon | Shape the double from the installed `dockerode` and `docker-modem` source; state "double only" in the handoff | The docker runbook fails on first live use             |
+| Read-only root or a non-root user breaks the Python shim      | Containers fail to start                      | Mount a tmpfs at `/tmp`, and write the program there                                                          | Same runbook, a permission error on `/tmp`             |
+| The SSRF guard blocks a real localhost use                    | A local fetch starts failing                  | An explicit `allowPrivateNetwork` option                                                                      | A caller reports a refused local URL                   |
+| Tightening MCP env inheritance breaks a server needing `PATH` | The stdio server fails to spawn               | Pass the SDK's safe default set, and let `env` add to it                                                      | An MCP stdio test or a user report of a spawn failure  |
+| A finding fix overlaps the owner's uncommitted work           | Their change is lost                          | Touch no line of `scripts/` or the lockfile; prepend only in the handoff                                      | `git diff` shows a change in those lines beyond theirs |
 
 ## Rollback
 
@@ -94,16 +95,16 @@ None block phase 1. Owner decisions the plan will not make alone are listed in `
 ## Tasks
 
 | Task ID | Phase | Status |
-|---|---|---|
-| T-58 | 1 | done |
-| T-59 | 2 | done |
-| T-60 | 2 | done |
-| T-61 | 2 | done |
-| T-62 | 3 | done |
-| T-63 | 3 | done |
-| T-64 | 3 | done |
-| T-65 | 4 | done |
-| T-66 | 1 | done |
+| ------- | ----- | ------ |
+| T-58    | 1     | done   |
+| T-59    | 2     | done   |
+| T-60    | 2     | done   |
+| T-61    | 2     | done   |
+| T-62    | 3     | done   |
+| T-63    | 3     | done   |
+| T-64    | 3     | done   |
+| T-65    | 4     | done   |
+| T-66    | 1     | done   |
 
 ## Notes
 

@@ -14,7 +14,11 @@ describe("listGatewayModels", () => {
     const ids = await listGatewayModels({
       baseUrl: "http://localhost:20128/v1/",
       apiKey: "sk-test",
-      fetch: answering(200, { object: "list", data: [{ id: "auto" }, { id: "groq/llama" }, { id: "" }, { name: "x" }] }, seen),
+      fetch: answering(
+        200,
+        { object: "list", data: [{ id: "auto" }, { id: "groq/llama" }, { id: "" }, { name: "x" }] },
+        seen,
+      ),
     });
 
     expect(ids).toEqual(["auto", "groq/llama"]);

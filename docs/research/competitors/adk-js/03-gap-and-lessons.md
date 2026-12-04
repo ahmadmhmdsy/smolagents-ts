@@ -1,6 +1,7 @@
 # adk-js — gap analysis and lessons
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -17,54 +18,54 @@ more) and XL (a product, needs a decision first).
 
 ## A — roadmap follow-ons
 
-| id | gap | matching means | fit | price |
-|---|---|---|---|---|
-| MA-02 | Control transfer persisted on the run | A transfer is a validated action whose target is an enum of agents reachable from here, stored on the step event; the next run routes back to the target because the log says so | `packages/core/src/agent/managed-agent.ts` plus the step interpreter | M |
-| MA-05 | A state scope shared by agents in one run | Session state keyed app, user and turn; each agent's writes ride its event as a delta, are promoted out of the run and are visible to a sibling | `RunContext.state`, `AgentSession` | M |
-| MA-03 | A typed child report rather than a string | The child declares an output schema; the returned value is validated against it, and a task-mode child must call a completion tool with schema-shaped arguments | `packages/core/src/agent/managed-agent.ts:53` | S |
-| HL-02 | A pending approval carried as data | A pause is an event holding the pinned call, the prompt and a reply schema; the verdict is a later event whose id matches, and a mismatch aborts | `packages/core/src/agent/approval.ts`, `run-store.ts` | M |
-| HL-04 | Resume from a second process | The stored log lets another process find the unanswered call, re-enter the agent that raised it and refuse a duplicate answer | `RunStore` plus a resume record | L |
-| HL-06 | An interrupt answered later by a person | A step returns a request with a schema; the reply is validated after the fact and becomes that step's input | `multi-step-agent.ts` step loop plus checkpoint | M |
-| HL-09 | Durable stores for the run seam | An on-disk store with the same append rules: partial events dropped, deltas ordered, prototype-safe maps, app and user scopes promoted | `RunStore` | M |
-| HL-10 | A version marker on stored state | One version value in a metadata row, checked on open, with a fixed serialization contract for stored steps | `StepJSON`, `RunStore` | S |
-| OB-02 | Span export to OpenTelemetry | A span per agent and per tool with GenAI operation names, plus a setup helper that attaches OTLP exporters from environment variables | `packages/core/src/monitoring/trace.ts` | M |
-| OB-05 | Eval sets, mocked tools and named metrics | JSON fixtures with expected tool trajectories and expected text, a mocked tool seam, per-invocation metric results and a pass threshold | `monitoring/eval.ts` | L |
-| OB-07 | A hook that can modify or veto an event | An ordered hook sees each event before persistence and may replace it | listeners in `packages/core/src/events.ts` | S |
-| CL-03 | Answer a pause from the terminal | The CLI detects pending input, words the prompt by kind and sends the reply as the resume value | `packages/cli/src` | M |
-| GR-06 | Re-ask after a schema mismatch | The completion tool returns a missing-argument error to the model instead of failing the run, so the model retries within the step budget | `multi-step-agent.ts:713` | S |
+| id    | gap                                       | matching means                                                                                                                                                                   | fit                                                                  | price |
+| ----- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----- |
+| MA-02 | Control transfer persisted on the run     | A transfer is a validated action whose target is an enum of agents reachable from here, stored on the step event; the next run routes back to the target because the log says so | `packages/core/src/agent/managed-agent.ts` plus the step interpreter | M     |
+| MA-05 | A state scope shared by agents in one run | Session state keyed app, user and turn; each agent's writes ride its event as a delta, are promoted out of the run and are visible to a sibling                                  | `RunContext.state`, `AgentSession`                                   | M     |
+| MA-03 | A typed child report rather than a string | The child declares an output schema; the returned value is validated against it, and a task-mode child must call a completion tool with schema-shaped arguments                  | `packages/core/src/agent/managed-agent.ts:53`                        | S     |
+| HL-02 | A pending approval carried as data        | A pause is an event holding the pinned call, the prompt and a reply schema; the verdict is a later event whose id matches, and a mismatch aborts                                 | `packages/core/src/agent/approval.ts`, `run-store.ts`                | M     |
+| HL-04 | Resume from a second process              | The stored log lets another process find the unanswered call, re-enter the agent that raised it and refuse a duplicate answer                                                    | `RunStore` plus a resume record                                      | L     |
+| HL-06 | An interrupt answered later by a person   | A step returns a request with a schema; the reply is validated after the fact and becomes that step's input                                                                      | `multi-step-agent.ts` step loop plus checkpoint                      | M     |
+| HL-09 | Durable stores for the run seam           | An on-disk store with the same append rules: partial events dropped, deltas ordered, prototype-safe maps, app and user scopes promoted                                           | `RunStore`                                                           | M     |
+| HL-10 | A version marker on stored state          | One version value in a metadata row, checked on open, with a fixed serialization contract for stored steps                                                                       | `StepJSON`, `RunStore`                                               | S     |
+| OB-02 | Span export to OpenTelemetry              | A span per agent and per tool with GenAI operation names, plus a setup helper that attaches OTLP exporters from environment variables                                            | `packages/core/src/monitoring/trace.ts`                              | M     |
+| OB-05 | Eval sets, mocked tools and named metrics | JSON fixtures with expected tool trajectories and expected text, a mocked tool seam, per-invocation metric results and a pass threshold                                          | `monitoring/eval.ts`                                                 | L     |
+| OB-07 | A hook that can modify or veto an event   | An ordered hook sees each event before persistence and may replace it                                                                                                            | listeners in `packages/core/src/events.ts`                           | S     |
+| CL-03 | Answer a pause from the terminal          | The CLI detects pending input, words the prompt by kind and sends the reply as the resume value                                                                                  | `packages/cli/src`                                                   | M     |
+| GR-06 | Re-ask after a schema mismatch            | The completion tool returns a missing-argument error to the model instead of failing the run, so the model retries within the step budget                                        | `multi-step-agent.ts:713`                                            | S     |
 
 ## C — unconsidered
 
-| id | pattern | why it matters | fit | price |
-|---|---|---|---|---|
-| C-01 | One ordered hook set that pre-empts local callbacks | Their policy, logging, security and retry all land on one hook list; the first non-undefined verdict wins and outranks the agent's own callback. Ours is middleware plus a guardrail, so each new concern becomes another branch in the loop | middleware | L |
-| C-02 | An approval bound to the exact call it approved | The verdict carries the original call, and a mismatch between what was shown and what would run aborts the invocation with a typed reason. Our gate is a boolean decided before the call | `approval.ts` | M |
-| C-03 | Concurrent-safe state commits | A per-write order stamp and a null-prototype map keep two turns from clobbering state and keep a client-supplied prototype key inert | `AgentSession`, `RunStore` | M |
-| C-04 | A typed projection of one event record for clients | A single projection maps each raw event onto thought, content, tool call, tool result, code, error or finished, so a renderer needs no model knowledge | `packages/core/src/events.ts` | M |
-| C-05 | Paused-session inspection | A small API answers what a session is waiting for, of which kind, with which schema, and which requests are still unanswered; without it a client must parse function calls | `AgentSession` | S |
-| C-06 | Recording a good run into a fixture | A real session becomes eval data, and the recorded tool outputs are replayed through the tool seam, so a fixture is produced by running the agent once | `monitoring/eval.ts` | M |
-| C-07 | A URL policy for peer-provided endpoints | Card resolution refuses link-local hosts, redirects, insecure RPC and cross-origin RPC by default. Our remote executors accept a caller URL with no such policy | `exec-remote` backends | S |
-| C-08 | Feature flags with a stage and a one-time warning | A feature declares wip, experimental or stable, defaults off, and can be forced by `ADK_ENABLE_*`; enabling an unstable one warns once | runtime options | S |
+| id   | pattern                                             | why it matters                                                                                                                                                                                                                               | fit                           | price |
+| ---- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ----- |
+| C-01 | One ordered hook set that pre-empts local callbacks | Their policy, logging, security and retry all land on one hook list; the first non-undefined verdict wins and outranks the agent's own callback. Ours is middleware plus a guardrail, so each new concern becomes another branch in the loop | middleware                    | L     |
+| C-02 | An approval bound to the exact call it approved     | The verdict carries the original call, and a mismatch between what was shown and what would run aborts the invocation with a typed reason. Our gate is a boolean decided before the call                                                     | `approval.ts`                 | M     |
+| C-03 | Concurrent-safe state commits                       | A per-write order stamp and a null-prototype map keep two turns from clobbering state and keep a client-supplied prototype key inert                                                                                                         | `AgentSession`, `RunStore`    | M     |
+| C-04 | A typed projection of one event record for clients  | A single projection maps each raw event onto thought, content, tool call, tool result, code, error or finished, so a renderer needs no model knowledge                                                                                       | `packages/core/src/events.ts` | M     |
+| C-05 | Paused-session inspection                           | A small API answers what a session is waiting for, of which kind, with which schema, and which requests are still unanswered; without it a client must parse function calls                                                                  | `AgentSession`                | S     |
+| C-06 | Recording a good run into a fixture                 | A real session becomes eval data, and the recorded tool outputs are replayed through the tool seam, so a fixture is produced by running the agent once                                                                                       | `monitoring/eval.ts`          | M     |
+| C-07 | A URL policy for peer-provided endpoints            | Card resolution refuses link-local hosts, redirects, insecure RPC and cross-origin RPC by default. Our remote executors accept a caller URL with no such policy                                                                              | `exec-remote` backends        | S     |
+| C-08 | Feature flags with a stage and a one-time warning   | A feature declares wip, experimental or stable, defaults off, and can be forced by `ADK_ENABLE_*`; enabling an unstable one warns once                                                                                                       | runtime options               | S     |
 
 ## D — depth gaps
 
-| id | we ship | they ship | fit | price |
-|---|---|---|---|---|
-| RT-09 | A typed event stream with kinds for the UI | An event record with id, invocation, branch, node path, route, long-running ids and an action bag, plus a typed client projection | `packages/core/src/events.ts` | M |
-| OB-03 | A trace fold with whatever attributes it collects | GenAI operation names on agent and tool spans, emitted through the OpenTelemetry API | `monitoring/trace.ts` | M |
-| OB-04 | One expectation-shaped scorer for a finished run | Eval sets, recorded fixtures, a mocked tool seam, two named metrics and a threshold per metric | `monitoring/eval.ts` | M |
-| CL-05 | One task per process | An interactive CLI that renders pauses by kind and continues the same session on the next line | `packages/cli/src` | M |
-| MD-05 | Five adapters chosen by configuration | A registry matched by model-name pattern and a routed model that fails over between models per request | `packages/models` | M |
+| id    | we ship                                           | they ship                                                                                                                         | fit                           | price |
+| ----- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ----- |
+| RT-09 | A typed event stream with kinds for the UI        | An event record with id, invocation, branch, node path, route, long-running ids and an action bag, plus a typed client projection | `packages/core/src/events.ts` | M     |
+| OB-03 | A trace fold with whatever attributes it collects | GenAI operation names on agent and tool spans, emitted through the OpenTelemetry API                                              | `monitoring/trace.ts`         | M     |
+| OB-04 | One expectation-shaped scorer for a finished run  | Eval sets, recorded fixtures, a mocked tool seam, two named metrics and a threshold per metric                                    | `monitoring/eval.ts`          | M     |
+| CL-05 | One task per process                              | An interactive CLI that renders pauses by kind and continues the same session on the next line                                    | `packages/cli/src`            | M     |
+| MD-05 | Five adapters chosen by configuration             | A registry matched by model-name pattern and a routed model that fails over between models per request                            | `packages/models`             | M     |
 
 ## B — non-goals
 
-| capability | decision | note for the backlog |
-|---|---|---|
-| A2A server and client | 0018, the non-goal list names an agent-to-agent protocol | Recorded, not queued. The card URL policy (C-07) and the refusal of remote confirmations are separable lessons for our remote executors |
-| A dev UI and an HTTP API server | 0018 keeps a dev UI out | Their server is 1,798 lines of routes over sessions, events, artifacts and evals; the CLI part of the same package stays in scope |
-| Deployment commands | 0018 keeps deployment out | `deploy cloud_run` and `deploy agent_engine` are recorded here for completeness only |
-| A workspace sandbox with shell and filesystem | 0018, and `EX-05` in the baseline | Their local executor is named unsafe on purpose; it is the opposite of our confinement story |
-| Multimodal and live voice | 0018 keeps multimodal input and realtime out | The Live API path and transcription entries were located, not read |
+| capability                                    | decision                                                 | note for the backlog                                                                                                                    |
+| --------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| A2A server and client                         | 0018, the non-goal list names an agent-to-agent protocol | Recorded, not queued. The card URL policy (C-07) and the refusal of remote confirmations are separable lessons for our remote executors |
+| A dev UI and an HTTP API server               | 0018 keeps a dev UI out                                  | Their server is 1,798 lines of routes over sessions, events, artifacts and evals; the CLI part of the same package stays in scope       |
+| Deployment commands                           | 0018 keeps deployment out                                | `deploy cloud_run` and `deploy agent_engine` are recorded here for completeness only                                                    |
+| A workspace sandbox with shell and filesystem | 0018, and `EX-05` in the baseline                        | Their local executor is named unsafe on purpose; it is the opposite of our confinement story                                            |
+| Multimodal and live voice                     | 0018 keeps multimodal input and realtime out             | The Live API path and transcription entries were located, not read                                                                      |
 
 ## What we have that they lack
 

@@ -27,19 +27,19 @@ From a checkout, build it and replace `smolagent` with `node packages/cli/dist/m
 With no prompt, an interactive setup asks for the configuration and then for the
 task.
 
-| flag | default | meaning |
-|---|---|---|
-| `-h`, `--help` | — | print the help and exit 0 |
-| `--version` | — | print `smolagent <version>` and exit 0; this port only, upstream has no such flag |
-| `--model-type TYPE` | `InferenceClientModel` | `InferenceClientModel` or `OpenAIModel` |
-| `--action-type TYPE` | `code` | `code` or `tool_calling` |
-| `--model-id ID` | `Qwen/Qwen3-Next-80B-A3B-Thinking` | the model identifier |
-| `--imports NAME ...` | empty | accepted for compatibility; the JavaScript executor has no import allow-list, so the names are echoed only |
-| `--tools NAME ...` | `web_search` | the tools to load; `web_search` and `visit_webpage` are recognized |
-| `--verbosity-level N` | `1` | `0` quiet, `1` default, `2` verbose |
-| `--provider NAME` | — | the `InferenceClientModel` provider label |
-| `--api-base URL` | — | the endpoint for `OpenAIModel` |
-| `--api-key KEY` | — | the key; without it `HF_TOKEN` or `OPENAI_API_KEY` is read |
+| flag                  | default                            | meaning                                                                                                    |
+| --------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `-h`, `--help`        | —                                  | print the help and exit 0                                                                                  |
+| `--version`           | —                                  | print `smolagent <version>` and exit 0; this port only, upstream has no such flag                          |
+| `--model-type TYPE`   | `InferenceClientModel`             | `InferenceClientModel` or `OpenAIModel`                                                                    |
+| `--action-type TYPE`  | `code`                             | `code` or `tool_calling`                                                                                   |
+| `--model-id ID`       | `Qwen/Qwen3-Next-80B-A3B-Thinking` | the model identifier                                                                                       |
+| `--imports NAME ...`  | empty                              | accepted for compatibility; the JavaScript executor has no import allow-list, so the names are echoed only |
+| `--tools NAME ...`    | `web_search`                       | the tools to load; `web_search` and `visit_webpage` are recognized                                         |
+| `--verbosity-level N` | `1`                                | `0` quiet, `1` default, `2` verbose                                                                        |
+| `--provider NAME`     | —                                  | the `InferenceClientModel` provider label                                                                  |
+| `--api-base URL`      | —                                  | the endpoint for `OpenAIModel`                                                                             |
+| `--api-key KEY`       | —                                  | the key; without it `HF_TOKEN` or `OPENAI_API_KEY` is read                                                 |
 
 The interactive setup's default model id is `Qwen/Qwen2.5-Coder-32B-Instruct`,
 which differs from the flag's default exactly as it does upstream.

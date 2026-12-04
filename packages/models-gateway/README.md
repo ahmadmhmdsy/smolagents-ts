@@ -40,17 +40,17 @@ each other's value. To tie the events to one run, give that run its own
 
 ## What a response carries
 
-| field | header |
-|---|---|
-| `provider` | `X-OmniRoute-Provider` |
-| `model` | `X-OmniRoute-Model` |
-| `costUsd` | `X-OmniRoute-Response-Cost` |
-| `cache` (`"hit"` or `"miss"`) | `X-OmniRoute-Cache` |
-| `fallbackAttempts` | `X-OmniRoute-Fallback-Attempts` |
-| `latencyMs` | `X-OmniRoute-Latency-Ms` |
-| `decision` (unparsed) | `X-OmniRoute-Decision` |
-| `requestId` | `X-OmniRoute-Request-Id` |
-| `headers` | every header starting with a configured prefix |
+| field                         | header                                         |
+| ----------------------------- | ---------------------------------------------- |
+| `provider`                    | `X-OmniRoute-Provider`                         |
+| `model`                       | `X-OmniRoute-Model`                            |
+| `costUsd`                     | `X-OmniRoute-Response-Cost`                    |
+| `cache` (`"hit"` or `"miss"`) | `X-OmniRoute-Cache`                            |
+| `fallbackAttempts`            | `X-OmniRoute-Fallback-Attempts`                |
+| `latencyMs`                   | `X-OmniRoute-Latency-Ms`                       |
+| `decision` (unparsed)         | `X-OmniRoute-Decision`                         |
+| `requestId`                   | `X-OmniRoute-Request-Id`                       |
+| `headers`                     | every header starting with a configured prefix |
 
 A field is present only when the gateway sent it as a valid value. For another
 gateway, pass its prefix, for example `headerPrefixes: ["x-litellm-"]`, and read

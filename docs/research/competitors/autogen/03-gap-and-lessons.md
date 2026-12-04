@@ -1,6 +1,7 @@
 # autogen — gap analysis and lessons
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -16,47 +17,47 @@ day or less), M (two to three days), L (a week or more) and XL (a product, a dec
 
 ## A — roadmap follow-ons
 
-| id | gap | matching means | fit | price |
-|---|---|---|---|---|
-| MA-02 | Control transfer as a first-class outcome | A call to a declared handoff becomes a typed transfer message whose target is one of the reachable agents, and the run ends there; a handoff-aware stop rule can then end the loop on a target | `packages/core/src/agent/managed-agent.ts` plus the action interpreter | M |
-| MA-06 | One shipped group topology | A small team object owns a transcript, asks a selection function for the next participant and runs participants until a predicate stops it, with a turn cap enforced beside the predicate | new seam beside `multi-step-agent.ts` | M |
-| MA-04 | Children that run in parallel or outlive the call | Their assistant gathers independent tool calls concurrently; a child would need a handle, a join point and a stop that does not cancel siblings | `managed-agent.ts`, `RunContext` | L |
-| HL-06 | An interrupt answered by a person later | A human turn is modeled as a new run whose task is a typed handoff message; the earlier run ends with a stop reason that names the target | `multi-step-agent.ts` step loop, `run-store.ts` | M |
-| TL-04 | A tool that streams intermediate output | A tool yields events before its return value, and the loop forwards them into the run's stream while still producing one result | `packages/core/src/tool/tool.ts`, `events.ts` | M |
-| TL-06 | A tool surface with a lifecycle | A workbench can be started, stopped, reset and persisted, and its tool list is read per step instead of fixed at agent construction | `tool/registry.ts` | M |
-| HL-10 | A version marker on stored state | Each saved participant carries a type name and version, and loading a mismatched shape fails with a message that names the expected generation | `StepJSON`, `RunStore` | S |
-| OB-02 | Span export with GenAI names | The existing span fold is emitted through OpenTelemetry with operation names for tool, create-agent and invoke-agent, and a parent taken from the step or call that caused it | `monitoring/trace.ts` | M |
+| id    | gap                                               | matching means                                                                                                                                                                                 | fit                                                                    | price |
+| ----- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----- |
+| MA-02 | Control transfer as a first-class outcome         | A call to a declared handoff becomes a typed transfer message whose target is one of the reachable agents, and the run ends there; a handoff-aware stop rule can then end the loop on a target | `packages/core/src/agent/managed-agent.ts` plus the action interpreter | M     |
+| MA-06 | One shipped group topology                        | A small team object owns a transcript, asks a selection function for the next participant and runs participants until a predicate stops it, with a turn cap enforced beside the predicate      | new seam beside `multi-step-agent.ts`                                  | M     |
+| MA-04 | Children that run in parallel or outlive the call | Their assistant gathers independent tool calls concurrently; a child would need a handle, a join point and a stop that does not cancel siblings                                                | `managed-agent.ts`, `RunContext`                                       | L     |
+| HL-06 | An interrupt answered by a person later           | A human turn is modeled as a new run whose task is a typed handoff message; the earlier run ends with a stop reason that names the target                                                      | `multi-step-agent.ts` step loop, `run-store.ts`                        | M     |
+| TL-04 | A tool that streams intermediate output           | A tool yields events before its return value, and the loop forwards them into the run's stream while still producing one result                                                                | `packages/core/src/tool/tool.ts`, `events.ts`                          | M     |
+| TL-06 | A tool surface with a lifecycle                   | A workbench can be started, stopped, reset and persisted, and its tool list is read per step instead of fixed at agent construction                                                            | `tool/registry.ts`                                                     | M     |
+| HL-10 | A version marker on stored state                  | Each saved participant carries a type name and version, and loading a mismatched shape fails with a message that names the expected generation                                                 | `StepJSON`, `RunStore`                                                 | S     |
+| OB-02 | Span export with GenAI names                      | The existing span fold is emitted through OpenTelemetry with operation names for tool, create-agent and invoke-agent, and a parent taken from the step or call that caused it                  | `monitoring/trace.ts`                                                  | M     |
 
 ## C — unconsidered
 
-| id | pattern | why it matters | fit | price |
-|---|---|---|---|---|
-| C-01 | A stop rule as an external predicate | Termination is an object called with the new messages only, never a branch inside the loop; two conditions combine with and and or, and firing is a typed result. A loop bound and a stop reason become separable concerns | new seam; today `AgentMaxStepsError` is both | S |
-| C-02 | Speaker choice as a policy with a validated return | The manager asks a policy for a participant name, checks the name against its list and only then sends the request; rotation, model choice, handoff scan and ledger are four implementations of one method | team seam, none today | M |
-| C-03 | The control plane as validated graph data | Nodes declare `all` or `any` activation, edges carry message conditions, and construction rejects a cycle that has no conditional exit. The topology is data before it is a run | new seam | L |
-| C-04 | Control-plane decisions in the same event stream | Who speaks next and which thought preceded a call are typed events beside tool events, so a renderer needs no knowledge of the team's internals | `packages/core/src/events.ts` | S |
-| C-05 | Pause that does not end the run | Pause and resume reach each participant over RPC and are no-ops by default, distinct from a termination condition and from cancellation | run control seam, none today | L |
-| C-06 | A token budget as a stop rule | Prompt plus completion tokens are summed from each message's usage and compared with a ceiling, so cost stops a run the way a message count does | `monitoring/monitor.ts` plus a new predicate seam | S |
-| C-07 | Handoff as tool, message and stop target together | One declaration yields a model-facing tool, a typed message naming the target and a condition that stops on that target; resumption is a new task carrying the message | `managed-agent.ts`, `events.ts` | M |
-| C-08 | Bounded structured-output retry for a control call | A control-plane model call that must return JSON is retried up to a fixed count before the run fails, so a malformed ledger is not fatal on the first try | `GR-06` seam | S |
+| id   | pattern                                            | why it matters                                                                                                                                                                                                             | fit                                               | price |
+| ---- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ----- |
+| C-01 | A stop rule as an external predicate               | Termination is an object called with the new messages only, never a branch inside the loop; two conditions combine with and and or, and firing is a typed result. A loop bound and a stop reason become separable concerns | new seam; today `AgentMaxStepsError` is both      | S     |
+| C-02 | Speaker choice as a policy with a validated return | The manager asks a policy for a participant name, checks the name against its list and only then sends the request; rotation, model choice, handoff scan and ledger are four implementations of one method                 | team seam, none today                             | M     |
+| C-03 | The control plane as validated graph data          | Nodes declare `all` or `any` activation, edges carry message conditions, and construction rejects a cycle that has no conditional exit. The topology is data before it is a run                                            | new seam                                          | L     |
+| C-04 | Control-plane decisions in the same event stream   | Who speaks next and which thought preceded a call are typed events beside tool events, so a renderer needs no knowledge of the team's internals                                                                            | `packages/core/src/events.ts`                     | S     |
+| C-05 | Pause that does not end the run                    | Pause and resume reach each participant over RPC and are no-ops by default, distinct from a termination condition and from cancellation                                                                                    | run control seam, none today                      | L     |
+| C-06 | A token budget as a stop rule                      | Prompt plus completion tokens are summed from each message's usage and compared with a ceiling, so cost stops a run the way a message count does                                                                           | `monitoring/monitor.ts` plus a new predicate seam | S     |
+| C-07 | Handoff as tool, message and stop target together  | One declaration yields a model-facing tool, a typed message naming the target and a condition that stops on that target; resumption is a new task carrying the message                                                     | `managed-agent.ts`, `events.ts`                   | M     |
+| C-08 | Bounded structured-output retry for a control call | A control-plane model call that must return JSON is retried up to a fixed count before the run fails, so a malformed ledger is not fatal on the first try                                                                  | `GR-06` seam                                      | S     |
 
 ## D — depth gaps
 
-| id | we ship | they ship | fit | price |
-|---|---|---|---|---|
-| RT-09 | A typed step and event stream for one loop | A stream that also carries inner messages, thoughts, tool request and execution events, and team decisions such as speaker selection and selector rationale | `packages/core/src/events.ts` | M |
-| RT-14 | One agent's session snapshot for a UI | A snapshot of the manager, every participant and its buffer, keyed by participant name and rebuilt through the runtime so local and remote agents share one path | `session/agent-session.ts`, `run-store.ts` | M |
-| OB-03 | A local span fold with whatever attributes it records | Runtime, create-agent, invoke-agent and tool spans with GenAI operation names and parents taken from message metadata | `monitoring/trace.ts` | M |
-| TL-02 | A registry of zod tools fixed per agent | A workbench with a tool list per step, lifecycle hooks and its own saved state | `tool/registry.ts` | M |
+| id    | we ship                                               | they ship                                                                                                                                                        | fit                                        | price |
+| ----- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ----- |
+| RT-09 | A typed step and event stream for one loop            | A stream that also carries inner messages, thoughts, tool request and execution events, and team decisions such as speaker selection and selector rationale      | `packages/core/src/events.ts`              | M     |
+| RT-14 | One agent's session snapshot for a UI                 | A snapshot of the manager, every participant and its buffer, keyed by participant name and rebuilt through the runtime so local and remote agents share one path | `session/agent-session.ts`, `run-store.ts` | M     |
+| OB-03 | A local span fold with whatever attributes it records | Runtime, create-agent, invoke-agent and tool spans with GenAI operation names and parents taken from message metadata                                            | `monitoring/trace.ts`                      | M     |
+| TL-02 | A registry of zod tools fixed per agent               | A workbench with a tool list per step, lifecycle hooks and its own saved state                                                                                   | `tool/registry.ts`                         | M     |
 
 ## B — non-goals
 
-| capability | decision | note for the backlog |
-|---|---|---|
-| A GUI for building and running teams | 0018 keeps a dev UI out | AutoGen Studio is a FastAPI backend and a React frontend over component configs; its own README calls it a prototype and warns it is not production-ready |
-| A streaming UI transport | 0018 keeps one out | Studio's frontend and the team queue are the two halves of the same idea; recorded for completeness only |
-| A shell or Docker workspace for the agent | 0018, and `EX-05` in the baseline | AutoGen's local and Docker command-line executors are exactly that model; the useful part is the approval hook in front of it |
-| Multimodal and voice surfaces | 0018 keeps them out | The extension package ships a web surfer and a video surfer as agents; the pattern is a specialised agent per modality, not a model capability |
+| capability                                | decision                          | note for the backlog                                                                                                                                      |
+| ----------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A GUI for building and running teams      | 0018 keeps a dev UI out           | AutoGen Studio is a FastAPI backend and a React frontend over component configs; its own README calls it a prototype and warns it is not production-ready |
+| A streaming UI transport                  | 0018 keeps one out                | Studio's frontend and the team queue are the two halves of the same idea; recorded for completeness only                                                  |
+| A shell or Docker workspace for the agent | 0018, and `EX-05` in the baseline | AutoGen's local and Docker command-line executors are exactly that model; the useful part is the approval hook in front of it                             |
+| Multimodal and voice surfaces             | 0018 keeps them out               | The extension package ships a web surfer and a video surfer as agents; the pattern is a specialised agent per modality, not a model capability            |
 
 ## What we have that they lack
 

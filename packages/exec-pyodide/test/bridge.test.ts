@@ -33,7 +33,11 @@ function makeBridge(tools: readonly Tool[], signal?: AbortSignal) {
   return { bridge, events };
 }
 
-const parse = async (bridge: ToolBridge, name: string, args: unknown): Promise<Record<string, unknown>> =>
+const parse = async (
+  bridge: ToolBridge,
+  name: string,
+  args: unknown,
+): Promise<Record<string, unknown>> =>
   JSON.parse(await bridge.call(name, JSON.stringify(args))) as Record<string, unknown>;
 
 describe("ToolBridge", () => {
@@ -54,10 +58,9 @@ describe("ToolBridge", () => {
     const { bridge, events } = makeBridge([weather]);
     await parse(bridge, "get_weather", { city: "A" });
     await parse(bridge, "get_weather", { city: "B" });
-    expect(events.filter((event) => event.type === "requested").map((event) => event.callId)).toEqual([
-      "call_1",
-      "call_2",
-    ]);
+    expect(
+      events.filter((event) => event.type === "requested").map((event) => event.callId),
+    ).toEqual(["call_1", "call_2"]);
     expect(bridge.toolCallCount).toBe(2);
   });
 
@@ -74,7 +77,10 @@ describe("ToolBridge", () => {
 
   it("refuses arguments that are not JSON", async () => {
     const { bridge, events } = makeBridge([weather]);
-    const envelope = JSON.parse(await bridge.call("get_weather", "{not json")) as Record<string, unknown>;
+    const envelope = JSON.parse(await bridge.call("get_weather", "{not json")) as Record<
+      string,
+      unknown
+    >;
     expect(envelope.ok).toBe(false);
     expect(envelope.error).toBe("Arguments for get_weather were not JSON");
     expect(events.map((event) => event.type)).toEqual(["failed"]);
@@ -95,7 +101,11 @@ describe("ToolBridge", () => {
     expect(envelope.error).toBe('Tool "boom" failed: kaboom');
     expect(events.map((event) => event.type)).toEqual(["requested", "failed"]);
     if (events[1]?.type === "failed") {
-      expect(events[1].error).toMatchObject({ name: "Error", message: "kaboom", code: "AGENT_TOOL_CALL" });
+      expect(events[1].error).toMatchObject({
+        name: "Error",
+        message: "kaboom",
+        code: "AGENT_TOOL_CALL",
+      });
     }
   });
 

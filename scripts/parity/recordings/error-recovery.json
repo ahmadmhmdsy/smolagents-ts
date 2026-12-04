@@ -10,35 +10,20 @@
     "scenario": "error-recovery",
     "outcome": "final-answer",
     "finalAnswer": "recovered",
-    "steps": [
-      "action",
-      "action"
-    ],
+    "steps": ["action", "action"],
     "actions": [
       {
-        "toolCalls": [
-          "code"
-        ],
+        "toolCalls": ["code"],
         "error": true
       },
       {
-        "toolCalls": [
-          "code"
-        ],
+        "toolCalls": ["code"],
         "error": false
       }
     ],
     "modelCalls": [
-      [
-        "system",
-        "user"
-      ],
-      [
-        "system",
-        "user",
-        "assistant",
-        "observation"
-      ]
+      ["system", "user"],
+      ["system", "user", "assistant", "observation"]
     ]
   }
 }

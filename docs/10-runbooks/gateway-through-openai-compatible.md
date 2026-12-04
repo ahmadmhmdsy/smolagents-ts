@@ -1,6 +1,7 @@
 # 10 — Runbook: an OpenAI-compatible gateway
 
 **Contract**
+
 - **Role:** the procedure that points the OpenAI-compatible adapter at one
   gateway a reader runs themselves, and proves the path end to end.
 - **Mutability:** rewrite in place when the script's checks, its environment
@@ -104,16 +105,16 @@ their text, and exits. The only cost is the calls.
 
 ## Failure modes
 
-| Symptom | Cause | Action |
-|---|---|---|
-| `SKIPPED: OMNIROUTE_BASE_URL is not set` and exit 0 | the base URL never reached the process environment | repeat step 3 in the same shell as step 4 |
-| `HTTP 404` on `/chat/completions` | the base URL already ends in `/chat/completions` or points at the site root | the value is the prefix the gateway documents, usually `.../v1` |
-| `HTTP 401` or `403` | the gateway enforces a key and none (or a stale one) was sent | set `OMNIROUTE_API_KEY`; a gateway with `REQUIRE_API_KEY=false` accepts no key rather than any key |
-| a model-not-found error naming the model | the id is not one the gateway routes to | redo step 2 and use an id from that list |
-| a browser page reports a CORS error and the call never leaves the tab | the gateway denies cross-origin requests by default | run the gateway behind a same-origin dev-server proxy, or add the page's origin on the gateway; do not disable CORS for a hosted page |
-| the stream stops mid-answer with no error | the upstream connection dropped after the 200 | the adapter does not retry a streamed request; the caller decides whether to retry, and retrying re-runs the turn |
-| every rerun answers differently for the same prompt | `auto` (or an unpinned default) lets the gateway pick an upstream per request | pin one id per step 2 |
-| `Cannot find module .../dist/index.js` | the packages were not built | run step 1 |
+| Symptom                                                               | Cause                                                                         | Action                                                                                                                                |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `SKIPPED: OMNIROUTE_BASE_URL is not set` and exit 0                   | the base URL never reached the process environment                            | repeat step 3 in the same shell as step 4                                                                                             |
+| `HTTP 404` on `/chat/completions`                                     | the base URL already ends in `/chat/completions` or points at the site root   | the value is the prefix the gateway documents, usually `.../v1`                                                                       |
+| `HTTP 401` or `403`                                                   | the gateway enforces a key and none (or a stale one) was sent                 | set `OMNIROUTE_API_KEY`; a gateway with `REQUIRE_API_KEY=false` accepts no key rather than any key                                    |
+| a model-not-found error naming the model                              | the id is not one the gateway routes to                                       | redo step 2 and use an id from that list                                                                                              |
+| a browser page reports a CORS error and the call never leaves the tab | the gateway denies cross-origin requests by default                           | run the gateway behind a same-origin dev-server proxy, or add the page's origin on the gateway; do not disable CORS for a hosted page |
+| the stream stops mid-answer with no error                             | the upstream connection dropped after the 200                                 | the adapter does not retry a streamed request; the caller decides whether to retry, and retrying re-runs the turn                     |
+| every rerun answers differently for the same prompt                   | `auto` (or an unpinned default) lets the gateway pick an upstream per request | pin one id per step 2                                                                                                                 |
+| `Cannot find module .../dist/index.js`                                | the packages were not built                                                   | run step 1                                                                                                                            |
 
 ## Notes
 

@@ -15,5 +15,10 @@ export {
   type RetrieverToolOptions,
   formatContext,
 } from "./retriever.js";
-export { InMemoryVectorStore, type VectorQueryOptions, type VectorRecord, type VectorStore } from "./store.js";
+export {
+  InMemoryVectorStore,
+  type VectorQueryOptions,
+  type VectorRecord,
+  type VectorStore,
+} from "./store.js";
 export { VERSION } from "./version.js";

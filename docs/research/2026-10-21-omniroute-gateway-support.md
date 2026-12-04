@@ -86,40 +86,40 @@ repository; they are reproducible from the frame shapes cited in
 `OpenAICompatibleModel` was constructed with only `model`, `baseUrl`, `apiKey`
 and `provider`; no source file was changed.
 
-| # | Check | Result | Source artifact |
-|---|---|---|---|
-| 1 | non-streaming completion + `tool_calls` + usage | `content`, the whole `tool_calls` list, and `{in:5,out:3,total:8}` mapped correctly | probe 1 output; mapping at `packages/models/src/openai-compatible.ts:229-242`, `:120-138` |
-| 2 | streaming deltas, `[DONE]`, tool-call fragments | 5 seam chunks: text delta, two tool-call deltas, `finish_reason`, then the trailing usage chunk | probe 1; parser at `packages/models/src/openai-compatible.ts:257-269`, `sse.ts:14-79` |
-| 3 | `stream_options.include_usage` | request carried it; the usage chunk that OmniRoute sends with `choices: []` was yielded, not dropped | probe 1 request log; `openai-compatible.ts:287-290`, `:164-192` |
-| 4 | unknown SSE traffic (`event: progress`, `: keep-alive`) | ignored; no phantom chunk, no throw | probe 1 |
-| 5 | base URL, path, auth header | `http://127.0.0.1:20128/v1` + `/chat/completions`; `authorization: Bearer <key>`; `content-type: application/json` | probe 1 request log; `transport.ts:32-49` |
+| #   | Check                                                   | Result                                                                                                             | Source artifact                                                                           |
+| --- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| 1   | non-streaming completion + `tool_calls` + usage         | `content`, the whole `tool_calls` list, and `{in:5,out:3,total:8}` mapped correctly                                | probe 1 output; mapping at `packages/models/src/openai-compatible.ts:229-242`, `:120-138` |
+| 2   | streaming deltas, `[DONE]`, tool-call fragments         | 5 seam chunks: text delta, two tool-call deltas, `finish_reason`, then the trailing usage chunk                    | probe 1; parser at `packages/models/src/openai-compatible.ts:257-269`, `sse.ts:14-79`     |
+| 3   | `stream_options.include_usage`                          | request carried it; the usage chunk that OmniRoute sends with `choices: []` was yielded, not dropped               | probe 1 request log; `openai-compatible.ts:287-290`, `:164-192`                           |
+| 4   | unknown SSE traffic (`event: progress`, `: keep-alive`) | ignored; no phantom chunk, no throw                                                                                | probe 1                                                                                   |
+| 5   | base URL, path, auth header                             | `http://127.0.0.1:20128/v1` + `/chat/completions`; `authorization: Bearer <key>`; `content-type: application/json` | probe 1 request log; `transport.ts:32-49`                                                 |
 
 ### 2. The gateway's four stream irregularities
 
 The shapes are documented in `docs/research/omniroute-api-surface.md` §2. All
 four were replayed at the adapter:
 
-| Frame OmniRoute emits | Adapter behaviour | Verdict |
-|---|---|---|
-| synthetic keepalive `chat.completion.chunk` (`chatcmpl-keepalive`, `created:0`, `model:"keepalive"`, empty delta) | dropped: `chunksFor` yields a chunk only when it carries content, a tool delta, a finish reason or usage | PASS |
-| mid-stream error as a `data:` frame with top-level `error` and no `choices` | throws `The openai-compatible stream reported an error (stream_error): ...`; the API key did **not** appear in the message | PASS |
-| trailing usage-only frame with `choices: []` | yields exactly one usage chunk; the run stays priceable | PASS |
-| synthesized `finish_reason` frame | yields one finish chunk | PASS |
+| Frame OmniRoute emits                                                                                             | Adapter behaviour                                                                                                          | Verdict |
+| ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------- |
+| synthetic keepalive `chat.completion.chunk` (`chatcmpl-keepalive`, `created:0`, `model:"keepalive"`, empty delta) | dropped: `chunksFor` yields a chunk only when it carries content, a tool delta, a finish reason or usage                   | PASS    |
+| mid-stream error as a `data:` frame with top-level `error` and no `choices`                                       | throws `The openai-compatible stream reported an error (stream_error): ...`; the API key did **not** appear in the message | PASS    |
+| trailing usage-only frame with `choices: []`                                                                      | yields exactly one usage chunk; the run stays priceable                                                                    | PASS    |
+| synthesized `finish_reason` frame                                                                                 | yields one finish chunk                                                                                                    | PASS    |
 
 ### 3. What the gateway adds that this project's seam cannot carry
 
-| OmniRoute provides | Where | Our `Model`/`TokenUsage` |
-|---|---|---|
+| OmniRoute provides                                                                                                                     | Where                                                                               | Our `Model`/`TokenUsage`                                                                                                                                      |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | routing trace (`strategy=…; provider=…; latency_ms=…`), chosen provider/model, fallback attempts, per-request USD cost, cache HIT/MISS | `X-OmniRoute-*` response **headers** only; provider extras are stripped from bodies | no channel: `ChatCompletion` is `{content, toolCalls, usage, finishReason}` (`packages/core/src/model.ts:13-18`) and the adapter never reads response headers |
-| `usage.cached_tokens`, `cost_in_usd_ticks`, `tokens_per_second`, `estimated` | usage allowlist in the body | dropped: `fromWireUsage` keeps only prompt/completion/total (`openai-compatible.ts:129-138`); probe 2 confirms 3 numbers in, 3 numbers out |
-| `reasoning_content` on message/delta | body | dropped; harmless for the ReAct loop, since the action is the `content` |
+| `usage.cached_tokens`, `cost_in_usd_ticks`, `tokens_per_second`, `estimated`                                                           | usage allowlist in the body                                                         | dropped: `fromWireUsage` keeps only prompt/completion/total (`openai-compatible.ts:129-138`); probe 2 confirms 3 numbers in, 3 numbers out                    |
+| `reasoning_content` on message/delta                                                                                                   | body                                                                                | dropped; harmless for the ReAct loop, since the action is the `content`                                                                                       |
 
 ## Gate verdict
 
-| Gate | Required | Actual | Verdict |
-|---|---|---|---|
-| Wire compatibility | 5/5 checks match the prediction | 5/5 matched | **PASS** |
-| Stream irregularities | 4/4 absorbed | 4/4 absorbed; error surfaced as a throw with no key leak | **PASS** |
+| Gate                             | Required                          | Actual                                                               | Verdict  |
+| -------------------------------- | --------------------------------- | -------------------------------------------------------------------- | -------- |
+| Wire compatibility               | 5/5 checks match the prediction   | 5/5 matched                                                          | **PASS** |
+| Stream irregularities            | 4/4 absorbed                      | 4/4 absorbed; error surfaced as a throw with no key leak             | **PASS** |
 | Documented base path, port, auth | agree with what the adapter sends | `PORT` 20128, `/v1` root, Bearer, `REQUIRE_API_KEY=false` by default | **PASS** |
 
 ## Conclusion
@@ -154,7 +154,7 @@ evidence does support, in ascending cost:
 **OmniRoute, LiteLLM, Portkey**" that "later adds gateway-specific features
 (routing policies, fallback, budget headers) without contaminating `core`"
 (`docs/design/2026-10-12-smolagents-ts-v1-design.md:664-669`). What the design
-record did not settle is *when*: decision 0019 keeps "a provider router /
+record did not settle is _when_: decision 0019 keeps "a provider router /
 fallback layer and local model runtimes" out of the closed S7–S11 roadmap and
 leaves them "later candidates … revisited only when a user asks"
 (`docs/09-decisions/0019-post-0.1.0-roadmap-is-s7-s11.md:35-40`).
@@ -165,20 +165,20 @@ than an edit to 0019 (`docs/00-schema.md:22-25`).
 
 ## The four shapes, priced
 
-| shape | repository change | public surface | can carry routing/cost metadata | scheduling decision needed |
-|---|---|---|---|---|
-| **C — userland**: `OpenAICompatibleModel` with `baseUrl`, or a `CustomModel` wrapper | none | none | only inside the caller, by reading headers itself | no |
-| **A — adapter file** in `packages/models/src` (the `huggingface.ts` precedent: 21 lines + a 103-line test + one fixture) | ~6 files: adapter, barrel, pinned surface test, test + fixtures, `AGENTS.md`, changeset | one permanent exported name | **no** — the component rule forbids policy ("an adapter is data, not policy", `rules/components/models.md:3-5`) | no, but it contradicts the design's anti-sprawl strategy |
-| **B — `models-gateway` package** | ~8 pack artifacts + ~10 gate edits (`docs/research/omniroute-integration-notes.md` (d), `scripts/checks.py:221-244`) | a new package name and export map | **yes**, its own class can hold model discovery and metadata out-of-band | **yes** — new decision record; 0019 leaves it unscheduled |
-| **D — extend the `Model` seam** | core change | breaking for every adapter | yes, in the transcript | yes |
+| shape                                                                                                                    | repository change                                                                                                    | public surface                    | can carry routing/cost metadata                                                                                 | scheduling decision needed                                |
+| ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| **C — userland**: `OpenAICompatibleModel` with `baseUrl`, or a `CustomModel` wrapper                                     | none                                                                                                                 | none                              | only inside the caller, by reading headers itself                                                               | no                                                        |
+| **A — adapter file** in `packages/models/src` (the `huggingface.ts` precedent: 21 lines + a 103-line test + one fixture) | ~6 files: adapter, barrel, pinned surface test, test + fixtures, `AGENTS.md`, changeset                              | one permanent exported name       | **no** — the component rule forbids policy ("an adapter is data, not policy", `rules/components/models.md:3-5`) | no, but it contradicts the design's anti-sprawl strategy  |
+| **B — `models-gateway` package**                                                                                         | ~8 pack artifacts + ~10 gate edits (`docs/research/omniroute-integration-notes.md` (d), `scripts/checks.py:221-244`) | a new package name and export map | **yes**, its own class can hold model discovery and metadata out-of-band                                        | **yes** — new decision record; 0019 leaves it unscheduled |
+| **D — extend the `Model` seam**                                                                                          | core change                                                                                                          | breaking for every adapter        | yes, in the transcript                                                                                          | yes                                                       |
 
 **Shape A is not the right answer here, on the project's own reasoning.**
 Tier 1 is "deliberately small and the ecosystem is covered through wire-format
 compatibility rather than adapter sprawl"
 (`docs/design/2026-10-12-smolagents-ts-v1-design.md:666-669`); a named
 `OmniRouteModel` buys one constructor option and costs a permanent public name.
-`HuggingFaceModel` earns its keep because it is a *different host with a
-different default*, and even it is 21 lines. All the real gateway value lives in
+`HuggingFaceModel` earns its keep because it is a _different host with a
+different default_, and even it is 21 lines. All the real gateway value lives in
 shape B, which A is forbidden to touch.
 
 ## Recommendation
@@ -200,7 +200,7 @@ documentation plus one regression fixture, because the code already exists:
   (`packages/models/AGENTS.md:50-52`).
 
 **Phase 1 — needs one decision record first.** If the owner wants gateway
-*features* rather than gateway *reachability*, open the `models-gateway` package
+_features_ rather than gateway _reachability_, open the `models-gateway` package
 as designed, with the metadata carried out-of-band on the package's own class
 (a `listModels()` over `GET /v1/models`, and a last-response decision/cost
 struct the caller reads) rather than through `ChatCompletion`. That keeps the
@@ -214,15 +214,15 @@ design chose wire-format compatibility over one
 
 ## Risks and constraints that survive any phase
 
-| Risk | Why it matters here | Mitigation |
-|---|---|---|
-| **Routing defeats determinism.** `auto` and combos may route each request to a different provider, while G6 pins behaviour to golden transcripts (`docs/01-project.md:84`). | A recorded fixture proves the *wire*, never the *model*. | Keep gateways in examples and runbooks, never in golden transcripts; pin a model id for reproducible runs. |
-| **A static capability bag can lie.** `capabilities` is per adapter (`packages/core/src/model.ts:60-65`), but one gateway id fronts hundreds of providers. | `ToolCallingAgent` interprets zero tool calls as `kind: "empty"` (`packages/core/src/agent/tool-calling-agent.ts:49-53`), so a route to a tool-less model fails as a parse error, not as "this model cannot call tools". | Document pinning a known tool-capable id for `ToolCallingAgent`; Phase 1 sets capabilities conservatively. |
-| **Gateway cost is invisible.** | The selling point of the gateway — cache hits, fallback savings, USD cost — arrives only in headers the adapter never reads. | Phase 1 out-of-band struct; never widen `TokenUsage` for it. |
-| **Browser CORS is deny-by-default.** | The gateway allows only listed origins unless `CORS_ALLOW_ALL=true` (`src/server/cors/origins.ts:1-25`), and this project targets the browser tab (G1/G4). | The docs page must state the gateway-side setting; it is not fixable from this repository. |
-| **Auth is open by default.** | `REQUIRE_API_KEY` defaults to `false`, and an invalid key degrades to anonymous (`%TEMP%/omniroute-research/docs/reference/ENVIRONMENT.md:229`). | Say plainly: localhost-only for development; do not expose the port. |
-| **Timeout and retry live on the wrong side of a rule.** R-07.10 requires timeouts and backoff on network calls, while the models package owns neither (`rules/07-dependencies-and-external-services.md:49-51`; `rules/components/models.md:3-5`). | A gateway adds hops and therefore 429s and 5xx. | The seam's `GenerateOptions.signal` is the timeout hook; any retry policy belongs to the caller, or to Phase 1's package, not to the adapter. |
-| **Tool arguments are semantically, not byte-, equal.** | Text-only upstreams are parsed reconstructively and zero-width characters stripped (`docs/research/omniroute-api-surface.md` §3). | Nothing to fix; do not write a test that pins argument bytes through a gateway. |
+| Risk                                                                                                                                                                                                                                              | Why it matters here                                                                                                                                                                                                      | Mitigation                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Routing defeats determinism.** `auto` and combos may route each request to a different provider, while G6 pins behaviour to golden transcripts (`docs/01-project.md:84`).                                                                       | A recorded fixture proves the _wire_, never the _model_.                                                                                                                                                                 | Keep gateways in examples and runbooks, never in golden transcripts; pin a model id for reproducible runs.                                    |
+| **A static capability bag can lie.** `capabilities` is per adapter (`packages/core/src/model.ts:60-65`), but one gateway id fronts hundreds of providers.                                                                                         | `ToolCallingAgent` interprets zero tool calls as `kind: "empty"` (`packages/core/src/agent/tool-calling-agent.ts:49-53`), so a route to a tool-less model fails as a parse error, not as "this model cannot call tools". | Document pinning a known tool-capable id for `ToolCallingAgent`; Phase 1 sets capabilities conservatively.                                    |
+| **Gateway cost is invisible.**                                                                                                                                                                                                                    | The selling point of the gateway — cache hits, fallback savings, USD cost — arrives only in headers the adapter never reads.                                                                                             | Phase 1 out-of-band struct; never widen `TokenUsage` for it.                                                                                  |
+| **Browser CORS is deny-by-default.**                                                                                                                                                                                                              | The gateway allows only listed origins unless `CORS_ALLOW_ALL=true` (`src/server/cors/origins.ts:1-25`), and this project targets the browser tab (G1/G4).                                                               | The docs page must state the gateway-side setting; it is not fixable from this repository.                                                    |
+| **Auth is open by default.**                                                                                                                                                                                                                      | `REQUIRE_API_KEY` defaults to `false`, and an invalid key degrades to anonymous (`%TEMP%/omniroute-research/docs/reference/ENVIRONMENT.md:229`).                                                                         | Say plainly: localhost-only for development; do not expose the port.                                                                          |
+| **Timeout and retry live on the wrong side of a rule.** R-07.10 requires timeouts and backoff on network calls, while the models package owns neither (`rules/07-dependencies-and-external-services.md:49-51`; `rules/components/models.md:3-5`). | A gateway adds hops and therefore 429s and 5xx.                                                                                                                                                                          | The seam's `GenerateOptions.signal` is the timeout hook; any retry policy belongs to the caller, or to Phase 1's package, not to the adapter. |
+| **Tool arguments are semantically, not byte-, equal.**                                                                                                                                                                                            | Text-only upstreams are parsed reconstructively and zero-width characters stripped (`docs/research/omniroute-api-surface.md` §3).                                                                                        | Nothing to fix; do not write a test that pins argument bytes through a gateway.                                                               |
 
 ## What the evidence does not support
 

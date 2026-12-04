@@ -11,7 +11,8 @@ export const LIVE_MODELS = [
   "meta-llama/Llama-3.3-70B-Instruct",
 ] as const;
 
-export const SCRIPTED_TASK = "Look up Hugging Face on Wikipedia and say where the company is based.";
+export const SCRIPTED_TASK =
+  "Look up Hugging Face on Wikipedia and say where the company is based.";
 
 export const DEFAULT_LIVE_TASK =
   "How many years passed between the founding of Hugging Face and the first iPhone? " +
@@ -36,7 +37,8 @@ export function wikipediaTool(fetchImpl: FetchLike = (input, init) => fetch(inpu
     execute: async ({ title }) => {
       const url = WIKIPEDIA_SUMMARY + encodeURIComponent(title.replace(/ /g, "_"));
       const response = await fetchImpl(url, { headers: { accept: "application/json" } });
-      if (!response.ok) return "No article found for " + JSON.stringify(title) + " (HTTP " + response.status + ").";
+      if (!response.ok)
+        return "No article found for " + JSON.stringify(title) + " (HTTP " + response.status + ").";
       const page = (await response.json()) as { title?: string; extract?: string };
       return (page.title ?? title) + ": " + (page.extract ?? "(no summary)");
     },
@@ -60,7 +62,10 @@ export function createScriptedRun(fetchImpl?: FetchLike): DemoRun {
   const model = new MockModel([
     turn(
       "read the article's summary, then answer from it.",
-      ['const page = await wikipedia_summary({ title: "Hugging Face" });', "console.log(page);"].join("\n"),
+      [
+        'const page = await wikipedia_summary({ title: "Hugging Face" });',
+        "console.log(page);",
+      ].join("\n"),
     ),
     turn(
       "the summary says where the company is based, so read it from the log and answer.",

@@ -1,6 +1,7 @@
 # cloudflare-agents — architecture
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -11,19 +12,19 @@
 The clone is a pnpm workspace orchestrated by Nx. `packages/agents` is the core and everything
 else either hosts it or extends it:
 
-| path | contents |
-|---|---|
-| `packages/agents/src/index.ts` | the `Agent` host class (10,390 lines): state, RPC, schedules, sub-agent routing, agent-tools, email, workflows |
-| `packages/agents/src/lifecycle/` | the vendored runtime substrate: lifecycle, capability contract, job queue, job driver, host context |
-| `packages/agents/src/state/, streams/, tasks/, schedules/, websockets/, sessions/, mcp/, dynamic-agents/, queue/, context/, skills/` | one capability per directory, each owning its own tables |
-| `packages/agents/src/chat/` | the shared chat layer: turn queue, resumable stream adapter, resume handshake, recovery engine, protocol constants |
-| `packages/agents/src/routing/, sub-routing.ts, agent-routing.ts` | URL routing for top-level agents and nested facets |
-| `packages/ai-chat/` and `packages/think/` | the two chat hosts; `Think` is a 19,982-line class, `AIChatAgent` a 7,825-line one |
-| `packages/codemode/` | model-written programs over connectors, with a durable pause/approve runtime |
-| `packages/voice/, hono-agents/, fake-model/, worker-bundler/, shell/` | voice stack, Hono adapter, test model, bundler, deprecated workspace shell |
-| `design/` | RFCs and architecture records, including a 2,793-line chat-recovery foundation RFC |
-| `clone:/docs/agents/` | 49 pages of published documentation |
-| `examples/, guides/, openai-sdk/, experimental/, site/` | demos, tutorials, SDK examples, unshipped experiments, deployed sites |
+| path                                                                                                                                 | contents                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `packages/agents/src/index.ts`                                                                                                       | the `Agent` host class (10,390 lines): state, RPC, schedules, sub-agent routing, agent-tools, email, workflows     |
+| `packages/agents/src/lifecycle/`                                                                                                     | the vendored runtime substrate: lifecycle, capability contract, job queue, job driver, host context                |
+| `packages/agents/src/state/, streams/, tasks/, schedules/, websockets/, sessions/, mcp/, dynamic-agents/, queue/, context/, skills/` | one capability per directory, each owning its own tables                                                           |
+| `packages/agents/src/chat/`                                                                                                          | the shared chat layer: turn queue, resumable stream adapter, resume handshake, recovery engine, protocol constants |
+| `packages/agents/src/routing/, sub-routing.ts, agent-routing.ts`                                                                     | URL routing for top-level agents and nested facets                                                                 |
+| `packages/ai-chat/` and `packages/think/`                                                                                            | the two chat hosts; `Think` is a 19,982-line class, `AIChatAgent` a 7,825-line one                                 |
+| `packages/codemode/`                                                                                                                 | model-written programs over connectors, with a durable pause/approve runtime                                       |
+| `packages/voice/, hono-agents/, fake-model/, worker-bundler/, shell/`                                                                | voice stack, Hono adapter, test model, bundler, deprecated workspace shell                                         |
+| `design/`                                                                                                                            | RFCs and architecture records, including a 2,793-line chat-recovery foundation RFC                                 |
+| `clone:/docs/agents/`                                                                                                                | 49 pages of published documentation                                                                                |
+| `examples/, guides/, openai-sdk/, experimental/, site/`                                                                              | demos, tutorials, SDK examples, unshipped experiments, deployed sites                                              |
 
 ## The host primitive: an Agent is a Durable Object
 
@@ -51,17 +52,17 @@ the `name` getter (`:5391`) maps it back to the logical name through the facet p
 A capability is a class over the lifecycle with named hooks; `use()` (`:289`) registers it and
 routes unmatched events to it. Table rows cite the implementation of each:
 
-| capability | source | durable state | role |
-|---|---|---|---|
-| `State` | `packages/agents/src/state/index.ts:68` | `cf_agents_state` | one validated JSON document per agent, broadcast on change |
-| `WebSockets` | `packages/agents/src/websockets/websockets.ts` | connection attachments | hibernating connections, tags, protocol frames |
-| `Scheduler` | `packages/agents/src/schedules/scheduler.ts:164` | job queue | cron, date and interval schedules over named callbacks |
-| `Queue` | `packages/agents/src/queue/queue.ts` | `cf_agents_queues` | serial per-key work queues with retry |
-| `Tasks` | `packages/agents/src/tasks/tasks.ts:231` | `cf_agents_task_runs/steps` | replayable, journaled, generation-fenced execution |
-| `Streams` | `packages/agents/src/streams/streams.ts:183` | `cf_agents_streams/blocks` | durable append-only log with cursors and blocking reads |
-| `Sessions` | `packages/agents/src/sessions/core.ts` | six `cf_agents_session_*` tables | messages, chunks, compactions, config, attachments |
-| `MCPClientManager` | `packages/agents/src/mcp/client/index.ts:389` | `cf_agents_mcp_servers` | connects an agent to remote MCP servers |
-| `DynamicAgents` | `packages/agents/src/dynamic-agents/dynamic-agents.ts` | `cf_agents_sub_agents` | creates and routes facet sub-agents |
+| capability         | source                                                 | durable state                    | role                                                       |
+| ------------------ | ------------------------------------------------------ | -------------------------------- | ---------------------------------------------------------- |
+| `State`            | `packages/agents/src/state/index.ts:68`                | `cf_agents_state`                | one validated JSON document per agent, broadcast on change |
+| `WebSockets`       | `packages/agents/src/websockets/websockets.ts`         | connection attachments           | hibernating connections, tags, protocol frames             |
+| `Scheduler`        | `packages/agents/src/schedules/scheduler.ts:164`       | job queue                        | cron, date and interval schedules over named callbacks     |
+| `Queue`            | `packages/agents/src/queue/queue.ts`                   | `cf_agents_queues`               | serial per-key work queues with retry                      |
+| `Tasks`            | `packages/agents/src/tasks/tasks.ts:231`               | `cf_agents_task_runs/steps`      | replayable, journaled, generation-fenced execution         |
+| `Streams`          | `packages/agents/src/streams/streams.ts:183`           | `cf_agents_streams/blocks`       | durable append-only log with cursors and blocking reads    |
+| `Sessions`         | `packages/agents/src/sessions/core.ts`                 | six `cf_agents_session_*` tables | messages, chunks, compactions, config, attachments         |
+| `MCPClientManager` | `packages/agents/src/mcp/client/index.ts:389`          | `cf_agents_mcp_servers`          | connects an agent to remote MCP servers                    |
+| `DynamicAgents`    | `packages/agents/src/dynamic-agents/dynamic-agents.ts` | `cf_agents_sub_agents`           | creates and routes facet sub-agents                        |
 
 Ordering is load-bearing: `state` is installed before `websockets` because connection protocol
 frames carry state, `tasks` after `mcp` because a chat host may start a task that needs a tool
@@ -75,7 +76,7 @@ A Durable Object has exactly one alarm, so the substrate turns it into a schedul
 work. `JobQueue` (`packages/agents/src/lifecycle/job-queue.ts:182`) owns one table:
 
 - `cf_agents_jobs` (`:205-219`) holds `id, capability, fn, time, payload, retry_options,
-  singleflight, hung_timeout_seconds, exclusive, recovery_loop, running, execution_started_at`.
+singleflight, hung_timeout_seconds, exclusive, recovery_loop, running, execution_started_at`.
   It is `WITHOUT ROWID` (`:219`) and keyed by `id` alone.
 - `push` (`:223`) upserts on `id` but only while the row's `capability` matches the pusher
   (`:242-253`), so two capabilities cannot overwrite each other's work; a same-id push also clears
@@ -154,7 +155,7 @@ are generation-fenced (`packages/agents/src/tasks/store.ts:47`), so a stale atte
 over a newer one, and an idempotency key or run id makes acceptance idempotent (`:388`). Runs and
 steps live in `cf_agents_task_runs` and `cf_agents_task_steps` (`store.ts:97`, `:134`).
 
-The important shape is that this is a *journal*, not a checkpoint: the unit of durability is a
+The important shape is that this is a _journal_, not a checkpoint: the unit of durability is a
 step whose result is written once and replayed thereafter, and the replay path is the same code
 path as the first execution.
 
@@ -244,20 +245,20 @@ watchdog and codec. `ChatRecoveryConfig` cannot be disabled, so every chat host 
 
 Every durable fact is a SQLite table in the object that owns it. The inventory at this commit:
 
-| table | owner | holds |
-|---|---|---|
-| `cf_agents_state` | `State` | the agent's single JSON document plus a schema version key |
-| `cf_agents_jobs` | `Lifecycle` | every due unit of work for every capability |
-| `cf_agents_streams`, `cf_agents_stream_blocks` | `Streams` | stream metadata and 256 KiB blocks with sequence cursors |
-| `cf_agents_task_runs`, `cf_agents_task_steps` | `Tasks` | run acceptance, claims, generations and journaled step results |
-| `cf_agents_mcp_servers` | `MCPClientManager` | server URL, auth continuation, options and capabilities |
-| `cf_agents_session_messages`, `..._message_chunks`, `..._compactions`, `..._config` | `Sessions` | transcript, chunked large parts, compaction records, per-agent config |
-| `cf_agents_session_attachment_*` | `Sessions` | attachment metadata, chunks and references |
-| `cf_agents_sub_agents` | `DynamicAgents` | the facet registry: class, name and path |
-| `cf_agents_context_blocks` | `context` | durable context blocks for prompt assembly |
-| `cf_agents_queues` | `Queue` | ordered queue items |
-| `cf_agents_workflows`, `cf_agents_runs`, `cf_agents_facet_runs`, `cf_agents_fibers`, `cf_agent_tool_runs` | `Agent` | legacy workflow, run, fiber and agent-tool records kept for migration and recovery |
-| `cf_agents_schedules` | legacy | read only by the scheduler's migration, then dropped |
+| table                                                                                                     | owner              | holds                                                                              |
+| --------------------------------------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------- |
+| `cf_agents_state`                                                                                         | `State`            | the agent's single JSON document plus a schema version key                         |
+| `cf_agents_jobs`                                                                                          | `Lifecycle`        | every due unit of work for every capability                                        |
+| `cf_agents_streams`, `cf_agents_stream_blocks`                                                            | `Streams`          | stream metadata and 256 KiB blocks with sequence cursors                           |
+| `cf_agents_task_runs`, `cf_agents_task_steps`                                                             | `Tasks`            | run acceptance, claims, generations and journaled step results                     |
+| `cf_agents_mcp_servers`                                                                                   | `MCPClientManager` | server URL, auth continuation, options and capabilities                            |
+| `cf_agents_session_messages`, `..._message_chunks`, `..._compactions`, `..._config`                       | `Sessions`         | transcript, chunked large parts, compaction records, per-agent config              |
+| `cf_agents_session_attachment_*`                                                                          | `Sessions`         | attachment metadata, chunks and references                                         |
+| `cf_agents_sub_agents`                                                                                    | `DynamicAgents`    | the facet registry: class, name and path                                           |
+| `cf_agents_context_blocks`                                                                                | `context`          | durable context blocks for prompt assembly                                         |
+| `cf_agents_queues`                                                                                        | `Queue`            | ordered queue items                                                                |
+| `cf_agents_workflows`, `cf_agents_runs`, `cf_agents_facet_runs`, `cf_agents_fibers`, `cf_agent_tool_runs` | `Agent`            | legacy workflow, run, fiber and agent-tool records kept for migration and recovery |
+| `cf_agents_schedules`                                                                                     | legacy             | read only by the scheduler's migration, then dropped                               |
 
 Two properties follow. First, eviction cannot lose accepted work: acceptance and the queue row
 are in the same database. Second, the schema is per-object and migrated at startup under
@@ -282,4 +283,3 @@ are oxfmt and oxlint. Tests are Vitest, mostly inside the Workers runtime throug
 chat primitives, x402, browser, webmcp) plus a type-level suite and an e2e suite that kills
 processes to test recovery. `design/test-coverage-matrix.md` maps features to the layer that
 proves them.
-

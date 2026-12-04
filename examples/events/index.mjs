@@ -66,9 +66,14 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   console.log("token usage:   " + JSON.stringify(snapshot.usage));
   for (const step of snapshot.steps) {
     console.log(
-      "step " + String(step.stepIndex + 1) + ": code=" + JSON.stringify(step.code) +
-        " observation=" + JSON.stringify(step.observation) +
-        " final=" + String(step.isFinalAnswer),
+      "step " +
+        String(step.stepIndex + 1) +
+        ": code=" +
+        JSON.stringify(step.code) +
+        " observation=" +
+        JSON.stringify(step.observation) +
+        " final=" +
+        String(step.isFinalAnswer),
     );
   }
   console.log("result output: " + JSON.stringify(result.output));

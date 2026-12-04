@@ -88,19 +88,22 @@ export async function interactiveMode(io: InteractiveIo): Promise<InteractiveSel
   });
   if (advanced) {
     if (API_MODEL_TYPES.includes(modelType)) {
-      const providerAnswer = await io.prompter.ask("Enter the provider name (optional)", { default: "" });
+      const providerAnswer = await io.prompter.ask("Enter the provider name (optional)", {
+        default: "",
+      });
       if (providerAnswer.length > 0) provider = providerAnswer;
-      const baseAnswer = await io.prompter.ask("Enter the API base URL (optional)", { default: "" });
+      const baseAnswer = await io.prompter.ask("Enter the API base URL (optional)", {
+        default: "",
+      });
       if (baseAnswer.length > 0) apiBase = baseAnswer;
       io.print(
         "The API key is read from --api-key, or from HF_TOKEN for InferenceClientModel " +
           "and OPENAI_API_KEY for OpenAIModel; this port never asks for it.\n",
       );
     }
-    const importsAnswer = await io.prompter.ask(
-      "Enter additional authorized imports (optional)",
-      { default: "" },
-    );
+    const importsAnswer = await io.prompter.ask("Enter additional authorized imports (optional)", {
+      default: "",
+    });
     imports = importsAnswer.split(/[\s,]+/).filter((name) => name.length > 0);
   }
 

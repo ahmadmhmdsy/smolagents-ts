@@ -1,6 +1,7 @@
 # deepseek-harness — competitor profile
 
 **Contract**
+
 - **Role:** competitor evidence for this repository only.
 - **Mutability:** frozen once filed at the read commit.
 - **Read when:** designing the capability this file records.
@@ -12,18 +13,18 @@ than rewriting it.
 
 ## Identity
 
-| field | value |
-|---|---|
-| repository | https://github.com/deepseek-ai/deepseek-harness |
-| register row | post-synthesis addendum; focus "agent teams, durable sessions, approval and the plugin seam" |
-| licence | MIT ("MIT License", "Copyright (c) 2026 DeepSeek") — no copyleft, no field-of-use clause |
-| read commit | `687f282e86` (2026-10-17 15:22:43 +0800), the checkout this session runs inside |
+| field                      | value                                                                                                                                                                            |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| repository                 | https://github.com/deepseek-ai/deepseek-harness                                                                                                                                  |
+| register row               | post-synthesis addendum; focus "agent teams, durable sessions, approval and the plugin seam"                                                                                     |
+| licence                    | MIT ("MIT License", "Copyright (c) 2026 DeepSeek") — no copyleft, no field-of-use clause                                                                                         |
+| read commit                | `687f282e86` (2026-10-17 15:22:43 +0800), the checkout this session runs inside                                                                                                  |
 | release cited by the owner | `dsh-v0.2.1-rc.3` (2026-10-23) — newer than the checkout, whose `package.json` reports `0.2.1-rc.2`; the delta in the rc.3 notes is UI menus and a draft fix, not team behaviour |
-| clone | not cloned under `reference/competitors/`: the working copy is `E:\\deepseek-harness`, read in place, worktree clean at the read |
-| version read | `package.json` reports `@deepseek-ai/dsh-root` `0.2.1-rc.2` |
-| language and stack | TypeScript on Node; pnpm workspace with 57 packages; Cordis plugin kernel; Vitest; tsdown; oxlint; a Python side tree under `python/` |
-| size signal | five apps (`cli`, `web`, `desktop`, `desktop-host`, `plugin-market-generator`) over the 57 packages; `docs/subsystems/` carries 66 subsystem pages, each with a Chinese pair |
-| documentation source | `clone:/docs/` (subsystems, user guide, cookbook) plus `clone:/.agents/notes/` — an implementation-note archive that owns the *why* of each decision |
+| clone                      | not cloned under `reference/competitors/`: the working copy is `E:\\deepseek-harness`, read in place, worktree clean at the read                                                 |
+| version read               | `package.json` reports `@deepseek-ai/dsh-root` `0.2.1-rc.2`                                                                                                                      |
+| language and stack         | TypeScript on Node; pnpm workspace with 57 packages; Cordis plugin kernel; Vitest; tsdown; oxlint; a Python side tree under `python/`                                            |
+| size signal                | five apps (`cli`, `web`, `desktop`, `desktop-host`, `plugin-market-generator`) over the 57 packages; `docs/subsystems/` carries 66 subsystem pages, each with a Chinese pair     |
+| documentation source       | `clone:/docs/` (subsystems, user guide, cookbook) plus `clone:/.agents/notes/` — an implementation-note archive that owns the _why_ of each decision                             |
 
 ## What it is
 

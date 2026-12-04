@@ -257,7 +257,9 @@ describe("QuickJSExecutor", () => {
       expect(result.logs.length).toBeLessThanOrEqual(50_000);
       expect(result.logs.startsWith("x")).toBe(true);
       expect(result.logs.endsWith("x")).toBe(true);
-      expect(result.logs).toContain("_This content has been truncated to stay below 50000 characters_");
+      expect(result.logs).toContain(
+        "_This content has been truncated to stay below 50000 characters_",
+      );
       expect(h.logs).toHaveLength(1500);
     } finally {
       await h.executor.dispose();
