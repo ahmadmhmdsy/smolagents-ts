@@ -4,6 +4,22 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-04T18:20:00+03:00 — CI is green on the closing tree: T-82 is done
+
+**State.** Commit 6faca65 is green in CI run 47357006486 (gate on Node 22/24/26, runtime matrix, Windows job, production audit), the context workflow 47357005837, and Pages 47357581162. T-82 closes with this record commit, which is docs-only.
+
+**Did.** Six commits landed the effort: pack truth (`14488a8`), durability/security (`62e70ef`), adoption (`2c3aa26`), record (`ea009a1`), plan status lines (`6e10522`), workspace formatting (`6faca65`). The local gate was exit 0 with 1698 tests passed and 7 skipped; the validator 0 errors / 23 warnings; rotate and selftest clean.
+
+**Verified.** The three workflow runs above on 6faca65; `.dsh/gate-2026-12-04-close.txt`; a clean `git status --porcelain` before this commit.
+
+**Next.** Owner-held items only: the E2B key (T-70), the external announcement (O-15), repository settings (O-10), O-14 and O-08. The goal is complete.
+
+**Blockers.** None engineering.
+
+**Artifacts.** `docs/reports/2026-12-04-close-out-addendum.md`.
+
+---
+
 ## 2026-12-04T17:50:00+03:00 — the review is closed: all four tracks landed, the gate is green
 
 **State.** The 2026-12-04 review's tracks are done and 0.2.0 is live. The closing tree's gate is exit 0 (1698 tests passed, 7 skipped), the validator reports 0 errors and 23 warnings, and `rotate --check` and the selftest are clean.

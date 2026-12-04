@@ -35,6 +35,22 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-05T00:25:00+03:00 — the parity work is committed green and CI confirms it
+
+**State.** 58ed181 carries T-84: nine upstream examples recreated offline under `examples/upstream-parity` (9 files, 25 tests), the dated parity report, the README, the corrected MCP comment, T-84 archived and T-87 opened for the two contracts the report leaves open. Gate and all three workflows are green on that sha.
+
+**Did.** Committed 32 files (2,816 insertions): the example project, the report and README, the `structuredOutput` comment correction in `packages/mcp/src/parameters.ts`, the handoff/tasks/memory records, and the lockfile importer. Pushed to main.
+
+**Verified.** `pnpm gate` exit 0 (`.dsh/gate-2026-12-04-parity.txt`): 208 files / 1,724 passed + 7 skipped; coverage floors pass; format clean; 13 tarballs, 639.0 KiB; 265-page site. Validator 0 errors / 25 warnings; `rotate.py --check` exit 0. CI 47424574822, context 47424574878 and Pages 47425191148 all success on 58ed181.
+
+**Unverified / open.** No live model, MCP server or benchmark traffic was used; no latency, cost or answer-quality claim. T-87's two decisions are unstarted.
+
+**Next.** Start T-87: decide MCP `structuredContent` validate-vs-pass-through and whether a per-run executor factory makes QuickJS agent reuse repeatable.
+
+**Blockers.** T-85 owner accounts and posting yes; T-86 calendar.
+
+**Artifacts.** `docs/reports/2026-12-04-example-parity.md`; `examples/upstream-parity/README.md`; commit 58ed181.
+
 ## 2026-12-04T23:50:00+03:00 — nine competitor examples recreated, measured, and one MCP claim corrected
 
 **State.** T-84 is done: nine of the eighteen examples counted from `huggingface/smolagents` at 96f33fa are recreated under `examples/upstream-parity/` and run offline. The comparison verdict is written and honest: parity on the agent loop, behind on ecosystem breadth, ahead on determinism, default isolation and typing. T-85 and T-86 remain owner/calendar gated.
@@ -86,22 +102,6 @@ The first attempt of CI run 47370987941 on 9d8e587 failed one test in the window
 **Blockers.** Owner round T-83.
 
 **Artifacts.** `docs/10-runbooks/exec-remote-live-backends.md`; `.changeset/exec-remote-chunked-vendor-output.md`.
-
----
-
-## 2026-12-04T18:20:00+03:00 — CI is green on the closing tree: T-82 is done
-
-**State.** Commit 6faca65 is green in CI run 47357006486 (gate on Node 22/24/26, runtime matrix, Windows job, production audit), the context workflow 47357005837, and Pages 47357581162. T-82 closes with this record commit, which is docs-only.
-
-**Did.** Six commits landed the effort: pack truth (`14488a8`), durability/security (`62e70ef`), adoption (`2c3aa26`), record (`ea009a1`), plan status lines (`6e10522`), workspace formatting (`6faca65`). The local gate was exit 0 with 1698 tests passed and 7 skipped; the validator 0 errors / 23 warnings; rotate and selftest clean.
-
-**Verified.** The three workflow runs above on 6faca65; `.dsh/gate-2026-12-04-close.txt`; a clean `git status --porcelain` before this commit.
-
-**Next.** Owner-held items only: the E2B key (T-70), the external announcement (O-15), repository settings (O-10), O-14 and O-08. The goal is complete.
-
-**Blockers.** None engineering.
-
-**Artifacts.** `docs/reports/2026-12-04-close-out-addendum.md`.
 
 ---
 
