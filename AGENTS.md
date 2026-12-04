@@ -64,10 +64,12 @@ section:
   `.github/copilot-instructions.md` — pointer-only adapters, each pointing at
   this file and `SOUL.md`.
 
-Project surfaces with the same protection:
+Project surfaces with their own protection:
 
-- `LICENSE`, `NOTICE` and `docs/attribution.md` — the licence text, the
-  derivation notice and the upstream map, kept verbatim and never regenerated.
+- `LICENSE` and `NOTICE` — the licence text and the derivation notice, kept
+  verbatim and never regenerated.
+- `docs/attribution.md` — the upstream map, kept live; the file's own
+  `## Contract` states what may change in it and the router does not repeat it.
 - line one of `README.md` — the statement that this is an independent
   implementation, which the upstream licence and downstream readers rely on.
 

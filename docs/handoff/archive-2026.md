@@ -4,6 +4,42 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-04T16:20:00+03:00 — 0.2.0 is published
+
+**State.** 0.2.0 is live on npm for thirteen names, tagged, and released on GitHub. `main` is at 216cfd7 and its CI and context workflows are green.
+
+**Did.** Versioned the tree, gated it (exit 0: 1686 tests, 13 tarballs, site 250 pages), committed and pushed the release commit f64cddc and two follow-ups (test stability, handoff rotation), then ran `pnpm changeset publish` at 16:16+03:00, pushed the tags, and created the GitHub release from `docs/reports/2026-12-04-0.2.0-release-note.md`.
+
+**Verified.** The publish printed "Successfully published:" for all thirteen names and "Created git tags."; `npm view` answered 0.2.0 for the ten names and 0.1.2 / 0.1.1 / 0.1.1 for the patches after about four minutes. A clean consumer directory installed the facade (VERSION 0.2.0, 146 exports) and imported `/react`, `/models`, `/tools`, retrieval and models-gateway. CI run 47341109681 succeeded; the context workflow succeeded on the same sha.
+
+**Unverified / open.** No live model-provider call was made for this release, the browser Pyodide path is still unproven, and T-70 still has no E2B key. The validator now reports 28 warnings locally, two of them from duplicate sentences in the generated changelogs.
+
+**Next.** Open T-79 (context-pack truth), T-80 (durability and security residuals) and T-81 (adoption surface) in parallel with disjoint write scopes; T-82 closes the record.
+
+**Blockers.** None.
+
+**Artifacts.** https://github.com/ahmadmhmdsy/smolagents-ts/releases/tag/smolagents-ts%400.2.0, `.superpowers/publish-0.2.0.log`, `docs/10-runbooks/publish-0.1.0.md`, `docs/reports/2026-12-04-0.2.0-release-note.md`.
+
+---
+
+## 2026-12-04T15:45:00+03:00 — 0.2.0 prepared: blockers cleared, gate green
+
+**State.** 0.2.0 was ready to version, not yet published. Nine changesets resolved to 0.2.0 for ten names and patches for the CLI, exec-remote and mcp; the local gate was green.
+
+**Did.** Applied the review's P0 set: ws override (GHSA-37g9-w4hg-h9qr), `.claude/` and `/reports/` in `.gitignore`, 120 s Pyodide test and hook timeouts, `check-ci.mjs` asserting all four CI jobs, and changesets for the plugin host and the Gemini fixes. Wrote the review, the finish plan (T-78 to T-82), the runbook's 0.2.0 amendment and the release-note source.
+
+**Verified.** audit --prod clean; ci:check 4 jobs; gate exit 0 (1686 tests, 13 tarballs); docs-site 25/25; validator 0 errors, 26 warnings; selftest 33/33.
+
+**Unverified / open.** No CI run yet at that point, no live provider call and no registry publish; browser Pyodide unproven; T-70 has no E2B key.
+
+**Next.** Version and release.
+
+**Blockers.** None; the npm token sits in the gitignored `.env` as `npm_token` and was verified with `npm whoami`.
+
+**Artifacts.** `docs/reports/2026-12-04-remaining-work-review.md`, `docs/plans/2026-12-04-finish-0.2.0-plan.md`, `docs/reports/2026-12-04-0.2.0-release-note.md`.
+
+---
+
 ## 2026-11-12T10:00:00+03:00 — Upstream contribution: #1816 triage comment posted
 
 - Posted the #1816 triage comment. It recommends #2239, which yields the max-steps step that memory holds. https://github.com/huggingface/smolagents/issues/1816#issuecomment-6826104861
@@ -44,6 +80,7 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 ## 2026-11-10T16:30:00+03:00 — Upstream contribution: option 3 review of PR #2724 is posted
 
 **State.** Nothing in this repo's packages changed. The owner approved, and we posted a COMMENT review on [PR #2724](https://github.com/huggingface/smolagents/pull/2724#pullrequestreview-5843298514), the pluggable-executors PR for #2722. The review names the TypeScript port in one line. Daytona had already validated the PR, so the review raises only two points the thread had not covered:
+
 - `FINAL_ANSWER_EXCEPTION_BASE = "Exception"` lets `except Exception` in model code swallow the final answer. Our shim writes the answer frame before it raises.
 - Two lifecycle gaps: the factory's `TypeError` path drops the created executor without cleanup, and the `cleanup()` docstring implies `CodeAgent` cleans up after a failed `__init__`.
 
@@ -2029,7 +2066,6 @@ start Wave 1 (0.1, 0.2, 0.5, with 0.4 beside them on `exec-remote`).
 
 **Artifacts.** `docs/research/2026-10-21-omniroute-gateway-support.md`; `docs/design/2026-10-12-smolagents-ts-v1-design.md:664-669`; `docs/09-decisions/0019-post-0.1.0-roadmap-is-s7-s11.md:35-40`.
 
-
 ## 2026-10-21T16:20:00+03:00 — pushed: CI green on all six jobs, and Pages deployed only after it
 
 **State.** `main` is pushed as `39566c1..e6b4661` (26 commits, including remediation `5b5fab8` and records `e6b4661`). CI run 39604784765 succeeded on all six jobs (gate on node 22, 24 and 26; runtime on node, bun and deno), with `version:check` in the chain; the context workflow run 39604784744 succeeded; Pages run 39605192267 built and deployed through `workflow_run`, so the site now waits for a green CI instead of deploying every push.
@@ -2045,7 +2081,6 @@ start Wave 1 (0.1, 0.2, 0.5, with 0.4 beside them on `exec-remote`).
 **Blockers.** T-14 needs registry credentials; T-16, T-18, T-21, T-25 need the owner's decision.
 
 **Artifacts.** https://github.com/ahmadmhmdsy/smolagents-ts/actions/runs/39604784765 ; https://github.com/ahmadmhmdsy/smolagents-ts/actions/runs/39605192267 ; https://ahmadmhmdsy.github.io/smolagents-ts/
-
 
 ## 2026-10-21T16:10:00+03:00 — remediation committed, eleven-stage gate green, stale worktrees gone
 
@@ -2063,7 +2098,6 @@ start Wave 1 (0.1, 0.2, 0.5, with 0.4 beside them on `exec-remote`).
 
 **Artifacts.** `docs/reports/2026-10-21-full-project-review.md` (addendum); `docs/09-decisions/0019-post-0.1.0-roadmap-is-s7-s11.md`; `docs/10-runbooks/gate.md`; commit `5b5fab8`.
 
-
 ## 2026-10-21T15:55:00+03:00 — the review's fixes are merged, and the docs truth pass closes its drift
 
 **State.** The 2026-10-21 review's fixes are merged as four commits (`e2c18fa`, `c5c4f5a`, `3c8d776`, `b323ae6`; HEAD `b323ae6`). This session ran the docs truth pass it asked for. 0.1.0 is unpublished; CI has never run on this tree. The 2026-10-16 entry's "whole post-0.1.0 roadmap" line overstated: S7–S11 was the closed roadmap, and 0018's sixth gap was never scheduled — 0019 records that.
@@ -2079,7 +2113,6 @@ start Wave 1 (0.1, 0.2, 0.5, with 0.4 beside them on `exec-remote`).
 **Blockers.** T-14 needs registry credentials; T-16, T-18, T-21, T-25 need the owner's decision.
 
 **Artifacts.** `docs/reports/2026-10-21-full-project-review.md`; 0019; `docs/10-runbooks/gate.md`.
-
 
 ## 2026-10-16T21:20:00+03:00 — S11 lands: guardrails halt a run, the schema binds the final answer
 
@@ -2097,8 +2130,6 @@ start Wave 1 (0.1, 0.2, 0.5, with 0.4 beside them on `exec-remote`).
 
 **Artifacts.** `packages/core/src/agent/guardrail.ts`; `packages/core/src/errors.ts`; `packages/core/test/guardrail.test.ts`; `docs/01-project.md`; `docs/plans/2026-10-16-post-0.1.0-roadmap-plan.md` (Phase 5).
 
-
-
 ## 2026-10-16T20:45:00+03:00 — S10 lands: a session continues the agent's memory across turns behind the store seam
 
 **State.** Pre-release and clean. S10 (persistent sessions and memory) is complete: the milestone reads `done`, its row (T-37) is archived, and no live task row is open. S7 through S10 have landed this session.
@@ -2114,7 +2145,6 @@ start Wave 1 (0.1, 0.2, 0.5, with 0.4 beside them on `exec-remote`).
 **Blockers.** None. T-14, T-16, T-18, T-21 and T-25 wait on the owner.
 
 **Artifacts.** `packages/core/src/session/agent-session.ts` (`AgentSessionOptions`); `packages/core/test/session-persistence.test.ts`; `docs/01-project.md` (S10 `done`); `docs/plans/2026-10-16-post-0.1.0-roadmap-plan.md` (Phase 4).
-
 
 ## 2026-10-16T20:35:00+03:00 — S9 lands: an event-stream trace exporter and an eval harness over the golden run
 
@@ -2132,7 +2162,6 @@ start Wave 1 (0.1, 0.2, 0.5, with 0.4 beside them on `exec-remote`).
 
 **Artifacts.** `packages/core/src/monitoring/trace.ts`; `packages/core/src/monitoring/eval.ts`; `packages/core/test/observability.test.ts`; `packages/core/test/golden/fibonacci.transcript.json`; `docs/01-project.md` (S9 `done`); `docs/plans/2026-10-16-post-0.1.0-roadmap-plan.md` (Phase 3).
 
-
 ## 2026-10-16T17:55:00+03:00 — S8 lands: a run checkpoints and resumes, and an approval gate holds a tool call
 
 **State.** Pre-release and clean. S8 (durable runs and human-in-the-loop) is complete: the milestone reads `done`, its live row (T-35) is archived, and no S8 row is open.
@@ -2148,7 +2177,6 @@ start Wave 1 (0.1, 0.2, 0.5, with 0.4 beside them on `exec-remote`).
 **Blockers.** None. T-14, T-16, T-18, T-21, T-25 wait on the owner.
 
 **Artifacts.** `packages/core/src/session/run-store.ts`; `packages/core/src/agent/approval.ts`; `packages/core/src/memory/steps.ts`; `packages/core/src/agent/multi-step-agent.ts`; `packages/core/test/run-store.test.ts`; `packages/core/test/approval.test.ts`.
-
 
 ## 2026-10-16T15:30:00+03:00 — S7 closes: the example app delegates to a child agent end to end
 
@@ -2166,7 +2194,6 @@ start Wave 1 (0.1, 0.2, 0.5, with 0.4 beside them on `exec-remote`).
 
 **Artifacts.** `examples/vite-app/src/agent.ts` (`createDelegationRun`); `examples/vite-app/test/delegation.test.ts`; `docs/04-tasks.md`; `docs/01-project.md` (S7 `done`); `docs/plans/2026-10-16-post-0.1.0-roadmap-plan.md` (Phase 1).
 
-
 ## 2026-10-16T14:20:00+03:00 — S7's core lands: a manager delegates to a child agent exposed as a tool, with no change to the loop
 
 **State.** Pre-release and clean. S7 multi-agent is implemented and verified at the library level; only the example-app delegation run is outstanding, so the milestone reads `in_progress`.
@@ -2182,7 +2209,6 @@ start Wave 1 (0.1, 0.2, 0.5, with 0.4 beside them on `exec-remote`).
 **Blockers.** None. T-14 (publish), T-16 and T-18 still wait on the owner.
 
 **Artifacts.** `packages/core/src/agent/managed-agent.ts`; `packages/core/src/agent/multi-step-agent.ts` (`managedAgents` fold); `packages/core/src/prompts/templates.ts`; `packages/core/test/managed-agent.test.ts`; `docs/01-project.md`; `docs/plans/2026-10-16-post-0.1.0-roadmap-plan.md`.
-
 
 ## 2026-10-16T12:45:00+03:00 — the owner approved the post-0.1.0 roadmap; S7–S11 are in the spec and decision 0018 is accepted
 
@@ -2200,7 +2226,6 @@ start Wave 1 (0.1, 0.2, 0.5, with 0.4 beside them on `exec-remote`).
 
 **Artifacts.** `docs/01-project.md` (Milestones, revision 9), `docs/09-decisions/0018-post-0.1.0-scope-boundary.md`, `docs/plans/2026-10-16-post-0.1.0-roadmap-plan.md`, `docs/04-tasks.md` (T-34), `docs/tasks/archive-2026.md` (T-33).
 
-
 ## 2026-10-16T12:30:00+03:00 — the post-0.1.0 roadmap is scoped from a competitor scan and recorded, pending owner approval
 
 **State.** Pre-release; the tree is clean after five fixes landed in the previous session. The owner asked what the port lacks against the frameworks a TypeScript team would otherwise choose, then to capture it as plan, tasks, milestones and memory. The scan is recorded; the roadmap is a draft plan, a proposed decision and one live task row. No code was written this session.
@@ -2217,7 +2242,6 @@ start Wave 1 (0.1, 0.2, 0.5, with 0.4 beside them on `exec-remote`).
 
 **Artifacts.** `docs/research/2026-10-16-agent-framework-landscape.md`, `docs/plans/2026-10-16-post-0.1.0-roadmap-plan.md`, `docs/09-decisions/0018-post-0.1.0-scope-boundary.md`, `docs/04-tasks.md` (T-33), `docs/memory/general.md`.
 
-
 ## 2026-10-16T00:35:00+03:00 — the UI is verified live; the CLI's dropped environment was the last defect before a release
 
 **State.** The v1 functional scope is done across eleven packages and unpublished. The owner asked whether the browser app works and what comes next. Verified live it does, scripted and against Gemini. The one defect, the CLI passing no environment to the run, is fixed; everything else waits on the owner.
@@ -2233,7 +2257,6 @@ start Wave 1 (0.1, 0.2, 0.5, with 0.4 beside them on `exec-remote`).
 **Blockers.** T-14 needs registry credentials and a public repository; T-16, T-18, T-21 and T-25 need owner decisions.
 
 **Artifacts.** `docs/plans/2026-10-16-release-0.1.0-readiness-plan.md`; `packages/cli/src/main.ts`; `examples/vite-app/src/App.tsx`.
-
 
 ## 2026-10-14T22:05:00+03:00 — the live UI's "Failed" was the dev server answering the wasm with HTML
 
@@ -2266,7 +2289,6 @@ decisions.
 
 **Artifacts.** `examples/vite-app/vite.config.ts`;
 `examples/vite-app/test/resolution.test.ts`; `docs/memory/general.md`.
-
 
 ## 2026-10-14T18:52:00+03:00 — the audit finds one real defect, and the pre-publish pass closes it
 
@@ -2304,7 +2326,6 @@ owner decisions.
 `packages/react/test/server-render.test.tsx`; `packages/smolagents-ts/README.md`;
 `vitest.config.ts`.
 
-
 ## 2026-10-14T15:40:00+03:00 — probe C is measured, and the close of T-13 is verified
 
 **State.** T-13's last two gaps are filled and the numbers in the entry below are
@@ -2339,7 +2360,6 @@ T-21 and T-25 each wait on a decision rather than on work.
 **Artifacts.** `docs/reports/2026-10-14-t13-probe-c-keyboard.md`;
 `packages/react-ui/test/stylesheet.probe.test.ts`;
 `docs/plans/2026-10-14-t13-l4-l5-plan.md`.
-
 
 ## 2026-10-14T15:35:00+03:00 — the gate was green while CI was red
 
@@ -2377,7 +2397,6 @@ decisions; T-19 and T-24 are deferred.
 `examples/vite-app/tsconfig.json`; `packages/exec-remote/src/sandbox.ts`;
 `packages/models/src/openai-compatible.ts`; `docs/memory/general.md`.
 
-
 ## 2026-10-14T14:40:00+03:00 — the remote executors land as the tenth package
 
 **State.** T-13's fifth module is delivered: `@smolagents-ts/exec-remote` is the tenth
@@ -2409,7 +2428,6 @@ is an eleventh package, and the workspace may not grow one until this commit lan
 
 **Artifacts.** `docs/plans/2026-10-14-t13-remote-executors-plan.md`,
 `docs/10-runbooks/exec-remote-live-backends.md`, `docs/09-decisions/0017-release-age-quarantine.md`.
-
 
 ## 2026-10-14T14:05:00+03:00 — the Pyodide executor lands, and the remote executors are planned
 
@@ -2447,7 +2465,6 @@ decisions.
 `docs/09-decisions/0016-pyodide-in-process-and-fidelity.md`,
 `docs/plans/2026-10-14-t13-remote-executors-plan.md`,
 `docs/10-runbooks/exec-pyodide-browser-probe.md`.
-
 
 ## 2026-10-14T15:00:00+03:00 — L4 and L5 land, and T-13 closes
 
@@ -2502,8 +2519,6 @@ T-19, T-21 and T-25 each wait on an owner decision, not on work.
 `examples/vite-app/src/App.tsx`; `rules/components/react-ui.md`;
 `docs/plans/2026-10-14-t13-l4-l5-plan.md`.
 
-
-
 ## 2026-10-14T12:25:00+03:00 — the MCP client lands, live-checked, and Pyodide is measured
 
 **State.** T-13's third module is delivered: `@smolagents-ts/mcp` builds, typechecks,
@@ -2538,7 +2553,6 @@ unmeasured numbers. The package is unpublished (T-14).
 **Artifacts.** `packages/mcp/`, `docs/10-runbooks/mcp-live-check.md`,
 `docs/research/2026-10-14-pyodide-recon.md`.
 
-
 ## 2026-10-14T11:45:00+03:00 — the docs site is live, and T-20 retires the parity cast
 
 **State.** The pushed revision is green everywhere, and the site answers at
@@ -2569,7 +2583,6 @@ are not a rendered page. Nothing is published to npm.
 <!-- rotate:end -->
 
 Rotated entries: `docs/handoff/archive-2026.md`. Rotation moves; it never deletes.
-
 
 ## 2026-10-14T11:35:00+03:00 — the docs site lands, and two CI-only defects are fixed
 
@@ -2602,7 +2615,6 @@ nothing is published.
 
 **Artifacts.** `apps/docs-site/`, `docs/09-decisions/0014-internal-packages-stay-implementation.md`,
 `docs/plans/2026-10-14-v1.5-modules-plan.md`.
-
 
 ## 2026-10-14T10:45:00+03:00 — the first v1.5 module lands and the browser example runs
 
@@ -2638,7 +2650,6 @@ the example's build.
 **Artifacts.** `docs/09-decisions/0012-web-surface-host.md`,
 `docs/plans/2026-10-14-v1.5-modules-plan.md`, `examples/vite-app/`, `packages/cli/`.
 
-
 ## 2026-10-14T03:20:00+03:00 — the v1 roadmap is closed: S3, S4, S5, S6's v1 share and S1.5 are reached
 
 **State.** Every v1 milestone the design record names is reached. S3, S4 and S5 read `done`;
@@ -2666,7 +2677,6 @@ repository URL this tree has none of. S1.5's two measured divergences are open o
 
 **Artifacts.** `docs/01-project.md:118`, `docs/plans/2026-10-14-s6-distribution-plan.md`,
 `docs/09-decisions/0006-distribution-shape.md`, `packages/smolagents-ts/`.
-
 
 ## 2026-10-14T03:10:32+03:00 — S1.5 is complete: the parity harness compares our loop with upstream
 
@@ -2700,7 +2710,6 @@ choose the first T-13 module.
 **Artifacts.** `docs/plans/2026-10-14-s1.5-parity-harness-plan.md`,
 `docs/10-runbooks/record-parity-traces.md`, `docs/09-decisions/0007-parity-harness-scope.md`,
 `packages/core/test/parity.test.ts`.
-
 
 ## 2026-10-14T02:45:00+03:00 — S6 is complete: the six packages are publishable
 
@@ -2736,7 +2745,6 @@ tracks the over-cap S2 entry there.
 **Artifacts.** `docs/plans/2026-10-14-s6-distribution-plan.md`,
 `docs/09-decisions/0006-distribution-shape.md`, `packages/smolagents-ts/AGENTS.md`.
 
-
 ## 2026-10-14T02:31:12+03:00 — S5 is complete: the React layer renders a run
 
 **State.** `@smolagents-ts/react` exports four hooks and two compound primitives over
@@ -2763,7 +2771,6 @@ package stays private, so its changeset line is inert until S6 picks a version l
 **Blockers.** T-5, T-10 and T-12 stay with the owner.
 
 **Artifacts.** `packages/react/AGENTS.md`, `docs/09-decisions/0005-react-layer-surface.md`.
-
 
 ## 2026-10-14T01:22:29+03:00 — S4 is complete: agent code runs in QuickJS
 
@@ -2797,7 +2804,6 @@ entry is over the pack's per-entry cap) stay with the owner.
 **Artifacts.** `packages/exec-quickjs/src/executor.ts`, `packages/exec-quickjs/AGENTS.md`,
 `docs/plans/2026-10-14-s4-quickjs-executor-plan.md`, `.changeset/s4-exec-quickjs.md`.
 
-
 ## 2026-10-14T00:29:15+03:00 — S3 is complete: the tool ecosystem ships
 
 **State.** `@smolagents-ts/tools` exports `ToolCollection`, `htmlToText`, `userInputTool`,
@@ -2829,7 +2835,6 @@ T-10 holds that for the owner.
 
 **Artifacts.** `packages/tools/`, `packages/tools/AGENTS.md`,
 `docs/plans/2026-10-14-s3-tool-system-plan.md`, `docs/tasks/archive-2026.md`.
-
 
 ## 2026-10-14T00:09:45+03:00 — S2 is complete: three adapters ship and the model layer closes
 
@@ -2875,7 +2880,6 @@ and the changeset merge — whichever the owner picks.
 `packages/models/src/huggingface.ts`, `.changeset/s2b-model-adapters.md`,
 `docs/plans/2026-10-13-s2b-anthropic-gemini-huggingface-plan.md`.
 
-
 ## 2026-10-13T20:40:53+03:00 — main is the S2a state; the branch is gone
 
 **State.** The work sits on `main` at `79a4f9c` and `context-pack-adoption` is deleted, so the
@@ -2896,7 +2900,6 @@ already passed. Working tree clean. T-7 moved to in_progress.
 proposed, not accepted.
 
 **Artifacts.** `docs/04-tasks.md`, `git log --oneline -1`.
-
 
 ## 2026-10-13T20:54:22+03:00 — the S2b plan is written; execution is the next step
 
@@ -2921,7 +2924,6 @@ wire facts come from published documentation rather than from a call this projec
 
 **Artifacts.** `docs/plans/2026-10-13-s2b-anthropic-gemini-huggingface-plan.md`,
 `.superpowers/validate-s2b-plan.json`.
-
 
 ## 2026-10-13T20:09:21+03:00 — S2a landed: the seam is closed and one real adapter ships
 
@@ -2964,7 +2966,6 @@ proposed, not accepted.
 `packages/models/test/agent-e2e.test.ts`,
 `docs/plans/2026-10-13-s2a-model-seam-and-openai-compatible-plan.md`.
 
-
 ## 2026-10-13T19:41:34+03:00 — the S2a plan is written; execution is the next step
 
 **State.** S2 is in progress and now has a plan it can be executed from. Nothing under
@@ -2996,7 +2997,6 @@ the fallback. No fresh session has answered the five boot questions.
 
 **Artifacts.** `docs/plans/2026-10-13-s2a-model-seam-and-openai-compatible-plan.md`,
 `docs/04-tasks.md`, `docs/memory/general.md`.
-
 
 ## 2026-10-13T19:34:09+03:00 — the adoption is closed out; S2 chosen; both pack patches recorded
 
@@ -3030,7 +3030,6 @@ deviations; T-5 waits on the owner.
 
 **Artifacts.** `docs/09-decisions/0003-pruning-surface-walker.md`,
 `.superpowers/validate-before-prune.json`, `docs/01-project.md`.
-
 
 ## 2026-10-13T18:47:31+03:00 — context pack adopted; S1 state recorded
 

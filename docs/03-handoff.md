@@ -1,6 +1,7 @@
 # 03 — Handoff (state)
 
 **Contract**
+
 - **Role:** narrative state — where we are.
 - **Mutability:** **append-only, newest first.** Never edit or delete a past
   entry. Correct a past entry by writing a new entry that supersedes it.
@@ -33,6 +34,23 @@ entry is prepended inside the markers below.
 ---
 
 <!-- rotate:begin -->
+
+## 2026-12-04T23:20:00+03:00 — the owner round landed and the example-parity work started
+
+**State.** The executable half of the owner's 2026-12-04 round is done: decisions 0044-0047, coverage floors in the gate, the 64 KiB bundle ratchet, Prettier over the whole tree, provenance pre-registered. T-85 (owner accounts and posting) and T-86 (baseline on 2026-12-09) remain owner-gated; the competitor-example recreations are the only live work (T-84).
+
+**Did.** 0044: only `LICENSE`/`NOTICE` are byte-frozen, and `docs/attribution.md` is live under its own Contract. 0045: the budget error carries the reason alone; the stale `errors.ts` comment is corrected. 0046: `@smolagents-ts/react` is on the core line, `react-ui` separate. 0047: coverage 89/80/93/90 after `test`, core gzip ceiling 72 to 64 KiB with a design erratum, `prettier --check .`, OIDC publish pre-registered for the first non-owner publish. The 438-file pass exposed a malformed single-backtick fence in `docs/plans/2026-10-14-s5-react-layer-plan.md` that made Prettier non-idempotent; repaired, lesson recorded. `.prettierignore` keeps generated trees, surfaces Prettier never touches, the byte-capped claims region, and the byte-compared fixture/guide pair. CI gained `pnpm coverage`.
+
+**Verified.** `pnpm gate` exit 0 (`.dsh/gate-2026-12-04-owner-round-3.txt`): 1706 tests, coverage floors pass, format clean, 13 tarballs, 264-page site. Validator 0 errors / 24 warnings (one duplicate-facts warning from the pass; the baseline re-run is T-86); `rotate --check` 0.
+
+**Unverified / open.** CI on the commit. The parity suite is starting from the fetched upstream matrix.
+
+**Next.** Build and run the parity recreations, then write the honest comparison.
+
+**Blockers.** T-85 owner accounts and posting yes; T-86 calendar.
+
+**Artifacts.** `docs/09-decisions/0044`-`0047`; `docs/10-runbooks/gate.md` stages 3 and 6; this entry.
+
 ## 2026-12-04T19:20:00+03:00 — the first CI attempt on 9d8e587 failed once on a Windows process test
 
 The first attempt of CI run 47370987941 on 9d8e587 failed one test in the windows job: `packages/exec-remote/test/executor.test.ts` — "does not let a guest print the bare marker to answer the step", assertion `expected undefined to be 'real'` — while the same suite passed twice on this host in the gate. `gh run rerun --failed` then passed, and context (47370987948) and Pages (47373070109) are green on the same commit. No cause was found; if it recurs the process backend's stdout line framing is the place to look. The test never touches the E2B backend, so it is not evidence about the chunk fix.
@@ -89,39 +107,4 @@ The first attempt of CI run 47370987941 on 9d8e587 failed one test in the window
 
 ---
 
-## 2026-12-04T16:20:00+03:00 — 0.2.0 is published
-
-**State.** 0.2.0 is live on npm for thirteen names, tagged, and released on GitHub. `main` is at 216cfd7 and its CI and context workflows are green.
-
-**Did.** Versioned the tree, gated it (exit 0: 1686 tests, 13 tarballs, site 250 pages), committed and pushed the release commit f64cddc and two follow-ups (test stability, handoff rotation), then ran `pnpm changeset publish` at 16:16+03:00, pushed the tags, and created the GitHub release from `docs/reports/2026-12-04-0.2.0-release-note.md`.
-
-**Verified.** The publish printed "Successfully published:" for all thirteen names and "Created git tags."; `npm view` answered 0.2.0 for the ten names and 0.1.2 / 0.1.1 / 0.1.1 for the patches after about four minutes. A clean consumer directory installed the facade (VERSION 0.2.0, 146 exports) and imported `/react`, `/models`, `/tools`, retrieval and models-gateway. CI run 47341109681 succeeded; the context workflow succeeded on the same sha.
-
-**Unverified / open.** No live model-provider call was made for this release, the browser Pyodide path is still unproven, and T-70 still has no E2B key. The validator now reports 28 warnings locally, two of them from duplicate sentences in the generated changelogs.
-
-**Next.** Open T-79 (context-pack truth), T-80 (durability and security residuals) and T-81 (adoption surface) in parallel with disjoint write scopes; T-82 closes the record.
-
-**Blockers.** None.
-
-**Artifacts.** https://github.com/ahmadmhmdsy/smolagents-ts/releases/tag/smolagents-ts%400.2.0, `.superpowers/publish-0.2.0.log`, `docs/10-runbooks/publish-0.1.0.md`, `docs/reports/2026-12-04-0.2.0-release-note.md`.
-
----
-
-## 2026-12-04T15:45:00+03:00 — 0.2.0 prepared: blockers cleared, gate green
-
-**State.** 0.2.0 was ready to version, not yet published. Nine changesets resolved to 0.2.0 for ten names and patches for the CLI, exec-remote and mcp; the local gate was green.
-
-**Did.** Applied the review's P0 set: ws override (GHSA-37g9-w4hg-h9qr), `.claude/` and `/reports/` in `.gitignore`, 120 s Pyodide test and hook timeouts, `check-ci.mjs` asserting all four CI jobs, and changesets for the plugin host and the Gemini fixes. Wrote the review, the finish plan (T-78 to T-82), the runbook's 0.2.0 amendment and the release-note source.
-
-**Verified.** audit --prod clean; ci:check 4 jobs; gate exit 0 (1686 tests, 13 tarballs); docs-site 25/25; validator 0 errors, 26 warnings; selftest 33/33.
-
-**Unverified / open.** No CI run yet at that point, no live provider call and no registry publish; browser Pyodide unproven; T-70 has no E2B key.
-
-**Next.** Version and release.
-
-**Blockers.** None; the npm token sits in the gitignored `.env` as `npm_token` and was verified with `npm whoami`.
-
-**Artifacts.** `docs/reports/2026-12-04-remaining-work-review.md`, `docs/plans/2026-12-04-finish-0.2.0-plan.md`, `docs/reports/2026-12-04-0.2.0-release-note.md`.
-
----
 <!-- rotate:end -->

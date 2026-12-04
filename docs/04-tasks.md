@@ -1,6 +1,7 @@
 # 04 — Tasks (live status)
 
 **Contract**
+
 - **Role:** the current truth about what is being worked on.
 - **Mutability:** **rewritten in place.** This is the one document where editing
   history is correct — the table always shows the present.
@@ -15,15 +16,15 @@ not in_progress.
 
 ## Columns
 
-| Column | Meaning |
-|---|---|
-| id | stable identifier; never reused |
-| title | what it delivers, in one line |
-| status | the task's workflow state — `docs/00-schema.md` owns the values |
-| owner | who is accountable right now |
-| scope | the paths this task may modify — required when more than one writer is active |
-| gate | what unblocks it, or the immediate next step |
-| evidence | the artifact that proves the status — required for done |
+| Column   | Meaning                                                                       |
+| -------- | ----------------------------------------------------------------------------- |
+| id       | stable identifier; never reused                                               |
+| title    | what it delivers, in one line                                                 |
+| status   | the task's workflow state — `docs/00-schema.md` owns the values               |
+| owner    | who is accountable right now                                                  |
+| scope    | the paths this task may modify — required when more than one writer is active |
+| gate     | what unblocks it, or the immediate next step                                  |
+| evidence | the artifact that proves the status — required for done                       |
 
 **Evidence rule:** a row marked done with an empty Evidence cell is not done.
 Cite the command, file, or run that proves it.
@@ -39,14 +40,18 @@ Only `Now` and `Blocked` rows stay inline. Completed rows move verbatim to
 is fixed by `_templates/task-row.md`, so a row can be copied from that form.
 
 <!-- rotate:begin -->
-| id | title | status | owner | scope | gate | evidence |
-|---|---|---|---|---|---|---|
-| T-83 | settle the owner round: O-14, O-08, O-16 and the O-15 announcement | pending | owner | `docs/09-decisions/**`, `docs/reports/2026-12-04-close-out-addendum.md` | the owner has answered O-14, O-08 and O-16 and given or withheld a fresh yes for O-15 | - |
+
+| id   | title                                                                           | status      | owner | scope                                                                                       | gate                                                                                                                                                                                 | evidence |
+| ---- | ------------------------------------------------------------------------------- | ----------- | ----- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| T-84 | recreate the competitor's examples in TypeScript and report the parity honestly | in_progress | lead  | `examples/upstream-parity/**`, `docs/reports/**`, `vitest.config.ts`, `pnpm-workspace.yaml` | the five ranked upstream examples run deterministically in one vitest project and a report maps every fetched example to present/partial/gap with no unmeasured claim                | -        |
+| T-85 | publish the announcement and apply the repo settings the owner owes             | blocked     | owner | `docs/reports/**`                                                                           | owner accounts plus a fresh yes for the post and blog (O-15), and the O-10 settings order; drafts and allowed claims are ready in `docs/reports/2026-12-04-remaining-work-review.md` | -        |
+| T-86 | re-run the docs baseline after 2026-12-09, writing it only if unchanged         | blocked     | lead  | `docs/.baseline.json`                                                                       | calendar: on or after 2026-12-09, dry run first; a new finding is fixed, never absorbed                                                                                              | -        |
+
 <!-- rotate:end -->
 
 ## Blocked
 
-One row waits on the owner: T-83 (the decision round). T-70 closed on 2026-12-04: the key was supplied and the live path passed five checks after a chunked-output defect was fixed. T-82 closed the 2026-12-04 review: the final commit is green in CI and the record is written. T-78 closed on 2026-12-04: 0.2.0 is published from a green release sha with its tags and GitHub release. T-14 was pu…
+Two rows wait: T-85 on the owner (accounts and a fresh posting yes) and T-86 on the calendar (2026-12-09). T-83 closed on 2026-12-04: decisions 0044-0047 record the executable owner round and hand O-15 and the baseline to T-85/T-86. T-70 closed on 2026-12-04: the key was supplied and the live path passed five checks after a chunked-output defect was fixed. T-82 closed the 2026-12-04 review: the final commit is green in CI and the record is written. T-78 closed on 2026-12-04: 0.2.0 is published from a green release sha with its tags and GitHub release. T-14 was pu…
 (see `docs/10-runbooks/publish-0.1.0.md`) and rotated to the archive on 2026-12-04. The owner
 settled T-24, T-52 and T-54 on 2026-11-13; T-52, T-77, T-54 and T-24 closed the same day.
 T-16, T-18 and T-28 left the live table on 2026-10-25 when their decisions were

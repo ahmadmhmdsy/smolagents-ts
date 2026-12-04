@@ -144,8 +144,8 @@ export interface AgentBudgetExceededOptions extends AgentErrorOptions {
 
 /**
  * Raised when a run crosses one of its budget ceilings. The error carries the stop reason the
- * `run.limitReached` event reported, and nothing else: the usage snapshot would be a second
- * account of spend that the event and the result already carry.
+ * `run.limitReached` event reported, and nothing else: spend already reaches a caller through
+ * `usage.updated` and the session snapshot, and a throw produces no result to carry it.
  */
 export class AgentBudgetExceededError extends AgentError {
   readonly reason: LimitStopReason | undefined;

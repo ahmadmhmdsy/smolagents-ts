@@ -31,10 +31,12 @@ The chain is `scripts.gate` in `package.json`, and it is the same one CI runs:
    Vite example app and the docs site), TypeScript with `strict`.
 2. `pnpm version:check` — every package's exported `VERSION` literal equals its
    `package.json` version.
-3. `pnpm format:check` — Prettier over the scoped surfaces below.
+3. `pnpm format:check` — Prettier over the whole repository, minus `.prettierignore`.
 4. `pnpm lint` — ESLint, including the restricted-import boundary rules.
 5. `pnpm depcruise` — dependency-cruiser architecture rules.
-6. `pnpm test` — Vitest across every `packages/*` project.
+6. `pnpm test`, then `pnpm coverage` — Vitest across every `packages/*` project,
+   then the `core` coverage floor (89/80/93/90
+   statements/branches/functions/lines).
 7. `pnpm build` — tsup, one config per package.
 8. `pnpm publint` — package-shape check on each package.
 9. `pnpm attw` — Are The Types Wrong, with `--profile esm-only`.
@@ -44,45 +46,46 @@ The chain is `scripts.gate` in `package.json`, and it is the same one CI runs:
     on the core entry.
 12. `pnpm site:build` — builds the Vite example app and the static docs site.
 
-`format:check` is the newest stage, and its scope is deliberately small: `scripts/`,
-`packages/core`, `packages/tools`, the root config files named in
-`scripts.format:check`, and the two runbooks this change owns. `.prettierignore`
-records the frozen surfaces (`rules/`, `_templates/`, `SOUL.md`, `AGENTS.md`,
-`docs/attribution.md`, the licence files and the pointer adapters) and the tree-wide
-pass deferred until after release closure: `apps/`, `examples/`, the other packages,
-docs prose and the README files are not reformatted yet. Formatting a file outside the
-scope is not part of the gate.
+`format:check` covers the whole repository (decision 0047). `.prettierignore` keeps
+three classes out: generated or vendored trees; the surfaces Prettier never touches
+(the frozen rule modules, `SOUL.md`, `AGENTS.md`, the pointer adapters, the licence
+files `LICENSE`/`NOTICE`, and `docs/attribution.md`, whose bytes belong to its own
+Contract); one byte-compared pair — the fixture and its guide,
+`docs/guides/where-behaviour-belongs.md` — where the comparison owns both files'
+bytes; and `docs/08-coordination.md`, whose claims region is byte-capped and whose
+table padding would breach that budget.
+A new unformatted tree needs an ignore entry with a reason, not a narrower script.
 
-### Coverage and packed size (measured, not gated)
+### Coverage and packed size (measured and gated)
 
-The design's coverage floor and bundle-size target are recorded as measurements here,
-not enforced as gate stages:
+The coverage floors and the packed-size ratchet are gate stages (decision 0047):
+stage 6 runs `pnpm coverage` after `pnpm test`, and stage 11 fails past a ceiling.
 
-    pnpm coverage      # core line coverage, v8; prints the table and writes coverage/
+    pnpm coverage      # core coverage, v8; prints the table and writes coverage/
     pnpm pack:smoke    # after its assertions, prints the tarball and entry sizes
 
-2026-12-04, at the commit that added both stages, on this machine:
+2026-12-04, at the commit that wired both stages, on this machine:
 
-    pnpm coverage   -> 72 core test files / 834 tests, exit 0; statements 90.27%,
+    pnpm coverage   -> 72 core test files / 834 tests; statements 90.27%,
                        branches 81.90%, functions 94.64%, lines 91.45% over 2,983
-                       source lines (2,728 hit)
+                       source lines (2,728 hit); floors 89/80/93/90 leave about a
+                       point of headroom on each
     pnpm pack:smoke -> 13 tarballs 637.4 KiB total; core dist/index.js 243.5 KiB raw
                        / 59.6 KiB gzip, not minified; facade dist/index.js 0.1 KiB
-                       raw / 0.1 KiB gzip (a re-export barrel, not the engine); exit 0
+                       raw / 0.1 KiB gzip (a re-export barrel, not the engine); core
+                       gzip ceiling 64 KiB leaves about 7% headroom; exit 0
 
-The coverage number is a measurement, not a threshold: O-16 in
-`docs/reports/2026-12-04-remaining-work-review.md` decided to measure first, so no
-`coverage.thresholds` block is set and no gate stage runs `pnpm coverage`. When a
-threshold is added it starts from the number above and ratchets up; the design's 80%
-floor is already exceeded on statements, functions and lines on core, not on branches.
+The floors ratchet up only with a new decision; dropping one needs a record. The
+design's 80% line floor is exceeded on statements, functions and lines on core, and
+branches sit just above their own floor.
 
-The packed-size ceilings are ratchets with about 20% headroom over the measurement
-above (core gzip 72 KiB, facade raw 8 KiB), not the design target. The design's
-"under 10 kB min+gzip excluding zod" is not met by the measured core entry: 59.6 KiB
-gzip without minification, and minification would not close a six-fold gap. That is
-recorded as an open residual against risk row R4, not hidden by the ratchet. The
-facade's own `dist/index.js` is a re-export barrel, so it measures the barrel, not the
-engine; the core line is the engine.
+The packed-size ceilings are ratchets (core gzip 64 KiB, facade raw 8 KiB), not the
+design target. The design's "under 10 kB min+gzip excluding zod" was never measured
+or reached: the measured core entry is 59.6 KiB gzip without minification, and
+minification would not close a six-fold gap. That is recorded as a dated erratum
+against the design record's items 8-9 and risk row R4, and in decision 0047, not
+hidden by the ratchet. The facade's own `dist/index.js` is a re-export barrel, so it
+measures the barrel, not the engine; the core line is the engine.
 
 ## Verify
 

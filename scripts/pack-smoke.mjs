@@ -208,11 +208,11 @@ try {
   );
 
   // A number that is printed but never bounded regresses silently. These ceilings are ratchets,
-  // not the design target: the measured core entry is far past the design's "<10 kB min+gzip
-  // excluding zod" intent, so the gate can only stop it growing until that target is revisited;
-  // the runbook records the gap. Both ceilings carry about 20% headroom over the 2026-12-04
-  // measurement, so an ordinary feature lands and a new bundled dependency shows up as a failure.
-  const CORE_GZIP_CEILING = 72 * 1024;
+  // not the design target: the measured core entry (59.6 KiB gzip, unminified, on 2026-12-04) is
+  // far past the design's "<10 kB min+gzip excluding zod" intent, which was never measured or
+  // reached; decision 0047 records the correction. The 64 KiB ceiling leaves about 7% headroom,
+  // so an ordinary feature lands and a new bundled dependency shows up as a failure.
+  const CORE_GZIP_CEILING = 64 * 1024;
   const FACADE_RAW_CEILING = 8 * 1024;
   if (coreEntry.gzip > CORE_GZIP_CEILING) {
     throw new Error(

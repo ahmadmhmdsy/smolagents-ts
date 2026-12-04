@@ -1,6 +1,7 @@
 # 05 — Memory (lessons)
 
 **Contract**
+
 - **Role:** the topic registry for durable lessons.
 - **Mutability:** the registry is updated in place; the shards it points at are
   append-only.
@@ -16,6 +17,6 @@ time it is not written down. This is the cheapest place to put it.
 
 This registry lists topics, never individual lessons.
 
-| topic | shard | entries | date range | last updated |
-|---|---|---|---|---|
-| general | `docs/memory/general.md` | 77 | 2026-10-13 to 2026-12-04 | 2026-12-04 |
+| topic   | shard                    | entries | date range               | last updated |
+| ------- | ------------------------ | ------- | ------------------------ | ------------ |
+| general | `docs/memory/general.md` | 78      | 2026-10-13 to 2026-12-04 | 2026-12-04   |

@@ -19,6 +19,7 @@ Lessons that do not belong to a narrower topic.
 - **Status:** validated
 - **Lesson:** the first lesson above credits the walk exclusion with a fast validation run, and that comparison was never timed; the excluded trees left the findings, not the walk, so the run stayed at 179,240 ms until the walkers learned to prune. A sentence of the form "this is faster now" is a measurement, and writing it without a stopwatch puts a number in the record that no later session has reason to doubt.
 - **Evidence:** timed per check before the prune: c12_secrets 54.0 s, c10_rule_ids 52.9 s, c11_duplicate_facts 52.2 s, and the three were slow for one reason. After `iter_surface()` the same input reports identical JSON (`new: [], baselined: 14`) in 433 ms. See `docs/09-decisions/0003-pruning-surface-walker.md`.
+
 ## 2026-10-13 — a plan that quotes source code twice
 
 - **Status:** validated
@@ -341,7 +342,7 @@ Lessons that do not belong to a narrower topic.
 
 - **Status:** validated
 - **Lesson:** `extractCodeBlock` scanned for a fence with `trimmed.startsWith(fence)`, so a model that opened its block after a sentence — `Thought: ready. ```javascript` — had no block as far as the parser was concerned, and the run died with "No action found in the response" while the code sat in the message. Upstream's pattern carries no line anchor, so the check was a deviation, and one no fixture here could reveal: every fixture in this repository writes the fence on a line of its own. When a parser reads model output, match the delimiter anywhere on its line, and keep a fallback for an answer that arrives without one at all.
-- **Evidence:** measured on 2026-10-14: `extractCodeBlock` returned null for `"Thought: ready. \`\`\`javascript\nfinal_answer(7)\n\`\`\`"` and for the same body with no fence, before the fix; seven sampled live responses placed the fence at a line start, which is why the fixtures and the suite were green. After the fix `packages/core` reports 30 files and 304 tests, the five added cases cover the inline and unfenced forms, and `CodeAgent.interpret` falls back to the whole message when it calls `final_answer`.
+- **Evidence:** measured on 2026-10-14: `extractCodeBlock` returned null for `"Thought: ready. \`\`\`javascript\nfinal_answer(7)\n\`\`\`"`and for the same body with no fence, before the fix; seven sampled live responses placed the fence at a line start, which is why the fixtures and the suite were green. After the fix`packages/core`reports 30 files and 304 tests, the five added cases cover the inline and unfenced forms, and`CodeAgent.interpret`falls back to the whole message when it calls`final_answer`.
 
 ## 2026-10-14 — a bundler that relocates a dependency breaks that dependency's own asset URL, and only a browser sees it
 
@@ -392,3 +393,9 @@ Lessons that do not belong to a narrower topic.
 - **Status:** validated
 - **Lesson:** the E2B backend parsed each `onStdout` chunk as one line, and weeks of green tests agreed with it because the test double emitted one line per callback. The first live run printed the guest's line and then lost the final-answer frame, because the vendor delivered both lines in a single chunk: the whole chunk became one output line and the frame never matched. A double that emits one item per callback can hide a transport's real batching for as long as it is the only evidence. When a callback meets a network protocol, buffer and split on the protocol's own delimiter, flush a trailing fragment, and give the double the stream's real chunking — including a frame split across two chunks.
 - **Evidence:** 2026-12-04 live E2B smoke: first run 2 FAIL / 3 ok (sentinel frame and answer value failed, buffer and live sink passed); after `packages/exec-remote/src/backends/e2b.ts` gained a per-stream buffer and line split, five ok, 2776 ms, exit 0; `packages/exec-remote/test/e2b.test.ts` "splits vendor chunks into lines and keeps a frame split across chunks"; exec-remote suite 13 files / 110 tests.
+
+## 2026-12-04 — one malformed fence made Prettier non-idempotent
+
+- **Status:** validated
+- **Lesson:** `prettier --write` on `docs/plans/2026-10-14-s5-react-layer-plan.md` exited 0 but changed the file on every run, so `format:check` kept failing on a file that had just been written. The cause was an opening fence written with one backtick ("\`json") instead of three, inside a list item: Prettier read the JSON block as inline code and re-wrapped it on each pass. A formatter that writes and still fails is reporting a source defect, not a tool bug: format two copies and compare their hashes to locate the instability, then fix the markdown — here by replacing the single-backtick fence and de-indenting the fences inside list items.
+- **Evidence:** 2026-12-04: successive `prettier --write` runs produced three different MD5 hashes; after the repair two consecutive writes produced one hash and `prettier --check` exit 0; `pnpm format:check` then reported "All matched files use Prettier code style!" over the tree (438 files in the pass).

@@ -1,6 +1,7 @@
 # 01 — Project specification
 
 **Contract**
+
 - **Role:** spec — what we are building and why.
 - **Mutability:** approval-only. Changes require the owner's decision.
 - **Read when:** before any feature, architecture, or scope work.
@@ -34,12 +35,12 @@ Three parts are hard to get right independently:
 
 ## Users and consumers
 
-| Consumer | What they need from this project |
-|---|---|
+| Consumer                                                    | What they need from this project                                                                               |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | an application developer in Node or a bundler-based web app | one package whose `CodeAgent` runs a model-generated program against declared tools and returns a typed result |
-| a React developer building a run inspector | L2 hooks and L3 headless primitives over `AgentSession`, with no React dependency inside the core |
-| someone porting from upstream `smolagents` | the upstream class, step and error vocabulary, and prompts re-authored rule by rule |
-| a contributor to this repository | a contract to build against: the design record, the plans, and one command that proves a change |
+| a React developer building a run inspector                  | L2 hooks and L3 headless primitives over `AgentSession`, with no React dependency inside the core              |
+| someone porting from upstream `smolagents`                  | the upstream class, step and error vocabulary, and prompts re-authored rule by rule                            |
+| a contributor to this repository                            | a contract to build against: the design record, the plans, and one command that proves a change                |
 
 ## Scope — in
 
@@ -114,21 +115,21 @@ artifact that proves it.
 
 ## Key components
 
-| Package | What it owns |
-|---|---|
-| `smolagents-ts` | the package a caller installs: five entries that re-export the core, the models, the tools, the QuickJS executor and the React layer, so one install carries the whole stack |
-| `@smolagents-ts/core` | the ReAct loop (`CodeAgent`, `ToolCallingAgent`), memory and steps, the event stream, typed errors, the prompt templates, the tool and executor interfaces, `AgentSession`, middleware, the `Monitor`, and the testing doubles |
-| `@smolagents-ts/models` | the `Model` seam and its provider adapters |
-| `@smolagents-ts/models-gateway` | an OpenAI-compatible gateway adapter that reports the serving provider, the cache result and the routing metadata through `onResponse`, and lists the gateway's models |
-| `@smolagents-ts/tools` | the `tool()` ecosystem and default tools |
-| `@smolagents-ts/exec-pyodide` | a `CodeExecutor` implemented on WASM CPython (Pyodide), in-process on Node and in a page |
-| `@smolagents-ts/exec-quickjs` | a `CodeExecutor` implemented on QuickJS-WASM |
-| `@smolagents-ts/exec-remote` | three Python executors behind one seam — a child process on this host, a Docker-hosted guest reached over one `docker exec` session and an E2B sandbox — each reached through its own subpath |
-| `@smolagents-ts/react` | L2 hooks, L3 headless primitives over `AgentSession`, and the L4 patterns that compose them into a run inspector and a chat surface |
-| `@smolagents-ts/react-ui` | the L5 styled layer: four wrappers over the headless primitives and patterns, and a plain stylesheet a consumer copies and then owns |
-| `@smolagents-ts/cli` | the Node command line: upstream `cli.py`'s arguments and interactive questions, the model and tool factories over this port's adapters, and a renderer for the event stream |
-| `@smolagents-ts/mcp` | the MCP client: JSON-RPC 2.0 over a transport seam, Streamable HTTP and stdio transports, and an adapter that exposes a server's tools as this port's tools |
-| `@smolagents-ts/retrieval` | retrieval as a wrapper around an unchanged agent: a retriever over a `VectorStore` seam, an in-memory store, a hashing embedder and an OpenAI-compatible embedder, offered as `augment` or as a tool |
+| Package                         | What it owns                                                                                                                                                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `smolagents-ts`                 | the package a caller installs: five entries that re-export the core, the models, the tools, the QuickJS executor and the React layer, so one install carries the whole stack                                                   |
+| `@smolagents-ts/core`           | the ReAct loop (`CodeAgent`, `ToolCallingAgent`), memory and steps, the event stream, typed errors, the prompt templates, the tool and executor interfaces, `AgentSession`, middleware, the `Monitor`, and the testing doubles |
+| `@smolagents-ts/models`         | the `Model` seam and its provider adapters                                                                                                                                                                                     |
+| `@smolagents-ts/models-gateway` | an OpenAI-compatible gateway adapter that reports the serving provider, the cache result and the routing metadata through `onResponse`, and lists the gateway's models                                                         |
+| `@smolagents-ts/tools`          | the `tool()` ecosystem and default tools                                                                                                                                                                                       |
+| `@smolagents-ts/exec-pyodide`   | a `CodeExecutor` implemented on WASM CPython (Pyodide), in-process on Node and in a page                                                                                                                                       |
+| `@smolagents-ts/exec-quickjs`   | a `CodeExecutor` implemented on QuickJS-WASM                                                                                                                                                                                   |
+| `@smolagents-ts/exec-remote`    | three Python executors behind one seam — a child process on this host, a Docker-hosted guest reached over one `docker exec` session and an E2B sandbox — each reached through its own subpath                                  |
+| `@smolagents-ts/react`          | L2 hooks, L3 headless primitives over `AgentSession`, and the L4 patterns that compose them into a run inspector and a chat surface                                                                                            |
+| `@smolagents-ts/react-ui`       | the L5 styled layer: four wrappers over the headless primitives and patterns, and a plain stylesheet a consumer copies and then owns                                                                                           |
+| `@smolagents-ts/cli`            | the Node command line: upstream `cli.py`'s arguments and interactive questions, the model and tool factories over this port's adapters, and a renderer for the event stream                                                    |
+| `@smolagents-ts/mcp`            | the MCP client: JSON-RPC 2.0 over a transport seam, Streamable HTTP and stdio transports, and an adapter that exposes a server's tools as this port's tools                                                                    |
+| `@smolagents-ts/retrieval`      | retrieval as a wrapper around an unchanged agent: a retriever over a `VectorStore` seam, an in-memory store, a hashing embedder and an OpenAI-compatible embedder, offered as `augment` or as a tool                           |
 
 Data moves one way through a run: the model returns text, the parser extracts a
 code block, a `CodeExecutor` runs it against the tool registry, the observation
@@ -140,21 +141,21 @@ the `AgentEvent` stream reports each transition to whoever is watching.
 Definitions from the design record's roadmap; status from the newest handoff
 entry.
 
-| # | Milestone | Definition of reached | Status |
-|---|---|---|---|
-| S0 | Foundations | pnpm monorepo, TypeScript and Vitest configuration, changesets, publint/attw and pack-smoke CI, licence and notice, boundary rules | done |
-| S1 | Core runtime | loop, memory, steps, events, RunResult, errors, monitoring, prompts, AgentSession, middleware | done |
-| S2 | Model layer | the `Model` interface plus OpenAI-compatible, Anthropic, Gemini and Hugging Face adapters | done |
-| S3 | Tool system | the `tool()` ecosystem, `ToolCollection`, default tools | done |
-| S4 | Code execution | `CodeExecutor` implementations, `exec-quickjs`, final-answer bridging, async tool-call bridging | done |
-| S5 | React layer | L2 hooks, L3 headless primitives, examples | done |
-| S6 | Distribution | public publish, CLI, MCP, remote executors, `exec-pyodide`, docs site, L4/L5 | done |
-| S1.5 | Parity harness | Python-to-TypeScript differential tests | done |
-| S7 | Multi-agent orchestration | managed agents (agents as tools) and handoffs, so a supervisor delegates a subtask inside its own step budget | done |
-| S8 | Durable runs and human-in-the-loop | a run serializes its step state to a store seam and resumes, and an approval seam pauses a gated step | done |
-| S9 | Observability and evaluation | a trace exporter over `AgentEvent` and an eval harness scoring a golden transcript | done |
-| S10 | Persistent sessions | a session persists across runs behind the store seam | done |
-| S11 | Guardrails and structured output | a guardrail seam with tripwires and a schema-bound final answer | done |
+| #    | Milestone                          | Definition of reached                                                                                                              | Status |
+| ---- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| S0   | Foundations                        | pnpm monorepo, TypeScript and Vitest configuration, changesets, publint/attw and pack-smoke CI, licence and notice, boundary rules | done   |
+| S1   | Core runtime                       | loop, memory, steps, events, RunResult, errors, monitoring, prompts, AgentSession, middleware                                      | done   |
+| S2   | Model layer                        | the `Model` interface plus OpenAI-compatible, Anthropic, Gemini and Hugging Face adapters                                          | done   |
+| S3   | Tool system                        | the `tool()` ecosystem, `ToolCollection`, default tools                                                                            | done   |
+| S4   | Code execution                     | `CodeExecutor` implementations, `exec-quickjs`, final-answer bridging, async tool-call bridging                                    | done   |
+| S5   | React layer                        | L2 hooks, L3 headless primitives, examples                                                                                         | done   |
+| S6   | Distribution                       | public publish, CLI, MCP, remote executors, `exec-pyodide`, docs site, L4/L5                                                       | done   |
+| S1.5 | Parity harness                     | Python-to-TypeScript differential tests                                                                                            | done   |
+| S7   | Multi-agent orchestration          | managed agents (agents as tools) and handoffs, so a supervisor delegates a subtask inside its own step budget                      | done   |
+| S8   | Durable runs and human-in-the-loop | a run serializes its step state to a store seam and resumes, and an approval seam pauses a gated step                              | done   |
+| S9   | Observability and evaluation       | a trace exporter over `AgentEvent` and an eval harness scoring a golden transcript                                                 | done   |
+| S10  | Persistent sessions                | a session persists across runs behind the store seam                                                                               | done   |
+| S11  | Guardrails and structured output   | a guardrail seam with tripwires and a schema-bound final answer                                                                    | done   |
 
 S5's hooks and primitives are done, and the runnable example its definition also
 names builds and runs in a browser tab at `examples/vite-app`. S6 is reached:
@@ -183,11 +184,11 @@ they take and the platform gaps they leave out is decision 0018.
 
 ## Risks and mitigations
 
-| Risk | Impact | Likelihood | Mitigation |
-|---|---|---|---|
-| QuickJS async tool-call bridging is harder than expected | high | medium | spike before S4; the fallback ladder in the design record section 9.3; the executor seam keeps the choice reversible |
-| Bundle size taken by Zod | low | medium | target under 10 kB min+gzip excluding Zod, with Zod a peer-installable dependency |
-| upstream moves while the port is in flight | medium | medium | the port is pinned to one upstream commit, recorded in the design record |
+| Risk                                                     | Impact | Likelihood | Mitigation                                                                                                                                                                                                                    |
+| -------------------------------------------------------- | ------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| QuickJS async tool-call bridging is harder than expected | high   | medium     | spike before S4; the fallback ladder in the design record section 9.3; the executor seam keeps the choice reversible                                                                                                          |
+| Bundle size taken by Zod                                 | low    | medium     | target under 10 kB min+gzip excluding Zod — **erratum 2026-12-04:** never reached; the core entry measures ~59.6 KiB gzip unminified and is bounded by a 64 KiB ratchet (decision 0047); Zod is a peer-installable dependency |
+| upstream moves while the port is in flight               | medium | medium     | the port is pinned to one upstream commit, recorded in the design record                                                                                                                                                      |
 
 The full risk register, with owners, is the design record's section 15.
 
@@ -205,16 +206,16 @@ The full risk register, with owners, is the design record's section 15.
 
 Append-only. Newest last.
 
-| Date | Revision | Decision | Authorized by |
-|---|---|---|---|
-| 2026-10-12 | initial | created from the pack template, transcribed from the v1 design record | maintainer |
-| 2026-10-13 | 2 | context pack adopted; spec transcribed without new scope | maintainer |
-| 2026-10-13 | 3 | owner chose S2 after S1 and placed the ToolCallingAgent gaps inside it; both open questions above closed; no other scope change | owner |
-| 2026-10-13 | 4 | S2 split into S2a (model seam, OpenAI-compatible adapter, custom escape hatch) and S2b (the other three adapters); the S2a plan is written and no code has been executed from it | maintainer |
-| 2026-10-14 | 5 | the first T-13 module lands: the key-components list gains `@smolagents-ts/cli` and the S6 note lists the modules that remain | owner (the T-13 sequence) |
-| 2026-10-14 | 6 | the second T-13 module lands: the S6 note records that the docs site publishes the documents and the example's build, and names the four modules that remain | owner (the T-13 sequence) |
-| 2026-10-14 | 7 | the third T-13 module lands: the key-components list gains `@smolagents-ts/mcp` and the S6 note names the three modules that remain | owner (the T-13 sequence) |
-| 2026-10-14 | 8 | the fourth T-13 module lands: the key-components list gains `@smolagents-ts/react-ui` and the react row gains the L4 patterns, G5's evaluation names them, and the S6 note records that L4 and L5 shipped | owner (the T-13 sequence) |
-| 2026-10-16 | 9 | the post-0.1.0 roadmap adopted: scope-in gains milestones S7 to S11, the platform gaps become named non-goals, and decision 0018 records the boundary | owner |
-| 2026-11-09 | 10 | the retrieval exception lands: `@smolagents-ts/retrieval` joins the scope under decisions 0026 and 0038, and the non-goal list records the boundary the spec now describes | owner (decisions 0026 and 0038) |
-| 2026-12-04 | 11 | owner-authorized truth pass (review item D-02, approval O-07): S6 is done after the 0.2.0 publish, `exec-pyodide` moves from a non-goal to an optional executor, T-16 and T-18 record their 2026-10-25 decisions, the package table lists all thirteen published names, and the success criteria gain their release-time status with evidence | owner (O-07) |
+| Date       | Revision | Decision                                                                                                                                                                                                                                                                                                                                      | Authorized by                   |
+| ---------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| 2026-10-12 | initial  | created from the pack template, transcribed from the v1 design record                                                                                                                                                                                                                                                                         | maintainer                      |
+| 2026-10-13 | 2        | context pack adopted; spec transcribed without new scope                                                                                                                                                                                                                                                                                      | maintainer                      |
+| 2026-10-13 | 3        | owner chose S2 after S1 and placed the ToolCallingAgent gaps inside it; both open questions above closed; no other scope change                                                                                                                                                                                                               | owner                           |
+| 2026-10-13 | 4        | S2 split into S2a (model seam, OpenAI-compatible adapter, custom escape hatch) and S2b (the other three adapters); the S2a plan is written and no code has been executed from it                                                                                                                                                              | maintainer                      |
+| 2026-10-14 | 5        | the first T-13 module lands: the key-components list gains `@smolagents-ts/cli` and the S6 note lists the modules that remain                                                                                                                                                                                                                 | owner (the T-13 sequence)       |
+| 2026-10-14 | 6        | the second T-13 module lands: the S6 note records that the docs site publishes the documents and the example's build, and names the four modules that remain                                                                                                                                                                                  | owner (the T-13 sequence)       |
+| 2026-10-14 | 7        | the third T-13 module lands: the key-components list gains `@smolagents-ts/mcp` and the S6 note names the three modules that remain                                                                                                                                                                                                           | owner (the T-13 sequence)       |
+| 2026-10-14 | 8        | the fourth T-13 module lands: the key-components list gains `@smolagents-ts/react-ui` and the react row gains the L4 patterns, G5's evaluation names them, and the S6 note records that L4 and L5 shipped                                                                                                                                     | owner (the T-13 sequence)       |
+| 2026-10-16 | 9        | the post-0.1.0 roadmap adopted: scope-in gains milestones S7 to S11, the platform gaps become named non-goals, and decision 0018 records the boundary                                                                                                                                                                                         | owner                           |
+| 2026-11-09 | 10       | the retrieval exception lands: `@smolagents-ts/retrieval` joins the scope under decisions 0026 and 0038, and the non-goal list records the boundary the spec now describes                                                                                                                                                                    | owner (decisions 0026 and 0038) |
+| 2026-12-04 | 11       | owner-authorized truth pass (review item D-02, approval O-07): S6 is done after the 0.2.0 publish, `exec-pyodide` moves from a non-goal to an optional executor, T-16 and T-18 record their 2026-10-25 decisions, the package table lists all thirteen published names, and the success criteria gain their release-time status with evidence | owner (O-07)                    |
