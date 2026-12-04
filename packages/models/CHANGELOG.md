@@ -1,5 +1,33 @@
 # @smolagents-ts/models
 
+## 0.2.0
+
+### Minor Changes
+
+- c377590: Local runtime presets over `OpenAICompatibleModel`: `ollamaModel`, `lmStudioModel`,
+  `llamaCppModel` and `vllmModel`. Each defaults to its runtime's local address, needs no key, and
+  reports only the capabilities the runtime gives without extra flags. They start no process.
+- 50b018d: Multimodal input. `agent.run` takes a parts array of text, images and audio; a tool hands
+  media to the model with `withAttachments`; and `ChatSurface` renders a message's image and
+  audio parts, with a visible fallback for missing alt text. Memory holds media by reference
+  behind a `MediaStore`, so bytes stay out of events, checkpoints and traces. `content` on
+  `ChatMessage` widens to a string or parts: read it with `messageText`.
+  `MODEL_ADAPTER_VERSION` is now 2, and version 1 adapters keep working through a shim that
+  refuses media.
+- a0659b8: `FallbackModel` wraps an ordered list of models and moves to the next one on a failure a retry
+  could fix: a network error, a timeout, or HTTP 408, 409, 429 or 5xx. It does not move on another
+  4xx or an abort, and never after a stream has yielded a chunk. Its capabilities are the
+  intersection of its members', and `onFallback` reports each move. The default rule is exported as
+  `isRetryableModelError`.
+
+### Patch Changes
+
+- 0c1e6d8: Fix two Gemini-only defects: tool schemas now travel as parametersJsonSchema, and the thoughtSignature is replayed on tool calls. Also price Gemini runs instead of reporting zero cost.
+- Updated dependencies [0c1e6d8]
+- Updated dependencies [50b018d]
+- Updated dependencies [0c1e6d8]
+  - @smolagents-ts/core@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

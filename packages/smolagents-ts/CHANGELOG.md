@@ -1,5 +1,20 @@
 # smolagents-ts
 
+## 0.2.0
+
+### Patch Changes
+
+- Updated dependencies [0c1e6d8]
+- Updated dependencies [c377590]
+- Updated dependencies [50b018d]
+- Updated dependencies [0c1e6d8]
+- Updated dependencies [a0659b8]
+  - @smolagents-ts/core@0.2.0
+  - @smolagents-ts/models@0.2.0
+  - @smolagents-ts/react@0.2.0
+  - @smolagents-ts/exec-quickjs@0.2.0
+  - @smolagents-ts/tools@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes
