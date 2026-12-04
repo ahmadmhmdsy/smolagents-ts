@@ -33,6 +33,12 @@ entry is prepended inside the markers below.
 ---
 
 <!-- rotate:begin -->
+## 2026-12-04T19:20:00+03:00 — the first CI attempt on 9d8e587 failed once on a Windows process test
+
+The first attempt of CI run 47370987941 on 9d8e587 failed one test in the windows job: `packages/exec-remote/test/executor.test.ts` — "does not let a guest print the bare marker to answer the step", assertion `expected undefined to be 'real'` — while the same suite passed twice on this host in the gate. `gh run rerun --failed` then passed, and context (47370987948) and Pages (47373070109) are green on the same commit. No cause was found; if it recurs the process backend's stdout line framing is the place to look. The test never touches the E2B backend, so it is not evidence about the chunk fix.
+
+---
+
 ## 2026-12-04T18:55:00+03:00 — the E2B path ran live and found a real bug
 
 **State.** The owner supplied `e2b_token` in `.env`; the live E2B path now passes all five checks (`node scripts/exec-remote-smoke.mjs e2b`: five ok, 2776 ms, exit 0, 2026-12-04) and T-70 closes.
@@ -118,10 +124,4 @@ entry is prepended inside the markers below.
 **Artifacts.** `docs/reports/2026-12-04-remaining-work-review.md`, `docs/plans/2026-12-04-finish-0.2.0-plan.md`, `docs/reports/2026-12-04-0.2.0-release-note.md`.
 
 ---
-
-## 2026-11-12T10:00:00+03:00 — Upstream contribution: #1816 triage comment posted
-
-- Posted the #1816 triage comment. It recommends #2239, which yields the max-steps step that memory holds. https://github.com/huggingface/smolagents/issues/1816#issuecomment-6826104861
-- Upstream main is still 96f33fa. None of the watched threads has a reply yet.
-- Next: the #1998 draft (section C of reports/upstream-triage-draft.md), on another day and with approval.
 <!-- rotate:end -->

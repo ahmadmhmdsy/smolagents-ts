@@ -4,6 +4,12 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-11-12T10:00:00+03:00 — Upstream contribution: #1816 triage comment posted
+
+- Posted the #1816 triage comment. It recommends #2239, which yields the max-steps step that memory holds. https://github.com/huggingface/smolagents/issues/1816#issuecomment-6826104861
+- Upstream main is still 96f33fa. None of the watched threads has a reply yet.
+- Next: the #1998 draft (section C of reports/upstream-triage-draft.md), on another day and with approval.
+
 ## 2026-11-11T18:00:00+03:00 — Upstream contribution: bug triage, #1849 comment posted
 
 - Reproduced three zero-comment bugs on upstream main 96f33fa, offline with a scripted model:
