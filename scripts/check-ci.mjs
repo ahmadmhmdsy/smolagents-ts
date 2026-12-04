@@ -103,6 +103,27 @@ check("runtime-matrix runs runtime-smoke once per runtime, under its own conditi
   return true;
 });
 
+check("windows job exists and runs the full test suite", () => {
+  const steps = (workflow.jobs && workflow.jobs.windows && workflow.jobs.windows.steps) || [];
+  const runs = steps.map((step) => String(step.run || "").trim());
+  if (!runs.includes("pnpm test")) throw new Error("windows job does not run 'pnpm test'");
+  return true;
+});
+check("audit job exists and runs the production audit", () => {
+  const steps = (workflow.jobs && workflow.jobs.audit && workflow.jobs.audit.steps) || [];
+  const runs = steps.map((step) => String(step.run || "").trim());
+  if (!runs.includes("pnpm audit --prod")) throw new Error("audit job does not run 'pnpm audit --prod'");
+  return true;
+});
+check("the workflow defines exactly the four reviewed jobs", () => {
+  const names = Object.keys(workflow.jobs || {}).sort();
+  const expected = ["audit", "gate", "runtime-matrix", "windows"];
+  if (JSON.stringify(names) !== JSON.stringify(expected)) {
+    throw new Error("workflow jobs are " + JSON.stringify(names) + " but the reviewed set is " + JSON.stringify(expected));
+  }
+  return true;
+});
+
 // D-03's guard (decision 0017, plan D-12): the release-age exemptions are the evidence the
 // quarantine is active, and nothing else stops a local install from appending one. The list must
 // equal this one exactly; changing it is a reviewed edit to both files, never a side effect.
@@ -127,6 +148,6 @@ if (failures.length > 0) {
   throw new Error("ci:check FAILED: " + failures.length + " assertion(s) failed");
 }
 console.log(
-  "ci:check OK: 2 jobs, node 22/24/26, runtime node/bun/deno, pnpm " + declaredVersion +
+  "ci:check OK: 4 jobs, node 22/24/26, runtime node/bun/deno, pnpm " + declaredVersion +
     ", " + RELEASE_AGE_EXEMPTIONS.length + " release-age exemptions",
 );

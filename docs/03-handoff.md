@@ -33,6 +33,24 @@ entry is prepended inside the markers below.
 ---
 
 <!-- rotate:begin -->
+## 2026-12-04T15:45:00+03:00 — 0.2.0 prepared: the blockers are cleared and the gate is green
+
+**State.** 0.2.0 is ready to version, not yet published. The tree carries nine changesets (seven pending from 2026-11-13, two added today for the plugin host and the Gemini fixes); `pnpm changeset status` resolves them to 0.2.0 for ten names and patches for the CLI, exec-remote and mcp. The local gate is green after a 13.1 s Pyodide cold start was fixed at the config level rather than papered over.
+
+**Did.** Applied the review's P0 set: a `ws >=8.0.0 <8.23.1` override in `pnpm-workspace.yaml` (advisory GHSA-37g9-w4hg-h9qr, patched 8.23.0; 8.23.1 resolved, lockfile diff is the ws entry only), `.claude/` and `/reports/` in `.gitignore`, `testTimeout`/`hookTimeout` 120 s in `packages/exec-pyodide/vitest.config.ts`, `scripts/check-ci.mjs` now asserting windows, audit and the exact four-job set, and two changesets. Wrote `docs/plans/2026-12-04-finish-0.2.0-plan.md` (T-78 to T-82) and the P0-P3 review `docs/reports/2026-12-04-remaining-work-review.md`; amended the publish runbook with the 0.2.0 differences and wrote its release-note source `docs/reports/2026-12-04-0.2.0-release-note.md`.
+
+**Verified.** PASS `pnpm audit --prod` → "No known vulnerabilities found". PASS `pnpm ci:check` → "4 jobs ... 3 release-age exemptions". PASS `pnpm gate` → GATE_EXIT=0, 199 test files and 1686 tests passed (7 skipped), build, publint, attw, pack-smoke (13 tarballs), site build 249 pages. PASS `pnpm vitest run --project docs-site` → 25/25. PASS validator → 0 errors, 26 warnings (baseline unchanged); selftest 33/33; rotate --check clean.
+
+**Unverified / open.** Nothing here has run in CI yet. No live provider call and no registry publish for 0.2.0; the release note says that plainly. The browser Pyodide path remains unproven. `T-70` still has no E2B key. The review's 26-warning baseline is unchanged, not reduced.
+
+**Next.** Commit this phase, then `pnpm release:version` and review the manifests, changelogs and version markers before any push.
+
+**Blockers.** None. The npm token is in the gitignored `.env` as `npm_token` and was verified with `npm whoami` (ahmadmhmdsy); publishing itself stays a manual, owner-authorized step.
+
+**Artifacts.** `docs/reports/2026-12-04-remaining-work-review.md`, `docs/plans/2026-12-04-finish-0.2.0-plan.md`, `docs/reports/2026-12-04-0.2.0-release-note.md`, `docs/10-runbooks/publish-0.1.0.md`, `scripts/check-ci.mjs`.
+
+---
+
 ## 2026-11-12T10:00:00+03:00 — Upstream contribution: #1816 triage comment posted
 
 - Posted the #1816 triage comment. It recommends #2239, which yields the max-steps step that memory holds. https://github.com/huggingface/smolagents/issues/1816#issuecomment-6826104861

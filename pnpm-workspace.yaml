@@ -30,3 +30,10 @@ minimumReleaseAgeExclude:
   - '@e2b/code-interpreter@2.9.0'
   - '@e2b/dockerfile-utils@0.1.1'
   - e2b@2.56.0
+
+# GHSA-37g9-w4hg-h9qr: ws >=8.0.0 <8.23.0 has an unbounded-pong memory DoS. The
+# only path is transitive (exec-pyodide > pyodide > ws) and pyodide still declares
+# ^8.5.0, so pin the patched line here rather than waiting for the vendor.
+# 8.23.1 was published 2026-11-27, before this override was written.
+overrides:
+  "ws@>=8.0.0 <8.23.1": ">=8.23.1"

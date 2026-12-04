@@ -13,6 +13,10 @@ docs/.locks/
 # harness local state (session handoff archives, scratch commit messages)
 .dsh/
 .superpowers/
+
+# Local scratch drafts (upstream comment drafts, blog drafts). Durable records live
+# in docs/reports/, which is tracked; this directory is workstation-only.
+/reports/
 *.tmp
 .pytest_cache/
 
@@ -42,4 +46,4 @@ packages/*/NOTICE
 .github/agents/
 .github/hooks/
 .github/skills/
-.claude/handoffs/
+.claude/

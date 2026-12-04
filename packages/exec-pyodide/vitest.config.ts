@@ -8,6 +8,10 @@ export default defineProject({
     // interpreter; running them in one worker keeps the cold start from happening
     // several times at once.
     fileParallelism: false,
+    // The first Pyodide step pays the whole cold start (13.1 s measured on the
+    // release host on 2026-12-04), which is far past Vitest's 5 s default.
+    testTimeout: 120_000,
+    hookTimeout: 120_000,
   },
   resolve: {
     // Resolve core to its source, because the gate runs this project before any build

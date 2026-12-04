@@ -41,14 +41,18 @@ is fixed by `_templates/task-row.md`, so a row can be copied from that form.
 <!-- rotate:begin -->
 | id | title | status | owner | scope | gate | evidence |
 |---|---|---|---|---|---|---|
-| T-14 | publish 0.1.0 to the registry | done | owner | `.changeset/**`, `packages/**` | the owner claims the npm scope and supplies a 2FA-bypass token; then `docs/10-runbooks/release-guide.md` from `release/0.1.0` (`0037`) | `docs/09-decisions/0037-0-1-0-ships-from-a-frozen-release-line.md` |
+| T-78 | cut and publish 0.2.0 from a green release sha, then record it | in_progress | lead | `.changeset/**`, `package.json`, `packages/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.gitignore`, `scripts/check-ci.mjs`, `docs/10-runbooks/**`, `docs/reports/**` | the P0 blockers in `docs/reports/2026-12-04-remaining-work-review.md` are cleared, the local gate is green, CI is green on the release sha, and the npm token is present | `docs/plans/2026-12-04-finish-0.2.0-plan.md` |
+| T-79 | make the context pack true after 0.2.0 | pending | lead | `docs/**`, `AGENTS.md`, `context-pack.json`, `scripts/validate_context.py`, `packages/**/README.md` | T-78 done; one writer per file | `docs/reports/2026-12-04-remaining-work-review.md` items D-01 to D-14 |
+| T-80 | close the P2 security and gate residuals | pending | lead | `.github/workflows/ci.yml`, `.prettierrc`, `.prettierignore`, `packages/{tools,core,exec-pyodide}/**`, `scripts/**`, `docs/02-environment.md` | T-78 done; disjoint from T-79's doc files | review items Q-01 to Q-13 |
+| T-81 | build the adoption surface | pending | lead | `README.md`, `packages/*/README.md`, `docs/guides/**`, `.github/**`, `apps/docs-site/**`, `examples/**`, `typedoc.json` | T-78 done; the API reference needs the published types | review items A-01 to A-10 |
+| T-82 | close the record and validate the whole effort | pending | lead | `docs/03-handoff.md`, `docs/04-tasks.md`, `docs/tasks/**`, `docs/05-memory.md`, `docs/memory/**`, `docs/09-decisions/**`, `docs/reports/**` | T-78 to T-81 done | validator, selftest and rotate clean; CI green on the final sha |
 | T-70 | run the E2B path live | blocked | owner | `docs/10-runbooks/exec-remote-live-backends.md` | an `E2B_API_KEY` on this host | - |
 <!-- rotate:end -->
 
 ## Blocked
 
-One row waits on the owner: T-70 (E2B key). T-14 is done: 0.1.0 was published on
-2026-11-13, see `docs/10-runbooks/publish-0.1.0.md`. The owner
+One row waits on the owner: T-70 (E2B key). T-14 was published on 2026-11-13
+(see `docs/10-runbooks/publish-0.1.0.md`) and rotated to the archive on 2026-12-04. The owner
 settled T-24, T-52 and T-54 on 2026-11-13; T-52, T-77, T-54 and T-24 closed the same day.
 T-16, T-18 and T-28 left the live table on 2026-10-25 when their decisions were
 recorded; T-74, T-75 and T-76 (the `0039` plugin contract) closed on 2026-11-13; T-49, T-50, T-51, T-39 and T-48 are done, so the pre-release sequence is complete. A blocked row

@@ -19,7 +19,13 @@
     `VERSION 0.1.0` with `CodeAgent` and `ToolCallingAgent` as functions.
   - `npx @smolagents-ts/cli@0.1.0 --version` is rejected: the CLI has no
     `--version` flag. Do not use it as a smoke check.
-  Written 2026-10-14; amended 2026-10-21, 2026-10-25 (`0030`) and 2026-11-09 (`0037`).
+  Written 2026-10-14; amended 2026-10-21, 2026-10-25 (`0030`), 2026-11-09 (`0037`) and 2026-12-04 (the 0.2.0 run).
+- **Second run — 0.2.0 from `main` (prepared 2026-12-04, not yet executed at the time of writing).** The steps below are unchanged except where this block says otherwise:
+  - The branch is `main`, and this is a release-guide Part C release: steps 6 and 10 apply as written (`chore(release): 0.2.0`, then `git push --follow-tags origin main`).
+  - Thirteen names publish, not eleven. `@smolagents-ts/models-gateway` and `@smolagents-ts/retrieval` debut at 0.2.0; `@smolagents-ts/exec-pyodide` and `@smolagents-ts/react-ui` reach 0.2.0 outside the fixed group; `@smolagents-ts/cli` moves to 0.1.2 and `@smolagents-ts/exec-remote` and `@smolagents-ts/mcp` to 0.1.1. `pnpm changeset status --verbose` must list exactly these before step 4.
+  - The operator takes the token from the repository's gitignored `.env` (`npm_token`) into a throwaway userconfig: `NPM_CONFIG_USERCONFIG` points at a one-line `.npmrc` holding `${NPM_TOKEN}`, and the shell exports `NPM_TOKEN` from `.env`. The repository still carries no credential. This is the same variation the 0.1.0 run recorded.
+  - The release-note source is `docs/reports/2026-12-04-0.2.0-release-note.md`; `gh release create` takes the section that file marks as the release body.
+  - The Verification section reads all thirteen names, and the consumer install checks the facade, `/react`, `/models` and `/tools`.
 - **Estimated duration:** 20–30 minutes, plus the registry's propagation delay.
 - **Risk:** high — a published version is immutable. npm refuses to unpublish a
   version older than 72 hours, and refuses outright once anything depends on it.
