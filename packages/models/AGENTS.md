@@ -30,10 +30,11 @@ the capability table is in this package's README.
 
     pnpm vitest run --project models
 
-Expected result: 17 test files and 93 tests pass, exit code 0. It is a resolution
-and wire-format check: every test drives an injected fetch against a recorded
-fixture, so no test reaches a live provider; the adapter conformance file is the
-contract every adapter runs, and the phase exit file reads the same list.
+Expected result: exit code 0 with every test passing. The suite prints its own totals and this
+entry leaves them to the run: the check is resolution and wire format, proven by the exit code,
+not by a pinned tally. It needs no live provider: every test drives an injected fetch against a
+recorded fixture; the adapter conformance file is the contract every adapter runs, and the phase
+exit file reads the same list.
 
 ## Boundaries
 

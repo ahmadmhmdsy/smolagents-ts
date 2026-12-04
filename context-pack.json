@@ -2,7 +2,7 @@
   "pack": "context-pack",
   "pack_version": "2.0.0",
   "adopted_at": "2026-10-13",
-  "components": ["core", "exec-quickjs", "models", "react", "tools"],
+  "components": ["cli", "core", "docs-site", "exec-pyodide", "exec-quickjs", "exec-remote", "mcp", "models", "models-gateway", "react", "react-ui", "retrieval", "smolagents-ts", "tools"],
   "modules": [],
   "profile": "shared-tree",
   "dropped_rules": []

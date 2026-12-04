@@ -24,10 +24,11 @@ in advance removes the choice.
 | Project state | docs/03-handoff.md (newest entry) | read the newest entry | an older entry |
 | Machine facts | docs/02-environment.md | read the row together with its timestamp | intuition |
 | CI stage list | `scripts.gate` in `package.json` | read the script; `scripts/check-ci.mjs` enforces agreement with the workflow | the workflow file on its own |
+| Scratch drafts and local harness state | the tree plus `.gitignore` | `/reports/` and `.dsh/` are workstation-only and ignored (`.gitignore:14,19`); a record meant to survive lives in `docs/reports/`, which is tracked | a file under an ignored directory |
 | Published package shape | `pnpm publint` and `pnpm attw --profile esm-only` | run them | the package's own claims |
 | Upstream provenance | docs/attribution.md and the design record | read the pinned commit | memory |
 | Architecture boundaries | `pnpm depcruise` | run it | the directory names |
-| Context-pack integrity | `python scripts/validate_context.py --root .` | run it; zero errors is the threshold | this document |
+| Context-pack integrity | `python scripts/validate_context.py --root .` | run it; zero errors is the threshold — necessary, never sufficient (see below) | this document |
 
 ## Reporting protocol
 
@@ -41,6 +42,10 @@ in advance removes the choice.
 6. Between two readings of the same source, the freshest verification timestamp
    wins. A fact that cannot be verified this session renders `UNKNOWN` and never
    inherits an older value.
+
+## What a green run proves
+
+`python scripts/validate_context.py --root .` exiting 0 proves the pack's form: the required files exist, links resolve, tables parse, dates agree with the tree, and the structural blind spots recorded in the 2026-12-04 review are checked (the manifest against the component table, the module paths, docs/02's schema, the scoped expected counts, handoff milestone coverage and the task board's next work). It does not read a sentence and decide whether it is true. Zero errors is the floor for claiming the pack is consistent; only re-reading the authoritative source above establishes that a fact is current. A warning that repeats a true statement is a validator defect to fix, not text to delete.
 
 ## Derived values
 

@@ -105,7 +105,7 @@ never the live answer to a status question.
 | Repeatable procedures | `docs/10-runbooks/` |
 | How to build on the library | `docs/guides/` |
 | Forms to copy | `_templates/` |
-| Optional module packs | `modules/` |
+| Optional module packs | `modules/`, when a target has adopted one |
 | Destructive actions, secrets, permission gates | modules 03, 04, and 11, indexed in `rules/00-index.md` |
 
 ## Update triggers

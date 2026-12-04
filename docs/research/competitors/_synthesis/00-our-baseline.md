@@ -181,6 +181,10 @@ Do not re-derive these; they are live rows in `docs/04-tasks.md`: T-14 unpublish
 
 A gap is bucketed `A` (roadmap follow-on behind a shipped seam), `B` (non-goal), `C` (unconsidered), `D` (depth gap in something we ship), or `E` (upstream parity, only for the upstream dive). Effort is `S`, `M`, `L` or `XL` as defined in the method. Every gap row names the baseline id it extends, so the backlog can be assembled without re-reading any dive.
 
+## Post-publication correction — 2026-12-04
+
+This file records the 2026-10-21 baseline, when nothing had been published; the study's rows were correct at that revision and stay pinned. The registry fact has changed since: the project published 0.1.0 on 2026-11-13 (eleven names served) and 0.2.0 on 2026-12-04 from `f64cddc` (thirteen names: ten at 0.2.0, `@smolagents-ts/cli` 0.1.2, `@smolagents-ts/exec-remote` 0.1.1, `@smolagents-ts/mcp` 0.1.1). DS-05 (a published artifact on the registry) is therefore implemented, and the T-14 row in the open-gaps paragraph is closed. The other rows of that paragraph are historical too; `docs/04-tasks.md` is the live task record. A per-dive comparison cell that still says "unpublished" was true at its own write date and stays as written; this note is the study-level correction.
+
 ## What would make this file wrong
 
 Any change to a public seam, the event set, the executor contract, the model interface or the agent options. The dives are pinned to this revision; a later surface change invalidates the "our status" column, not the competitor evidence.

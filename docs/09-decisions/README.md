@@ -28,6 +28,8 @@ Do **not** record routine implementation choices. They belong in the code.
 
 | ID | Title | Status | Date |
 |---|---|---|---|
+| 0043 | the adapter contract version carries a deprecation window | accepted | 2026-12-04 |
+| 0042 | a plan with no status line is a pinned record | accepted | 2026-12-04 |
 | 0041 | the Pyodide worker is built ahead of its trigger, in the shape 0033 pre-registered | accepted | 2026-11-13 |
 | 0040 | a `models-gateway` package reads gateway headers through `fetch` and reports them as an event | accepted | 2026-11-13 |
 | 0039 | a narrow plugin contract on the existing seams, proved before it is frozen | accepted | 2026-11-11 |

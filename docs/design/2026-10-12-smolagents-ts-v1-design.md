@@ -1023,3 +1023,14 @@ sandbox needed. S2–S4 then make it useful against real providers and real gene
 | **L0–L5** | the layer model of section 5.3 |
 | **advisory delta** | a `*.delta` event whose content is not authoritative; the matching `*.completed` event is |
 | **gap-closer** | one of the five BC-1 mechanisms that prevent the private monorepo phase from drifting |
+
+---
+
+## Erratum — 2026-12-04
+
+Appended by the truth pass, after the fact. The sections above stay as written; this block is the correction.
+
+- **§6.1's example omits `executor`.** The shipped `CodeAgent` requires a `CodeExecutor`: `CodeAgentOptions.executor` is a required field (`packages/core/src/agent/code-agent.ts:17-19`), so the snippet above is an API sketch, not a runnable example. A caller who omits it gets a type error, not a runtime default; `examples/` and the tests carry the versions that compile.
+- **G2's "QuickJS by default" holds at the convenience boundary.** The core does not default an executor: `CodeAgent` receives the one it is given. QuickJS is the default only where a caller is constructed for the user — the README quickstart and the CLI wiring. G2's success signal is therefore true of the documented path, not of a bare `new CodeAgent`.
+- What did not change: G1 (the Node-and-browser wording is decision 0041's open item, tracked by review Q-04), G3–G7, and the executor contract in section 9.
+

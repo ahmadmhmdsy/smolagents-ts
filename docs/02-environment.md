@@ -48,33 +48,33 @@ re-derives it.
 
 ## Machine
 
-Every row was re-derived at the same instant, 2026-10-13T18:47:31+03:00.
+Every row was re-derived at the same instant, 2026-12-04T16:39:00+03:00.
 
 | Fact | Value | Verified by | Last verified |
 |---|---|---|---|
-| Operating system | Microsoft Windows 11 Pro, version 10.0.26200 | `(Get-CimInstance Win32_OperatingSystem).Caption` and `.Version` | 2026-10-13T18:47:31+03:00 |
-| Architecture | x64 (AMD64) | `$env:PROCESSOR_ARCHITECTURE` | 2026-10-13T18:47:31+03:00 |
-| CPU / cores | Intel Core i7-10850H at 2.70 GHz, 12 logical processors | `(Get-CimInstance Win32_Processor).NumberOfLogicalProcessors` | 2026-10-13T18:47:31+03:00 |
-| Memory | 47.6 GB physical | `(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory` | 2026-10-13T18:47:31+03:00 |
-| Disk (free / total) | 19.4 GB free of 195.3 GB on `E:` | `Get-PSDrive E` | 2026-10-13T18:47:31+03:00 |
-| GPU / accelerator | NVIDIA Quadro RTX 3000, idle for this project; no gate stage touches it | `nvidia-smi --query-gpu=name --format=csv,noheader` | 2026-10-13T18:47:31+03:00 |
+| Operating system | Microsoft Windows 11 Pro, version 10.0.26200 | `(Get-CimInstance Win32_OperatingSystem).Caption` and `.Version` | 2026-12-04T16:39:00+03:00 |
+| Architecture | x64 (AMD64) | `$env:PROCESSOR_ARCHITECTURE` | 2026-12-04T16:39:00+03:00 |
+| CPU / cores | Intel Core i7-10850H at 2.70 GHz, 12 logical processors | `(Get-CimInstance Win32_Processor).NumberOfLogicalProcessors` | 2026-12-04T16:39:00+03:00 |
+| Memory | 47.6 GB physical | `(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory` | 2026-12-04T16:39:00+03:00 |
+| Disk (free / total) | 45.5 GB free of 195.3 GB on `E:` (GiB) | `Get-PSDrive E` | 2026-12-04T16:39:00+03:00 |
+| GPU / accelerator | NVIDIA Quadro RTX 3000, idle for this project; no gate stage touches it | `nvidia-smi --query-gpu=name --format=csv,noheader` | 2026-12-04T16:39:00+03:00 |
 
 ## Toolchain
 
-| Tool | Version | Verified by | Notes |
+| Tool | Version | Verified by | Last verified | Notes |
 |---|---|---|---|
-| Node.js runtime | v24.18.0 | `node --version` | `engines` requires 22.12 or newer; CI runs 22, 24 and 26. The E2B subpath of `@smolagents-ts/exec-remote` enforces a higher floor of 22.19.0 at construction and refuses with a typed error below it, so a consumer on 22.12 satisfies the manifest and is still refused by that backend |
-| pnpm package manager | 12.3.4 | `pnpm --version` | lockfile kind: `pnpm-lock.yaml`; the `packageManager` field in `package.json` is canonical and `scripts/check-ci.mjs` fails when the workflow disagrees; a release-age quarantine is on by default and is a behaviour rather than a surfaced setting, so `pnpm config get minimumReleaseAge` answers `undefined` on a machine where it is plainly active (decision 0017). Measured on this machine on 2026-10-14: `pnpm config get minimumReleaseAge` printed `undefined` while the exact-version exclusions pnpm had written into `pnpm-workspace.yaml` were in force |
-| TypeScript | 6.0.3 | `pnpm exec tsc --version` | `strict` plus `noUncheckedIndexedAccess` |
-| Build tool | tsup 8.5.1 | `pnpm exec tsup --version` | one `tsup.config.ts` per package |
-| Test runner | Vitest 5.0.3 | `pnpm exec vitest --version` | projects resolved from `packages/*`, `examples/*` and `apps/*` |
-| Markdown renderer | marked 18.1.1 | `pnpm --filter docs-site why marked` | the `docs-site` app's only dependency; MIT, no transitive dependencies, declared `^18.0.0` |
-| Linter | ESLint 10.12.0 | `pnpm exec eslint --version` | configuration in `eslint.config.js` |
-| Architecture check | dependency-cruiser 18.5.0 | `pnpm exec depcruise --version` | rule set in `.dependency-cruiser.cjs` |
-| Package shape check | publint 0.3.25 and attw 0.18.5 | `pnpm exec publint --version`; `pnpm exec attw --version` | both run inside the gate, after the build |
-| Formatter | Prettier 3.9.10 | `pnpm exec prettier --version` | installed; no gate stage calls it |
-| Git | 2.47.1.windows.1 | `git --version` | work lands on `main` |
-| Python | 3.13.7 | `python --version` | the context-pack scripts under `scripts/` use it, and so does the remote-executor package's process suite, which spawns a real interpreter — `python` on Windows, `python3` elsewhere; the gate therefore needs an interpreter on `PATH`, and the GitHub runner images supply one |
+| Node.js runtime | v24.18.0 | `node --version` | 2026-12-04T16:39:00+03:00 | `engines` requires 22.12 or newer; CI runs 22, 24 and 26. The E2B subpath of `@smolagents-ts/exec-remote` enforces a higher floor of 22.19.0 at construction and refuses with a typed error below it, so a consumer on 22.12 satisfies the manifest and is still refused by that backend |
+| pnpm package manager | 12.3.4 | `pnpm --version` | 2026-12-04T16:39:00+03:00 | lockfile kind: `pnpm-lock.yaml`; the `packageManager` field in `package.json` is canonical and `scripts/check-ci.mjs` fails when the workflow disagrees; a release-age quarantine is on by default and is a behaviour rather than a surfaced setting, so `pnpm config get minimumReleaseAge` answers `undefined` on a machine where it is plainly active (decision 0017). Measured on this machine on 2026-10-14: `pnpm config get minimumReleaseAge` printed `undefined` while the exact-version exclusions pnpm had written into `pnpm-workspace.yaml` were in force |
+| TypeScript | 6.0.3 | `pnpm exec tsc --version` | 2026-12-04T16:39:00+03:00 | `strict` plus `noUncheckedIndexedAccess` |
+| Build tool | tsup 8.5.1 | `pnpm exec tsup --version` | 2026-12-04T16:39:00+03:00 | one `tsup.config.ts` per package |
+| Test runner | Vitest 5.0.3 | `pnpm exec vitest --version` | 2026-12-04T16:39:00+03:00 | projects resolved from `packages/*`, `examples/*` and `apps/*` |
+| Markdown renderer | marked 18.1.1 | `pnpm --filter docs-site why marked` | 2026-12-04T16:39:00+03:00 | the `docs-site` app's only dependency; MIT, no transitive dependencies, declared `^18.0.0` |
+| Linter | ESLint 10.14.0 | `pnpm exec eslint --version` | 2026-12-04T16:39:00+03:00 | configuration in `eslint.config.js` |
+| Architecture check | dependency-cruiser 18.5.0 | `pnpm exec depcruise --version` | 2026-12-04T16:39:00+03:00 | rule set in `.dependency-cruiser.cjs` |
+| Package shape check | publint 0.3.25 and attw 0.18.5 | `pnpm exec publint --version`; `pnpm exec attw --version` | 2026-12-04T16:39:00+03:00 | both run inside the gate, after the build |
+| Formatter | Prettier 3.9.10 | `pnpm exec prettier --version` | 2026-12-04T17:35:00+03:00 | the gate runs `pnpm format:check` after `version:check`; `.prettierignore` names the formatted scope and list the deferred tree-wide pass |
+| Git | 2.47.1.windows.1 | `git --version` | 2026-12-04T16:39:00+03:00 | work lands on `main` |
+| Python | 3.13.7 | `python --version` | 2026-12-04T16:39:00+03:00 | the context-pack scripts under `scripts/` use it, and so does the remote-executor package's process suite, which spawns a real interpreter — `python` on Windows, `python3` elsewhere; the gate therefore needs an interpreter on `PATH`, and the GitHub runner images supply one |
 
 ## Services and ports
 
@@ -196,3 +196,4 @@ Append-only.
 | 2026-10-14 | the demo's live mode, end to end, with the key held server-side | the dev server on `127.0.0.1:5178`; `GET /`, `GET /api/live`, then `POST /api/gemini/models/<model>:generateContent` | page 200; probe `available=True model=gemini-3.5-flash-lite`; the proxied call returned the model's reply, and no request from the browser carried a key |
 | 2026-10-31 | the full gate after the review fixes, on 4ba765c plus the uncommitted tree | `pnpm gate` from the repository root | exit 0; 176 test files and 1396 tests passed |
 | 2026-10-31 | the live Docker path, outside the gate | `SMOLAGENTS_LIVE_DOCKER=1 pnpm vitest run --project exec-remote test/docker-live.test.ts` and `node scripts/exec-remote-smoke.mjs docker` | 7 of 7 and five checks ok, 916 ms, on Docker 28.3.2 with cgroup v1; no container left |
+| 2026-12-04 | the machine and toolchain facts above | the commands in How to verify: `Get-CimInstance`, `$env:PROCESSOR_ARCHITECTURE`, `Get-PSDrive E`, `nvidia-smi`, and every version command including `pnpm --filter docs-site why marked` | values recorded above at 16:39+03:00; the toolchain is unchanged from the 2026-10-13 reading except ESLint, which moved from 10.12.0 to 10.14.0; `pnpm install --frozen-lockfile` was not re-run in this pass because installs were out of scope, and the lockfile is unchanged since the 0.2.0 gate |

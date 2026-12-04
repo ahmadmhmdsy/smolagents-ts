@@ -20,7 +20,7 @@ example next to it. It publishes nothing and is consumed only by the site build.
 pnpm vitest run --project docs-site
 ```
 
-Expected result: four test files and twenty-five tests pass, the fixture build included, plus the build of the real `docs/` tree.
+Expected result: exit code 0, with every test passing and the fixture build included, plus the build of the real `docs/` tree. The run prints its own file and test counts; this entry leaves the numbers to it rather than pinning a tally that drifts.
 
 ## Boundaries
 

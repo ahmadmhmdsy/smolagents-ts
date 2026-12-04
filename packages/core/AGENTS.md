@@ -27,27 +27,9 @@ common web API subset — and imports no Node builtin, no DOM and no React.
 
     pnpm vitest run --project core
 
-Expected result: 63 test files and 681 tests pass, exit code 0. Phase 0's approval, schema, snapshot, budget and
-deadline suites moved the count to 386; the store contract added the thirty-eighth file and its
-sixty cases (446); the budget suite added the thirty-ninth and seven cases (458); the run record
-and resume suites added the fortieth and its cases (479); the ownership fence moved it to 496;
-the effects journal added the forty-first and the redacted-journal pass (503); the file store the
-forty-second (509); the conversation lookup a thirteenth contract mode and two cases (517); the
-fork suite the forty-third and two cases (519); Phase 2.1's child-report suite the
-forty-fourth file and its seven cases (527); Phase 2.3's path suite the forty-fifth and five
-cases (532); Phase 2.6's message suite the forty-sixth and ten cases (542); Phase 2.7's wait
-suite the forty-seventh and eleven cases (553, six of them the contract's new watch mode); and
-Phase 2.2's transfer suite the forty-eighth and five cases (562, four of them new pins);
-Phase 2.4's background-child suite the forty-ninth and five cases (571, four of them new pins);
-Phase 2.8's claim-board suite the fiftieth and five cases (585, nine of them new pins);
-Phase 2's close added the fifty-first, the six-case exit criterion (591); Phase 3.1's
-condensation suite the fifty-second and six cases (598, the step class a new pin); and
-Phase 3.2's event-log suite the fifty-third and four cases (603, `readEvents` a new pin); and
-Phase 3's close added the fifty-fourth, the two-case exit criterion (605); and Phase 4.4's
-tool-policy suite the fifty-fifth and fifteen cases (620, `ToolPolicyDeniedError` a new pin); and
-Phase 4.5's generator-and-hosted suite the fifty-sixth and nine cases (631, `ToolHostedError` a
-new pin); Phase 5.1's exporter suite the fifty-seventh and five (639, three pins); Phase 5.2's pricing
-suite the fifty-eighth, seven (652, six); Phase 5's close the fifty-ninth, three (655); Phase 6 (660/662); 0027 (669); 0028 (676); 0031 (680); T-48's planning scenario (681).
+Expected result: exit code 0, every test passing. The run prints its own file and test counts; this
+entry deliberately does not pin them, because the number moved with every suite and a stale tally is
+worse than none.
 
 Use `pnpm typecheck` as well when a type changed and no test covers it.
 

@@ -369,61 +369,20 @@ Lessons that do not belong to a narrower topic.
 
 ## 2026-10-16 - a complete v1 against its own reference can still lack the whole ecosystem's table stakes
 
-- **Status:** observed
-- **Lesson:** this port reached v1 by matching its reference feature for feature, and the competitor scan found eighteen capabilities every neighbour ships that it does not: multi-agent, resumable runs, human-in-the-loop, tracing, session memory, structured output. "Complete against the reference" is not "complete against a team's expectations", because a reference is one implementation and the ecosystem converges on a *set* of assumptions. Measure a port against the union of what adopters use, not only against the thing it ports - and sort the result into what composes with the existing seams and what would turn a library into a platform.
-- **Evidence:** `docs/research/2026-10-16-agent-framework-landscape.md` lists the gap table and the recommended order; the boundary is proposed as decision 0018 and scheduled in `docs/plans/2026-10-16-post-0.1.0-roadmap-plan.md` via tasks T-33 through T-37.
-
-## 2026-10-16 - a dev server the agent's shell starts dies when the tool call returns
-
-- **Status:** candidate
-- **Lesson:** a server launched in the foreground of an agent shell is killed with the call, so "the server did not start" and "the server started and was reaped" look the same from the next command. A detached, unref'd spawn survives the call: `spawn(cmd, args, {detached:true, shell:true, windowsHide:true})` then `unref()`. The flag order matters too - `pnpm run dev -- --port 5273` lets the wrapper swallow the flag and vite falls back to 5173, while `pnpm exec vite --port 5273 --strictPort` binds the port asked for or fails loudly.
-- **Evidence:** measured on 2026-10-16: three foreground `pnpm exec vite` attempts left port 5273 free after each tool call; a detached spawn served `http://127.0.0.1:5273/` with `/api/live` answering `{"available":true,"model":"gemini-3.5-flash-lite"}`, and was still listening when a later command probed it.
-
-## 2026-10-16 - a delegating child agent is just a tool, so multi-agent needs no second loop
+## 2026-12-04 — a registry can answer the old version for minutes after a successful publish
 
 - **Status:** validated
-- **Lesson:** upstream's managed agents are not a second execution path: a manager's child is exposed as an ordinary tool that takes a `task` string plus optional `additional_args`, and the prompt lists those children in a separate "team members" section only for readability. The port had already named the tool seam as the extension point, so the whole feature landed as one factory plus one option - the child is folded into the same tool registry the manager already hands its executor, so generated code, tool-calling providers, lookup and advertising all worked unchanged. When a feature looks like it needs a new mode, check first whether an existing seam already represents it.
-- **Evidence:** `packages/core/src/agent/managed-agent.ts` and the `managedAgents` fold in `packages/core/src/agent/multi-step-agent.ts`; 8 tests in `packages/core/test/managed-agent.test.ts`; `pnpm gate` exit 0 on 2026-10-16.
+- **Lesson:** `pnpm changeset publish` printed "Successfully published:" for all thirteen names and "Created git tags.", then `npm view` immediately answered the previous versions for eleven of them and 404 for the two new packages. Reading that as a failed publish would have led to a second publish under the same versions. The registry propagates: at +20 s nothing had moved, at +170 s eleven names answered 0.2.0, and at +290 s the two new packages caught up. Wait and poll before concluding anything, and treat a missing name as propagation until the publish output, a later `npm view`, or the dist-tag disagrees.
+- **Evidence:** 2026-12-04T16:16+03:00 publish run; `npm view <name> version` sampled at +20 s (all previous), +170 s (11/13 at 0.2.0), +290 s (13/13); `npm view smolagents-ts dist-tags` then `latest: 0.2.0`.
 
-
-## 2026-10-16 - a checkpoint is the step list, and the tool registry is the one gate every caller routes through
-
-- **Status:** validated
-- **Lesson:** resumable runs and per-call approval both landed as thin seams over what already existed, not new machinery. A run's durable state is exactly its step list, so `stepToJSON`/`stepFromJSON` plus one `RunStore` interface whose only implementation is a `Map` checkpoint a run with no schema of its own; resume reuses upstream's `reset` flag (`reset:false` loads the store) rather than a new mode. And because both agent flavours resolve tools from the same registry - generated code via the executor's `tools.get(name)`, structured calls via the agent - gating there once (rebuilding the registry through `withApproval`) covers both, where an approval check inside each call site would have left a sibling path unguarded. Before adding a seam, ask which single existing choke point already carries the traffic.
-- **Evidence:** `packages/core/src/session/run-store.ts`, `packages/core/src/agent/approval.ts`, and the store/approve wiring in `packages/core/src/agent/multi-step-agent.ts`; `packages/core/test/run-store.test.ts` (resume) and `packages/core/test/approval.test.ts` (4 cases); core suite 33 files and 325 tests, exit 0 on 2026-10-16.
-
-## 2026-10-16 - a trace is a fold over the event stream, and a fixture that already lists its events scores itself
+## 2026-12-04 — a coverage block inside a package's vitest config can be silently ignored
 
 - **Status:** validated
-- **Lesson:** observability needed no new runtime: the `AgentEvent` union is already the trace, so `buildTrace` is a pure fold (root span plus a child per step, planning pass and tool call) with an injected clock for deterministic replays, and the eval harness is a comparison of a completed run against the fields the fixture already carried. The golden `fibonacci` fixture had held `expected.output/state/actionSteps/eventTypes` since S1, so the same one-line replay drives the trace test and the eval test with no second recording. When a milestone says "add observability", check whether the event contract and an existing fixture already express the whole deliverable.
-- **Evidence:** `packages/core/src/monitoring/trace.ts`, `packages/core/src/monitoring/eval.ts`, and `packages/core/test/observability.test.ts` over `packages/core/test/golden/fibonacci.transcript.json`; 4 tests, core suite 34 files and 331 tests, exit 0 on 2026-10-16.
+- **Lesson:** vitest 5 in this workspace resolves its projects from the root `vitest.config.ts`; a `test.coverage` block placed in `packages/core/vitest.config.ts` produced no coverage output at all. The working location was the root config's `test.coverage`. When a measurement command prints nothing, check which config the runner actually loaded before changing the tool.
+- **Evidence:** 2026-12-04: `pnpm coverage` silent with the package block, then exit 0 with statements 90.27% / branches 81.90% / functions 94.64% / lines 91.45% after moving the block to `vitest.config.ts` (72 files, 834 tests).
 
-## 2026-10-16 - a persistent session is a checkpoint name, not a second store
-
-- **Status:** validated
-- **Lesson:** cross-run sessions needed no new persistence type: the S8 `RunStore` plus the `reset` flag already carried a run's memory, so S10 was one option (`AgentSessionOptions.checkpoint`) and one line in `send` threading `reset:false` and the checkpoint into `agent.run`. A second session over the same store reads the first's turns for free. The remaining gap is deliberately narrow — only the agent's memory persists, not the session's React-facing snapshot — and is named rather than guessed at. When a milestone says "persist X across runs", check whether a prior seam already persists the thing X derives from.
-- **Evidence:** `packages/core/src/session/agent-session.ts` (`AgentSessionOptions`, `send`); `packages/core/test/session-persistence.test.ts`; core suite 35 files and 333 tests, exit 0 on 2026-10-16.
-
-## 2026-10-16 - a guardrail is a choke point both agent flavours already share
+## 2026-12-04 — a blanket ignore directory made a format gate skip the files it was written for
 
 - **Status:** validated
-- **Lesson:** the two ways a run ends (the code agent's `final_answer(...)` call and the tool-calling agent's `final_answer` tool) both fell through to a `FinalAnswerStep` plus a `run.completed` emit, so S11 needed no per-flavour hook: one `complete()` helper at that shared point runs the output tripwire and the output schema and can fail the run instead of completing it. Guardrails were modelled as returning a reason string (or `undefined`) rather than throwing, so the halt is a value the loop turns into a typed `AgentGuardrailError` and a caller never imports the error to trip a wire. When adding a cross-cutting check, find the point both code paths already pass through before adding a hook per path.
-- **Evidence:** `packages/core/src/agent/guardrail.ts`, `packages/core/src/agent/multi-step-agent.ts` (`complete`), and `packages/core/test/guardrail.test.ts`; 5 tests, core suite 36 files and 340 tests, exit 0 on 2026-10-16.
-
-
-## 2026-10-21 - a capability value that disagrees with the code is the defect, not a nuance
-
-- **Status:** candidate
-- **Lesson:** the 2026-10-14 lesson above, that a capability value describes the mediator rather than the world, is corrected by the executor-hardening pass: the remote process backend reported `network: "none"` while the guest it started could reach the host's own interfaces, and that disagreement was a defect in the reported value rather than a property of the field. `SandboxCapabilities.network` states the guest's reach, so the process backend reports `"direct"` now, and `"none"` is reserved for a backend that actually keeps traffic out. A capability value is a claim a caller may act on; when the code and the value disagree, the value changes to describe the code, and prose that leaned on the old reading changes with it.
-- **Evidence:** measured on 2026-10-21: `packages/exec-remote/src/backends/process.ts:95-108` says the guest runs "with this host's network" and reports `network: "direct"`; `packages/exec-remote/test/sandbox.test.ts` pins the value, the suite reads twelve files and eighty-nine tests, and the 2026-10-14 evidence pointers (`process.ts:50,56`) no longer resolve to a `"none"` value.
-
-## 2026-10-21 - a half-relinked workspace breaks every consumer that imports dist by path
-
-- **Status:** observed
-- **Lesson:** the workspace links are part of the build output's runtime. Each `packages/*/dist` resolves `@smolagents-ts/*` and `zod` through that package's own `node_modules`, so a workspace with built `dist` folders but missing links fails at import with `ERR_MODULE_NOT_FOUND`, even though git is clean and the last gate was green. An outside consumer loads `dist` through `file:///E:/python_projects/smolagents_ts/packages/...`; the AI_Research agent-memory harness does this. That consumer fails on every run, and only the consumer sees the failure. After any maintenance that reinstalls, rebuilds or runs the gate, finish with `pnpm install --frozen-lockfile` and one `node -e "import('file:///.../packages/core/dist/index.js')"`, and do this before calling the workspace done. The fix is that reinstall from the lockfile: it is offline and changes no tracked file.
-- **Evidence:** from 2026-10-21 about 16:01 +0300, `packages/{core,models,tools,react}/node_modules` were empty while the other seven packages kept their links. This was minutes after commit `5b5fab8`. The cause was not established, and the pattern matches an interrupted install. The R-017 pilot in AI_Research failed on all units with `Cannot find package '@smolagents-ts/core' imported from packages/models/dist/index.js`. `pnpm install --frozen-lockfile` restored the links in 4.6 s (451 packages reused, 0 downloaded), the import succeeded, and `git status` stayed clean.
-## 2026-10-21 - a gateway is already reachable through the OpenAI-compatible adapter
-
-- **Status:** validated
-- **Lesson:** when a request is "add support" for an OpenAI-compatible gateway or router (OmniRoute, LiteLLM, Portkey), the wire is already covered and the work is not a wire format. `OpenAICompatibleModel` takes `baseUrl`, `apiKey` and `headers`, and it absorbs the traffic a gateway adds on top of the OpenAI stream: a synthetic keepalive chunk, an error delivered as a data frame after the 200, and a trailing usage-only chunk with `choices: []`. Check the seam before pricing an adapter (R-07.1), because what remains is documentation, model discovery and header-only metadata -- and the design's anti-sprawl rule says a named adapter is not the answer, while gateway *features* belong to the tier-3 `models-gateway` package.
-- **Evidence:** `docs/research/2026-10-21-omniroute-gateway-support.md` -- five wire checks and four stream irregularities replayed through the unmodified `packages/models/dist` against OmniRoute 3.8.53's own frame shapes, with zero source lines changed.
+- **Lesson:** the first `.prettierignore` ignored `docs/10-runbooks/` wholesale to keep the frozen prose out, which silently excluded the two runbooks the gate's own `format:check` script named — the gate reported "All matched files use Prettier code style!" without reading them. Prettier does not warn that a positive file argument is also ignored. List the deferred files or directories that are genuinely out, never a directory that contains something the gate must check, and prove a new check by making it fail on purpose once.
+- **Evidence:** 2026-12-04: adoption of the format gate; after replacing the blanket entry with an explicit deferred-file list, `pnpm format:check` covers `docs/10-runbooks/gate.md` and `exec-remote-live-backends.md`; `pnpm gate` exit 0 with the check at stage 3 of 12 (`.dsh/gate-2026-12-04-close.txt`).
