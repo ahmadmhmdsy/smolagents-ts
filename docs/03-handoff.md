@@ -33,21 +33,21 @@ entry is prepended inside the markers below.
 ---
 
 <!-- rotate:begin -->
-## 2026-12-04T15:45:00+03:00 — 0.2.0 prepared: the blockers are cleared and the gate is green
+## 2026-12-04T15:45:00+03:00 — 0.2.0 prepared: blockers cleared, gate green
 
-**State.** 0.2.0 is ready to version, not yet published. The tree carries nine changesets (seven pending from 2026-11-13, two added today for the plugin host and the Gemini fixes); `pnpm changeset status` resolves them to 0.2.0 for ten names and patches for the CLI, exec-remote and mcp. The local gate is green after a 13.1 s Pyodide cold start was fixed at the config level rather than papered over.
+**State.** 0.2.0 was ready to version, not yet published. Nine changesets resolved to 0.2.0 for ten names and patches for the CLI, exec-remote and mcp; the local gate was green.
 
-**Did.** Applied the review's P0 set: a `ws >=8.0.0 <8.23.1` override in `pnpm-workspace.yaml` (advisory GHSA-37g9-w4hg-h9qr, patched 8.23.0; 8.23.1 resolved, lockfile diff is the ws entry only), `.claude/` and `/reports/` in `.gitignore`, `testTimeout`/`hookTimeout` 120 s in `packages/exec-pyodide/vitest.config.ts`, `scripts/check-ci.mjs` now asserting windows, audit and the exact four-job set, and two changesets. Wrote `docs/plans/2026-12-04-finish-0.2.0-plan.md` (T-78 to T-82) and the P0-P3 review `docs/reports/2026-12-04-remaining-work-review.md`; amended the publish runbook with the 0.2.0 differences and wrote its release-note source `docs/reports/2026-12-04-0.2.0-release-note.md`.
+**Did.** Applied the review's P0 set: ws override (GHSA-37g9-w4hg-h9qr), `.claude/` and `/reports/` in `.gitignore`, 120 s Pyodide test and hook timeouts, `check-ci.mjs` asserting all four CI jobs, and changesets for the plugin host and the Gemini fixes. Wrote the review, the finish plan (T-78 to T-82), the runbook's 0.2.0 amendment and the release-note source.
 
-**Verified.** PASS `pnpm audit --prod` → "No known vulnerabilities found". PASS `pnpm ci:check` → "4 jobs ... 3 release-age exemptions". PASS `pnpm gate` → GATE_EXIT=0, 199 test files and 1686 tests passed (7 skipped), build, publint, attw, pack-smoke (13 tarballs), site build 249 pages. PASS `pnpm vitest run --project docs-site` → 25/25. PASS validator → 0 errors, 26 warnings (baseline unchanged); selftest 33/33; rotate --check clean.
+**Verified.** audit --prod clean; ci:check 4 jobs; gate exit 0 (1686 tests, 13 tarballs); docs-site 25/25; validator 0 errors, 26 warnings; selftest 33/33.
 
-**Unverified / open.** Nothing here has run in CI yet. No live provider call and no registry publish for 0.2.0; the release note says that plainly. The browser Pyodide path remains unproven. `T-70` still has no E2B key. The review's 26-warning baseline is unchanged, not reduced.
+**Unverified / open.** No CI run yet at that point, no live provider call and no registry publish; browser Pyodide unproven; T-70 has no E2B key.
 
-**Next.** Commit this phase, then `pnpm release:version` and review the manifests, changelogs and version markers before any push.
+**Next.** Version and release.
 
-**Blockers.** None. The npm token is in the gitignored `.env` as `npm_token` and was verified with `npm whoami` (ahmadmhmdsy); publishing itself stays a manual, owner-authorized step.
+**Blockers.** None; the npm token sits in the gitignored `.env` as `npm_token` and was verified with `npm whoami`.
 
-**Artifacts.** `docs/reports/2026-12-04-remaining-work-review.md`, `docs/plans/2026-12-04-finish-0.2.0-plan.md`, `docs/reports/2026-12-04-0.2.0-release-note.md`, `docs/10-runbooks/publish-0.1.0.md`, `scripts/check-ci.mjs`.
+**Artifacts.** `docs/reports/2026-12-04-remaining-work-review.md`, `docs/plans/2026-12-04-finish-0.2.0-plan.md`, `docs/reports/2026-12-04-0.2.0-release-note.md`.
 
 ---
 
@@ -105,20 +105,4 @@ entry is prepended inside the markers below.
 **Blockers.** Maintainer responses.
 
 **Artifacts.** `reports/upstream-comments-option3-draft.md` (local, untracked).
-
-## 2026-11-10T15:00:00+03:00 — Upstream contribution: option 2 evidence and reviews are posted
-
-**State.** Nothing in this repo's packages changed. The owner approved and we posted three upstream comments, each naming the TypeScript port in one line: a design-evidence comment on [#2686](https://github.com/huggingface/smolagents/issues/2686#issuecomment-6769479425), and COMMENT reviews on [PR #2687](https://github.com/huggingface/smolagents/pull/2687#pullrequestreview-5843178227) and [PR #3016](https://github.com/huggingface/smolagents/pull/3016#pullrequestreview-5843178635). #3130 / PR #3134 were skipped: the bug is already reproduced and claimed, and our port has no evidence to add.
-
-**Did.** Reproduced #2686 and #3015 on upstream `main` 96f33fa. Found an unreported variant: in a two-call batch where one call is rejected, the valid call runs but the step keeps `tool_calls=None` and `observations=None`. The #2686 comment argues for failing closed, as decision `0027` does.
-
-**Verified.** The repro scripts ran in `smolagents/.venv`. `gh` shows both reviews as `COMMENTED` by ahmadmhmdsy.
-
-**Unverified / open.** The PR branches were not run (running external PR code was declined), so the review points come from reading the diffs. The batch variant has no upstream issue yet.
-
-**Next.** Watch #3135, #2686, #2687 and #3016 for replies, then move on to option 3 (review of #2724 for #2722).
-
-**Blockers.** Maintainer responses.
-
-**Artifacts.** `reports/upstream-comments-option2-draft.md` (local, untracked).
 <!-- rotate:end -->

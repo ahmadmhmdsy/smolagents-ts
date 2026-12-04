@@ -4,6 +4,22 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-11-10T15:00:00+03:00 — Upstream contribution: option 2 evidence and reviews are posted
+
+**State.** Nothing in this repo's packages changed. The owner approved and we posted three upstream comments, each naming the TypeScript port in one line: a design-evidence comment on [#2686](https://github.com/huggingface/smolagents/issues/2686#issuecomment-6769479425), and COMMENT reviews on [PR #2687](https://github.com/huggingface/smolagents/pull/2687#pullrequestreview-5843178227) and [PR #3016](https://github.com/huggingface/smolagents/pull/3016#pullrequestreview-5843178635). #3130 / PR #3134 were skipped: the bug is already reproduced and claimed, and our port has no evidence to add.
+
+**Did.** Reproduced #2686 and #3015 on upstream `main` 96f33fa. Found an unreported variant: in a two-call batch where one call is rejected, the valid call runs but the step keeps `tool_calls=None` and `observations=None`. The #2686 comment argues for failing closed, as decision `0027` does.
+
+**Verified.** The repro scripts ran in `smolagents/.venv`. `gh` shows both reviews as `COMMENTED` by ahmadmhmdsy.
+
+**Unverified / open.** The PR branches were not run (running external PR code was declined), so the review points come from reading the diffs. The batch variant has no upstream issue yet.
+
+**Next.** Watch #3135, #2686, #2687 and #3016 for replies, then move on to option 3 (review of #2724 for #2722).
+
+**Blockers.** Maintainer responses.
+
+**Artifacts.** `reports/upstream-comments-option2-draft.md` (local, untracked).
+
 ## 2026-11-10T12:00:00+03:00 — Upstream contribution: the executor conformance proposal is posted
 
 **State.** Nothing in this repo's packages changed. The owner wants to build a reputation with HF maintainers, with attention for smolagents-ts as a plus. The first upstream outward action is the proposal issue [huggingface/smolagents#3135](https://github.com/huggingface/smolagents/issues/3135), posted with the owner's approval. It is open, has no labels, and is waiting for `status:accepted`.
