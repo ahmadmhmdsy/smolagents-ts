@@ -38,7 +38,7 @@ renewable.
 | T-58 to T-66; reclaims the stale T-13 `packages/exec-remote/**` and `examples/vite-app/**` scope | lead | `packages/{exec-remote,tools,mcp,cli}/**`, `examples/vite-app/**`, `.github/**`, `.changeset/**`, `README.md`, `.gitignore`, `docs/**` | 2026-10-31T11:00+03:00 | 2026-10-31T13:00+03:00 | released |
 | T-67 to T-70 | lead | `packages/{exec-remote,cli,mcp,tools}/**`, `package.json`, `pnpm-lock.yaml`, `examples/vite-app/package.json`, `packages/react*/package.json`, `.changeset/**`, `docs/**` | 2026-10-31T21:30+03:00 | 2026-10-31T23:30+03:00 | released |
 | T-14 release line, T-56 merge, T-19, T-57, T-71 to T-73, T-55 | lead | `packages/**`, `scripts/parity/**`, `.github/**`, `.changeset/**`, `docs/**`, `examples/**`, `package.json`, `pnpm-lock.yaml`, `README.md` | 2026-11-09T21:30+03:00 | 2026-11-09T23:30+03:00 | released |
-| T-78 to T-82: finish 0.2.0 and close the 2026-12-04 review | lead | whole tree except `reference/**`; subagents get named file scopes | 2026-12-04T15:30+03:00 | 2026-12-04T18:00+03:00 | active |
+| T-78 to T-82 (closed) | lead; truth-agent; durability-agent; adoption-agent | whole tree except `reference/**`; each subagent wrote only the scopes on its shared task (`task-6`..`task-8`) | 2026-12-04T15:30+03:00 | 2026-12-04T17:45+03:00 | released |
 <!-- rotate:end -->
 
 1. Read the claims table before touching anything.
