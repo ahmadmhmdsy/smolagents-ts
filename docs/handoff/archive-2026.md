@@ -4,6 +4,17 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-11-11T18:00:00+03:00 — Upstream contribution: bug triage, #1849 comment posted
+
+- Reproduced three zero-comment bugs on upstream main 96f33fa, offline with a scripted model:
+  - #1998: a syntax error repeats the previous step's prints.
+  - #1816: a duplicate ActionStep yield, and an UnboundLocalError at `max_steps=0`.
+  - #1849: `from_dict` leaks the parent's settings into managed agents, even with no kwargs.
+- Compared the 15 competing PRs by diff only. None was run.
+- Posted the #1849 triage comment, which recommends #2534, or #2218 if `model=` should reach the children: https://github.com/huggingface/smolagents/issues/1849#issuecomment-6798697894
+- Drafts for #1816 (recommends #2239) and #1998 (recommends #2048 or #2111) are in reports/upstream-triage-draft.md. Post them on later days; each needs approval.
+- Gotcha: the upstream clone has an untracked `src/smolagents/.claude/` that its .gitignore doesn't cover. Keep it out of PR branches.
+
 ## 2026-11-11T08:00:00+03:00 — Upstream contribution: option 5 memory-condensation comment on issue #901 is posted
 
 **State.** Nothing in this repo's packages changed. The owner approved, and we posted a [comment on issue #901](https://github.com/huggingface/smolagents/issues/901#issuecomment-6797764045), naming the TypeScript port in one line. It builds on hegu-1's point (compaction changes what the model sees, not what was recorded). It places compaction at `write_memory_to_messages()` (agents.py:758), which builds every model input. It proposes an append-only `CondensationStep` with covered step ids, soft and hard limits with a fallback summary, keeping the last k steps, and a pluggable summarizer. It links PR #2153 and offers a PR if a maintainer agrees with the shape. On purpose, nothing was posted to the hook threads (#2117/#2654/#2557, vendor-heavy; PR #2126 is open), skills (#1848) or async (#1342).

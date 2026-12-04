@@ -211,7 +211,8 @@ export class E2BSandbox implements RemoteSandbox {
     const startedAt = Date.now();
     const frames: SandboxFrame[] = [];
     const outputs: SandboxOutput[] = [];
-    const collect = (stream: "stdout" | "stderr", line: string): void => {
+    const pending: Record<"stdout" | "stderr", string> = { stdout: "", stderr: "" };
+    const processLine = (stream: "stdout" | "stderr", line: string): void => {
       if (line === "") return;
       let frame: SandboxFrame | undefined;
       try {
@@ -244,11 +245,23 @@ export class E2BSandbox implements RemoteSandbox {
       }
       frames.push(frame);
     };
+    // The vendor's callback delivers output chunks, not lines: one chunk can carry several
+    // lines or stop mid-line. Buffer and split, so a frame is never lost or half-parsed.
+    const feed = (stream: "stdout" | "stderr", chunk: string): void => {
+      pending[stream] += chunk;
+      let newline = pending[stream].indexOf("\n");
+      while (newline >= 0) {
+        const line = pending[stream].slice(0, newline);
+        pending[stream] = pending[stream].slice(newline + 1);
+        processLine(stream, line.endsWith("\r") ? line.slice(0, -1) : line);
+        newline = pending[stream].indexOf("\n");
+      }
+    };
     const contextId = options.contextId ?? this.options.contextId;
     const runOptions: E2BRunOptions = {
       timeoutMs: options.timeoutMs > 0 ? options.timeoutMs : this.executionTimeoutMs,
-      onStdout: (line) => collect("stdout", line),
-      onStderr: (line) => collect("stderr", line),
+      onStdout: (chunk) => feed("stdout", chunk),
+      onStderr: (chunk) => feed("stderr", chunk),
       ...(contextId === undefined ? {} : { contextId }),
     };
     let execution: E2BExecution;
@@ -256,6 +269,12 @@ export class E2BSandbox implements RemoteSandbox {
       execution = await sandbox.runCode(buildStepSource(options.code), runOptions);
     } catch (error) {
       throw new SandboxError("The E2B code execution failed.", { cause: error });
+    }
+    // Flush a trailing line the vendor delivered without its newline before the run returned.
+    for (const stream of ["stdout", "stderr"] as const) {
+      const rest = pending[stream];
+      pending[stream] = "";
+      if (rest !== "") processLine(stream, rest.endsWith("\r") ? rest.slice(0, -1) : rest);
     }
     if (execution.error != null && !frames.some((frame) => frame.type === "error")) {
       const frame: { type: "error"; name: string; message: string; traceback?: string } = {

@@ -20,8 +20,10 @@ talks to the thing it names.
 
 Last recorded runs: the process path, 2026-10-14 — five checks ok, 334 ms, exit 0. The
 Docker path, 2026-10-31 on Docker 28.3.2 with cgroup v1 — five checks ok, 916 ms, exit 0,
-and the live suite 7 of 7 with no container left behind. The E2B path has no credential on
-this host, so treat it as unexecuted until a run here says otherwise.
+and the live suite 7 of 7 with no container left behind. The E2B path, 2026-12-04 on
+Node v24.18.0 with the key copied from `.env` at run time — five checks ok, 2776 ms,
+exit 0; the first run found that the vendor delivers guest output in chunks rather than
+lines, which the backend now buffers and splits.
 
 ## Preconditions
 

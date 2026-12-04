@@ -18,4 +18,4 @@ This registry lists topics, never individual lessons.
 
 | topic | shard | entries | date range | last updated |
 |---|---|---|---|---|
-| general | `docs/memory/general.md` | 76 | 2026-10-13 to 2026-12-04 | 2026-12-04 |
+| general | `docs/memory/general.md` | 77 | 2026-10-13 to 2026-12-04 | 2026-12-04 |

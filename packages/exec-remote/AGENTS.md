@@ -24,7 +24,7 @@ client.
 
     pnpm vitest run --project exec-remote
 
-Expected result: fourteen files with one hundred and nine tests passed and seven
+Expected result: fourteen files with one hundred and ten tests passed and seven
 skipped, exit code 0. The skipped file is the live daemon suite; set
 `SMOLAGENTS_LIVE_DOCKER=1` to run it. Run
 `pnpm --filter @smolagents-ts/exec-remote run typecheck` beside it: the runner

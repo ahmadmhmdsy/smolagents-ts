@@ -73,3 +73,12 @@ browser Pyodide run were made in this pass beyond the tests the gate carries.
   passed / 7 skipped, build, publint, attw, 13-tarball pack smoke, the 259-page docs site
   and 626 typedoc pages.
 - The record commit that closes T-82 is docs-only; it changes no source or gate file.
+
+## Correction — 2026-12-04T18:55+03:00
+
+The "Limits of this record" section said no E2B run was made. After it was written the
+owner supplied `e2b_token`, and the live E2B path ran: five checks ok, 2776 ms, exit 0,
+after the first run exposed a chunked-output parsing defect that was fixed in
+`packages/exec-remote/src/backends/e2b.ts`. The handoff entry of 18:55 and
+`docs/10-runbooks/exec-remote-live-backends.md` carry the run; `.changeset/` carries the
+patch to be released as 0.2.1.

@@ -33,6 +33,7 @@ function fakeClient(
     readonly failRun?: boolean;
     readonly failKill?: boolean;
     readonly emitToolCall?: boolean;
+    readonly chunked?: boolean;
   } = {},
 ): FakeClient {
   const codes: string[] = [];
@@ -47,16 +48,26 @@ function fakeClient(
       if (options.emitToolCall === true && code.includes("REFUSE_TOOL")) {
         // The shim emits the request frame before refusing; the backend must type it.
         runOptions?.onStdout?.(
-          FRAME_PREFIX + JSON.stringify({ type: "tool_call", callId: "call-1", name: "echo", args: { text: "hi" } }),
+          FRAME_PREFIX +
+            JSON.stringify({ type: "tool_call", callId: "call-1", name: "echo", args: { text: "hi" } }) +
+            "\n",
         );
-        runOptions?.onStdout?.(FRAME_PREFIX + JSON.stringify({ type: "error", name: "RuntimeError", message: "no mid-run call channel" }));
-        runOptions?.onStdout?.(FRAME_PREFIX + JSON.stringify({ type: "step_end" }));
+        runOptions?.onStdout?.(
+          FRAME_PREFIX + JSON.stringify({ type: "error", name: "RuntimeError", message: "no mid-run call channel" }) + "\n",
+        );
+        runOptions?.onStdout?.(FRAME_PREFIX + JSON.stringify({ type: "step_end" }) + "\n");
+        return {};
+      }
+      if (options.chunked === true && (code.includes("print(") || code.startsWith("try:"))) {
+        // The vendor delivers chunks: two lines in one chunk, then a frame split across chunks.
+        runOptions?.onStdout?.("the guest computed 42\n" + FRAME_PREFIX + '{"type": "final_answer", "va');
+        runOptions?.onStdout?.('lue": 42}\nhello\n' + FRAME_PREFIX + '{"type": "step_end"}\n');
         return {};
       }
       if (code.includes("print(") || code.startsWith("try:")) {
-        runOptions?.onStdout?.(FRAME_PREFIX + JSON.stringify({ type: "final_answer", value: 42 }));
-        runOptions?.onStdout?.("hello");
-        runOptions?.onStdout?.(FRAME_PREFIX + JSON.stringify({ type: "step_end" }));
+        runOptions?.onStdout?.(FRAME_PREFIX + JSON.stringify({ type: "final_answer", value: 42 }) + "\n");
+        runOptions?.onStdout?.("hello\n");
+        runOptions?.onStdout?.(FRAME_PREFIX + JSON.stringify({ type: "step_end" }) + "\n");
       }
       return {};
     },
@@ -128,6 +139,25 @@ describe("the E2B backend", () => {
     expect(result.exitStatus).toBeNull();
     await sandbox.dispose();
     expect(client.kills).toEqual(["sbx-1"]);
+  });
+
+
+  it("splits vendor chunks into lines and keeps a frame split across chunks", async () => {
+    const client = fakeClient({ chunked: true });
+    const sandbox = new E2BSandbox({ client, nodeVersion: "24.0.0" });
+    await sandbox.start({ shimSource: "PRELUDE" });
+    const result = await sandbox.run({
+      code: "print('hi')",
+      timeoutMs: 1_000,
+      signal: new AbortController().signal,
+    });
+    expect(result.frames.find((frame) => frame.type === "final_answer")).toEqual({
+      type: "final_answer",
+      value: 42,
+    });
+    expect(result.outputs.map((output) => output.text)).toEqual(["the guest computed 42", "hello"]);
+    expect(result.frames.at(-1)).toEqual({ type: "step_end" });
+    await sandbox.dispose();
   });
 
   it("wraps a vendor create failure and a vendor run failure as SandboxError", async () => {

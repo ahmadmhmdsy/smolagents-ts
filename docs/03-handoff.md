@@ -33,6 +33,22 @@ entry is prepended inside the markers below.
 ---
 
 <!-- rotate:begin -->
+## 2026-12-04T18:55:00+03:00 — the E2B path ran live and found a real bug
+
+**State.** The owner supplied `e2b_token` in `.env`; the live E2B path now passes all five checks (`node scripts/exec-remote-smoke.mjs e2b`: five ok, 2776 ms, exit 0, 2026-12-04) and T-70 closes.
+
+**Did.** The first live run failed two checks: the guest printed its line and the step ended, but no final-answer frame reached the host. Cause: the vendor's `onStdout` callback delivers chunks, not lines, and one chunk carried two lines. The backend parsed every chunk as one line, so a frame in the middle of a chunk never matched. `packages/exec-remote/src/backends/e2b.ts` now buffers and splits chunks on newlines, flushing a trailing line, and a test feeds two lines in one chunk plus a frame split across chunks (exec-remote: 13 files, 110 tests). A patch changeset for `@smolagents-ts/exec-remote` is open.
+
+**Verified.** `pnpm vitest run --project exec-remote` 110 passed / 7 skipped; package typecheck and build; the live smoke five for five; runbook row and docs/02 verification row written.
+
+**Next.** The council's memos on O-08, O-14, O-15, O-16 and the O-10 settings are with the owner for yes/no. Nothing engineering is blocked.
+
+**Blockers.** Owner round T-83.
+
+**Artifacts.** `docs/10-runbooks/exec-remote-live-backends.md`; `.changeset/exec-remote-chunked-vendor-output.md`.
+
+---
+
 ## 2026-12-04T18:20:00+03:00 — CI is green on the closing tree: T-82 is done
 
 **State.** Commit 6faca65 is green in CI run 47357006486 (gate on Node 22/24/26, runtime matrix, Windows job, production audit), the context workflow 47357005837, and Pages 47357581162. T-82 closes with this record commit, which is docs-only.
@@ -108,15 +124,4 @@ entry is prepended inside the markers below.
 - Posted the #1816 triage comment. It recommends #2239, which yields the max-steps step that memory holds. https://github.com/huggingface/smolagents/issues/1816#issuecomment-6826104861
 - Upstream main is still 96f33fa. None of the watched threads has a reply yet.
 - Next: the #1998 draft (section C of reports/upstream-triage-draft.md), on another day and with approval.
-
-## 2026-11-11T18:00:00+03:00 — Upstream contribution: bug triage, #1849 comment posted
-
-- Reproduced three zero-comment bugs on upstream main 96f33fa, offline with a scripted model:
-  - #1998: a syntax error repeats the previous step's prints.
-  - #1816: a duplicate ActionStep yield, and an UnboundLocalError at `max_steps=0`.
-  - #1849: `from_dict` leaks the parent's settings into managed agents, even with no kwargs.
-- Compared the 15 competing PRs by diff only. None was run.
-- Posted the #1849 triage comment, which recommends #2534, or #2218 if `model=` should reach the children: https://github.com/huggingface/smolagents/issues/1849#issuecomment-6798697894
-- Drafts for #1816 (recommends #2239) and #1998 (recommends #2048 or #2111) are in reports/upstream-triage-draft.md. Post them on later days; each needs approval.
-- Gotcha: the upstream clone has an untracked `src/smolagents/.claude/` that its .gitignore doesn't cover. Keep it out of PR branches.
 <!-- rotate:end -->
