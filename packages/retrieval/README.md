@@ -5,13 +5,13 @@ into a vector store, find the ones closest to a query, and hand them to the
 model either inside the task or through a tool.
 
 ```bash
-npm install @smolagents-ts/retrieval @smolagents-ts/core
+npm install smolagents-ts @smolagents-ts/retrieval
 ```
 
 ## Put passages into the task
 
 ```ts
-import { ToolCallingAgent } from "@smolagents-ts/core";
+import { ToolCallingAgent } from "smolagents-ts";
 import { Retriever, openAICompatibleEmbedder } from "@smolagents-ts/retrieval";
 
 const retriever = new Retriever({
@@ -44,6 +44,19 @@ const agent = new ToolCallingAgent({ model, tools: [retriever.asTool()] });
 The model gets a `retrieve` tool that takes a `query` and returns the same block.
 Pass `{ name, description }` to rename it.
 
+## Passages are data, not instructions
+
+A passage is untrusted input. `augment` labels the block as reference material
+rather than instructions, and `asTool` returns it as a tool result, but neither
+one reads it: a passage can contain text that looks like an instruction, and a
+model can follow it. Treat the store as yours to keep: index text you chose,
+and when passages come from users or the open web, keep the tools that can act
+on their content behind `withApproval`, or check the answer before using it.
+The core's guardrails read text only: a passage is text to them, and media or a
+pixel is invisible, so a warning cannot catch what a picture carries
+([decision 0034](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/09-decisions/0034-multimodal-input-is-in-and-scheduled.md) owns that
+limit).
+
 ## Embedders
 
 - `openAICompatibleEmbedder({ baseUrl, model, apiKey?, dimensions?, batchSize?, fetch? })`
@@ -72,6 +85,16 @@ stored. A hosted vector database plugs in by implementing `VectorStore`
 | `minScore` | 0 | passages scoring below this are dropped |
 | `batchSize` | 64 | texts per `embed` call in `add` |
 
-## License
+## Documentation
+
+- [Build your first agent](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/first-agent.md) — the agent
+  this package adds retrieval to, unchanged.
+- [Guides index](https://github.com/ahmadmhmdsy/smolagents-ts/tree/main/docs/guides).
+
+The declarations this package publishes under `dist/` are the API reference
+until the generated one is published. The published site is
+https://ahmadmhmdsy.github.io/smolagents-ts/
+
+## Licence
 
 Apache-2.0.

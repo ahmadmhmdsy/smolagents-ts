@@ -51,8 +51,9 @@ provider.
 ## What one install carries
 
 This is the package a caller installs. Each of its entries re-exports the package
-that implements it, so a single install carries the whole stack and every
-declaration resolves:
+that implements it, so a single install carries the runtime, the provider
+adapters, the built-in tools, the QuickJS sandbox and the headless React layer,
+and every declaration resolves:
 
 | entry | carries |
 |---|---|
@@ -60,7 +61,12 @@ declaration resolves:
 | `smolagents-ts/models` | the provider adapters |
 | `smolagents-ts/tools` | the built-in tools |
 | `smolagents-ts/exec/quickjs` | the sandbox the agent's programs run in |
-| `smolagents-ts/react` | the React layer over a run |
+| `smolagents-ts/react` | the React layer over a run; React and react-dom are optional peers |
+
+Everything else installs beside it: `@smolagents-ts/mcp`, `@smolagents-ts/retrieval`,
+`@smolagents-ts/models-gateway`, `@smolagents-ts/exec-pyodide`,
+`@smolagents-ts/exec-remote`, `@smolagents-ts/react-ui` and `@smolagents-ts/cli`.
+The [root README's install table](https://github.com/ahmadmhmdsy/smolagents-ts#install) names each one's line.
 
 A run is not a chat. The model answers with a thought and a program; the program
 runs in the sandbox and calls the tools you declared; what it prints comes back
@@ -71,14 +77,22 @@ renders the process instead of reconstructing it.
 
 ## Documentation
 
+Start with the guide for the task in front of you; each one runs its own example:
+
+- [Build your first agent](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/first-agent.md)
+- [Run it in a browser with QuickJS](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/browser-and-quickjs.md)
+- [Run durably and resume](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/durable-run-and-resume.md)
+- [Connect an MCP server](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/mcp-client.md)
+- [Migrate from Python smolagents](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/migrate-from-python-smolagents.md)
+- [Where behaviour belongs](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/where-behaviour-belongs.md)
+
 The repository is the manual, and it carries runnable examples for the code
 agent, the tool-calling agent, multi-step runs, the event stream and a live
-provider:
+provider: <https://github.com/ahmadmhmdsy/smolagents-ts>
 
-<https://github.com/ahmadmhmdsy/smolagents-ts>
-
-The design record, the plans and the current status are in the same repository
-under `docs/`.
+The declarations this package publishes under `dist/` are the API reference
+until the generated one is published. The design record, the plans and the
+current status are in the same repository under `docs/`.
 
 ## Licence
 

@@ -5,6 +5,16 @@ reaches Node builtins or a Node-only vendor client, so this package is never bun
 browser. The root entry carries no Node builtin and no vendor import, so importing
 `@smolagents-ts/exec-remote` alone resolves with neither optional peer installed.
 
+## Install
+
+The facade does not carry this package, and each backend is a subpath so a
+caller that wants one never resolves another's vendor client:
+
+    npm install smolagents-ts @smolagents-ts/exec-remote
+
+    npm install dockerode                  # only for @smolagents-ts/exec-remote/docker
+    npm install @e2b/code-interpreter      # only for @smolagents-ts/exec-remote/e2b
+
 ## Entries
 
 | entry | backend | peer |
@@ -52,6 +62,16 @@ unpickles it on the host. This package defaults `allowPickle` to `false` and ref
 `pickle:` payload with a typed error, because a compromised guest could otherwise make the
 host execute attacker-chosen opcodes. With `allowPickle: true` the payload is passed through
 as raw bytes; the host never executes pickle opcodes.
+
+## Documentation
+
+- [Migrate from Python smolagents](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/migrate-from-python-smolagents.md)
+  — where the remote executors fit against the other two, and the `allowPickle`
+  divergence.
+- [Guides index](https://github.com/ahmadmhmdsy/smolagents-ts/tree/main/docs/guides).
+
+The declarations this package publishes under `dist/` are the API reference
+until the generated one is published.
 
 ## Testing
 

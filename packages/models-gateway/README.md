@@ -5,7 +5,7 @@ OmniRoute, with what the gateway says about each request: which provider served
 it, what it cost, whether the cache hit and how many fallbacks fired.
 
 ```bash
-npm install @smolagents-ts/models-gateway @smolagents-ts/core @smolagents-ts/models
+npm install smolagents-ts @smolagents-ts/models-gateway
 ```
 
 A gateway already works through `OpenAICompatibleModel` with a `baseUrl`. Use
@@ -15,7 +15,7 @@ only as response headers the model seam never sees.
 ## Run an agent through a gateway
 
 ```ts
-import { ToolCallingAgent } from "@smolagents-ts/core";
+import { ToolCallingAgent } from "smolagents-ts";
 import { GatewayModel } from "@smolagents-ts/models-gateway";
 
 const model = new GatewayModel({
@@ -74,5 +74,15 @@ const ids = await listGatewayModels({ baseUrl: "http://localhost:20128/v1" });
   caller, or to `FallbackModel` from `@smolagents-ts/models`.
 - A browser page needs the gateway to allow its origin; that is gateway
   configuration.
+
+## Documentation
+
+- [The gateway runbook](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/10-runbooks/gateway-through-openai-compatible.md)
+  — a gateway as a base URL and a model id, and the localhost rule.
+- [Guides index](https://github.com/ahmadmhmdsy/smolagents-ts/tree/main/docs/guides).
+
+The declarations this package publishes under `dist/` are the API reference
+until the generated one is published. The published site is
+https://ahmadmhmdsy.github.io/smolagents-ts/
 
 Licensed under Apache-2.0.

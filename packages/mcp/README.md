@@ -11,6 +11,17 @@ transport seam is declared to be structurally compatible with the SDK's
 `Transport`, so a caller who needs a transport this package does not ship can pass
 one of the SDK's with no adapter.
 
+## Install
+
+This package is not carried by the facade, because its stdio transport is
+Node-only and most callers do not need it:
+
+    npm install smolagents-ts @smolagents-ts/mcp
+
+The guide walks through a server's tools in an agent, over both transports, and
+names what a server's tools are trusted to do:
+[Connect an MCP server](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/mcp-client.md).
+
 ## Usage
 
 A Streamable HTTP server, through the composition helper:

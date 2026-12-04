@@ -1,0 +1,62 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "smolagents-ts API reference",
+  "readme": "none",
+  "tsconfig": "tsconfig.docs.json",
+  "entryPointStrategy": "resolve",
+  "entryPoints": [
+    "apps/docs-site/api-entry/core.ts",
+    "apps/docs-site/api-entry/models.ts",
+    "apps/docs-site/api-entry/tools.ts",
+    "apps/docs-site/api-entry/exec-quickjs.ts",
+    "apps/docs-site/api-entry/exec-pyodide.ts",
+    "apps/docs-site/api-entry/exec-remote.ts",
+    "apps/docs-site/api-entry/exec-remote-process.ts",
+    "apps/docs-site/api-entry/exec-remote-docker.ts",
+    "apps/docs-site/api-entry/exec-remote-e2b.ts",
+    "apps/docs-site/api-entry/mcp.ts",
+    "apps/docs-site/api-entry/mcp-stdio.ts",
+    "apps/docs-site/api-entry/react.ts",
+    "apps/docs-site/api-entry/react-ui.ts",
+    "apps/docs-site/api-entry/retrieval.ts",
+    "apps/docs-site/api-entry/models-gateway.ts",
+    "apps/docs-site/api-entry/cli.ts",
+    "apps/docs-site/api-entry/smolagents-ts.ts",
+    "apps/docs-site/api-entry/smolagents-ts-models.ts",
+    "apps/docs-site/api-entry/smolagents-ts-tools.ts",
+    "apps/docs-site/api-entry/smolagents-ts-exec-quickjs.ts",
+    "apps/docs-site/api-entry/smolagents-ts-react.ts"
+  ],
+  "exclude": [
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/test/**",
+    "**/dist/**",
+    "examples/**",
+    "reference/**",
+    "apps/**"
+  ],
+  "out": "apps/docs-site/site/api",
+  "cleanOutputDir": true,
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "excludeExternals": false,
+  "excludeNotDocumented": false,
+  "validation": {
+    "notExported": false,
+    "invalidLink": true,
+    "notDocumented": false
+  },
+  "treatWarningsAsErrors": false,
+  "categorizeByGroup": true,
+  "hideGenerator": true,
+  "searchInComments": false,
+  "sourceLinkTemplate": "https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/{path}#L{line}",
+  "gitRevision": "main",
+  "navigationLinks": {
+    "Guides": "https://github.com/ahmadmhmdsy/smolagents-ts/tree/main/docs/guides",
+    "Site": "https://ahmadmhmdsy.github.io/smolagents-ts/"
+  },
+  "skipErrorChecking": true,
+  "basePath": "apps/docs-site/api-entry"
+}

@@ -52,20 +52,26 @@ resolve it takes `workerUrl` or a `createWorker` factory. The gate proves the
 Node half; the browser half is not yet run by any test. The worker is not a
 sandbox either: the termination is the bound, not isolation.
 
-## Install the facade, not this package
+## Install
 
-This package is published beside the facade, which depends on it for its Python
-executor. Installing it alone is not a supported path; the facade is the entry
-point.
+The facade does not carry this package: its runtime is 13.40 MiB and only a
+Python run needs it. Install it beside the facade and import the executor from
+here:
 
-    npm install smolagents-ts
+    npm install smolagents-ts @smolagents-ts/exec-pyodide
 
 ## Documentation
 
-The repository's `docs/` tree is the documentation. The published site is
-https://ahmadmhmdsy.github.io/smolagents-ts/
+- [Migrate from Python smolagents](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/migrate-from-python-smolagents.md)
+  — when to choose this executor over the QuickJS or the remote one.
+- [Cold start and bundle measurement](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/10-runbooks/exec-pyodide-browser-probe.md)
+  — the probe behind the numbers above.
+- [Guides index](https://github.com/ahmadmhmdsy/smolagents-ts/tree/main/docs/guides).
 
-Its hazards are `rules/components/exec-pyodide.md`.
+The declarations this package publishes under `dist/` are the API reference
+until the generated one is published. The published site is
+https://ahmadmhmdsy.github.io/smolagents-ts/ Its hazards are
+[`rules/components/exec-pyodide.md`](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/rules/components/exec-pyodide.md).
 
 ## Licence
 

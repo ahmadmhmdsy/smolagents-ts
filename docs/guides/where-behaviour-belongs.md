@@ -191,6 +191,11 @@ const stop = agent.on("run.completed", (event) => {
   provider-specific request knobs, which go in `providerOptions` and are typed
   by each adapter.
 - Hosted tools run at the provider and are outside every hook.
+- Retrieval is not a seam of its own: `augment` changes the task and `asTool`
+  is a tool. Either way the passages are untrusted text, and guardrails see text
+  only, so a passage can carry an instruction a model follows and a picture can
+  carry one no guardrail sees
+  ([decision 0034](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/09-decisions/0034-multimodal-input-is-in-and-scheduled.md)).
 - The reasons for the hook set and its limits, hosted tools included, are in
   `docs/09-decisions/0039-a-narrow-plugin-contract-on-the-existing-seams.md`.
 

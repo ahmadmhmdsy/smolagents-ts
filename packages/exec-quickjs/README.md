@@ -14,10 +14,16 @@ Installing it alone is not a supported path; the facade is the entry point.
 
 ## Documentation
 
-The repository's `docs/` tree is the documentation. The published site is
-https://ahmadmhmdsy.github.io/smolagents-ts/
+- [Run it in a browser with QuickJS](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/browser-and-quickjs.md)
+  — the sandbox in a page, what crosses it, and what it is not.
+- [Build your first agent](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/first-agent.md) — the same
+  executor in Node, driven step by step.
+- [Guides index](https://github.com/ahmadmhmdsy/smolagents-ts/tree/main/docs/guides).
 
-Its hazards are `rules/components/exec-quickjs.md`.
+The declarations this package publishes under `dist/` are the API reference
+until the generated one is published. The published site is
+https://ahmadmhmdsy.github.io/smolagents-ts/ Its hazards are
+[`rules/components/exec-quickjs.md`](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/rules/components/exec-quickjs.md).
 
 ## Licence
 

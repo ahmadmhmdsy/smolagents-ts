@@ -1,0 +1,88 @@
+name: Bug report
+description: Something in a published package, its types or its documentation is wrong or crashes.
+title: "[bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. A short, runnable reproduction is worth more than
+        a long description: it is what lets a fix be checked rather than guessed.
+
+        Do not report a security vulnerability here. Use the repository's
+        Security tab instead; the link is on the new-issue page.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you ran, and what came back instead of what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: The smallest script that shows the problem. Include the imports and the versions you installed.
+      placeholder: |
+        import { CodeAgent } from "smolagents-ts";
+        // ...
+      render: markdown
+    validations:
+      required: true
+  - type: dropdown
+    id: affected-packages
+    attributes:
+      label: Affected package
+      description: The published packages involved. If unsure, name the one you installed.
+      multiple: true
+      options:
+        - smolagents-ts (the facade)
+        - "@smolagents-ts/core"
+        - "@smolagents-ts/models"
+        - "@smolagents-ts/tools"
+        - "@smolagents-ts/exec-quickjs"
+        - "@smolagents-ts/exec-pyodide"
+        - "@smolagents-ts/exec-remote"
+        - "@smolagents-ts/mcp"
+        - "@smolagents-ts/react"
+        - "@smolagents-ts/react-ui"
+        - "@smolagents-ts/retrieval"
+        - "@smolagents-ts/models-gateway"
+        - "@smolagents-ts/cli"
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions and platform
+      description: Package versions, Node or browser version, operating system, and the package manager.
+      placeholder: "smolagents-ts 0.2.0, Node 24.1.0, pnpm 12.3.4, Windows 11"
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Where it ran
+      multiple: true
+      options:
+        - Node
+        - Bun
+        - Deno
+        - Browser
+        - Other
+  - type: textarea
+    id: error-output
+    attributes:
+      label: Error output
+      description: The full stack trace, the run result, or both. Redact keys, tokens and private data.
+      render: shell
+  - type: checkboxes
+    id: before-posting
+    attributes:
+      label: Before posting
+      options:
+        - label: I searched existing issues for the same problem.
+          required: true
+        - label: I removed API keys, tokens and private data from this report.
+          required: true
+        - label: This is not a security vulnerability, which goes through the Security tab.
+          required: true

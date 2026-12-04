@@ -4,6 +4,13 @@ The copy-in styled layer over `@smolagents-ts/react`: one wrapper per pattern
 and leaf that adds a `.smol-*` class and forwards props, plus a plain
 stylesheet. React is its only peer.
 
+## Install
+
+This package is not carried by the facade. Install it beside the facade, and
+install React yourself: it is an optional peer here.
+
+    npm install smolagents-ts @smolagents-ts/react-ui react react-dom
+
 ## The stylesheet is yours
 
 `dist/styles.css` is plain CSS text, not a runtime. The package ships it in
@@ -13,7 +20,14 @@ framework.
 
 ## Documentation
 
-The repository's `docs/` tree is the documentation. The published site is
+- [Run it in a browser with QuickJS](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/browser-and-quickjs.md)
+  — the headless layer this package wraps.
+- [The browser example](https://github.com/ahmadmhmdsy/smolagents-ts/tree/main/examples/vite-app) — both layers in one
+  page.
+- [Guides index](https://github.com/ahmadmhmdsy/smolagents-ts/tree/main/docs/guides).
+
+The declarations this package publishes under `dist/` are the API reference
+until the generated one is published. The published site is
 https://ahmadmhmdsy.github.io/smolagents-ts/
 
 ## Licence

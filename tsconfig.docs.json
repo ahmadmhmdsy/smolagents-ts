@@ -1,0 +1,31 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@smolagents-ts/core": ["./packages/core/src/index.ts"],
+      "@smolagents-ts/models": ["./packages/models/src/index.ts"],
+      "@smolagents-ts/tools": ["./packages/tools/src/index.ts"],
+      "@smolagents-ts/exec-quickjs": ["./packages/exec-quickjs/src/index.ts"],
+      "@smolagents-ts/exec-pyodide": ["./packages/exec-pyodide/src/index.ts"],
+      "@smolagents-ts/exec-remote": ["./packages/exec-remote/src/index.ts"],
+      "@smolagents-ts/exec-remote/process": ["./packages/exec-remote/src/backends/process.ts"],
+      "@smolagents-ts/exec-remote/docker": ["./packages/exec-remote/src/backends/docker.ts"],
+      "@smolagents-ts/exec-remote/e2b": ["./packages/exec-remote/src/backends/e2b.ts"],
+      "@smolagents-ts/mcp": ["./packages/mcp/src/index.ts"],
+      "@smolagents-ts/mcp/stdio": ["./packages/mcp/src/transports/stdio.ts"],
+      "@smolagents-ts/react": ["./packages/react/src/index.ts"],
+      "@smolagents-ts/react-ui": ["./packages/react-ui/src/index.ts"],
+      "@smolagents-ts/retrieval": ["./packages/retrieval/src/index.ts"],
+      "@smolagents-ts/models-gateway": ["./packages/models-gateway/src/index.ts"],
+      "@smolagents-ts/cli": ["./packages/cli/src/index.ts"]
+    },
+    "types": ["node"]
+  },
+  "include": [
+    "packages/*/src/**/*.ts",
+    "packages/*/src/**/*.tsx",
+    "apps/docs-site/api-entry/**/*.ts"
+  ],
+  "exclude": ["**/*.test.ts", "**/*.test.tsx", "**/test/**", "**/dist/**"]
+}

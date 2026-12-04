@@ -25,7 +25,10 @@ what a run costs.
 
 Adapters written for `MODEL_ADAPTER_VERSION` 1 keep working through a shim that
 flattens text parts and refuses media. A consumer that read `content` as a
-string uses `messageText`, because `content` can now be a parts array.
+string uses `messageText`, because `content` can now be a parts array. Version 2
+is current as of 0.2.0, and the deprecation window for version 1 — including what
+`upgradeModelAdapter` keeps working — is owned by
+[decision 0043](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/09-decisions/0043-the-adapter-contract-version-carries-a-deprecation-window.md).
 
 ## Falling back to another provider
 
@@ -72,6 +75,19 @@ No key is needed; pass `apiKey` if you started the server with one. Images and
 audio are off, because they depend on the model you loaded; claim them through
 `capabilities`. A preset starts no process: run the server yourself.
 
+## Keys, retries and costs
+
+A provider adapter is data, not policy. You pass `apiKey` explicitly, and **no
+credential is read at import time**; retries, cost limits and credential lookup
+stay outside the adapter, which is what lets a run move between providers
+without changing one. `FallbackModel` is the shipped retry policy over models
+you name, and the core's `limits` caps a run's tokens and cost. The rule that
+owns this boundary is
+[`rules/components/models.md`](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/rules/components/models.md).
+
+Never ship a key to a browser: keep it in a server or dev-server proxy, as
+[examples/vite-app](https://github.com/ahmadmhmdsy/smolagents-ts/tree/main/examples/vite-app) does.
+
 ## Install the facade, not this package
 
 `@smolagents-ts/models` is public because the `smolagents-ts` facade re-exports
@@ -83,10 +99,16 @@ path.
 
 ## Documentation
 
-The repository's `docs/` tree is the documentation. The published site is
-https://ahmadmhmdsy.github.io/smolagents-ts/
+- [Build your first agent](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/first-agent.md) — where a
+  scripted model is swapped for a provider adapter.
+- [A live provider example](https://github.com/ahmadmhmdsy/smolagents-ts/tree/main/examples/live-provider) — Gemini,
+  OpenAI-compatible and local runtimes, run by the gate.
+- [Guides index](https://github.com/ahmadmhmdsy/smolagents-ts/tree/main/docs/guides).
 
-Its boundary is `rules/components/models.md`.
+The declarations this package publishes under `dist/` are the API reference
+until the generated one is published. The published site is
+https://ahmadmhmdsy.github.io/smolagents-ts/ Its boundary is
+[`rules/components/models.md`](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/rules/components/models.md).
 
 ## Licence
 

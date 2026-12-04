@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Guides
+    url: https://github.com/ahmadmhmdsy/smolagents-ts/tree/main/docs/guides
+    about: Build an agent, run it durably, connect an MCP server, choose an executor, or port from Python.
+  - name: Documentation site
+    url: https://ahmadmhmdsy.github.io/smolagents-ts/
+    about: The published documents and the browser example, built from this repository.
+  - name: Report a security vulnerability
+    url: https://github.com/ahmadmhmdsy/smolagents-ts/security
+    about: Report privately through the Security tab. Do not open a public issue for a vulnerability.

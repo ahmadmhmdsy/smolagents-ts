@@ -82,6 +82,23 @@ Exit codes are `0` when the run completed or the help was asked for, `1` for a
 refusal or a failed run, `2` for a command line the parser cannot read, and `130`
 when the interactive setup ends before it is answered (stdin closed, or Ctrl+C).
 
+## Known limits
+
+- **Tools loaded from a Hugging Face Space are not supported.** The interactive
+  setup cannot load tools from a Space, and `--tools` refuses a name outside the
+  catalog — including the `owner/space` names those tools carry — because
+  upstream's Space-hosted tools have no counterpart here. Use an MCP server
+  ([the MCP guide](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/mcp-client.md)) or a tool you
+  declare instead.
+- **The interactive menu still offers `OpenAIServerModel` and discards the
+  action-type answer.** Both are ported from `cli.py` rather than corrected, as
+  the plan records; the flags behave as documented above.
+- **A headless run parks on an approval instead of asking.** It prints
+  `Run waiting on request …` and exits 3; a second process finishes it with
+  `--resume <runId> --approve <requestId>`. The procedure, with verification and
+  failure modes, is
+  [the resume runbook](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/10-runbooks/resume-a-parked-run.md).
+
 ## The programmatic surface
 
 The bin is this package's main consumer, but everything it builds is exported, so
@@ -110,9 +127,16 @@ rather than a silent fallback.
 
 ## Documentation
 
-The repository's `docs/` tree is the documentation, and the published site is
-https://ahmadmhmdsy.github.io/smolagents-ts/. This package's boundary is
-`rules/components/cli.md`; its scoped entry is `packages/cli/AGENTS.md`.
+- [Run durably and resume](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/durable-run-and-resume.md)
+  — the same store and resume seam the flags drive, from a program.
+- [The resume runbook](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/10-runbooks/resume-a-parked-run.md)
+  — the operator procedure behind `--resume` and `--approve`.
+- [Guides index](https://github.com/ahmadmhmdsy/smolagents-ts/tree/main/docs/guides).
+
+The published site is https://ahmadmhmdsy.github.io/smolagents-ts/ This
+package's boundary is
+[`rules/components/cli.md`](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/rules/components/cli.md); its scoped
+entry is [`packages/cli/AGENTS.md`](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/packages/cli/AGENTS.md).
 
 ## Licence
 

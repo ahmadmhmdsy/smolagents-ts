@@ -1,0 +1,63 @@
+name: Feature request
+description: Propose a behaviour, a seam, an integration or a documentation change.
+title: "[feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read the scope and non-goals in `docs/01-project.md` first: this project
+        ports upstream `smolagents` semantics, and a change to them is recorded
+        as a decision rather than made in a pull request. An integration belongs
+        beside the library unless a decision says otherwise.
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: The problem you have, not only the feature you want. What are you trying to build, and what stops you today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: What the library should do. Name the seam you think owns it, if you know one from docs/guides/where-behaviour-belongs.md.
+    validations:
+      required: true
+  - type: textarea
+    id: sketch
+    attributes:
+      label: Usage sketch
+      description: The code you would like to write, even if it does not exist yet.
+      render: markdown
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - The agent loop or events
+        - Model adapters
+        - Tools
+        - Code execution
+        - React layer
+        - CLI
+        - MCP
+        - Retrieval
+        - Durable runs and approvals
+        - Documentation or guides
+        - Other
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds you tried, or a comparable feature in another library and why it does not fit here.
+  - type: checkboxes
+    id: before-posting
+    attributes:
+      label: Before posting
+      options:
+        - label: I searched existing issues for the same proposal.
+          required: true
+        - label: I read the scope and non-goals in docs/01-project.md.
+          required: true
+        - label: I can open a pull request for this, if the approach is agreed.
