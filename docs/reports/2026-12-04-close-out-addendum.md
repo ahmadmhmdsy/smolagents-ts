@@ -62,3 +62,14 @@ errors and 23 warnings (down from 28); `rotate --check` and the 33-test selftest
 The closing gate ran locally on Windows; CI is the authority for the three Node versions,
 the runtime matrix and the Windows job. No live model-provider call, no Docker run and no
 browser Pyodide run were made in this pass beyond the tests the gate carries.
+
+## Closing verification
+
+- **CI**, run 47357006486 on commit 6faca65: green — gate on Node 22, 24 and 26, the
+  runtime matrix (node/bun/deno), the Windows job and the production audit.
+- **context**, run 47357005837 on 6faca65: green.
+- **Pages**, run 47357581162 on 6faca65: green.
+- **Local gate**, `.dsh/gate-2026-12-04-close.txt`: exit 0 — `format:check`, 1698 tests
+  passed / 7 skipped, build, publint, attw, 13-tarball pack smoke, the 259-page docs site
+  and 626 typedoc pages.
+- The record commit that closes T-82 is docs-only; it changes no source or gate file.
