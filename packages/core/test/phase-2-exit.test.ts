@@ -54,7 +54,8 @@ async function settle(store: RunStore, parentRunId: string, runId: string): Prom
   for (;;) {
     const rows = await listChildren(store, parentRunId);
     const found = rows.find((entry) => entry.runId === runId);
-    if (found !== undefined && (found.phase === "completed" || found.phase === "failed")) return found;
+    if (found !== undefined && (found.phase === "completed" || found.phase === "failed"))
+      return found;
     if (Date.now() > deadline) throw new Error("the child's row never settled");
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
@@ -180,10 +181,7 @@ describe("Phase 2 exit criterion", () => {
     await sendRunMessage(store, "child-parked", { from: "user", text: "approved out of band" });
 
     const second = new ToolCallingAgent({
-      model: new MockModel([
-        turn(call("secret", { value: 1 }, "call-9")),
-        turn(answer("done")),
-      ]),
+      model: new MockModel([turn(call("secret", { value: 1 }, "call-9")), turn(answer("done"))]),
       tools: [secretTool()],
       store,
       approve: () => {
@@ -274,9 +272,9 @@ describe("Phase 2 exit criterion", () => {
     const created = await createTask(store, "parent-run", { id: "task-1", title: "Write it" });
     await claimTask(store, "parent-run", "task-1", "lead", created.revision);
 
-    await expect(claimTask(store, "parent-run", "task-1", "other", created.revision)).rejects.toBeInstanceOf(
-      TaskStaleRevisionError,
-    );
+    await expect(
+      claimTask(store, "parent-run", "task-1", "other", created.revision),
+    ).rejects.toBeInstanceOf(TaskStaleRevisionError);
     const rows = await listBoard(store, "parent-run");
     expect(rows).toHaveLength(1);
     expect(rows[0]?.revision).toBe(1);

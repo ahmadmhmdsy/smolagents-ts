@@ -27,7 +27,11 @@ export interface AdmittedToolMedia {
 }
 
 export function isAdmittedToolMedia(value: unknown): value is AdmittedToolMedia {
-  return typeof value === "object" && value !== null && (value as { kind?: unknown }).kind === "tool-media";
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    (value as { kind?: unknown }).kind === "tool-media"
+  );
 }
 
 /** The part a reference names, from the bytes a store gave back. Wrong bytes are no bytes. */
@@ -67,9 +71,20 @@ export function deterministicSummary(count: number): string {
 }
 
 /** A guardrail that throws has still stopped the run; it fails as a guardrail, not as a crash. */
-export function guardrailError(which: "input" | "output", error: unknown, stepIndex?: number): AgentGuardrailError {
-  const message = "The " + which + " guardrail threw: " + (error instanceof Error ? error.message : String(error));
-  return new AgentGuardrailError(message, stepIndex === undefined ? { cause: error } : { cause: error, stepIndex });
+export function guardrailError(
+  which: "input" | "output",
+  error: unknown,
+  stepIndex?: number,
+): AgentGuardrailError {
+  const message =
+    "The " +
+    which +
+    " guardrail threw: " +
+    (error instanceof Error ? error.message : String(error));
+  return new AgentGuardrailError(
+    message,
+    stepIndex === undefined ? { cause: error } : { cause: error, stepIndex },
+  );
 }
 
 /** The limit a budget has already crossed, if any. Used before a resumed run spends a turn. */
@@ -81,8 +96,18 @@ export function exhaustedBudget(budget: RunBudget): LimitStopReason | undefined 
   return undefined;
 }
 
-export function storeError(operation: "load" | "commit", error: unknown, stepIndex?: number): AgentError {
+export function storeError(
+  operation: "load" | "commit",
+  error: unknown,
+  stepIndex?: number,
+): AgentError {
   const message =
-    "The run store failed to " + operation + " the run record: " + (error instanceof Error ? error.message : String(error));
-  return new AgentError(message, stepIndex === undefined ? { cause: error } : { cause: error, stepIndex });
+    "The run store failed to " +
+    operation +
+    " the run record: " +
+    (error instanceof Error ? error.message : String(error));
+  return new AgentError(
+    message,
+    stepIndex === undefined ? { cause: error } : { cause: error, stepIndex },
+  );
 }

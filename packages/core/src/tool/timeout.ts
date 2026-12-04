@@ -43,8 +43,10 @@ export function withToolTimeout<T>(
       // A tool that watches the signal rejects in the same turn; give it that turn before the
       // wrapper's fallback speaks, so its own cancellation error is never masked by this one.
       setTimeout(() => {
-        finish(
-          () => reject(new AgentCancelledError("The run was aborted while tool " + tool + " was running.")),
+        finish(() =>
+          reject(
+            new AgentCancelledError("The run was aborted while tool " + tool + " was running."),
+          ),
         );
       }, 0);
     };

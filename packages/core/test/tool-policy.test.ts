@@ -74,7 +74,12 @@ describe("mergeToolPolicy", () => {
   it("concatenates requirements and dedupes them by tool, first one winning", () => {
     const merged = mergeToolPolicy(
       { require: [{ tool: "x", reason: "one" }] },
-      { require: [{ tool: "x", reason: "two" }, { tool: "y", reason: "why" }] },
+      {
+        require: [
+          { tool: "x", reason: "two" },
+          { tool: "y", reason: "why" },
+        ],
+      },
     );
     expect(merged.required).toEqual([
       { tool: "x", reason: "one" },
@@ -86,12 +91,15 @@ describe("mergeToolPolicy", () => {
 describe("a hidden tool", () => {
   it("is absent from the prompt and from the request's tool specs", async () => {
     const calls: string[] = [];
-    const mock = new MockModel([{ toolCalls: [
-      { id: "call-answer", name: "final_answer", arguments: '{"answer":"done"}' },
-    ] }]);
+    const mock = new MockModel([
+      { toolCalls: [{ id: "call-answer", name: "final_answer", arguments: '{"answer":"done"}' }] },
+    ]);
     const agent = new ToolCallingAgent({
       model: mock,
-      tools: [recordingTool("report", calls, "report tool"), recordingTool("secret", calls, "secret tool")],
+      tools: [
+        recordingTool("report", calls, "report tool"),
+        recordingTool("secret", calls, "secret tool"),
+      ],
       toolPolicy: { hidden: [{ name: "secret", reason: "admin only" }] },
     });
     const events: AgentEvent[] = [];
@@ -106,31 +114,44 @@ describe("a hidden tool", () => {
     expect(advertised).not.toContain("secret");
     const policy = events.find((event) => event.type === "tool.policy");
     expect(policy).toBeDefined();
-    expect(policy!.type === "tool.policy" && policy!.hidden.map((entry) => entry.name)).toEqual(["secret"]);
+    expect(policy!.type === "tool.policy" && policy!.hidden.map((entry) => entry.name)).toEqual([
+      "secret",
+    ]);
   });
 
   it("fails a scripted call with AGENT_TOOL_POLICY and never runs its body", async () => {
     const calls: string[] = [];
     const secret = recordingTool("secret", calls, "secret tool");
     const executor = new ScriptedExecutor({
-      results: { "final_answer(\"done\")": finalAnswerResult("done") },
+      results: { 'final_answer("done")': finalAnswerResult("done") },
       handler: async (code, options) => {
         const stub = options.tools.get("secret");
         expect(stub).toBeDefined();
         let failure: AgentErrorInfo;
         try {
-          await stub!.execute({}, {
-            signal: options.signal,
-            fetch: globalThis.fetch,
-            callId: "call-secret",
-            stepIndex: options.stepIndex,
-            logger: options.logger,
-          });
+          await stub!.execute(
+            {},
+            {
+              signal: options.signal,
+              fetch: globalThis.fetch,
+              callId: "call-secret",
+              stepIndex: options.stepIndex,
+              logger: options.logger,
+            },
+          );
           failure = { name: "Error", message: "the stub did not refuse", code: "AGENT_ERROR" };
         } catch (error) {
-          failure = error instanceof AgentError ? error.info : { name: "Error", message: String(error), code: "AGENT_ERROR" };
+          failure =
+            error instanceof AgentError
+              ? error.info
+              : { name: "Error", message: String(error), code: "AGENT_ERROR" };
         }
-        options.onToolCall?.({ type: "failed", callId: "call-secret", name: "secret", error: failure });
+        options.onToolCall?.({
+          type: "failed",
+          callId: "call-secret",
+          name: "secret",
+          error: failure,
+        });
         return { logs: "", isFinalAnswer: false, durationMs: 0, toolCallCount: 1 };
       },
     });
@@ -177,7 +198,9 @@ describe("a forced tool", () => {
     const refusal = events.find(
       (event) => event.type === "observation.completed" && !event.isFinalAnswer,
     );
-    expect(refusal!.type === "observation.completed" && refusal!.text).toContain("must call report");
+    expect(refusal!.type === "observation.completed" && refusal!.text).toContain(
+      "must call report",
+    );
   });
 });
 
@@ -288,7 +311,7 @@ describe("the step's tool policy", () => {
 
 describe("ToolPolicyDeniedError", () => {
   it("is an AgentError carrying the policy code", () => {
-    const error = new ToolPolicyDeniedError("Tool \"secret\" is hidden: admin only");
+    const error = new ToolPolicyDeniedError('Tool "secret" is hidden: admin only');
     expect(error).toBeInstanceOf(AgentError);
     expect(error.code).toBe("AGENT_TOOL_POLICY");
   });

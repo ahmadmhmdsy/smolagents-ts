@@ -92,7 +92,10 @@ export async function runManagedAgent<T = unknown>(
     failure: {
       kind: "schema",
       name: "ChildSchemaError",
-      message: bounded("The child's answer did not match the declared schema: " + issues.join("; "), task),
+      message: bounded(
+        "The child's answer did not match the declared schema: " + issues.join("; "),
+        task,
+      ),
       issues,
     },
   };
@@ -116,7 +119,10 @@ function bounded(message: string, task: string): string {
   let text = task.trim() === "" ? message : message.split(task).join("[task]");
   text = text
     .replace(/\b(?:sk|pk|hf|ghp|gho|glpat)[-_][A-Za-z0-9_-]{6,}\b/gi, "[redacted]")
-    .replace(/\b(?:api[_-]?key|token|secret)\s*[=:]\s*\S+/gi, (match) => match.split(/[=:]/)[0] + "=[redacted]")
+    .replace(
+      /\b(?:api[_-]?key|token|secret)\s*[=:]\s*\S+/gi,
+      (match) => match.split(/[=:]/)[0] + "=[redacted]",
+    )
     .replace(/\s+/g, " ")
     .trim();
   return text.length <= MAX_DIAGNOSTIC ? text : text.slice(0, MAX_DIAGNOSTIC - 1) + "…";

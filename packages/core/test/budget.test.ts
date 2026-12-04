@@ -28,7 +28,12 @@ function call(name: string, args: unknown, id: string): ToolCallRequest {
 const usage = (total: number) => ({ inputTokens: 1, outputTokens: total - 1, totalTokens: total });
 
 function workTurn(total: number, id: string) {
-  return { content: "", finishReason: "tool_calls" as const, toolCalls: [call("noop", {}, id)], usage: usage(total) };
+  return {
+    content: "",
+    finishReason: "tool_calls" as const,
+    toolCalls: [call("noop", {}, id)],
+    usage: usage(total),
+  };
 }
 
 function answerTurn(total: number, id: string) {
@@ -40,7 +45,11 @@ function answerTurn(total: number, id: string) {
   };
 }
 
-function agentWith(turns: readonly object[], limits: { maxTurns?: number; maxOutputTokens?: number; maxTotalTokens?: number }, store?: MemoryRunStore) {
+function agentWith(
+  turns: readonly object[],
+  limits: { maxTurns?: number; maxOutputTokens?: number; maxTotalTokens?: number },
+  store?: MemoryRunStore,
+) {
   return new ToolCallingAgent({
     model: new MockModel(turns as never),
     tools: [noop],
@@ -49,7 +58,11 @@ function agentWith(turns: readonly object[], limits: { maxTurns?: number; maxOut
   });
 }
 
-async function drain(agent: ToolCallingAgent, task: string, options: { reset?: boolean; runId?: string; budget?: ReturnType<typeof createBudgetHandle> } = {}) {
+async function drain(
+  agent: ToolCallingAgent,
+  task: string,
+  options: { reset?: boolean; runId?: string; budget?: ReturnType<typeof createBudgetHandle> } = {},
+) {
   const events: AgentEvent[] = [];
   for await (const event of agent.stream(task, options)) events.push(event);
   return events;
@@ -88,10 +101,7 @@ describe("the run budget", () => {
   });
 
   it("seeds a resumed budget from the steps the record already holds", () => {
-    const seed = budgetSeedFromSteps([
-      { tokenUsage: usage(3) },
-      { tokenUsage: usage(4) },
-    ] as never);
+    const seed = budgetSeedFromSteps([{ tokenUsage: usage(3) }, { tokenUsage: usage(4) }] as never);
     expect(seed).toEqual({ turns: 2, outputTokens: 5, totalTokens: 7 });
   });
 
@@ -112,18 +122,27 @@ describe("the run budget", () => {
     expect(firstEvents.at(-1)?.type).toBe("run.completed");
     expect(budget.budget.totalTokens).toBe(4);
     const completed = firstEvents.at(-1);
-    expect(completed?.type === "run.completed" ? completed.result.budget?.totalTokens : undefined).toBe(4);
+    expect(
+      completed?.type === "run.completed" ? completed.result.budget?.totalTokens : undefined,
+    ).toBe(4);
 
     const second = agentWith([workTurn(2, "c3")], { maxTotalTokens: 5 });
     const secondEvents = await drain(second, "keep working", { budget });
 
-    expect(secondEvents.at(-1)).toMatchObject({ type: "run.limitReached", reason: "limitTotalTokens" });
+    expect(secondEvents.at(-1)).toMatchObject({
+      type: "run.limitReached",
+      reason: "limitTotalTokens",
+    });
     expect(budget.budget.totalTokens).toBe(6);
   });
 
   it("does not reset the counters when a run resumes a record", async () => {
     const store = new MemoryRunStore();
-    const first = agentWith([workTurn(2, "c1"), answerTurn(2, "c2")], { maxTotalTokens: 10 }, store);
+    const first = agentWith(
+      [workTurn(2, "c1"), answerTurn(2, "c2")],
+      { maxTotalTokens: 10 },
+      store,
+    );
     const firstEvents = await drain(first, "work", { runId: "run" });
     expect(firstEvents.at(-1)?.type).toBe("run.completed");
 

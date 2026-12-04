@@ -28,9 +28,16 @@ function finalAnswer(answer: unknown): ToolCallRequest {
   return { id: "c1", name: FINAL_ANSWER_TOOL_NAME, arguments: JSON.stringify({ answer }) };
 }
 
-const answerTurn = { content: "", finishReason: "tool_calls" as const, toolCalls: [finalAnswer("ok")] };
+const answerTurn = {
+  content: "",
+  finishReason: "tool_calls" as const,
+  toolCalls: [finalAnswer("ok")],
+};
 
-function callEcho(id: string, content = ""): { content: string; finishReason: "tool_calls"; toolCalls: ToolCallRequest[] } {
+function callEcho(
+  id: string,
+  content = "",
+): { content: string; finishReason: "tool_calls"; toolCalls: ToolCallRequest[] } {
   return {
     content,
     finishReason: "tool_calls",
@@ -71,18 +78,20 @@ describe("the planning lane (decision 0028)", () => {
     const planning = agent.steps.find((step) => step.kind === "planning");
     expect(planning?.kind).toBe("planning");
     const plan = planning !== undefined && "plan" in planning ? planning.plan : "";
-    expect(plan).toContain("Here are the facts I know and the plan of action I will follow to solve the task:");
+    expect(plan).toContain(
+      "Here are the facts I know and the plan of action I will follow to solve the task:",
+    );
     expect(plan).toContain("1. echo the value");
     expect(plan.startsWith("Here are the facts")).toBe(true);
   });
 
   it("feeds an update plan a system prelude, the summary-mode history and a user postlude", async () => {
     const model = new MockModel([
-      "1. echo",                 // plan at step 0
+      "1. echo", // plan at step 0
       callEcho("a", "first thought"), // action step 0
-      callEcho("b", "second thought"),// action step 1
-      "2. echo again",           // plan at step 2
-      answerTurn,                // action step 2, final
+      callEcho("b", "second thought"), // action step 1
+      "2. echo again", // plan at step 2
+      answerTurn, // action step 2, final
     ]);
     const agent = new ToolCallingAgent({ model, tools: [echo], planningInterval: 2, maxSteps: 4 });
 
@@ -103,7 +112,9 @@ describe("the planning lane (decision 0028)", () => {
     expect(history.some((message) => messageText(message).includes("1. echo"))).toBe(false);
     expect(history.some((message) => message.role === "system")).toBe(false);
     // And the answer turn's request never sees the initial template again.
-    expect(model.calls[4]?.some((message) => messageText(message).includes("facts survey"))).toBe(false);
+    expect(model.calls[4]?.some((message) => messageText(message).includes("facts survey"))).toBe(
+      false,
+    );
   });
 
   it("spends a model turn on the initial plan before any action", async () => {
@@ -130,9 +141,14 @@ describe("the planning lane (decision 0028)", () => {
   });
 
   it("keeps every placeholder declared and every declared placeholder used", () => {
-    const templates = [PLANNING_INITIAL_TEMPLATE, PLANNING_UPDATE_SYSTEM_TEMPLATE, PLANNING_UPDATE_USER_TEMPLATE];
+    const templates = [
+      PLANNING_INITIAL_TEMPLATE,
+      PLANNING_UPDATE_SYSTEM_TEMPLATE,
+      PLANNING_UPDATE_USER_TEMPLATE,
+    ];
     const used = new Set(templates.flatMap((template) => templateVariables(template)));
-    for (const name of used) expect(PLANNING_TEMPLATE_VARIABLES as readonly string[]).toContain(name);
+    for (const name of used)
+      expect(PLANNING_TEMPLATE_VARIABLES as readonly string[]).toContain(name);
     for (const name of PLANNING_TEMPLATE_VARIABLES) expect(used.has(name)).toBe(true);
     expect(used.has("planEndTag")).toBe(true);
   });

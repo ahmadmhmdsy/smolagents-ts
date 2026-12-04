@@ -94,7 +94,10 @@ describe("the phase 5 exit criterion", () => {
     }) as typeof fetch;
 
     const quiet = new MockModel({ responses: [answerTurn(11, "a")] });
-    const quietEvents = await drain(new ToolCallingAgent({ model: quiet, tools: [noop] }), "answer");
+    const quietEvents = await drain(
+      new ToolCallingAgent({ model: quiet, tools: [noop] }),
+      "answer",
+    );
     expect(quietEvents.at(-1)?.type).toBe("run.completed");
     expect(posted).toHaveLength(0);
 

@@ -131,13 +131,17 @@ function readScenario(id: string): ParityScenario {
   // tool-calling scenario may name only the registered stubs.
   if (agent === "code" && scenario.tools.length > 0) {
     throw new Error(
-      "Scenario " + id + " is a code scenario that declares tools; both runs would ignore them"
-        + " and compare equal.",
+      "Scenario " +
+        id +
+        " is a code scenario that declares tools; both runs would ignore them" +
+        " and compare equal.",
     );
   }
   const unknown = scenario.tools.filter((name) => !STUBS.has(name));
   if (unknown.length > 0) {
-    throw new Error("Scenario " + id + " names tools with no registered stub: " + unknown.join(", "));
+    throw new Error(
+      "Scenario " + id + " names tools with no registered stub: " + unknown.join(", "),
+    );
   }
   if (!Array.isArray(scenario.turns) || scenario.turns.length === 0) {
     throw new Error("Scenario " + id + " has no turns");
@@ -153,7 +157,9 @@ function readScenario(id: string): ParityScenario {
       throw new Error("Scenario " + id + " turn " + index + " has no TypeScript script");
     }
     if (turn.intent !== "code" && turn.intent !== "final-answer" && turn.intent !== "text") {
-      throw new Error("Scenario " + id + " turn " + index + " has the unknown intent " + turn.intent);
+      throw new Error(
+        "Scenario " + id + " turn " + index + " has the unknown intent " + turn.intent,
+      );
     }
   }
   if (scenario.expect.parity !== "equal" && scenario.expect.parity !== "divergent") {
@@ -226,7 +232,8 @@ function normalizeRoles(messages: readonly ChatMessage[]): string[] {
     const content = typeof message.content === "string" ? message.content : "";
     let canonical: string | undefined;
     if (message.role === "system") canonical = "system";
-    else if (message.role === "user") canonical = content.startsWith("Observation:") ? "observation" : "user";
+    else if (message.role === "user")
+      canonical = content.startsWith("Observation:") ? "observation" : "user";
     else if (message.role === "assistant") canonical = "assistant";
     else if (message.role === "tool") canonical = "observation";
     if (canonical === undefined) continue;
@@ -258,16 +265,29 @@ function buildCodeAgent(scenario: ParityScenario, model: MockModel): CodeAgent {
       const turn = executing[index];
       index += 1;
       if (turn === undefined) {
-        throw new Error("Scenario " + scenario.id + " executed more steps than it scripts: " + code);
+        throw new Error(
+          "Scenario " + scenario.id + " executed more steps than it scripts: " + code,
+        );
       }
       if (turn.intent === "final-answer") {
         options.finalAnswer.submit(turn.value);
         return finalAnswerResult(turn.value, turn.observation ?? "");
       }
       if (turn.error !== undefined) {
-        return { logs: "", isFinalAnswer: false, error: turn.error, durationMs: 0, toolCallCount: 0 };
+        return {
+          logs: "",
+          isFinalAnswer: false,
+          error: turn.error,
+          durationMs: 0,
+          toolCallCount: 0,
+        };
       }
-      return { logs: turn.observation ?? "", isFinalAnswer: false, durationMs: 0, toolCallCount: 0 };
+      return {
+        logs: turn.observation ?? "",
+        isFinalAnswer: false,
+        durationMs: 0,
+        toolCallCount: 0,
+      };
     },
   });
 
@@ -345,10 +365,7 @@ describe("S1.5 parity with upstream smolagents", () => {
 
   it.each(scenarioIds)("%s replays to the recorded trace", async (id) => {
     const scenario = readScenario(id);
-    const recording = readJson<Recording>(
-      join(RECORDINGS, id + ".json"),
-      "parity recording",
-    );
+    const recording = readJson<Recording>(join(RECORDINGS, id + ".json"), "parity recording");
 
     // A recording made against another upstream would silently compare the wrong thing.
     expect(recording.meta.upstreamVersion).toBe(PINNED_UPSTREAM_VERSION);
@@ -366,8 +383,11 @@ describe("S1.5 parity with upstream smolagents", () => {
     }
 
     const fields = Object.keys(recording.trace).filter((field) => field !== "scenario");
-    const differing = fields.filter(
-      (field) => differs((ours as unknown as Record<string, unknown>)[field], (recording.trace as unknown as Record<string, unknown>)[field]),
+    const differing = fields.filter((field) =>
+      differs(
+        (ours as unknown as Record<string, unknown>)[field],
+        (recording.trace as unknown as Record<string, unknown>)[field],
+      ),
     );
     expect(differing.sort()).toEqual([...(scenario.expect.differsOn ?? [])].sort());
   });

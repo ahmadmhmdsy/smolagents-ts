@@ -15,7 +15,11 @@ import { MockModel } from "../src/testing/mock-model.js";
 import type { ToolCallRequest } from "../src/types.js";
 
 function answer(value: unknown): ToolCallRequest {
-  return { id: "answer", name: FINAL_ANSWER_TOOL_NAME, arguments: JSON.stringify({ answer: value }) };
+  return {
+    id: "answer",
+    name: FINAL_ANSWER_TOOL_NAME,
+    arguments: JSON.stringify({ answer: value }),
+  };
 }
 
 function turn(...calls: ToolCallRequest[]): {
@@ -96,15 +100,12 @@ async function rowOf(
   return rows.find((entry) => entry.runId === runId);
 }
 
-async function settle(
-  store: RunStore,
-  parentRunId: string,
-  runId: string,
-): Promise<ChildRow> {
+async function settle(store: RunStore, parentRunId: string, runId: string): Promise<ChildRow> {
   const deadline = Date.now() + 2_000;
   for (;;) {
     const found = await rowOf(store, parentRunId, runId);
-    if (found !== undefined && (found.phase === "completed" || found.phase === "failed")) return found;
+    if (found !== undefined && (found.phase === "completed" || found.phase === "failed"))
+      return found;
     if (Date.now() > deadline) throw new Error("the child's row never settled");
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
@@ -197,10 +198,10 @@ describe("a bounded background child", () => {
     expect(adopted.report.value).toBe("adopted answer");
     expect((await rowOf(store, "parent-run", "child-a"))?.phase).toBe("completed");
 
-    await store.commit(
-      "parent-run",
-      { ...parentRecord("parent-run", [row({ runId: "child-b" })]), generation: 2 },
-    );
+    await store.commit("parent-run", {
+      ...parentRecord("parent-run", [row({ runId: "child-b" })]),
+      generation: 2,
+    });
     const failed = await resumeBackgroundChild(store, "parent-run", "child-b", emptyAgent());
     expect(failed.report.stopReason).toBe("failure");
     expect(failed.report.failure?.kind).toBe("agent");
@@ -227,7 +228,9 @@ describe("a bounded background child", () => {
 
     expect(settled.phase).toBe("failed");
     expect(settled.report?.stopReason).toBe("failure");
-    expect(["AgentGuardrailError", "AgentGenerationError"]).toContain(settled.report?.failure?.name);
+    expect(["AgentGuardrailError", "AgentGenerationError"]).toContain(
+      settled.report?.failure?.name,
+    );
     expect(settled.report?.failure?.message.length).toBeLessThanOrEqual(300);
   });
 });

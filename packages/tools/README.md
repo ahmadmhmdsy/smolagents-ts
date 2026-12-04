@@ -14,10 +14,16 @@ It is not the documented entry point; the facade is.
 
 ## Documentation
 
-The repository's `docs/` tree is the documentation. The published site is
-https://ahmadmhmdsy.github.io/smolagents-ts/
+- [Build your first agent](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/first-agent.md) — declaring
+  a tool with `tool()` and a zod schema, which is the same contract these use.
+- [A tool-calling example](https://github.com/ahmadmhmdsy/smolagents-ts/tree/main/examples/tool-calling) — the same
+  tools driven as JSON calls instead of code.
+- [Guides index](https://github.com/ahmadmhmdsy/smolagents-ts/tree/main/docs/guides).
 
-Its boundary is `rules/components/tools.md`.
+The declarations this package publishes under `dist/` are the API reference
+until the generated one is published. The published site is
+https://ahmadmhmdsy.github.io/smolagents-ts/ Its boundary is
+[`rules/components/tools.md`](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/rules/components/tools.md).
 
 ## Licence
 

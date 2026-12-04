@@ -11,7 +11,8 @@ module.exports = {
     {
       name: "retrieval-no-node-builtins",
       severity: "error",
-      comment: "packages/retrieval is isomorphic: it runs wherever core runs (plan 2026-11-09-retrieval-plan).",
+      comment:
+        "packages/retrieval is isomorphic: it runs wherever core runs (plan 2026-11-09-retrieval-plan).",
       from: { path: "^packages/retrieval/src" },
       to: { dependencyTypes: ["core"] },
     },
@@ -66,7 +67,9 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    exclude: { path: "^packages/[^/]+/(?:dist|coverage)/|^(?:dist|coverage|smolagents|reference)/" },
+    exclude: {
+      path: "^packages/[^/]+/(?:dist|coverage)/|^(?:dist|coverage|smolagents|reference)/",
+    },
     tsConfig: { fileName: "tsconfig.base.json" },
     enhancedResolveOptions: { exportsFields: ["exports"], conditionNames: ["import", "types"] },
     reporterOptions: { text: { highlightFocused: true } },

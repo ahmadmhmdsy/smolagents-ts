@@ -130,7 +130,9 @@ function toStringMessages(messages: readonly ChatMessage[]): readonly ChatMessag
   return messages.map((message) => {
     if (typeof message.content === "string") return message;
     if (hasMedia(message)) {
-      throw new UnsupportedContentError("An adapter written before contract version 2 cannot take media");
+      throw new UnsupportedContentError(
+        "An adapter written before contract version 2 cannot take media",
+      );
     }
     return { ...message, content: messageText(message) };
   });

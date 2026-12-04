@@ -1,6 +1,10 @@
 // packages/core/test/populate-template.test.ts
 import { describe, expect, it } from "vitest";
-import { TemplateError, populateTemplate, templateVariables } from "../src/prompts/populate-template.js";
+import {
+  TemplateError,
+  populateTemplate,
+  templateVariables,
+} from "../src/prompts/populate-template.js";
 
 describe("populateTemplate", () => {
   it("substitutes a variable", () => {

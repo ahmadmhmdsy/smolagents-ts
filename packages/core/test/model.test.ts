@@ -23,7 +23,10 @@ describe("collectCompletion", () => {
   it("reassembles a tool call split across chunks", async () => {
     const completion = await collectCompletion(
       from([
-        { delta: "", toolCallDelta: { index: 0, id: "call_1", name: "get_weather", argumentsDelta: '{"ci' } },
+        {
+          delta: "",
+          toolCallDelta: { index: 0, id: "call_1", name: "get_weather", argumentsDelta: '{"ci' },
+        },
         { delta: "", toolCallDelta: { index: 0, argumentsDelta: 'ty":"Paris"}' } },
       ]),
     );
@@ -64,7 +67,10 @@ describe("collectCompletion", () => {
 
   it("takes the usage a stream reports when the caller supplies none", async () => {
     const completion = await collectCompletion(
-      from([{ delta: "x" }, { delta: "", usage: { inputTokens: 7, outputTokens: 2, totalTokens: 9 } }]),
+      from([
+        { delta: "x" },
+        { delta: "", usage: { inputTokens: 7, outputTokens: 2, totalTokens: 9 } },
+      ]),
     );
     expect(completion.usage).toEqual({ inputTokens: 7, outputTokens: 2, totalTokens: 9 });
   });
@@ -106,7 +112,17 @@ describe("collectCompletion", () => {
   });
 
   it("reports the default capabilities, and their overrides", () => {
-    expect(modelCapabilities()).toEqual({ streaming: true, toolCalls: false, images: false, audio: false });
-    expect(modelCapabilities({ toolCalls: true })).toEqual({ streaming: true, toolCalls: true, images: false, audio: false });
+    expect(modelCapabilities()).toEqual({
+      streaming: true,
+      toolCalls: false,
+      images: false,
+      audio: false,
+    });
+    expect(modelCapabilities({ toolCalls: true })).toEqual({
+      streaming: true,
+      toolCalls: true,
+      images: false,
+      audio: false,
+    });
   });
 });

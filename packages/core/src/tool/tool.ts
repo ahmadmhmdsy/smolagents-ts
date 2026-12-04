@@ -79,8 +79,11 @@ export interface ToolDefinition<TIn extends z.ZodType, TOut = unknown, TProgress
   ) => Promise<TOut> | TOut | AsyncGenerator<TProgress, TOut>;
 }
 
-export interface Tool<TIn extends z.ZodType = z.ZodType, TOut = unknown, TProgress = unknown>
-  extends ToolDefinition<TIn, TOut, TProgress> {
+export interface Tool<
+  TIn extends z.ZodType = z.ZodType,
+  TOut = unknown,
+  TProgress = unknown,
+> extends ToolDefinition<TIn, TOut, TProgress> {
   readonly name: string;
   /**
    * Runs the tool. Every `Tool` has one, so a container needs no narrowing: a hosted tool's
@@ -131,9 +134,7 @@ export function tool<TIn extends z.ZodType, TOut = unknown, TProgress = unknown>
     );
   }
   if (!IDENTIFIER.test(name)) {
-    throw new ToolDefinitionError(
-      "Tool name must be a valid JavaScript identifier, got: " + name,
-    );
+    throw new ToolDefinitionError("Tool name must be a valid JavaScript identifier, got: " + name);
   }
   const hosted = definition.kind === "hosted";
   if (hosted && definition.hosted === undefined) {
@@ -143,12 +144,16 @@ export function tool<TIn extends z.ZodType, TOut = unknown, TProgress = unknown>
   }
   if (hosted && definition.execute !== undefined) {
     throw new ToolDefinitionError(
-      'Tool "' + name + '" is hosted and declares an execute; a hosted tool is run by its provider.',
+      'Tool "' +
+        name +
+        '" is hosted and declares an execute; a hosted tool is run by its provider.',
     );
   }
   if (!hosted && definition.execute === undefined) {
     throw new ToolDefinitionError(
-      'Tool "' + name + '" has no execute; a tool without one must declare kind "hosted" and a hosted payload.',
+      'Tool "' +
+        name +
+        '" has no execute; a tool without one must declare kind "hosted" and a hosted payload.',
     );
   }
   const run = definition.execute;
@@ -225,7 +230,10 @@ function reportProgress<TProgress>(
     const parsed = schema.safeParse(progress);
     if (!parsed.success) {
       ctx.logger.warn(
-        'Tool "' + name + '" reported progress that does not match its schema: ' + parsed.error.message,
+        'Tool "' +
+          name +
+          '" reported progress that does not match its schema: ' +
+          parsed.error.message,
       );
       return;
     }

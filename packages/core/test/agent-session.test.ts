@@ -95,7 +95,10 @@ describe("AgentSession", () => {
 
   it("drives the agent and returns the RunResult", async () => {
     const session = new AgentSession(
-      buildAgent([fenced("final_answer(9)")], new ScriptedExecutor({ results: { "final_answer(9)": finalAnswerResult(9) } })),
+      buildAgent(
+        [fenced("final_answer(9)")],
+        new ScriptedExecutor({ results: { "final_answer(9)": finalAnswerResult(9) } }),
+      ),
     );
     const result = await session.send("Q");
     expect(result.output).toBe(9);
@@ -109,7 +112,9 @@ describe("AgentSession", () => {
         return { logs: "34", isFinalAnswer: false, durationMs: 0, toolCallCount: 0 };
       },
     });
-    const session = new AgentSession(buildAgent([fenced("compute()"), fenced("final_answer(34)")], executor));
+    const session = new AgentSession(
+      buildAgent([fenced("compute()"), fenced("final_answer(34)")], executor),
+    );
     await session.send("Q");
     const snapshot = session.getSnapshot();
     expect(snapshot.status).toBe("success");
@@ -121,7 +126,10 @@ describe("AgentSession", () => {
 
   it("lets the authoritative .completed event overwrite an advisory delta", async () => {
     const session = new AgentSession(buildAgent([]));
-    const apply = session as unknown as { apply(event: AgentEvent): void; getSnapshot(): { steps: { thought: string }[] } };
+    const apply = session as unknown as {
+      apply(event: AgentEvent): void;
+      getSnapshot(): { steps: { thought: string }[] };
+    };
 
     apply.apply({ seq: 0, type: "run.started", runId: "r", task: "t", modelId: "m" });
     apply.apply({ seq: 0, type: "step.started", stepIndex: 0 });
@@ -135,24 +143,50 @@ describe("AgentSession", () => {
 
   it("tracks tool calls from pending to complete", async () => {
     const session = new AgentSession(buildAgent([]));
-    const apply = session as unknown as { apply(event: AgentEvent): void; getSnapshot(): { steps: { toolCalls: unknown[] }[] } };
+    const apply = session as unknown as {
+      apply(event: AgentEvent): void;
+      getSnapshot(): { steps: { toolCalls: unknown[] }[] };
+    };
 
     apply.apply({ seq: 0, type: "run.started", runId: "r", task: "t", modelId: "m" });
     apply.apply({ seq: 0, type: "step.started", stepIndex: 0 });
-    apply.apply({ seq: 0, type: "action.requested", callId: "c1", name: "get_weather", args: { city: "Paris" } });
+    apply.apply({
+      seq: 0,
+      type: "action.requested",
+      callId: "c1",
+      name: "get_weather",
+      args: { city: "Paris" },
+    });
     expect(apply.getSnapshot().steps[0]?.toolCalls).toEqual([
       { id: "c1", name: "get_weather", args: { city: "Paris" }, status: "pending" },
     ]);
 
-    apply.apply({ seq: 0, type: "action.result", callId: "c1", name: "get_weather", output: "sunny", durationMs: 3 });
+    apply.apply({
+      seq: 0,
+      type: "action.result",
+      callId: "c1",
+      name: "get_weather",
+      output: "sunny",
+      durationMs: 3,
+    });
     expect(apply.getSnapshot().steps[0]?.toolCalls).toEqual([
-      { id: "c1", name: "get_weather", args: { city: "Paris" }, status: "ok", output: "sunny", durationMs: 3 },
+      {
+        id: "c1",
+        name: "get_weather",
+        args: { city: "Paris" },
+        status: "ok",
+        output: "sunny",
+        durationMs: 3,
+      },
     ]);
   });
 
   it("marks a failed tool call as an error", async () => {
     const session = new AgentSession(buildAgent([]));
-    const apply = session as unknown as { apply(event: AgentEvent): void; getSnapshot(): { steps: { toolCalls: { status: string; error?: string }[] }[] } };
+    const apply = session as unknown as {
+      apply(event: AgentEvent): void;
+      getSnapshot(): { steps: { toolCalls: { status: string; error?: string }[] }[] };
+    };
 
     apply.apply({ seq: 0, type: "run.started", runId: "r", task: "t", modelId: "m" });
     apply.apply({ seq: 0, type: "step.started", stepIndex: 0 });
@@ -164,11 +198,16 @@ describe("AgentSession", () => {
       name: "boom",
       error: { name: "AgentToolCallError", message: "tool exploded", code: "AGENT_TOOL_CALL" },
     });
-    expect(apply.getSnapshot().steps[0]?.toolCalls[0]).toMatchObject({ status: "error", error: "tool exploded" });
+    expect(apply.getSnapshot().steps[0]?.toolCalls[0]).toMatchObject({
+      status: "error",
+      error: "tool exploded",
+    });
   });
 
   it("refuses to start a second run while one is in flight", async () => {
-    const session = new AgentSession(buildAgent([fenced("final_answer(1)"), fenced("final_answer(2)")]));
+    const session = new AgentSession(
+      buildAgent([fenced("final_answer(1)"), fenced("final_answer(2)")]),
+    );
     const first = session.send("Q");
     await expect(session.send("Q")).rejects.toThrow(/already running/i);
     await first.catch(() => undefined);
@@ -176,7 +215,10 @@ describe("AgentSession", () => {
 
   it("cancels the run and reports it in the snapshot", async () => {
     const session = new AgentSession(
-      buildAgent([fenced("final_answer(1)")], new ScriptedExecutor({ results: { "final_answer(1)": finalAnswerResult(1) } })),
+      buildAgent(
+        [fenced("final_answer(1)")],
+        new ScriptedExecutor({ results: { "final_answer(1)": finalAnswerResult(1) } }),
+      ),
     );
     const promise = session.send("Q");
     session.cancel();
@@ -187,7 +229,10 @@ describe("AgentSession", () => {
 
   it("resets back to idle", async () => {
     const session = new AgentSession(
-      buildAgent([fenced("final_answer(1)")], new ScriptedExecutor({ results: { "final_answer(1)": finalAnswerResult(1) } })),
+      buildAgent(
+        [fenced("final_answer(1)")],
+        new ScriptedExecutor({ results: { "final_answer(1)": finalAnswerResult(1) } }),
+      ),
     );
     await session.send("Q");
     session.reset();

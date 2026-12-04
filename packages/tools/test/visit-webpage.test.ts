@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { describe, expect, it } from "vitest";
 import { visitWebpageTool } from "../src/defaults/visit-webpage.js";
 import { recorder, toolContext } from "./helpers.js";
@@ -211,5 +212,145 @@ describe("visitWebpageTool", () => {
       required: ["url"],
       additionalProperties: false,
     });
+  });
+});
+
+describe("the resolved-address guard", () => {
+  it("refuses a public name that resolves to a metadata address, before fetching", async () => {
+    const { fetch, urls } = recorder(page, "text/html");
+    const entry = visitWebpageTool({
+      fetch,
+      resolve: () => Promise.resolve(["169.254.169.254"]),
+    });
+
+    await expect(
+      entry.execute({ url: "https://rebind.example.test/" }, toolContext()),
+    ).rejects.toThrow(/resolves to a private or local address/);
+    expect(urls).toEqual([]);
+  });
+
+  it("refuses a name whose answers mix a public and a private address", async () => {
+    const { fetch, urls } = recorder(page, "text/html");
+    const entry = visitWebpageTool({
+      fetch,
+      resolve: () => Promise.resolve(["93.184.216.34", "10.0.0.7"]),
+    });
+
+    await expect(
+      entry.execute({ url: "https://split.example.test/" }, toolContext()),
+    ).rejects.toThrow(/10\.0\.0\.7/);
+    expect(urls).toEqual([]);
+  });
+
+  it("refuses a resolved IPv6 loopback", async () => {
+    const { fetch, urls } = recorder(page, "text/html");
+    const entry = visitWebpageTool({
+      fetch,
+      resolve: () => Promise.resolve(["::1"]),
+    });
+
+    await expect(entry.execute({ url: "https://v6.example.test/" }, toolContext())).rejects.toThrow(
+      /resolves to a private or local address/,
+    );
+    expect(urls).toEqual([]);
+  });
+
+  it("re-checks the resolved address on every redirect hop", async () => {
+    const urls: string[] = [];
+    const fetchImpl = ((url: string) => {
+      urls.push(url);
+      return Promise.resolve(
+        new Response(null, {
+          status: 302,
+          headers: { location: "https://metadata.example.test/" },
+        }),
+      );
+    }) as typeof globalThis.fetch;
+    const resolved: string[] = [];
+    const entry = visitWebpageTool({
+      fetch: fetchImpl,
+      resolve: (hostname) => {
+        resolved.push(hostname);
+        return Promise.resolve(
+          hostname === "metadata.example.test" ? ["169.254.169.254"] : ["93.184.216.34"],
+        );
+      },
+    });
+
+    await expect(
+      entry.execute({ url: "https://public.example.test/" }, toolContext()),
+    ).rejects.toThrow(/resolves to a private or local address/);
+    expect(urls).toEqual(["https://public.example.test/"]);
+    expect(resolved).toEqual(["public.example.test", "metadata.example.test"]);
+  });
+
+  it("reaches a resolved private address when the caller allows it", async () => {
+    const { fetch, urls } = recorder(page, "text/html");
+    const entry = visitWebpageTool({
+      fetch,
+      allowPrivateNetwork: true,
+      resolve: () => Promise.resolve(["127.0.0.1"]),
+    });
+
+    await entry.execute({ url: "http://internal.example.test:8080/" }, toolContext());
+
+    expect(urls).toEqual(["http://internal.example.test:8080/"]);
+  });
+
+  it("reports a resolver failure and fetches nothing", async () => {
+    const { fetch, urls } = recorder(page, "text/html");
+    const entry = visitWebpageTool({
+      fetch,
+      resolve: () => Promise.reject(new Error("getaddrinfo ENOTFOUND missing.example.test")),
+    });
+
+    await expect(
+      entry.execute({ url: "https://missing.example.test/" }, toolContext()),
+    ).rejects.toThrow(/ENOTFOUND/);
+    expect(urls).toEqual([]);
+  });
+
+  it("does not resolve an address the URL already names", async () => {
+    const { fetch, urls } = recorder(page, "text/html");
+    const entry = visitWebpageTool({
+      fetch,
+      resolve: () => Promise.reject(new Error("the resolver must not run for a literal address")),
+    });
+
+    await entry.execute({ url: "https://93.184.216.34/page" }, toolContext());
+
+    expect(urls).toEqual(["https://93.184.216.34/page"]);
+  });
+
+  it("pins the Node default path to the address it checked", async () => {
+    const hosts: string[] = [];
+    const server = createServer((request, response) => {
+      hosts.push(String(request.headers.host));
+      response.writeHead(200, { "content-type": "text/html" });
+      response.end("<html><body><p>pinned page</p></body></html>");
+    });
+    await new Promise<void>((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(0, "127.0.0.1", () => resolve());
+    });
+    try {
+      const bound = server.address();
+      if (bound === null || typeof bound === "string")
+        throw new Error("no port for the test server");
+      const entry = visitWebpageTool({
+        allowPrivateNetwork: true,
+        resolve: () => Promise.resolve(["127.0.0.1"]),
+      });
+
+      const text = await entry.execute(
+        { url: "http://pinned.invalid:" + String(bound.port) + "/" },
+        toolContext(),
+      );
+
+      expect(text).toContain("pinned page");
+      expect(hosts).toEqual(["pinned.invalid:" + String(bound.port)]);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
   });
 });

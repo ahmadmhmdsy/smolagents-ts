@@ -69,7 +69,11 @@ export class MemoryRunStore implements RunStore {
   // is JSON-safe by definition, so a JSON round-trip is a faithful deep copy.
   commit(runId: string, record: RunRecord, expectedGeneration?: number): void {
     const stored = this.records.get(runId);
-    if (expectedGeneration !== undefined && stored !== undefined && stored.generation !== expectedGeneration) {
+    if (
+      expectedGeneration !== undefined &&
+      stored !== undefined &&
+      stored.generation !== expectedGeneration
+    ) {
       throw new StaleWriterError(
         "The record for run " +
           runId +

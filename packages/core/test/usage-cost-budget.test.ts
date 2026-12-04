@@ -81,7 +81,8 @@ async function drain(
 
 function completed(events: readonly AgentEvent[]): Extract<AgentEvent, { type: "run.completed" }> {
   const last = events.at(-1);
-  if (last?.type !== "run.completed") throw new Error("the run did not complete: " + String(last?.type));
+  if (last?.type !== "run.completed")
+    throw new Error("the run did not complete: " + String(last?.type));
   return last;
 }
 
@@ -100,15 +101,23 @@ describe("prices and cost", () => {
     expect(findModelPrice({ provider: "gemini", model: "gemini-9" })).toBeUndefined();
     expect(findModelPrice({ provider: "nobody", model: "gemini-3.5-flash-lite" })).toBeUndefined();
 
-    const longest = findModelPrice(
-      { provider: "mock", model: "mock-2-pro", table: [PRICED, { ...PRICED, modelPrefix: "mock-2", inputPerMTokUsd: 9 }] },
-    );
+    const longest = findModelPrice({
+      provider: "mock",
+      model: "mock-2-pro",
+      table: [PRICED, { ...PRICED, modelPrefix: "mock-2", inputPerMTokUsd: 9 }],
+    });
     expect(longest?.inputPerMTokUsd).toBe(9);
   });
 
   it("derives an exact decimal cost from the usage split", () => {
     const cost = deriveCost(
-      { inputTokens: 1_000_000, cachedInputTokens: 400_000, cacheWriteInputTokens: 100_000, outputTokens: 500_000, totalTokens: 1_500_000 },
+      {
+        inputTokens: 1_000_000,
+        cachedInputTokens: 400_000,
+        cacheWriteInputTokens: 100_000,
+        outputTokens: 500_000,
+        totalTokens: 1_500_000,
+      },
       { provider: "mock", model: "mock-1", table: [PRICED] },
     );
     // 500k uncached * $3 + 400k cached * $0.30 + 100k cache-write * $3.75 + 500k output * $15.
@@ -132,7 +141,10 @@ describe("prices and cost", () => {
     expect(zero?.costUsd).toBe("0.000000");
     expect(zero?.microUsd).toBe(0);
     expect(
-      deriveCost({ inputTokens: 10, outputTokens: 5, totalTokens: 15 }, { provider: "mock", model: "other", table: [PRICED] }),
+      deriveCost(
+        { inputTokens: 10, outputTokens: 5, totalTokens: 15 },
+        { provider: "mock", model: "other", table: [PRICED] },
+      ),
     ).toBeUndefined();
   });
 
@@ -149,7 +161,12 @@ describe("prices and cost", () => {
 
   it("stops before the next model call when the cost cap is crossed", async () => {
     const model = new MockModel({ responses: [workTurn(1000, "a"), answerTurn(11, "b")] });
-    const agent = new ToolCallingAgent({ model, tools: [noop], limits: { maxCostUsd: 0.001 }, priceTable: [PRICED] });
+    const agent = new ToolCallingAgent({
+      model,
+      tools: [noop],
+      limits: { maxCostUsd: 0.001 },
+      priceTable: [PRICED],
+    });
     const events = await drain(agent, "work");
     // 1000 prompt tokens at $3/MTok cost $0.003, over the $0.001 the caller allowed.
     expect(events.at(-1)).toMatchObject({ type: "run.limitReached", reason: "limitCostUsd" });
@@ -175,7 +192,9 @@ describe("prices and cost", () => {
   });
 
   it("clamps the requested cost cap to the ceiling and spends micro-dollars", () => {
-    expect(resolveBudget({ maxCostUsd: 1000 }).maxCostMicroUsd).toBe(RUN_LIMITS_CEILING.maxCostUsd * 1_000_000);
+    expect(resolveBudget({ maxCostUsd: 1000 }).maxCostMicroUsd).toBe(
+      RUN_LIMITS_CEILING.maxCostUsd * 1_000_000,
+    );
     const budget = resolveBudget({ maxCostUsd: 0.001 });
     expect(budget.maxCostMicroUsd).toBe(1000);
     expect(budget.costMicroUsd).toBe(0);

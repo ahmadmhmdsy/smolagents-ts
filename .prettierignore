@@ -1,0 +1,92 @@
+# .prettierignore — what the format gate deliberately does not cover.
+#
+# The gate checks only the surfaces this change owns (see package.json
+# scripts.format): scripts/, packages/core, packages/tools, a few root config
+# files and two runbooks. A tree-wide pass is deferred until after release
+# closure, because it would collide with the writers who own apps/, examples/,
+# the other packages, and docs prose. When that pass happens, delete the
+# "deferred" block below and run `pnpm format` over the whole tree; the frozen
+# and generated blocks above it stay.
+
+# Generated, vendored or local state.
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vitest/
+.dsh/
+.superpowers/
+.claude/
+.cursor/
+.github/agents/
+.github/hooks/
+.github/skills/
+reference/
+smolagents/
+reports/
+.env
+.env.*
+
+# Frozen surfaces (AGENTS.md): never reformatted, never checked.
+rules/
+_templates/
+SOUL.md
+AGENTS.md
+LICENSE
+NOTICE
+docs/attribution.md
+CLAUDE.md
+GEMINI.md
+.github/copilot-instructions.md
+
+# Deferred tree-wide pass (2026-12-04): owned by other writers while 0.2.0
+# closes, so the gate does not cover them yet.
+apps/
+examples/
+README.md
+CHANGELOG.md
+.vscode/
+packages/cli/
+packages/exec-pyodide/
+packages/exec-quickjs/
+packages/exec-remote/
+packages/mcp/
+packages/models/
+packages/models-gateway/
+packages/react/
+packages/react-ui/
+packages/retrieval/
+packages/smolagents-ts/
+docs/00-schema.md
+docs/01-project.md
+docs/02-environment.md
+docs/03-handoff.md
+docs/04-tasks.md
+docs/05-memory.md
+docs/06-glossary.md
+docs/07-sources-of-truth.md
+docs/08-coordination.md
+docs/09-decisions/
+# The two runbooks this change owns are checked; the rest of the tree is deferred.
+docs/10-runbooks/_template.md
+docs/10-runbooks/exec-pyodide-browser-probe.md
+docs/10-runbooks/gateway-through-openai-compatible.md
+docs/10-runbooks/live-provider-smoke.md
+docs/10-runbooks/mcp-live-check.md
+docs/10-runbooks/publish-0.1.0.md
+docs/10-runbooks/README.md
+docs/10-runbooks/record-parity-traces.md
+docs/10-runbooks/release-guide.md
+docs/10-runbooks/resume-a-parked-run.md
+docs/design/
+docs/guides/
+docs/handoff/
+docs/memory/
+docs/plans/
+docs/reports/
+docs/research/
+docs/tasks/
+
+# Formatting-sensitive fixture: its `// guide:` blocks are compared byte-for-byte with
+# docs/guides/where-behaviour-belongs.md, which another writer owns until release closure.
+packages/core/test/guide-where-behaviour-belongs.test.ts

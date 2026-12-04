@@ -27,7 +27,10 @@ interface InstantAnswer {
   RelatedTopics?: RelatedTopic[];
 }
 
-function flatten(topics: readonly RelatedTopic[] | undefined, into: RelatedTopic[] = []): RelatedTopic[] {
+function flatten(
+  topics: readonly RelatedTopic[] | undefined,
+  into: RelatedTopic[] = [],
+): RelatedTopic[] {
   for (const topic of topics ?? []) {
     if (topic.Topics === undefined) into.push(topic);
     else flatten(topic.Topics, into);
@@ -61,8 +64,7 @@ export function duckDuckGoSearchTool(
     }),
     execute: async ({ query }, ctx) => {
       const base = options.baseUrl ?? DEFAULT_BASE_URL;
-      const url =
-        base + "?q=" + encodeURIComponent(query) + "&format=json&no_html=1&no_redirect=1";
+      const url = base + "?q=" + encodeURIComponent(query) + "&format=json&no_html=1&no_redirect=1";
       const response = await (options.fetch ?? ctx.fetch)(url, {
         headers: { accept: "application/json" },
         signal: ctx.signal,
@@ -78,7 +80,9 @@ export function duckDuckGoSearchTool(
       const abstract = body.AbstractText?.trim();
       if (abstract !== undefined && abstract !== "") {
         const source = body.AbstractURL?.trim();
-        lines.push(source === undefined || source === "" ? abstract : abstract + " (" + source + ")");
+        lines.push(
+          source === undefined || source === "" ? abstract : abstract + " (" + source + ")",
+        );
       }
       for (const topic of flatten(body.RelatedTopics).slice(0, maxResults)) {
         const rendered = line(topic);

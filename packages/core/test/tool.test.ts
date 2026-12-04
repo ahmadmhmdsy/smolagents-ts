@@ -74,7 +74,10 @@ describe("tool()", () => {
     const t = tool({
       name: "get_weather",
       description: "Get the weather.",
-      inputSchema: z.object({ city: z.string(), units: z.enum(["celsius", "fahrenheit"]).optional() }),
+      inputSchema: z.object({
+        city: z.string(),
+        units: z.enum(["celsius", "fahrenheit"]).optional(),
+      }),
       execute: () => "sunny",
     });
     const spec = t.toSpec();

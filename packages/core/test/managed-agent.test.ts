@@ -83,14 +83,20 @@ describe("delegation through an agent", () => {
     });
     const parent = new ToolCallingAgent({
       model: new MockModel([
-        { content: "", toolCalls: [call("junior", { task: "compute 6*7" }, "p1")], finishReason: "tool_calls" },
+        {
+          content: "",
+          toolCalls: [call("junior", { task: "compute 6*7" }, "p1")],
+          finishReason: "tool_calls",
+        },
         {
           content: "",
           toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "42" }, "p2")],
           finishReason: "tool_calls",
         },
       ]),
-      managedAgents: [{ name: "junior", description: "A junior who does arithmetic.", agent: child }],
+      managedAgents: [
+        { name: "junior", description: "A junior who does arithmetic.", agent: child },
+      ],
     });
 
     const result = await parent.run("What is 6 times 7?");

@@ -18,7 +18,9 @@ const context: ToolContext = {
 };
 
 function agentReturning(result: Partial<RunResult>): MultiStepAgent {
-  const run = vi.fn(async () => ({ output: undefined, state: "success", ...result }) as unknown as RunResult);
+  const run = vi.fn(
+    async () => ({ output: undefined, state: "success", ...result }) as unknown as RunResult,
+  );
   return { run } as unknown as MultiStepAgent;
 }
 
@@ -66,7 +68,10 @@ describe("runManagedAgent", () => {
   });
 
   it("reports an exhausted child as a max_steps failure rather than throwing", async () => {
-    const report = await runManagedAgent(entry(agentThrowing(new AgentMaxStepsError("Too many steps"))), TASK);
+    const report = await runManagedAgent(
+      entry(agentThrowing(new AgentMaxStepsError("Too many steps"))),
+      TASK,
+    );
 
     expect(report.stopReason).toBe("max_steps");
     expect(report.value).toBeUndefined();
@@ -76,7 +81,13 @@ describe("runManagedAgent", () => {
 
   it("reports a child stopped by its budget with the budget stop reason", async () => {
     const report = await runManagedAgent(
-      entry(agentThrowing(new AgentBudgetExceededError("The run reached its budget (limitTurns)", { reason: "limitTurns" }))),
+      entry(
+        agentThrowing(
+          new AgentBudgetExceededError("The run reached its budget (limitTurns)", {
+            reason: "limitTurns",
+          }),
+        ),
+      ),
       TASK,
     );
 
@@ -89,7 +100,9 @@ describe("runManagedAgent", () => {
     const report = await runManagedAgent(
       entry(
         agentThrowing(
-          new AgentError("The provider rejected " + TASK + " because sk-abcdef123456 is invalid: " + long),
+          new AgentError(
+            "The provider rejected " + TASK + " because sk-abcdef123456 is invalid: " + long,
+          ),
         ),
       ),
       TASK,

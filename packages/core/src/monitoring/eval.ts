@@ -54,7 +54,11 @@ export function scoreRun(
     const wanted = expected.eventTypes;
     const got = actual.events.map((event) => event.type);
     const ok = got.length === wanted.length && got.every((type, index) => type === wanted[index]);
-    add("eventTypes", ok, ok ? "matches" : describe("eventTypes", wanted.join(", "), got.join(", ")));
+    add(
+      "eventTypes",
+      ok,
+      ok ? "matches" : describe("eventTypes", wanted.join(", "), got.join(", ")),
+    );
   }
 
   return { pass: checks.every((check) => check.ok), checks };

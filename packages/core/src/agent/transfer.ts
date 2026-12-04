@@ -45,10 +45,13 @@ const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
  * Build the callable tool for one declared transfer. Calling it returns a signal rather than the
  * target's answer; the loop recognises the signal and ends the run with `run.transferred`.
  */
-export function transferTool(entry: TransferTarget): Tool<typeof TRANSFER_INPUT_SCHEMA, TransferSignal> {
+export function transferTool(
+  entry: TransferTarget,
+): Tool<typeof TRANSFER_INPUT_SCHEMA, TransferSignal> {
   if (!IDENTIFIER.test(entry.name)) {
     throw new ToolDefinitionError(
-      "A transfer target's name must be a JavaScript identifier, got: " + JSON.stringify(entry.name),
+      "A transfer target's name must be a JavaScript identifier, got: " +
+        JSON.stringify(entry.name),
     );
   }
   if (entry.description.trim() === "") {

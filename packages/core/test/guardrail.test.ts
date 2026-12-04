@@ -32,7 +32,9 @@ describe("agent guardrails", () => {
 
   it("lets a task through when the input tripwire passes", async () => {
     const agent = new ToolCallingAgent({
-      model: new MockModel([{ content: "", finishReason: "tool_calls", toolCalls: [finalAnswer("ok")] }]),
+      model: new MockModel([
+        { content: "", finishReason: "tool_calls", toolCalls: [finalAnswer("ok")] },
+      ]),
       tools: [],
       guardrails: { input: () => undefined },
     });
@@ -42,7 +44,9 @@ describe("agent guardrails", () => {
 
   it("halts on an output tripwire with the reason", async () => {
     const agent = new ToolCallingAgent({
-      model: new MockModel([{ content: "", finishReason: "tool_calls", toolCalls: [finalAnswer("leak")] }]),
+      model: new MockModel([
+        { content: "", finishReason: "tool_calls", toolCalls: [finalAnswer("leak")] },
+      ]),
       tools: [],
       guardrails: { output: (value) => (value === "leak" ? "answer blocked" : undefined) },
     });
@@ -75,7 +79,9 @@ describe("agent guardrails", () => {
     expect(agent.systemPrompt).toContain("FINAL ANSWER SCHEMA");
     expect(JSON.stringify(model.calls[0])).toContain("FINAL ANSWER SCHEMA");
     const refused = result.steps.find((step) => step.kind === "action");
-    expect(refused?.kind === "action" ? refused.observations : "").toContain("failed the output schema");
+    expect(refused?.kind === "action" ? refused.observations : "").toContain(
+      "failed the output schema",
+    );
   });
 
   it("ends a tool-less model's run at the repair bound", async () => {
@@ -100,7 +106,11 @@ describe("agent guardrails", () => {
     const agent = new ToolCallingAgent({
       model: new MockModel([
         { content: "", finishReason: "tool_calls", toolCalls: [finalAnswer({ town: "x" })] },
-        { content: "", finishReason: "tool_calls", toolCalls: [finalAnswer({ city: "Baghdad" }, "c2")] },
+        {
+          content: "",
+          finishReason: "tool_calls",
+          toolCalls: [finalAnswer({ city: "Baghdad" }, "c2")],
+        },
       ]),
       tools: [],
       outputSchema: z.object({ city: z.string() }),
@@ -117,7 +127,11 @@ describe("agent guardrails", () => {
       model: new MockModel([
         { content: "", finishReason: "tool_calls", toolCalls: [finalAnswer({ town: "x" }, "c1")] },
         { content: "", finishReason: "tool_calls", toolCalls: [finalAnswer({ town: "y" }, "c2")] },
-        { content: "", finishReason: "tool_calls", toolCalls: [finalAnswer({ city: "Baghdad" }, "c3")] },
+        {
+          content: "",
+          finishReason: "tool_calls",
+          toolCalls: [finalAnswer({ city: "Baghdad" }, "c3")],
+        },
       ]),
       tools: [],
       outputSchema: z.object({ city: z.string() }),
@@ -129,7 +143,9 @@ describe("agent guardrails", () => {
     const refused = result.steps.filter(
       (step) =>
         step.kind === "action" &&
-        (step.toolCalls ?? []).some((call) => call.name === FINAL_ANSWER_TOOL_NAME && call.error !== undefined),
+        (step.toolCalls ?? []).some(
+          (call) => call.name === FINAL_ANSWER_TOOL_NAME && call.error !== undefined,
+        ),
     );
     expect(refused).toHaveLength(2);
   });
@@ -209,12 +225,14 @@ describe("agent guardrails", () => {
     const specs = model.requestOptions[0]?.tools ?? [];
     const answerSpec = specs.find((spec) => spec.name === FINAL_ANSWER_TOOL_NAME);
     expect(answerSpec?.inputSchema).toMatchObject({ type: "object", required: ["answer"] });
-    expect(JSON.stringify(answerSpec?.inputSchema)).toContain("\"city\"");
+    expect(JSON.stringify(answerSpec?.inputSchema)).toContain('"city"');
   });
 
   it("reports the validated value when the final answer passes the output schema", async () => {
     const agent = new ToolCallingAgent({
-      model: new MockModel([{ content: "", finishReason: "tool_calls", toolCalls: [finalAnswer("42")] }]),
+      model: new MockModel([
+        { content: "", finishReason: "tool_calls", toolCalls: [finalAnswer("42")] },
+      ]),
       tools: [],
       outputSchema: z.coerce.number(),
     });

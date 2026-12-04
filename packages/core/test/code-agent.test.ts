@@ -72,7 +72,9 @@ describe("CodeAgent", () => {
           : { logs: "", isFinalAnswer: false, durationMs: 0, toolCallCount: 0 },
     });
     const agent = new CodeAgent({
-      model: new MockModel(["Thought: ready. " + CODE_FENCE + "javascript\nfinal_answer(7)\n" + CODE_FENCE]),
+      model: new MockModel([
+        "Thought: ready. " + CODE_FENCE + "javascript\nfinal_answer(7)\n" + CODE_FENCE,
+      ]),
       executor,
     });
     const { result } = await drain(agent, "answer");
@@ -83,7 +85,8 @@ describe("CodeAgent", () => {
     const executor = new ScriptedExecutor({
       handler: (code) => {
         if (code.includes("final_answer({ town: 'x' })")) return finalAnswerResult({ town: "x" });
-        if (code.includes("final_answer({ city: 'Baghdad' })")) return finalAnswerResult({ city: "Baghdad" });
+        if (code.includes("final_answer({ city: 'Baghdad' })"))
+          return finalAnswerResult({ city: "Baghdad" });
         return { logs: "", isFinalAnswer: false, durationMs: 0, toolCallCount: 0 };
       },
     });
@@ -136,10 +139,15 @@ describe("CodeAgent", () => {
     const executor = new ScriptedExecutor({
       handler: (code, options) => {
         seen.push({ code, stepIndex: options.stepIndex });
-        return code === "final_answer(5)" ? finalAnswerResult(5) : { logs: "", isFinalAnswer: false, durationMs: 0, toolCallCount: 0 };
+        return code === "final_answer(5)"
+          ? finalAnswerResult(5)
+          : { logs: "", isFinalAnswer: false, durationMs: 0, toolCallCount: 0 };
       },
     });
-    const agent = new CodeAgent({ model: new MockModel([fenced("go", "compute()"), fenced("done", "final_answer(5)")]), executor });
+    const agent = new CodeAgent({
+      model: new MockModel([fenced("go", "compute()"), fenced("done", "final_answer(5)")]),
+      executor,
+    });
     await agent.run("Q");
     expect(seen).toEqual([
       { code: "compute()", stepIndex: 0 },
@@ -152,10 +160,18 @@ describe("CodeAgent", () => {
       handler: (_code, options) => {
         options.onLog?.("first line");
         options.onLog?.("second line");
-        return { logs: "first line\nsecond line", isFinalAnswer: false, durationMs: 0, toolCallCount: 0 };
+        return {
+          logs: "first line\nsecond line",
+          isFinalAnswer: false,
+          durationMs: 0,
+          toolCallCount: 0,
+        };
       },
     });
-    const agent = new CodeAgent({ model: new MockModel([fenced("go", "a()"), fenced("done", "final_answer(1)")]), executor });
+    const agent = new CodeAgent({
+      model: new MockModel([fenced("go", "a()"), fenced("done", "final_answer(1)")]),
+      executor,
+    });
     const { types } = await drain(agent, "Q");
     expect(types.indexOf("logs.appended")).toBeGreaterThan(types.indexOf("code.completed"));
     expect(types.filter((type) => type === "logs.appended")).toHaveLength(4);
@@ -164,20 +180,43 @@ describe("CodeAgent", () => {
   it("turns executor tool-call callbacks into action events and ActionStep records", async () => {
     const executor = new ScriptedExecutor({
       handler: (_code, options) => {
-        options.onToolCall?.({ type: "requested", callId: "c1", name: "get_weather", args: { city: "Paris" } });
-        options.onToolCall?.({ type: "result", callId: "c1", name: "get_weather", output: "sunny", durationMs: 3 });
+        options.onToolCall?.({
+          type: "requested",
+          callId: "c1",
+          name: "get_weather",
+          args: { city: "Paris" },
+        });
+        options.onToolCall?.({
+          type: "result",
+          callId: "c1",
+          name: "get_weather",
+          output: "sunny",
+          durationMs: 3,
+        });
         if (_code.startsWith("final_answer(")) options.finalAnswer.submit(1);
         return { logs: "sunny", isFinalAnswer: false, durationMs: 3, toolCallCount: 1 };
       },
     });
-    const agent = new CodeAgent({ model: new MockModel([fenced("go", "get_weather()"), fenced("done", "final_answer(1)")]), executor, tools: [weatherTool] });
+    const agent = new CodeAgent({
+      model: new MockModel([fenced("go", "get_weather()"), fenced("done", "final_answer(1)")]),
+      executor,
+      tools: [weatherTool],
+    });
     const { events, result } = await drain(agent, "Q");
     expect(events.filter((event) => event.type === "action.requested")).toHaveLength(2);
     expect(events.filter((event) => event.type === "action.result")).toHaveLength(2);
     const firstAction = result?.steps.find((step) => step.kind === "action");
     expect(firstAction).toMatchObject({
       kind: "action",
-      toolCalls: [{ id: "c1", name: "get_weather", arguments: { city: "Paris" }, result: "sunny", durationMs: 3 }],
+      toolCalls: [
+        {
+          id: "c1",
+          name: "get_weather",
+          arguments: { city: "Paris" },
+          result: "sunny",
+          durationMs: 3,
+        },
+      ],
     });
   });
 
@@ -188,14 +227,22 @@ describe("CodeAgent", () => {
         return { logs: "", isFinalAnswer: false, durationMs: 0, toolCallCount: 0 };
       },
     });
-    const agent = new CodeAgent({ model: new MockModel([fenced("done", "final_answer(41)")]), executor });
+    const agent = new CodeAgent({
+      model: new MockModel([fenced("done", "final_answer(41)")]),
+      executor,
+    });
     const result = await agent.run("Q");
     expect(result.output).toBe(41);
   });
 
   it("prefers the executor's value when it does flag a final answer", async () => {
-    const executor = new ScriptedExecutor({ results: { "final_answer(1)": finalAnswerResult("from executor") } });
-    const agent = new CodeAgent({ model: new MockModel([fenced("done", "final_answer(1)")]), executor });
+    const executor = new ScriptedExecutor({
+      results: { "final_answer(1)": finalAnswerResult("from executor") },
+    });
+    const agent = new CodeAgent({
+      model: new MockModel([fenced("done", "final_answer(1)")]),
+      executor,
+    });
     const result = await agent.run("Q");
     expect(result.output).toBe("from executor");
   });
@@ -208,7 +255,9 @@ describe("CodeAgent", () => {
       }
     }
 
-    const completed = new DisposingExecutor({ results: { "final_answer(1)": finalAnswerResult(1) } });
+    const completed = new DisposingExecutor({
+      results: { "final_answer(1)": finalAnswerResult(1) },
+    });
     const succeeded = new CodeAgent({
       model: new MockModel([fenced("done", "final_answer(1)")]),
       executor: completed,
@@ -232,7 +281,12 @@ describe("CodeAgent", () => {
             isFinalAnswer: false,
             durationMs: 1,
             toolCallCount: 0,
-            error: { name: "TypeError", message: "not a function", code: "AGENT_EXECUTION", stepIndex: 0 },
+            error: {
+              name: "TypeError",
+              message: "not a function",
+              code: "AGENT_EXECUTION",
+              stepIndex: 0,
+            },
           };
         }
         options.finalAnswer.submit("recovered");
@@ -240,7 +294,10 @@ describe("CodeAgent", () => {
       },
     });
     const agent = new CodeAgent({
-      model: new MockModel([fenced("go", "broken()"), fenced("recover", "final_answer('recovered')")]),
+      model: new MockModel([
+        fenced("go", "broken()"),
+        fenced("recover", "final_answer('recovered')"),
+      ]),
       executor,
     });
     const { result } = await drain(agent, "Q");
@@ -277,6 +334,8 @@ describe("CodeAgent", () => {
     expect(types).toEqual(transcript.expected.eventTypes);
     expect(result?.output).toBe(transcript.expected.output);
     expect(result?.state).toBe(transcript.expected.state);
-    expect(result?.steps.filter((step) => step.kind === "action")).toHaveLength(transcript.expected.actionSteps);
+    expect(result?.steps.filter((step) => step.kind === "action")).toHaveLength(
+      transcript.expected.actionSteps,
+    );
   });
 });

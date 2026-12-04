@@ -47,7 +47,11 @@ describe("MockModel", () => {
 
   it("supports scripted tool calls", async () => {
     const model = new MockModel([
-      { content: "", toolCalls: [{ id: "c1", name: "get_weather", arguments: '{"city":"Paris"}' }], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [{ id: "c1", name: "get_weather", arguments: '{"city":"Paris"}' }],
+        finishReason: "tool_calls",
+      },
     ]);
     const completion = await model.generate([]);
     expect(completion.toolCalls).toHaveLength(1);
@@ -57,7 +61,9 @@ describe("MockModel", () => {
   it("counts one response per generate and per generateStream call", async () => {
     const model = new MockModel(["a", "b"]);
     await model.generate([]);
-    for await (const _ of model.generateStream([])) { /* consume */ }
+    for await (const _ of model.generateStream([])) {
+      /* consume */
+    }
     expect(model.callCount).toBe(2);
     await expect(model.generate([])).rejects.toThrow(/exhausted/i);
   });

@@ -68,7 +68,16 @@ export interface OtlpExport {
 }
 
 /** Attributes that carry the work's text rather than its shape; dropped unless asked for. */
-const PAYLOAD_KEYS = new Set(["task", "text", "code", "logs", "observation", "summary", "args", "output"]);
+const PAYLOAD_KEYS = new Set([
+  "task",
+  "text",
+  "code",
+  "logs",
+  "observation",
+  "summary",
+  "args",
+  "output",
+]);
 
 /** The GenAI attribute names an OTel backend filters on. */
 const GEN_AI_MODEL = "gen_ai.request.model";
@@ -138,7 +147,8 @@ function attributesOf(span: TraceSpan, includePayloads: boolean): OtlpAttribute[
   };
   if (span.name === "run") {
     push(GEN_AI_OPERATION, "invoke_agent");
-    if (typeof span.attributes["modelId"] === "string") push(GEN_AI_MODEL, span.attributes["modelId"]);
+    if (typeof span.attributes["modelId"] === "string")
+      push(GEN_AI_MODEL, span.attributes["modelId"]);
     if (typeof span.attributes["provider"] === "string") {
       push(GEN_AI_PROVIDER, span.attributes["provider"]);
     }
@@ -214,13 +224,7 @@ export function toOtlpExport(trace: TraceSpan, options: OtlpExportOptions = {}):
   if (options.serviceName !== undefined) {
     resourceAttributes.push({ key: "service.name", value: { stringValue: options.serviceName } });
   }
-  const spans = flatten(
-    trace,
-    traceId,
-    undefined,
-    { includePayloads, traceId },
-    { index: 0 },
-  );
+  const spans = flatten(trace, traceId, undefined, { includePayloads, traceId }, { index: 0 });
   return {
     resourceSpans: [
       {

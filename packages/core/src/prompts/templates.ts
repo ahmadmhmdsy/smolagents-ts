@@ -187,7 +187,6 @@ export const CODE_AGENT_TEMPLATE_VARIABLES = [
   "managedAgents",
 ] as const;
 
-
 /**
  * The planning lane's text, re-authored from upstream's three `planning` keys in
  * `prompts/code_agent.yaml` (decision 0028). Structure follows upstream — a first plan in one user

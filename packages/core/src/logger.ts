@@ -14,7 +14,9 @@ export const noopLogger: Logger = {
 };
 
 /** A logger that forwards to a console-like sink. Accepts the global console. */
-export function consoleLogger(sink: Pick<Console, "debug" | "info" | "warn" | "error"> = console): Logger {
+export function consoleLogger(
+  sink: Pick<Console, "debug" | "info" | "warn" | "error"> = console,
+): Logger {
   return {
     debug: (message, ...args) => sink.debug(message, ...args),
     info: (message, ...args) => sink.info(message, ...args),

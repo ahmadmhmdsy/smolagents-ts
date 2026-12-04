@@ -24,7 +24,11 @@ function call(name: string, args: unknown, id: string): ToolCallRequest {
 }
 
 function gatedTurn(args: unknown, id = "call-1") {
-  return { content: "", finishReason: "tool_calls" as const, toolCalls: [call("secret", args, id)] };
+  return {
+    content: "",
+    finishReason: "tool_calls" as const,
+    toolCalls: [call("secret", args, id)],
+  };
 }
 
 function answerTurn(value: unknown) {
@@ -202,7 +206,10 @@ describe("resuming a parked run", () => {
 
     const second = new ToolCallingAgent({ model: new MockModel([]), tools: [secret], store });
     await expect(
-      second.run(TASK, { runId: RUN, resume: { requestId: "not-the-call", outcome: "allowed-once" } }),
+      second.run(TASK, {
+        runId: RUN,
+        resume: { requestId: "not-the-call", outcome: "allowed-once" },
+      }),
     ).rejects.toBeInstanceOf(RunRequestMismatchError);
     expect(counter).not.toHaveBeenCalled();
   });
@@ -221,7 +228,8 @@ describe("resuming a parked run", () => {
     // it asked before; a mismatch can only come from a record whose settlement was bound to other
     // arguments. Rebind it to stand in for that record.
     const waiting = store.load(RUN);
-    if (waiting === undefined || waiting.pending === undefined) throw new Error("no waiting record");
+    if (waiting === undefined || waiting.pending === undefined)
+      throw new Error("no waiting record");
     store.commit(RUN, {
       ...waiting,
       pending: { ...waiting.pending, argsDigest: digestOf({ value: 999 }) },
@@ -247,7 +255,10 @@ describe("resuming a parked run", () => {
     const record = recordOf(store);
     await store.commit(RUN, {
       ...record,
-      pending: { ...(record.pending as NonNullable<RunRecord["pending"]>), expiresAt: "2020-01-01T00:00:00.000Z" },
+      pending: {
+        ...(record.pending as NonNullable<RunRecord["pending"]>),
+        expiresAt: "2020-01-01T00:00:00.000Z",
+      },
     });
 
     const second = new ToolCallingAgent({ model: new MockModel([]), tools: [secret], store });

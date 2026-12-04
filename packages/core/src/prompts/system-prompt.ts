@@ -27,7 +27,9 @@ export interface BuildCodeAgentSystemPromptOptions {
 /** The managed-agents section, or an empty string when there are none to list. */
 function managedAgentsSection(descriptions: string | undefined): string {
   if (descriptions === undefined || descriptions.trim() === "") return "";
-  return populateTemplate(MANAGED_AGENTS_SECTION_TEMPLATE, { managedAgentDescriptions: descriptions });
+  return populateTemplate(MANAGED_AGENTS_SECTION_TEMPLATE, {
+    managedAgentDescriptions: descriptions,
+  });
 }
 
 export function buildCodeAgentSystemPrompt(options: BuildCodeAgentSystemPromptOptions): string {

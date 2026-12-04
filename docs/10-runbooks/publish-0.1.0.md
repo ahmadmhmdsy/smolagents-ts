@@ -253,7 +253,7 @@ honest rollback is forward:
   constants: `changeset version` rewrites manifests and changelogs but not the
   markers, and no release workflow edits the source. Run it through
   `pnpm release:version` (bump) or `pnpm version:check` (verify).
-- The first operator to run this must replace the "never executed" line above
-  with the date, the exact output of step 9, and anything that differed from
-  these steps. That evidence is a deliverable, not a footnote: it is what makes
-  the next release cheaper than this one (decision `0030`).
+- The execution blocks above are that evidence for 0.1.0 and 0.2.0. The next
+  release records its own date, the exact output of step 9, and anything that
+  differed from these steps. That evidence is a deliverable, not a footnote: it
+  is what makes the next release cheaper than this one (decision `0030`).

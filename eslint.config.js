@@ -4,17 +4,54 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 const FORBIDDEN_CORE_MODULES = [
-  "fs", "path", "os", "child_process", "worker_threads", "net", "http", "https",
-  "crypto", "stream", "util", "url", "zlib", "vm", "module", "process", "buffer",
+  "fs",
+  "path",
+  "os",
+  "child_process",
+  "worker_threads",
+  "net",
+  "http",
+  "https",
+  "crypto",
+  "stream",
+  "util",
+  "url",
+  "zlib",
+  "vm",
+  "module",
+  "process",
+  "buffer",
   // Subpath specifiers are listed explicitly so coverage does not depend on how a
   // no-restricted-imports group entry matches a module name.
-  "timers", "timers/promises",
-  "events", "assert", "assert/strict",
-  "dns", "dns/promises", "tls", "dgram", "cluster",
-  "readline", "readline/promises", "repl", "string_decoder",
-  "perf_hooks", "async_hooks", "inspector", "v8", "domain",
-  "punycode", "querystring", "trace_events", "tty", "diagnostics_channel",
-  "sea", "sqlite", "test", "constants", "sys",
+  "timers",
+  "timers/promises",
+  "events",
+  "assert",
+  "assert/strict",
+  "dns",
+  "dns/promises",
+  "tls",
+  "dgram",
+  "cluster",
+  "readline",
+  "readline/promises",
+  "repl",
+  "string_decoder",
+  "perf_hooks",
+  "async_hooks",
+  "inspector",
+  "v8",
+  "domain",
+  "punycode",
+  "querystring",
+  "trace_events",
+  "tty",
+  "diagnostics_channel",
+  "sea",
+  "sqlite",
+  "test",
+  "constants",
+  "sys",
 ];
 
 const FORBIDDEN_CORE_GLOBALS = [
@@ -69,28 +106,44 @@ export default defineConfig(
   {
     files: ["**/*.{ts,tsx,mts,cts}"],
     rules: {
-      "@typescript-eslint/no-unused-vars": ["error", {
-        argsIgnorePattern: "^_",
-        varsIgnorePattern: "^_",
-        caughtErrorsIgnorePattern: "^_",
-        destructuredArrayIgnorePattern: "^_",
-      }],
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+          destructuredArrayIgnorePattern: "^_",
+        },
+      ],
     },
   },
   {
     files: ["packages/core/src/**/*.{ts,tsx,mts,cts}"],
     rules: {
-      "no-restricted-imports": ["error", {
-        patterns: [
-          { group: ["node:*"], message: "core must be isomorphic: no node: imports." },
-          { group: FORBIDDEN_CORE_MODULES, message: "core must be isomorphic: no Node builtins." },
-          { group: ["react", "react-dom", "react/*"], message: "core must not depend on React." },
-        ],
-      }],
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["node:*"], message: "core must be isomorphic: no node: imports." },
+            {
+              group: FORBIDDEN_CORE_MODULES,
+              message: "core must be isomorphic: no Node builtins.",
+            },
+            { group: ["react", "react-dom", "react/*"], message: "core must not depend on React." },
+          ],
+        },
+      ],
       "no-restricted-globals": ["error", ...FORBIDDEN_CORE_GLOBALS],
-      "no-restricted-syntax": ["error",
-        { selector: "NewExpression[callee.name='Function']", message: "no Function constructor in core." },
-        { selector: "CallExpression[callee.name='Function']", message: "a bare Function(...) call is the same escape hatch." },
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "NewExpression[callee.name='Function']",
+          message: "no Function constructor in core.",
+        },
+        {
+          selector: "CallExpression[callee.name='Function']",
+          message: "a bare Function(...) call is the same escape hatch.",
+        },
       ],
     },
   },

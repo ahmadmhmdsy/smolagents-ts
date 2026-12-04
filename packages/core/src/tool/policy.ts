@@ -134,7 +134,9 @@ export function validateToolPolicy(
 ): void {
   for (const name of policy.forced ?? []) {
     if (!registry.has(name)) {
-      throw new ToolDefinitionError(source + " forces " + JSON.stringify(name) + ", which no tool registers.");
+      throw new ToolDefinitionError(
+        source + " forces " + JSON.stringify(name) + ", which no tool registers.",
+      );
     }
   }
   for (const entry of policy.require ?? []) {
@@ -161,14 +163,20 @@ export function applyToolPolicy(registry: ToolRegistry, policy: MergedToolPolicy
 }
 
 /** The tools the prompt and the request may name: the step's registry without the hidden ones. */
-export function advertisedToolRegistry(registry: ToolRegistry, policy: MergedToolPolicy): ToolRegistry {
+export function advertisedToolRegistry(
+  registry: ToolRegistry,
+  policy: MergedToolPolicy,
+): ToolRegistry {
   const hidden = new Set(policy.hidden.map((entry) => entry.name));
   return new ToolRegistry(registry.list().filter((entry) => !hidden.has(entry.name)));
 }
 
 function deniedStub(entry: Tool, reason: string | undefined): Tool {
   const message =
-    'Tool "' + entry.name + '" is hidden for this step' + (reason === undefined ? "." : ": " + reason);
+    'Tool "' +
+    entry.name +
+    '" is hidden for this step' +
+    (reason === undefined ? "." : ": " + reason);
   return {
     ...entry,
     execute: () => {

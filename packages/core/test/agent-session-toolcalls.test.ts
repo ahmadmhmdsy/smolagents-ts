@@ -19,7 +19,9 @@ function call(name: string, args: unknown, id: string): ToolCallRequest {
 }
 
 function sessionFor(turns: MockTurnInput[]): AgentSession {
-  return new AgentSession(new ToolCallingAgent({ model: new MockModel(turns), tools: [weatherTool] }));
+  return new AgentSession(
+    new ToolCallingAgent({ model: new MockModel(turns), tools: [weatherTool] }),
+  );
 }
 
 describe("AgentSession tool calls", () => {
@@ -43,7 +45,11 @@ describe("AgentSession tool calls", () => {
 
   it("records a successful call once, with its arguments and output", async () => {
     const session = sessionFor([
-      { content: "", toolCalls: [call("get_weather", { city: "Paris" }, "c1")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call("get_weather", { city: "Paris" }, "c1")],
+        finishReason: "tool_calls",
+      },
       {
         content: "",
         toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "sunny" }, "c2")],
@@ -71,7 +77,11 @@ describe("AgentSession tool calls", () => {
         toolCalls: [call("get_weather", { city: "Rome" }, "c1"), call("nope", {}, "c2")],
         finishReason: "tool_calls",
       },
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c3")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c3")],
+        finishReason: "tool_calls",
+      },
     ]);
 
     await session.send("Q");

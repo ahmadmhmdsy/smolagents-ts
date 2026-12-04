@@ -42,7 +42,10 @@ describe("ToolRegistry", () => {
   });
 
   it("lists every tool", () => {
-    expect(new ToolRegistry([weather, add]).list().map((t) => t.name)).toEqual(["get_weather", "add"]);
+    expect(new ToolRegistry([weather, add]).list().map((t) => t.name)).toEqual([
+      "get_weather",
+      "add",
+    ]);
   });
 
   it("renders every spec for the model", () => {

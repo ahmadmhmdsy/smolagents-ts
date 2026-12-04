@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { InterpretedAction } from "../src/agent/action.js";
-import { MultiStepAgent, type AgentOptions, type RunContext } from "../src/agent/multi-step-agent.js";
+import {
+  MultiStepAgent,
+  type AgentOptions,
+  type RunContext,
+} from "../src/agent/multi-step-agent.js";
 import { AgentCancelledError, AgentMaxStepsError } from "../src/errors.js";
 import type { AgentEvent } from "../src/events.js";
 import type { ActionOutcome } from "../src/agent/action.js";
@@ -129,7 +133,10 @@ describe("MultiStepAgent", () => {
   });
 
   it("records the task and the system prompt in memory, in order", async () => {
-    const { agent } = buildAgent({ responses: [fenced("final_answer(1)")], results: { "final_answer(1)": finalAnswerResult(1) } });
+    const { agent } = buildAgent({
+      responses: [fenced("final_answer(1)")],
+      results: { "final_answer(1)": finalAnswerResult(1) },
+    });
     const result = await agent.run("the task");
     expect(result.steps[0]?.kind).toBe("task");
     expect(result.steps[1]?.kind).toBe("system_prompt");
@@ -151,7 +158,10 @@ describe("MultiStepAgent", () => {
   });
 
   it("answers directly when the model calls final_answer in its first action", async () => {
-    const { agent } = buildAgent({ responses: [fenced("final_answer(7)")], results: { "final_answer(7)": finalAnswerResult(7) } });
+    const { agent } = buildAgent({
+      responses: [fenced("final_answer(7)")],
+      results: { "final_answer(7)": finalAnswerResult(7) },
+    });
     const events = await collect(agent, "Q");
     expect(types(events).filter((type) => type === "step.started")).toHaveLength(1);
     expect(events.at(-1)?.type).toBe("run.completed");
@@ -207,13 +217,18 @@ describe("MultiStepAgent", () => {
       results: { "a()": { logs: "a", isFinalAnswer: false, durationMs: 0, toolCallCount: 0 } },
       agent: { middleware: [attachingAbort(controller)] },
     });
-    await expect(agent.run("Q", { signal: controller.signal })).rejects.toBeInstanceOf(AgentCancelledError);
+    await expect(agent.run("Q", { signal: controller.signal })).rejects.toBeInstanceOf(
+      AgentCancelledError,
+    );
   });
 
   it("accumulates token usage across steps", async () => {
     const model = new MockModel([
       { content: fenced("a()"), usage: { inputTokens: 10, outputTokens: 2, totalTokens: 12 } },
-      { content: fenced("final_answer(1)"), usage: { inputTokens: 20, outputTokens: 3, totalTokens: 23 } },
+      {
+        content: fenced("final_answer(1)"),
+        usage: { inputTokens: 20, outputTokens: 3, totalTokens: 23 },
+      },
     ]);
     const executor = new ScriptedExecutor({
       results: {
@@ -312,11 +327,18 @@ describe("MultiStepAgent", () => {
     });
     const events = await collect(agent, "Q");
     expect(executor.executed).toEqual(["final_answer(1)"]);
-    expect(events.some((event) => event.type === "observation.completed" && event.text === "blocked by policy")).toBe(true);
+    expect(
+      events.some(
+        (event) => event.type === "observation.completed" && event.text === "blocked by policy",
+      ),
+    ).toBe(true);
   });
 
   it("notifies on() listeners, and stops after unsubscribe", async () => {
-    const { agent } = buildAgent({ responses: [fenced("final_answer(1)")], results: { "final_answer(1)": finalAnswerResult(1) } });
+    const { agent } = buildAgent({
+      responses: [fenced("final_answer(1)")],
+      results: { "final_answer(1)": finalAnswerResult(1) },
+    });
     const seen: string[] = [];
     const off = agent.on((event) => seen.push(event.type));
     await agent.run("Q");
@@ -337,7 +359,10 @@ describe("MultiStepAgent", () => {
   });
 
   it("returns a complete RunResult", async () => {
-    const { agent } = buildAgent({ responses: [fenced("final_answer(1)")], results: { "final_answer(1)": finalAnswerResult(1) } });
+    const { agent } = buildAgent({
+      responses: [fenced("final_answer(1)")],
+      results: { "final_answer(1)": finalAnswerResult(1) },
+    });
     const result = await agent.run("Q");
     expect(result.runId).toMatch(/[0-9a-f-]{36}/);
     expect(result.timing.durationMs).toBeGreaterThanOrEqual(0);

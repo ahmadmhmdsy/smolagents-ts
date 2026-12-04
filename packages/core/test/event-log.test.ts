@@ -19,12 +19,20 @@ function answerTurn(value: number): {
     content: "",
     finishReason: "tool_calls",
     toolCalls: [
-      { id: "call-answer", name: FINAL_ANSWER_TOOL_NAME, arguments: JSON.stringify({ answer: value }) },
+      {
+        id: "call-answer",
+        name: FINAL_ANSWER_TOOL_NAME,
+        arguments: JSON.stringify({ answer: value }),
+      },
     ],
   };
 }
 
-function agentWith(model: MockModel, store?: MemoryRunStore, maxRecordedEvents?: number): ToolCallingAgent {
+function agentWith(
+  model: MockModel,
+  store?: MemoryRunStore,
+  maxRecordedEvents?: number,
+): ToolCallingAgent {
   return new ToolCallingAgent({
     model,
     ...(store === undefined ? {} : { store }),
@@ -32,7 +40,10 @@ function agentWith(model: MockModel, store?: MemoryRunStore, maxRecordedEvents?:
   });
 }
 
-async function collect(agent: ToolCallingAgent, options: Parameters<ToolCallingAgent["stream"]>[1]): Promise<AgentEvent[]> {
+async function collect(
+  agent: ToolCallingAgent,
+  options: Parameters<ToolCallingAgent["stream"]>[1],
+): Promise<AgentEvent[]> {
   const events: AgentEvent[] = [];
   for await (const event of agent.stream(TASK, options)) events.push(event);
   return events;
@@ -58,7 +69,9 @@ describe("the event log", () => {
 
   it("records the tail on the durable record and reads it back at a cursor", async () => {
     const store = new MemoryRunStore();
-    const streamed = await collect(agentWith(new MockModel([answerTurn(2)]), store), { runId: RUN });
+    const streamed = await collect(agentWith(new MockModel([answerTurn(2)]), store), {
+      runId: RUN,
+    });
 
     const record = recordOf(store);
     const recorded = record.events ?? [];

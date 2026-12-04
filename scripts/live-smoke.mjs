@@ -51,7 +51,9 @@ const model = new models.GeminiModel({
 console.log("live-smoke: " + MODEL_ID + " through " + KEY_ENV + " (the value is never printed)");
 
 await check("a non-streamed completion returns text", async () => {
-  const completion = await model.generate([{ role: "user", content: "Reply with the single word: ready" }]);
+  const completion = await model.generate([
+    { role: "user", content: "Reply with the single word: ready" },
+  ]);
   if (typeof completion.content !== "string" || completion.content.trim() === "") {
     throw new Error("empty content");
   }
@@ -62,13 +64,18 @@ await check("a non-streamed completion returns text", async () => {
 await check("a streamed completion returns deltas and usage", async () => {
   let text = "";
   let usage;
-  for await (const chunk of model.generateStream([{ role: "user", content: "Count from one to three." }])) {
+  for await (const chunk of model.generateStream([
+    { role: "user", content: "Count from one to three." },
+  ])) {
     text += chunk.delta ?? "";
     if (chunk.usage !== undefined) usage = chunk.usage;
   }
   if (text.trim() === "") throw new Error("the stream carried no text");
-  if (usage === undefined || usage.totalTokens <= 0) throw new Error("the stream reported no usage");
-  console.log("       text " + JSON.stringify(text.trim().slice(0, 80)) + " tokens " + usage.totalTokens);
+  if (usage === undefined || usage.totalTokens <= 0)
+    throw new Error("the stream reported no usage");
+  console.log(
+    "       text " + JSON.stringify(text.trim().slice(0, 80)) + " tokens " + usage.totalTokens,
+  );
   return true;
 });
 
@@ -113,13 +120,21 @@ await check("a live ToolCallingAgent calls a tool, replays it, and is priced", a
     },
   });
   const agent = new core.ToolCallingAgent({ model, tools: [add], maxSteps: 4 });
-  const result = await agent.run("Use the add tool to add 2 and 3, then call final_answer with the sum.");
+  const result = await agent.run(
+    "Use the add tool to add 2 and 3, then call final_answer with the sum.",
+  );
   if (seen.length === 0) throw new Error("the tool was never called");
   if (result.state !== "success") throw new Error("run state " + result.state);
   // The run prices itself from the shipped table; "unknown" means no row matched this provider.
-  if (result.costBasis !== "table") throw new Error("the run was not priced (" + result.costBasis + ")");
+  if (result.costBasis !== "table")
+    throw new Error("the run was not priced (" + result.costBasis + ")");
   console.log(
-    "       answer " + JSON.stringify(result.output) + " tool calls " + seen.length + " cost " + result.cost?.costUsd,
+    "       answer " +
+      JSON.stringify(result.output) +
+      " tool calls " +
+      seen.length +
+      " cost " +
+      result.cost?.costUsd,
   );
   return true;
 });

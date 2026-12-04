@@ -104,7 +104,12 @@ import {
 import { makeRunResult, type RunResult, type RunState } from "./run-result.js";
 import { FINAL_ANSWER_TOOL_NAME, type ActionOutcome, type InterpretedAction } from "./action.js";
 import { managedAgent, type ManagedAgent } from "./managed-agent.js";
-import { isTransferSignal, transferTool, type TransferSignal, type TransferTarget } from "./transfer.js";
+import {
+  isTransferSignal,
+  transferTool,
+  type TransferSignal,
+  type TransferTarget,
+} from "./transfer.js";
 import {
   withApproval,
   type ApprovalDecision,
@@ -218,6 +223,7 @@ export abstract class MultiStepAgent<TOut = unknown> {
   /** Repairs spent by the run in flight; the budget itself is the module constant. */
   private answerRepairs = 0;
   private readonly approve: ApprovalHandler | undefined;
+  private readonly allowHostedTools: boolean;
   private readonly approvalPolicy: ApprovalPolicy;
   /** Set by a subclass for the duration of one step, so decisions land in that step's stream. */
   private approvalSink: ((decision: ApprovalDecision) => void) | undefined;
@@ -237,7 +243,10 @@ export abstract class MultiStepAgent<TOut = unknown> {
   /** Runs in flight on this agent; registration is refused while any is (rule 5). */
   private runsInFlight = 0;
   /** Each runnable registry wrapped with the tool hooks, rebuilt when the hook set changes. */
-  private readonly hookedRegistries = new WeakMap<ToolRegistry, { version: number; registry: ToolRegistry }>();
+  private readonly hookedRegistries = new WeakMap<
+    ToolRegistry,
+    { version: number; registry: ToolRegistry }
+  >();
   /** The exporter a caller installed; undefined means this agent never builds a trace. */
   private readonly exporter: SpanExporter | undefined;
   /** The price rows this agent costs a run against; undefined means the shipped table. */
@@ -261,6 +270,7 @@ export abstract class MultiStepAgent<TOut = unknown> {
     this.ownsMediaStore = options.mediaStore === undefined;
     this.approve = options.approve;
     this.approvalPolicy = options.approvalPolicy ?? "ask";
+    this.allowHostedTools = options.allowHostedTools ?? false;
     this.store = options.store;
     this.maxRecordedEvents = options.maxRecordedEvents ?? 256;
     this.guardrails = options.guardrails;
@@ -295,7 +305,10 @@ export abstract class MultiStepAgent<TOut = unknown> {
     this.explicitSystemPrompt = options.systemPrompt;
     this.monitor = new Monitor();
     // The token and timing accounting is a built-in plugin on model:response (T-76).
-    this.pluginHost.use(monitorPlugin(() => this.monitor), { builtin: true });
+    this.pluginHost.use(
+      monitorPlugin(() => this.monitor),
+      { builtin: true },
+    );
     this.managedAgents = managedAgents;
     for (const entry of this.managedAgents) {
       const wrapped = managedAgent(entry);
@@ -304,6 +317,7 @@ export abstract class MultiStepAgent<TOut = unknown> {
           ? wrapped
           : withApproval(wrapped, this.approve ?? (() => Promise.resolve(false)), {
               policy: this.approvalPolicy,
+              allowHosted: this.allowHostedTools,
               onDecision: (d: ApprovalDecision) => this.recordApproval(d),
             });
       this.tools.add(gated);
@@ -313,7 +327,9 @@ export abstract class MultiStepAgent<TOut = unknown> {
     for (const entry of this.transfers) {
       if (entry.agent === this) {
         throw new ToolDefinitionError(
-          "Transfer target " + JSON.stringify(entry.name) + " is this agent; a run cannot transfer to itself.",
+          "Transfer target " +
+            JSON.stringify(entry.name) +
+            " is this agent; a run cannot transfer to itself.",
         );
       }
       const wrapped = transferTool(entry);
@@ -327,6 +343,7 @@ export abstract class MultiStepAgent<TOut = unknown> {
           ? wrapped
           : withApproval(wrapped, this.approve ?? (() => Promise.resolve(false)), {
               policy: this.approvalPolicy,
+              allowHosted: this.allowHostedTools,
               onDecision: (d: ApprovalDecision) => this.recordApproval(d),
             });
       this.tools.add(gated);
@@ -357,8 +374,14 @@ export abstract class MultiStepAgent<TOut = unknown> {
     if (this.toolsGated) return;
     this.toolsGated = true;
     const gate = (request: ApprovalRequest) => this.gateAnswer(request);
-    const options = { policy: this.approvalPolicy, onDecision: (d: ApprovalDecision) => this.recordApproval(d) };
-    this.tools = new ToolRegistry(this.tools.list().map((entry) => withApproval(entry, gate, options)));
+    const options = {
+      policy: this.approvalPolicy,
+      allowHosted: this.allowHostedTools,
+      onDecision: (d: ApprovalDecision) => this.recordApproval(d),
+    };
+    this.tools = new ToolRegistry(
+      this.tools.list().map((entry) => withApproval(entry, gate, options)),
+    );
   }
 
   private recordApproval(decision: ApprovalDecision): void {
@@ -371,11 +394,17 @@ export abstract class MultiStepAgent<TOut = unknown> {
    * when the argument digest matches; a different call in the same step is a typed refusal; every
    * other ask is the caller's handler.
    */
-  private gateAnswer(request: ApprovalRequest): ApprovalVerdict | boolean | Promise<ApprovalVerdict | boolean> {
+  private gateAnswer(
+    request: ApprovalRequest,
+  ): ApprovalVerdict | boolean | Promise<ApprovalVerdict | boolean> {
     const settlement = this.activeContext?.resumedSettlement;
     if (settlement !== undefined && settlement.stepIndex === request.stepIndex) {
       if (settlement.argsDigest === request.digest) {
-        return { requestId: request.requestId, digest: request.digest, outcome: settlement.outcome };
+        return {
+          requestId: request.requestId,
+          digest: request.digest,
+          outcome: settlement.outcome,
+        };
       }
       throw new RunApprovalMismatchError(
         "The resumed step asked for '" +
@@ -423,7 +452,9 @@ export abstract class MultiStepAgent<TOut = unknown> {
     const cached = this.hookedRegistries.get(base);
     if (cached !== undefined && cached.version === host.version) return cached.registry;
     const runId = () => this.activeContext?.runId ?? "";
-    const registry = new ToolRegistry(base.list().map((entry) => withToolHooks(entry, host, runId)));
+    const registry = new ToolRegistry(
+      base.list().map((entry) => withToolHooks(entry, host, runId)),
+    );
     this.hookedRegistries.set(base, { version: host.version, registry });
     return registry;
   }
@@ -445,7 +476,6 @@ export abstract class MultiStepAgent<TOut = unknown> {
       );
     }
   }
-
 
   /**
    * Ask the policy for this step and build the one view every reader uses: the advertised
@@ -486,7 +516,8 @@ export abstract class MultiStepAgent<TOut = unknown> {
       }
     }
     for (const entry of policy.required) {
-      if (!this.policyCalled.has(entry.tool)) unmet.push({ tool: entry.tool, reason: entry.reason });
+      if (!this.policyCalled.has(entry.tool))
+        unmet.push({ tool: entry.tool, reason: entry.reason });
     }
     return unmet;
   }
@@ -534,7 +565,9 @@ export abstract class MultiStepAgent<TOut = unknown> {
     const lines: string[] = [];
     if (policy.forced.length > 0) {
       lines.push(
-        "This step must call: " + policy.forced.join(", ") + ". Do not answer before you have called it.",
+        "This step must call: " +
+          policy.forced.join(", ") +
+          ". Do not answer before you have called it.",
       );
     }
     for (const entry of policy.required) {
@@ -883,7 +916,11 @@ export abstract class MultiStepAgent<TOut = unknown> {
           yield this.emit({ type: "run.failed", error: refusal.info });
           return;
         }
-      } else if (loaded !== undefined && loaded.status === "waiting" && loaded.pending !== undefined) {
+      } else if (
+        loaded !== undefined &&
+        loaded.status === "waiting" &&
+        loaded.pending !== undefined
+      ) {
         yield this.emit({
           type: "run.failed",
           error: new RunNotWaitingError(
@@ -1040,7 +1077,10 @@ export abstract class MultiStepAgent<TOut = unknown> {
 
       yield* this.maybeCondense();
 
-      if (this.planningInterval > 0 && (stepIndex === 0 || stepIndex % this.planningInterval === 0)) {
+      if (
+        this.planningInterval > 0 &&
+        (stepIndex === 0 || stepIndex % this.planningInterval === 0)
+      ) {
         const planning = yield* this.runPlanningStep(stepIndex, context);
         if ("cancelled" in planning) {
           yield* this.cancelRun(context);
@@ -1086,12 +1126,7 @@ export abstract class MultiStepAgent<TOut = unknown> {
 
       let completion: ChatCompletion;
       try {
-        completion = yield* this.streamCompletion(
-          this.transcript(),
-          stepIndex,
-          context,
-          "action",
-        );
+        completion = yield* this.streamCompletion(this.transcript(), stepIndex, context, "action");
       } catch (error) {
         // An abort surfaces as the model call's rejection; it is still a cancellation.
         if (signal.aborted) yield* this.cancelRun(context);
@@ -1326,7 +1361,6 @@ export abstract class MultiStepAgent<TOut = unknown> {
       next = await composed.next();
     }
     return next.value;
-
   }
 
   /**
@@ -1342,7 +1376,9 @@ export abstract class MultiStepAgent<TOut = unknown> {
     yield this.emit({ type: "planning.started", stepIndex });
     const first = stepIndex === 0;
     const task = this.memory.task ?? "";
-    const messages = first ? this.initialPlanMessages(task) : this.updatePlanMessages(task, stepIndex);
+    const messages = first
+      ? this.initialPlanMessages(task)
+      : this.updatePlanMessages(task, stepIndex);
     let completion: ChatCompletion;
     try {
       completion = yield* this.streamCompletion(messages, stepIndex, context, "planning", {
@@ -1353,7 +1389,9 @@ export abstract class MultiStepAgent<TOut = unknown> {
       if (context.signal.aborted) return { cancelled: true };
       return { failed: AgentError.from(error, "AGENT_GENERATION", stepIndex) };
     }
-    const plan = first ? wrapInitialPlan(completion.content) : wrapUpdatedPlan(task, completion.content);
+    const plan = first
+      ? wrapInitialPlan(completion.content)
+      : wrapUpdatedPlan(task, completion.content);
     const step = new PlanningStep(plan);
     step.tokenUsage = completion.usage;
     this.memory.addStep(step);
@@ -1440,9 +1478,7 @@ export abstract class MultiStepAgent<TOut = unknown> {
     const deliveredAt = new Date().toISOString();
     const ids = new Set(pending.map((message) => message.id));
     context.messages = context.messages.map((message) =>
-      ids.has(message.id)
-        ? { ...message, deliveredAt, deliveredStep: context.stepIndex }
-        : message,
+      ids.has(message.id) ? { ...message, deliveredAt, deliveredStep: context.stepIndex } : message,
     );
     for (const message of pending) this.memory.addStep(new MessageStep(message.from, message.text));
     return this.commitRun(context, "running");
@@ -1592,7 +1628,8 @@ export abstract class MultiStepAgent<TOut = unknown> {
     try {
       const held: ContentPart[] = [];
       for (const ref of refs) {
-        const part = this.memory.media.get(ref.id) ?? partFromRef(ref, await this.mediaStore.get(ref));
+        const part =
+          this.memory.media.get(ref.id) ?? partFromRef(ref, await this.mediaStore.get(ref));
         this.memory.media.set(ref.id, part);
         held.push(part);
       }
@@ -1616,7 +1653,12 @@ export abstract class MultiStepAgent<TOut = unknown> {
     const refs: MediaRef[] = [];
     for (const part of result.attachments) {
       try {
-        this.mediaBytes = checkContentParts([part], capabilities, this.mediaLimits, this.mediaBytes);
+        this.mediaBytes = checkContentParts(
+          [part],
+          capabilities,
+          this.mediaLimits,
+          this.mediaBytes,
+        );
       } catch (error) {
         lines.push("[" + part.type + " refused: " + AgentError.from(error).message + "]");
         continue;
@@ -1636,7 +1678,8 @@ export abstract class MultiStepAgent<TOut = unknown> {
     for (const ref of admitted.refs) {
       if (!this.memory.media.has(ref.id)) await this.recoverToolMedia(ref);
       // A repaired step replays its calls, and a replay must not show the same media twice.
-      if (!context.attachments.some((queued) => queued.id === ref.id)) context.attachments.push(ref);
+      if (!context.attachments.some((queued) => queued.id === ref.id))
+        context.attachments.push(ref);
     }
     return admitted.text;
   }
@@ -1778,13 +1821,21 @@ export abstract class MultiStepAgent<TOut = unknown> {
     }
     context.completed = [
       ...context.completed,
-      { stepId: open.stepId, index: open.index, state: "completed", finishedAt: new Date().toISOString() },
+      {
+        stepId: open.stepId,
+        index: open.index,
+        state: "completed",
+        finishedAt: new Date().toISOString(),
+      },
     ];
     context.openStep = undefined;
   }
 
   /** Finish the step, then commit the boundary. */
-  private async commitAfterStep(context: RunContext, status: RunStatus = "running"): Promise<AgentError | undefined> {
+  private async commitAfterStep(
+    context: RunContext,
+    status: RunStatus = "running",
+  ): Promise<AgentError | undefined> {
     this.markStepFinished(context);
     return this.commitRun(context, status);
   }
@@ -1868,7 +1919,11 @@ export abstract class MultiStepAgent<TOut = unknown> {
       }
       if (pending.expiresAt !== undefined && Date.now() > Date.parse(pending.expiresAt)) {
         return new RunRequestExpiredError(
-          "Request " + pending.requestId + " expired at " + pending.expiresAt + "; it cannot be settled.",
+          "Request " +
+            pending.requestId +
+            " expired at " +
+            pending.expiresAt +
+            "; it cannot be settled.",
           {},
           pending.expiresAt,
         );
@@ -1961,7 +2016,10 @@ export abstract class MultiStepAgent<TOut = unknown> {
   }
 
   /** Number the budget stop before the terminal commit, then report it. */
-  private async *limitRun(context: RunContext, reason: LimitStopReason): AsyncGenerator<AgentEvent, void> {
+  private async *limitRun(
+    context: RunContext,
+    reason: LimitStopReason,
+  ): AsyncGenerator<AgentEvent, void> {
     const terminal = this.emit({ type: "run.limitReached", reason });
     await this.commitRun(context, "failed");
     yield terminal;
@@ -2013,10 +2071,9 @@ export abstract class MultiStepAgent<TOut = unknown> {
         },
       };
     }
-    const wrapped = z.toJSONSchema(z.object({ answer: this.outputSchema }), { io: "output" }) as Record<
-      string,
-      unknown
-    >;
+    const wrapped = z.toJSONSchema(z.object({ answer: this.outputSchema }), {
+      io: "output",
+    }) as Record<string, unknown>;
     delete wrapped["$schema"];
     if (wrapped["type"] === "object" && wrapped["additionalProperties"] === undefined) {
       wrapped["additionalProperties"] = false;
@@ -2044,8 +2101,8 @@ export abstract class MultiStepAgent<TOut = unknown> {
     if (this.outputSchema === undefined) return undefined;
     const parsed = this.outputSchema.safeParse(value);
     if (parsed.success) return undefined;
-    const issues = parsed.error.issues.map((issue) =>
-      (issue.path.length === 0 ? "(root)" : issue.path.join(".")) + ": " + issue.message,
+    const issues = parsed.error.issues.map(
+      (issue) => (issue.path.length === 0 ? "(root)" : issue.path.join(".")) + ": " + issue.message,
     );
     return "The final answer failed the output schema — " + issues.join("; ");
   }
@@ -2209,13 +2266,7 @@ export abstract class MultiStepAgent<TOut = unknown> {
         );
       }
       if (kind === "action") yield* this.emitCodeDelta(completion.content, true, "", stepIndex);
-      this.emitResponse(
-        completion,
-        context,
-        stepIndex,
-        Date.now() - startedAt,
-        completion.usage,
-      );
+      this.emitResponse(completion, context, stepIndex, Date.now() - startedAt, completion.usage);
       context.usage = addTokenUsage(context.usage, completion.usage);
       const costReason = this.spendRunCost(completion.usage, context.budget);
       context.limitReached = spendBudget(context.budget, completion.usage) ?? costReason;
@@ -2266,7 +2317,8 @@ export abstract class MultiStepAgent<TOut = unknown> {
     stepIndex: number,
   ): AsyncGenerator<AgentEvent, string> {
     const code = this.streamedCode(text, done);
-    if (code === undefined || code.length <= emitted.length || !code.startsWith(emitted)) return emitted;
+    if (code === undefined || code.length <= emitted.length || !code.startsWith(emitted))
+      return emitted;
     yield this.emit({ type: "code.delta", stepIndex, text: code.slice(emitted.length) });
     return code;
   }
@@ -2314,7 +2366,10 @@ export abstract class MultiStepAgent<TOut = unknown> {
     if (this.guardrails?.output !== undefined) {
       let reason: string | undefined;
       try {
-        reason = await this.guardrails.output(output, { task: context.task, signal: context.signal });
+        reason = await this.guardrails.output(output, {
+          task: context.task,
+          signal: context.signal,
+        });
       } catch (error) {
         this.refuseAnswer(context);
         yield* this.failRun(context, guardrailError("output", error, context.stepIndex));
@@ -2322,7 +2377,10 @@ export abstract class MultiStepAgent<TOut = unknown> {
       }
       if (reason !== undefined) {
         this.refuseAnswer(context);
-        yield* this.failRun(context, new AgentGuardrailError(reason, { stepIndex: context.stepIndex }));
+        yield* this.failRun(
+          context,
+          new AgentGuardrailError(reason, { stepIndex: context.stepIndex }),
+        );
         return;
       }
     }
@@ -2459,8 +2517,7 @@ export abstract class MultiStepAgent<TOut = unknown> {
     const keepRecent = options.keepRecent ?? 4;
     const forgottenIds = this.memory.forgottenIds;
     const candidates = this.memory.steps.filter(
-      (step) =>
-        (step.kind === "action" || step.kind === "planning") && !forgottenIds.has(step.id),
+      (step) => (step.kind === "action" || step.kind === "planning") && !forgottenIds.has(step.id),
     );
     const forgettable = candidates.slice(0, Math.max(0, candidates.length - keepRecent));
     if (forgettable.length === 0) return;
@@ -2474,11 +2531,18 @@ export abstract class MultiStepAgent<TOut = unknown> {
           : await options.summarize(forgettable, transcript);
     } catch (error) {
       if (trigger === "soft") return;
-      this.logger.warn("The summarizer threw; the hard trigger used a deterministic summary", error);
+      this.logger.warn(
+        "The summarizer threw; the hard trigger used a deterministic summary",
+        error,
+      );
       summary = deterministicSummary(forgettable.length);
     }
 
-    const step = new CondensationStep(summary, forgettable.map((entry) => entry.id), trigger);
+    const step = new CondensationStep(
+      summary,
+      forgettable.map((entry) => entry.id),
+      trigger,
+    );
     this.memory.addStep(step);
     yield this.emit({
       type: "memory.condensed",
@@ -2488,7 +2552,9 @@ export abstract class MultiStepAgent<TOut = unknown> {
     });
   }
 
-  protected emit(event: AgentEventPayload & { readonly agentPath?: readonly string[] }): AgentEvent {
+  protected emit(
+    event: AgentEventPayload & { readonly agentPath?: readonly string[] },
+  ): AgentEvent {
     // Enrich at emission, the one place every event passes: the path names the agents that
     // produced it, and the seq is its position in this run's stream, so a nested child's events
     // are attributable without a second event shape.

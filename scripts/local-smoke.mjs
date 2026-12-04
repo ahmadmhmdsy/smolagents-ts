@@ -46,10 +46,15 @@ try {
 } catch (error) {
   // Only a request that got no HTTP answer at all means the server is not running.
   if (error?.status === undefined && models.isRetryableModelError(error)) {
-    console.log("local-smoke SKIPPED: no " + runtime + " server answered (" + scrub(error.message) + ")");
+    console.log(
+      "local-smoke SKIPPED: no " + runtime + " server answered (" + scrub(error.message) + ")",
+    );
     process.exit(0);
   }
-  console.error("local-smoke FAILED on the first call: " + scrub(error && error.message ? error.message : error));
+  console.error(
+    "local-smoke FAILED on the first call: " +
+      scrub(error && error.message ? error.message : error),
+  );
   process.exit(1);
 }
 console.log("  ok   non-streamed completion");
@@ -59,7 +64,9 @@ try {
   for await (const chunk of model.generateStream(PROMPT, options)) text += chunk.delta;
   if (text.trim() === "") throw new Error("the stream carried no text");
 } catch (error) {
-  console.error("local-smoke FAILED on the stream: " + scrub(error && error.message ? error.message : error));
+  console.error(
+    "local-smoke FAILED on the stream: " + scrub(error && error.message ? error.message : error),
+  );
   process.exit(1);
 }
 console.log("  ok   streamed completion");

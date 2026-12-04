@@ -249,7 +249,10 @@ describe("registration between runs", () => {
         errors.push(error);
       }
     });
-    const agent = new ToolCallingAgent({ model: new MockModel([ADD_TURN, answerTurn(2)]), tools: [add] });
+    const agent = new ToolCallingAgent({
+      model: new MockModel([ADD_TURN, answerTurn(2)]),
+      tools: [add],
+    });
     ref.agent = agent;
     handle.current = agent.use(onePlugin("early", "step:end", () => undefined));
 

@@ -17,7 +17,11 @@ import { type Tool } from "../tool/tool.js";
 import { type ChatMessage, type MediaRef, type TokenUsage } from "../types.js";
 import { type ManagedAgent } from "./managed-agent.js";
 import { type TransferSignal, type TransferTarget } from "./transfer.js";
-import { type ApprovalHandler, type ApprovalPolicy, type SettledApprovalOutcome } from "./approval.js";
+import {
+  type ApprovalHandler,
+  type ApprovalPolicy,
+  type SettledApprovalOutcome,
+} from "./approval.js";
 import type { Guardrails } from "./guardrail.js";
 import {
   type ApprovalSettlement,
@@ -31,7 +35,12 @@ import {
 import type { RunStore } from "../session/run-store.js";
 import { type MediaStore } from "../session/media-store.js";
 import { type RunMessage } from "../session/messages.js";
-import { type LimitStopReason, type RunBudget, type RunBudgetHandle, type RunLimits } from "../session/budget.js";
+import {
+  type LimitStopReason,
+  type RunBudget,
+  type RunBudgetHandle,
+  type RunLimits,
+} from "../session/budget.js";
 import { z } from "zod";
 
 export interface AgentOptions {
@@ -90,6 +99,13 @@ export interface AgentOptions {
    * `never` refuses every tool call before the handler is consulted, for a headless or CI run.
    */
   approvalPolicy?: ApprovalPolicy;
+  /**
+   * Hosted tools bypass approval: the provider runs them, so the gate never sees the call. When a
+   * gate is wired (`approve` set, or the `never` policy), the agent refuses to wire a hosted tool
+   * unless this is true. Defaults to false; enable it only when the provider's side effects are
+   * inside your own policy.
+   */
+  allowHostedTools?: boolean;
   /**
    * Tripwires on the run: `input` inspects the task before the loop starts, `output` inspects the
    * final answer before the run completes. A tripped wire halts the run with an

@@ -102,12 +102,7 @@ describe("fork from a named step", () => {
     const store = new MemoryRunStore();
     const counted = countingTool();
     const parent = new ToolCallingAgent({
-      model: new MockModel([
-        countTurn("c0"),
-        countTurn("c1"),
-        countTurn("c2"),
-        answerTurn(3),
-      ]),
+      model: new MockModel([countTurn("c0"), countTurn("c1"), countTurn("c2"), answerTurn(3)]),
       tools: [counted.tool],
       store,
     });
@@ -252,8 +247,8 @@ describe("fork from a named step", () => {
     const entry = child.journal?.find((item) => item.callId === "c-doubt");
     expect(entry?.state).toBe("unknown");
     expect(entry?.result).toEqual({ ok: true, output: 1 });
-    expect(recordOf(store, "parent-retry").journal?.find((item) => item.callId === "c-doubt")?.state).toBe(
-      "intent",
-    );
+    expect(
+      recordOf(store, "parent-retry").journal?.find((item) => item.callId === "c-doubt")?.state,
+    ).toBe("intent");
   });
 });

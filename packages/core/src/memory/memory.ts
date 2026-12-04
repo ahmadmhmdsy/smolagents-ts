@@ -95,7 +95,9 @@ export class AgentMemory {
   /** A task as a request carries it. A reference with no bytes behind it reads as a placeholder. */
   private taskContent(step: TaskStep, mediaAsText: boolean): MessageContent {
     if (step.parts === undefined) return step.task;
-    return step.parts.map((part) => (part.type === "text" ? part : this.refContent(part.ref, mediaAsText)));
+    return step.parts.map((part) =>
+      part.type === "text" ? part : this.refContent(part.ref, mediaAsText),
+    );
   }
 
   private refContent({ id, mediaType, alt }: MediaRef, mediaAsText: boolean): ContentPart {
@@ -108,7 +110,9 @@ export class AgentMemory {
   private attachmentTurn(step: ActionStep, mediaAsText: boolean): ChatMessage[] {
     if (step.attachments.length === 0) return [];
     const parts = step.attachments.map((ref) => this.refContent(ref, mediaAsText));
-    return [{ role: "user", content: [{ type: "text", text: "Attached by the tools above:" }, ...parts] }];
+    return [
+      { role: "user", content: [{ type: "text", text: "Attached by the tools above:" }, ...parts] },
+    ];
   }
 
   get finalAnswerStep(): FinalAnswerStep | undefined {
@@ -159,7 +163,10 @@ export class AgentMemory {
         // outcomes, so earlier thoughts and earlier plans would bias it towards themselves.
         switch (step.kind) {
           case "task":
-            messages.push({ role: "user", content: this.taskContent(step, options.mediaAsText ?? false) });
+            messages.push({
+              role: "user",
+              content: this.taskContent(step, options.mediaAsText ?? false),
+            });
             break;
           case "message":
             messages.push({ role: "user", content: step.from + ": " + step.text });
@@ -195,7 +202,10 @@ export class AgentMemory {
       }
       switch (step.kind) {
         case "task":
-          messages.push({ role: "user", content: this.taskContent(step, options.mediaAsText ?? false) });
+          messages.push({
+            role: "user",
+            content: this.taskContent(step, options.mediaAsText ?? false),
+          });
           break;
         case "planning":
           messages.push({ role: "assistant", content: "Plan:\n" + step.plan });

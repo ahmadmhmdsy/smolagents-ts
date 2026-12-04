@@ -36,7 +36,10 @@ export type TerminalAction = () => AsyncGenerator<AgentEventPayload, ActionOutco
  */
 export function composeMiddleware(
   middleware: readonly AgentMiddleware[],
-): (ctx: MiddlewareContext, terminal: TerminalAction) => AsyncGenerator<AgentEventPayload, ActionOutcome> {
+): (
+  ctx: MiddlewareContext,
+  terminal: TerminalAction,
+) => AsyncGenerator<AgentEventPayload, ActionOutcome> {
   return (ctx, terminal) => {
     let lastIndex = -1;
     const dispatch = (index: number): AsyncGenerator<AgentEventPayload, ActionOutcome> => {

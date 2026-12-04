@@ -1,5 +1,14 @@
 import { AgentGenerationError } from "../errors.js";
-import { type ChatCompletion, type ChatCompletionChunk, type FinishReason, type GenerateOptions, MODEL_ADAPTER_VERSION, type Model, type ModelCapabilities, modelCapabilities } from "../model.js";
+import {
+  type ChatCompletion,
+  type ChatCompletionChunk,
+  type FinishReason,
+  type GenerateOptions,
+  MODEL_ADAPTER_VERSION,
+  type Model,
+  type ModelCapabilities,
+  modelCapabilities,
+} from "../model.js";
 import type { ToolCallRequest } from "../types.js";
 import { type TokenUsage, EMPTY_TOKEN_USAGE } from "../types.js";
 import type { ChatMessage } from "../types.js";
@@ -71,7 +80,10 @@ export class MockModel implements Model {
     this.requestOptions.length = 0;
   }
 
-  async generate(messages: readonly ChatMessage[], options?: GenerateOptions): Promise<ChatCompletion> {
+  async generate(
+    messages: readonly ChatMessage[],
+    options?: GenerateOptions,
+  ): Promise<ChatCompletion> {
     const turn = this.take(messages, options);
     return {
       content: turn.content ?? "",

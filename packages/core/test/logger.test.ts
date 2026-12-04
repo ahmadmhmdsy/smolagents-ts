@@ -27,7 +27,12 @@ describe("logger", () => {
     logger.info("i");
     logger.warn("w");
     logger.error("e");
-    expect(calls).toEqual([["debug", "d"], ["info", "i"], ["warn", "w"], ["error", "e"]]);
+    expect(calls).toEqual([
+      ["debug", "d"],
+      ["info", "i"],
+      ["warn", "w"],
+      ["error", "e"],
+    ]);
   });
 
   it("forwards extra arguments unchanged", () => {

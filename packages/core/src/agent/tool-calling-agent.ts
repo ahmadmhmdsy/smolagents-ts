@@ -72,7 +72,8 @@ export class ToolCallingAgent<TOut = unknown> extends MultiStepAgent<TOut> {
 
   protected override interpret(completion: ChatCompletion): InterpretedAction {
     const raw = completion.content;
-    if (completion.toolCalls.length > 0) return { kind: "toolcalls", raw, calls: completion.toolCalls };
+    if (completion.toolCalls.length > 0)
+      return { kind: "toolcalls", raw, calls: completion.toolCalls };
     // A tool-less model answers in its text, and a fenced or bare JSON object is the answer.
     if (!this.model.capabilities.toolCalls && raw.trim() !== "") {
       return { kind: "final", raw, output: parseTextAnswer(raw) };
@@ -116,7 +117,13 @@ export class ToolCallingAgent<TOut = unknown> extends MultiStepAgent<TOut> {
           { stepIndex },
         ).info;
         yield { type: "action.failed", callId, name: request.name, error: info };
-        calls.push({ id: callId, name: request.name, ...sig, arguments: request.arguments, error: info.message });
+        calls.push({
+          id: callId,
+          name: request.name,
+          ...sig,
+          arguments: request.arguments,
+          error: info.message,
+        });
         observations.push("Error: " + info.message);
         continue;
       }
@@ -129,11 +136,25 @@ export class ToolCallingAgent<TOut = unknown> extends MultiStepAgent<TOut> {
           const correction = this.answerFailure(invalid, context.finishReason, stepIndex);
           const info = new AgentToolCallError(invalid, { stepIndex }).info;
           yield { type: "action.failed", callId, name: request.name, error: info };
-          calls.push({ id: callId, name: request.name, ...sig, arguments: args, error: invalid, durationMs: 0 });
+          calls.push({
+            id: callId,
+            name: request.name,
+            ...sig,
+            arguments: args,
+            error: invalid,
+            durationMs: 0,
+          });
           observations.push(correction);
           continue;
         }
-        calls.push({ id: callId, name: request.name, ...sig, arguments: args, result: value, durationMs: 0 });
+        calls.push({
+          id: callId,
+          name: request.name,
+          ...sig,
+          arguments: args,
+          result: value,
+          durationMs: 0,
+        });
         yield { type: "action.result", callId, name: request.name, output: value, durationMs: 0 };
         observations.push("Final answer: " + display(value));
         isFinalAnswer = true;
@@ -145,7 +166,13 @@ export class ToolCallingAgent<TOut = unknown> extends MultiStepAgent<TOut> {
       if (definition === undefined) {
         const info = new AgentToolCallError("Unknown tool: " + request.name, { stepIndex }).info;
         yield { type: "action.failed", callId, name: request.name, error: info };
-        calls.push({ id: callId, name: request.name, ...sig, arguments: args, error: info.message });
+        calls.push({
+          id: callId,
+          name: request.name,
+          ...sig,
+          arguments: args,
+          error: info.message,
+        });
         observations.push("Error: " + info.message);
         continue;
       }
@@ -159,7 +186,13 @@ export class ToolCallingAgent<TOut = unknown> extends MultiStepAgent<TOut> {
           { stepIndex, provider },
         ).info;
         yield { type: "action.failed", callId, name: request.name, error: info };
-        calls.push({ id: callId, name: request.name, ...sig, arguments: args, error: info.message });
+        calls.push({
+          id: callId,
+          name: request.name,
+          ...sig,
+          arguments: args,
+          error: info.message,
+        });
         observations.push("Error: " + info.message);
         continue;
       }
@@ -171,7 +204,13 @@ export class ToolCallingAgent<TOut = unknown> extends MultiStepAgent<TOut> {
           { stepIndex },
         ).info;
         yield { type: "action.failed", callId, name: request.name, error: info };
-        calls.push({ id: callId, name: request.name, ...sig, arguments: args, error: info.message });
+        calls.push({
+          id: callId,
+          name: request.name,
+          ...sig,
+          arguments: args,
+          error: info.message,
+        });
         observations.push("Error: " + info.message);
         continue;
       }
@@ -203,11 +242,31 @@ export class ToolCallingAgent<TOut = unknown> extends MultiStepAgent<TOut> {
       const durationMs = Date.now() - startedAt;
 
       if (result.ok) {
-        calls.push({ id: callId, name: request.name, ...sig, arguments: parsed.data, result: result.output, durationMs });
-        yield { type: "action.result", callId, name: request.name, output: result.output, durationMs };
+        calls.push({
+          id: callId,
+          name: request.name,
+          ...sig,
+          arguments: parsed.data,
+          result: result.output,
+          durationMs,
+        });
+        yield {
+          type: "action.result",
+          callId,
+          name: request.name,
+          output: result.output,
+          durationMs,
+        };
         observations.push("Tool " + request.name + " returned: " + display(result.output));
       } else {
-        calls.push({ id: callId, name: request.name, ...sig, arguments: parsed.data, error: result.error.message, durationMs });
+        calls.push({
+          id: callId,
+          name: request.name,
+          ...sig,
+          arguments: parsed.data,
+          error: result.error.message,
+          durationMs,
+        });
         yield { type: "action.failed", callId, name: request.name, error: result.error };
         observations.push("Error: " + result.error.message);
       }
@@ -257,7 +316,8 @@ export class ToolCallingAgent<TOut = unknown> extends MultiStepAgent<TOut> {
       }
       if (recorded !== undefined && recorded.state !== "intent" && recorded.result !== undefined) {
         // The effect finished before the crash: return its recorded result, run nothing.
-        const replayed = recorded.result as { ok: true; output: unknown } | { ok: false; error: AgentErrorInfo };
+        const replayed = recorded.result as
+          { ok: true; output: unknown } | { ok: false; error: AgentErrorInfo };
         if (!replayed.ok) return replayed;
         return { ok: true, output: await this.deliverToolResult(replayed.output, context) };
       }
@@ -288,7 +348,10 @@ export class ToolCallingAgent<TOut = unknown> extends MultiStepAgent<TOut> {
     }
     let result: { ok: true; output: unknown } | { ok: false; error: AgentErrorInfo };
     try {
-      result = { ok: true, output: await this.admitToolResult(await definition.execute(args, toolContext)) };
+      result = {
+        ok: true,
+        output: await this.admitToolResult(await definition.execute(args, toolContext)),
+      };
     } catch (error) {
       // Cancellation is the run's outcome, not this call's failure; it must not be flattened into
       // a tool-call error. A timed-out tool keeps its own typed code so the reader sees the limit.

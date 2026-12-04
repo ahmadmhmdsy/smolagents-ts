@@ -1,5 +1,5 @@
 import { AgentError } from "../errors.js";
-import type { Tool } from "../tool/tool.js";
+import { ToolDefinitionError, type Tool } from "../tool/tool.js";
 import { digestOf } from "../utils/digest.js";
 
 /**
@@ -57,6 +57,13 @@ export interface ApprovalDecision {
 export interface ApprovalGateOptions {
   readonly policy?: ApprovalPolicy;
   readonly onDecision?: (decision: ApprovalDecision) => void;
+  /**
+   * Hosted tools are refused unless this is true. A hosted tool has no body this gate can run:
+   * its provider executes it, so a wrapped hosted tool would pass through ungated while looking
+   * protected. Refusing the wiring is the gate. Set this only when the provider's side effects are
+   * covered by the caller's own policy, and record that judgement where the tool is declared.
+   */
+  readonly allowHosted?: boolean;
 }
 
 /**
@@ -119,7 +126,10 @@ function resolveVerdict(
     case "pending":
       return { outcome: verdict.outcome };
     default:
-      return { outcome: "unavailable", reason: "unknown approval outcome: " + String(verdict.outcome) };
+      return {
+        outcome: "unavailable",
+        reason: "unknown approval outcome: " + String(verdict.outcome),
+      };
   }
 }
 
@@ -127,14 +137,32 @@ function resolveVerdict(
  * Wrap a tool so every call passes the approval gate first. Both agent flavours resolve their
  * tools from the registry — generated code through the executor, structured calls through the
  * agent — so gating once, here at the seam every caller routes through, covers both.
+ *
+ * A hosted tool is the exception the gate cannot close: the provider runs it, so no request is
+ * asked and no decision is recorded. Wrapping one without `allowHosted` therefore throws
+ * `ToolDefinitionError` instead of returning a tool that only looks gated.
  */
 export function withApproval<T extends Tool>(
   entry: T,
   approve: ApprovalHandler,
   options: ApprovalGateOptions = {},
 ): T {
-  // A hosted tool has no body to gate: its provider runs it, so the gate has nothing to decide.
-  if (entry.kind === "hosted") return entry;
+  // A hosted tool has no body to gate: its provider runs it, so this gate never sees the call and
+  // cannot decide anything. Returning it silently would advertise protection that does not exist,
+  // so the wiring is refused at declaration time unless the caller names the bypass explicitly.
+  if (entry.kind === "hosted") {
+    if (options.allowHosted !== true) {
+      const provider = entry.hosted?.provider ?? "its provider";
+      throw new ToolDefinitionError(
+        'Hosted tool "' +
+          entry.name +
+          '" bypasses approval: ' +
+          provider +
+          " runs it, so this gate never sees the call. Its side effects are outside the approval policy; pass allowHosted: true when that is intended and the provider is trusted.",
+      );
+    }
+    return entry;
+  }
   return {
     ...entry,
     async execute(input, context) {

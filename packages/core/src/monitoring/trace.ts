@@ -11,7 +11,11 @@ export interface TraceSpan {
   readonly children: TraceSpan[];
 }
 
-function span(name: string, startTimeMs: number, attributes: Record<string, unknown> = {}): TraceSpan {
+function span(
+  name: string,
+  startTimeMs: number,
+  attributes: Record<string, unknown> = {},
+): TraceSpan {
   return { name, startTimeMs, endTimeMs: startTimeMs, status: "ok", attributes, children: [] };
 }
 
@@ -75,7 +79,9 @@ export class TraceBuilder {
         break;
       case "planning.started":
         this.closeStep();
-        this.planning = span("planning." + event.stepIndex, this.at, { stepIndex: event.stepIndex });
+        this.planning = span("planning." + event.stepIndex, this.at, {
+          stepIndex: event.stepIndex,
+        });
         this.root.children.push(this.planning);
         break;
       case "planning.completed":
@@ -223,7 +229,10 @@ export class TraceBuilder {
 }
 
 /** Replay an already-recorded stream through the builder. The clock makes the replay deterministic. */
-export function buildTrace(events: readonly AgentEvent[], clock: () => number = Date.now): TraceSpan {
+export function buildTrace(
+  events: readonly AgentEvent[],
+  clock: () => number = Date.now,
+): TraceSpan {
   const builder = new TraceBuilder({ clock });
   for (const event of events) builder.accept(event);
   return builder.finish();

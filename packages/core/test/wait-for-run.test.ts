@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { RUN_STORE_CHECKS } from "./contract/run-store.contract.js";
 import { FileRunStore, type RunFileSystem } from "../src/session/file-run-store.js";
-import {
-  RUN_RECORD_VERSION,
-  translateRecord,
-  type RunRecord,
-} from "../src/session/run-record.js";
+import { RUN_RECORD_VERSION, translateRecord, type RunRecord } from "../src/session/run-record.js";
 import { MemoryRunStore, type RunStore } from "../src/session/run-store.js";
 import { waitForRun } from "../src/session/wait.js";
 
@@ -90,7 +86,9 @@ describe("waiting for a run", () => {
 
     const pending = waitForRun(store, "run-1");
     await Promise.resolve();
-    const moved = { ...record("run-1", { status: "completed", updatedAt: "2026-10-24T01:00:00.000Z" }) };
+    const moved = {
+      ...record("run-1", { status: "completed", updatedAt: "2026-10-24T01:00:00.000Z" }),
+    };
     await store.commit("run-1", moved);
 
     const result = await pending;

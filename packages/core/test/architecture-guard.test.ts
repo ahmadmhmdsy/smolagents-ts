@@ -11,14 +11,17 @@ const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
 const DEPCRUISE_PACKAGE = join(repoRoot, "node_modules/dependency-cruiser");
 const DEPCRUISE_BIN = join(
   DEPCRUISE_PACKAGE,
-  (JSON.parse(readFileSync(join(DEPCRUISE_PACKAGE, "package.json"), "utf8")) as { bin: Record<string, string> }).bin
-    .depcruise ?? "bin/dependency-cruiser.mjs",
+  (
+    JSON.parse(readFileSync(join(DEPCRUISE_PACKAGE, "package.json"), "utf8")) as {
+      bin: Record<string, string>;
+    }
+  ).bin.depcruise ?? "bin/dependency-cruiser.mjs",
 );
 
 function depcruise(target: string): { summary: { violations: { rule: { name: string } }[] } } {
   const output = execFileSync(
-        process.execPath,
-        [DEPCRUISE_BIN, target, "--config", ".dependency-cruiser.cjs", "--output-type", "json"],
+    process.execPath,
+    [DEPCRUISE_BIN, target, "--config", ".dependency-cruiser.cjs", "--output-type", "json"],
     { encoding: "utf8", cwd: repoRoot, timeout: DEPCRUISE_CHILD_TIMEOUT_MS },
   );
   return JSON.parse(output);
@@ -34,23 +37,34 @@ const DEPCRUISE_TIMEOUT_MS = 120_000;
 const DEPCRUISE_CHILD_TIMEOUT_MS = 60_000;
 
 describe("the boundary guard is real", () => {
-  it("flags a node: import inside core/src", () => {
-    const probe = join(repoRoot, "packages/core/src/__probe.ts");
-    const srcDir = dirname(probe);
-    const createdDir = !existsSync(srcDir);
-    mkdirSync(srcDir, { recursive: true });
-    writeFileSync(probe, "import { readFileSync } from 'node:fs';\nexport const x = readFileSync;\n");
-    try {
-      const report = depcruise("packages/core/src");
-      const names = report.summary.violations.map((v) => v.rule.name);
-      expect(names).toContain("core-no-node-builtins");
-    } finally {
-      rmSync(probe, { force: true });
-      if (createdDir) rmSync(srcDir, { recursive: true, force: true });
-    }
-  }, DEPCRUISE_TIMEOUT_MS);
+  it(
+    "flags a node: import inside core/src",
+    () => {
+      const probe = join(repoRoot, "packages/core/src/__probe.ts");
+      const srcDir = dirname(probe);
+      const createdDir = !existsSync(srcDir);
+      mkdirSync(srcDir, { recursive: true });
+      writeFileSync(
+        probe,
+        "import { readFileSync } from 'node:fs';\nexport const x = readFileSync;\n",
+      );
+      try {
+        const report = depcruise("packages/core/src");
+        const names = report.summary.violations.map((v) => v.rule.name);
+        expect(names).toContain("core-no-node-builtins");
+      } finally {
+        rmSync(probe, { force: true });
+        if (createdDir) rmSync(srcDir, { recursive: true, force: true });
+      }
+    },
+    DEPCRUISE_TIMEOUT_MS,
+  );
 
-  it("passes again once the probe is removed", () => {
-    expect(depcruise("packages/core/src").summary.violations).toEqual([]);
-  }, DEPCRUISE_TIMEOUT_MS);
+  it(
+    "passes again once the probe is removed",
+    () => {
+      expect(depcruise("packages/core/src").summary.violations).toEqual([]);
+    },
+    DEPCRUISE_TIMEOUT_MS,
+  );
 });

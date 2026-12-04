@@ -74,7 +74,10 @@ describe("toMessages", () => {
     action.observations = "4";
     memory.addStep(action);
     const messages = memory.toMessages();
-    expect(messages[2]).toEqual({ role: "assistant", content: "Thought: I will compute.\nCode: console.log(4)" });
+    expect(messages[2]).toEqual({
+      role: "assistant",
+      content: "Thought: I will compute.\nCode: console.log(4)",
+    });
     expect(messages[3]).toEqual({ role: "user", content: "Observation:\n4" });
   });
 
@@ -183,6 +186,10 @@ describe("summary mode", () => {
     memory.addStep(new CondensationStep("Earlier: the first two steps did X.", [], "soft"));
 
     const messages = memory.toMessages({ summaryMode: true });
-    expect(messages.some((message) => messageText(message).includes("Earlier: the first two steps did X."))).toBe(true);
+    expect(
+      messages.some((message) =>
+        messageText(message).includes("Earlier: the first two steps did X."),
+      ),
+    ).toBe(true);
   });
 });

@@ -2,13 +2,7 @@ import type { AgentErrorInfo } from "../errors.js";
 import type { MediaRef, TaskPart, Timing, TokenUsage, ToolCall } from "../types.js";
 
 export type AgentStepKind =
-  | "task"
-  | "system_prompt"
-  | "planning"
-  | "action"
-  | "message"
-  | "condensation"
-  | "final_answer";
+  "task" | "system_prompt" | "planning" | "action" | "message" | "condensation" | "final_answer";
 
 /**
  * One unit of agent memory. Ported from upstream smolagents memory.py, with the
@@ -166,7 +160,11 @@ export type StepJSON =
       readonly parts?: readonly TaskPart[];
     })
   | (StepMetaJSON & { readonly kind: "system_prompt"; readonly systemPrompt: string })
-  | (StepMetaJSON & { readonly kind: "planning"; readonly plan: string; readonly hasError: boolean })
+  | (StepMetaJSON & {
+      readonly kind: "planning";
+      readonly plan: string;
+      readonly hasError: boolean;
+    })
   | (StepMetaJSON & {
       readonly kind: "action";
       readonly modelOutput: string | null;

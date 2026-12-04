@@ -55,7 +55,9 @@ try {
   ];
 
   for (const [name, ok] of checks) console.log((ok ? "ok   " : "FAIL ") + name);
-  console.log(backend + ": durationMs " + result.durationMs + ", toolCallCount " + result.toolCallCount);
+  console.log(
+    backend + ": durationMs " + result.durationMs + ", toolCallCount " + result.toolCallCount,
+  );
 
   if (result.error !== undefined) {
     console.log("error " + result.error.code + ": " + result.error.message);

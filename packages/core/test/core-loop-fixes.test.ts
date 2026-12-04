@@ -27,9 +27,17 @@ function finalAnswer(answer: unknown, id = "c1"): ToolCallRequest {
   return { id, name: FINAL_ANSWER_TOOL_NAME, arguments: JSON.stringify({ answer }) };
 }
 
-const answerTurn = { content: "", finishReason: "tool_calls" as const, toolCalls: [finalAnswer("ok")] };
+const answerTurn = {
+  content: "",
+  finishReason: "tool_calls" as const,
+  toolCalls: [finalAnswer("ok")],
+};
 
-async function collect(agent: MultiStepAgent, task: string, options?: RunOptions): Promise<AgentEvent[]> {
+async function collect(
+  agent: MultiStepAgent,
+  task: string,
+  options?: RunOptions,
+): Promise<AgentEvent[]> {
   const events: AgentEvent[] = [];
   for await (const event of agent.stream(task, options)) events.push(event);
   return events;
@@ -106,7 +114,10 @@ describe("terminal-event contract", () => {
 
     const events = await collect(agent, "task");
     expect(terminals(events).map((event) => event.type)).toEqual(["run.failed"]);
-    expect(events.at(-1)).toMatchObject({ type: "run.failed", error: { code: "AGENT_GUARDRAIL", stepIndex: 0 } });
+    expect(events.at(-1)).toMatchObject({
+      type: "run.failed",
+      error: { code: "AGENT_GUARDRAIL", stepIndex: 0 },
+    });
 
     await expect(agent.run("task")).rejects.toBeInstanceOf(AgentGuardrailError);
   });
@@ -143,7 +154,10 @@ describe("terminal-event contract", () => {
 
     const events = await collect(agent, "task", { runId: "c" });
     expect(terminals(events)).toHaveLength(1);
-    expect(events.at(-1)).toMatchObject({ type: "run.failed", error: { code: "AGENT_ERROR", stepIndex: 0 } });
+    expect(events.at(-1)).toMatchObject({
+      type: "run.failed",
+      error: { code: "AGENT_ERROR", stepIndex: 0 },
+    });
     expect(events.at(-1)?.type === "run.failed" && events.at(-1)).toMatchObject({
       error: { message: expect.stringContaining("quota exceeded") as unknown },
     });
@@ -184,7 +198,10 @@ describe("terminal-event contract", () => {
 
     const events = await collect(agent, "task");
     expect(terminals(events)).toHaveLength(1);
-    expect(events.at(-1)).toMatchObject({ type: "run.failed", error: { message: "interpret blew up" } });
+    expect(events.at(-1)).toMatchObject({
+      type: "run.failed",
+      error: { message: "interpret blew up" },
+    });
   });
 });
 
@@ -197,9 +214,9 @@ describe("cancellation during a model call", () => {
 
     const events = await collect(agent, "task", { signal: controller.signal });
     expect(terminals(events).map((event) => event.type)).toEqual(["run.cancelled"]);
-    await expect(
-      agent.run("task", { signal: AbortSignal.abort() }),
-    ).rejects.toBeInstanceOf(AgentCancelledError);
+    await expect(agent.run("task", { signal: AbortSignal.abort() })).rejects.toBeInstanceOf(
+      AgentCancelledError,
+    );
   });
 
   it("emits run.cancelled when the planning call is aborted", async () => {
@@ -223,20 +240,36 @@ describe("cancellation during a model call", () => {
     });
 
     const events = await collect(agent, "task");
-    expect(events.at(-1)).toMatchObject({ type: "run.failed", error: { code: "AGENT_GENERATION" } });
+    expect(events.at(-1)).toMatchObject({
+      type: "run.failed",
+      error: { code: "AGENT_GENERATION" },
+    });
   });
 });
 
 describe("managed agents and a caller's registry", () => {
   it("does not add managed agents to a registry the caller passed in", () => {
     const shared = new ToolRegistry([
-      tool({ name: "echo", description: "Echo.", inputSchema: z.object({ text: z.string() }), execute: ({ text }) => text }),
+      tool({
+        name: "echo",
+        description: "Echo.",
+        inputSchema: z.object({ text: z.string() }),
+        execute: ({ text }) => text,
+      }),
     ]);
     const child = new ToolCallingAgent({ model: new MockModel([]) });
     const managed = [{ name: "junior", description: "Helps.", agent: child }];
 
-    const first = new ToolCallingAgent({ model: new MockModel([]), tools: shared, managedAgents: managed });
-    const second = new ToolCallingAgent({ model: new MockModel([]), tools: shared, managedAgents: managed });
+    const first = new ToolCallingAgent({
+      model: new MockModel([]),
+      tools: shared,
+      managedAgents: managed,
+    });
+    const second = new ToolCallingAgent({
+      model: new MockModel([]),
+      tools: shared,
+      managedAgents: managed,
+    });
 
     expect(shared.list().map((entry) => entry.name)).toEqual(["echo"]);
     expect(first.tools.list().map((entry) => entry.name)).toEqual(["echo", "junior"]);
@@ -253,7 +286,10 @@ describe("managed agents and a caller's registry", () => {
 describe("continuing a run's memory", () => {
   it("records one system prompt step across continued runs", async () => {
     const store = new MemoryRunStore();
-    const agent = new ToolCallingAgent({ model: new MockModel([answerTurn, answerTurn, answerTurn]), store });
+    const agent = new ToolCallingAgent({
+      model: new MockModel([answerTurn, answerTurn, answerTurn]),
+      store,
+    });
 
     await agent.run("first", { runId: "c" });
     await agent.run("second", { reset: false, runId: "c" });
@@ -266,7 +302,10 @@ describe("continuing a run's memory", () => {
 
 describe("run() rethrows the subclass", () => {
   it("rejects with an AgentGuardrailError on a tripped wire", async () => {
-    const agent = new ToolCallingAgent({ model: new MockModel([]), guardrails: { input: () => "no" } });
+    const agent = new ToolCallingAgent({
+      model: new MockModel([]),
+      guardrails: { input: () => "no" },
+    });
     const error = await agent.run("task").catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(AgentGuardrailError);
     expect(error).toBeInstanceOf(AgentError);
@@ -278,7 +317,10 @@ describe("run() rethrows the subclass", () => {
   });
 
   it("rejects with an AgentBudgetExceededError carrying the stop reason", async () => {
-    const agent = new ToolCallingAgent({ model: new MockModel(["no tool call"]), limits: { maxTurns: 1 } });
+    const agent = new ToolCallingAgent({
+      model: new MockModel(["no tool call"]),
+      limits: { maxTurns: 1 },
+    });
     const error = await agent.run("task").catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(AgentBudgetExceededError);
     expect((error as AgentBudgetExceededError).reason).toBe("limitTurns");
@@ -288,7 +330,10 @@ describe("run() rethrows the subclass", () => {
 
 describe("a budget ceiling keeps the partial run on the stream", () => {
   it("yields the step before the terminal, then reports the limit", async () => {
-    const agent = new ToolCallingAgent({ model: new MockModel(["no tool call"]), limits: { maxTurns: 1 } });
+    const agent = new ToolCallingAgent({
+      model: new MockModel(["no tool call"]),
+      limits: { maxTurns: 1 },
+    });
     const events: AgentEvent[] = [];
     for await (const event of agent.stream("task")) events.push(event);
 
@@ -331,7 +376,9 @@ describe("AgentSession and a caller's signal", () => {
   it("removes its abort listener from the caller's signal when the turn ends", async () => {
     const executor = new ScriptedExecutor({ handler: () => finalAnswerResult(1) });
     const fenced = "Code:\n" + CODE_FENCE + "\nfinal_answer(1)\n" + CODE_FENCE;
-    const session = new AgentSession(new CodeAgent({ model: new MockModel([fenced, fenced]), executor }));
+    const session = new AgentSession(
+      new CodeAgent({ model: new MockModel([fenced, fenced]), executor }),
+    );
     const controller = new AbortController();
     const add = vi.spyOn(controller.signal, "addEventListener");
     const remove = vi.spyOn(controller.signal, "removeEventListener");
@@ -339,8 +386,12 @@ describe("AgentSession and a caller's signal", () => {
     await session.send("one", { signal: controller.signal });
     await session.send("two", { signal: controller.signal });
 
-    const added = add.mock.calls.filter(([type]) => type === "abort").map(([, listener]) => listener);
-    const removed = remove.mock.calls.filter(([type]) => type === "abort").map(([, listener]) => listener);
+    const added = add.mock.calls
+      .filter(([type]) => type === "abort")
+      .map(([, listener]) => listener);
+    const removed = remove.mock.calls
+      .filter(([type]) => type === "abort")
+      .map(([, listener]) => listener);
     expect(added).toHaveLength(2);
     expect(removed).toEqual(added);
   });
@@ -372,7 +423,12 @@ describe("agent.on(type, handler)", () => {
 });
 
 describe("code.delta", () => {
-  const reply = "Thought: add.\nCode:\n" + CODE_FENCE + "js\nconst a = 1;\nfinal_answer(a + 1)\n" + CODE_FENCE + "\n";
+  const reply =
+    "Thought: add.\nCode:\n" +
+    CODE_FENCE +
+    "js\nconst a = 1;\nfinal_answer(a + 1)\n" +
+    CODE_FENCE +
+    "\n";
   const code = "const a = 1;\nfinal_answer(a + 1)";
 
   function codeDeltas(events: readonly AgentEvent[]): string[] {
@@ -395,7 +451,10 @@ describe("code.delta", () => {
       }
     }
     const executor = new ScriptedExecutor({ handler: () => finalAnswerResult(2) });
-    const agent = new StreamingCodeAgent({ model: new MockModel({ responses: [reply], chunkSize: 4 }), executor });
+    const agent = new StreamingCodeAgent({
+      model: new MockModel({ responses: [reply], chunkSize: 4 }),
+      executor,
+    });
 
     const events = await collect(agent, "task");
     const deltas = codeDeltas(events);

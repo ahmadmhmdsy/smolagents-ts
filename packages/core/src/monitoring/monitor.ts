@@ -57,7 +57,9 @@ export class Monitor {
         inputTokens: stat.inputTokens,
         outputTokens: stat.outputTokens,
         totalTokens: stat.totalTokens,
-        ...(stat.cachedInputTokens === undefined ? {} : { cachedInputTokens: stat.cachedInputTokens }),
+        ...(stat.cachedInputTokens === undefined
+          ? {}
+          : { cachedInputTokens: stat.cachedInputTokens }),
         ...(stat.cacheWriteInputTokens === undefined
           ? {}
           : { cacheWriteInputTokens: stat.cacheWriteInputTokens }),

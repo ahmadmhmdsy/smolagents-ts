@@ -6,7 +6,7 @@ import type { AgentEvent } from "../src/events.js";
 import { noopLogger } from "../src/logger.js";
 import { digestOf } from "../src/utils/digest.js";
 import { MockModel } from "../src/testing/mock-model.js";
-import { tool, type ToolContext } from "../src/tool/tool.js";
+import { tool, ToolDefinitionError, type ToolContext } from "../src/tool/tool.js";
 import type { ToolCallRequest } from "../src/types.js";
 
 const context: ToolContext = {
@@ -40,7 +40,13 @@ describe("withApproval", () => {
 
     await expect(gated.execute({ a: 2, b: 3 }, context)).resolves.toBe(5);
     expect(seen).toHaveLength(1);
-    const request = seen[0] as { name: string; input: unknown; requestId: string; digest: string; stepIndex: number };
+    const request = seen[0] as {
+      name: string;
+      input: unknown;
+      requestId: string;
+      digest: string;
+      stepIndex: number;
+    };
     expect(request.name).toBe("add");
     expect(request.input).toEqual({ a: 2, b: 3 });
     expect(request.requestId).toBe("t1");
@@ -49,10 +55,12 @@ describe("withApproval", () => {
   });
 
   it("keeps a boolean as shorthand for granted and rejected", async () => {
-    await expect(withApproval(addTool(), () => true).execute({ a: 1, b: 1 }, context)).resolves.toBe(2);
-    await expect(withApproval(addTool(), () => false).execute({ a: 1, b: 1 }, context)).rejects.toBeInstanceOf(
-      ToolApprovalError,
-    );
+    await expect(
+      withApproval(addTool(), () => true).execute({ a: 1, b: 1 }, context),
+    ).resolves.toBe(2);
+    await expect(
+      withApproval(addTool(), () => false).execute({ a: 1, b: 1 }, context),
+    ).rejects.toBeInstanceOf(ToolApprovalError);
   });
 
   it("refuses a verdict written for another call", async () => {
@@ -62,7 +70,9 @@ describe("withApproval", () => {
       () => ({ requestId: "other-call", digest: digestOf({}), outcome: "allowed-once" }),
     );
 
-    await expect(gated.execute({}, context)).rejects.toThrow(/another call|those arguments|names call/);
+    await expect(gated.execute({}, context)).rejects.toThrow(
+      /another call|those arguments|names call/,
+    );
     expect(execute).not.toHaveBeenCalled();
   });
 
@@ -70,7 +80,11 @@ describe("withApproval", () => {
     const execute = vi.fn(() => "ran");
     const gated = withApproval(
       tool({ name: "danger", description: "d", inputSchema: z.object({ a: z.number() }), execute }),
-      (request) => ({ requestId: request.requestId, digest: digestOf({ a: 999 }), outcome: "allowed-once" }),
+      (request) => ({
+        requestId: request.requestId,
+        digest: digestOf({ a: 999 }),
+        outcome: "allowed-once",
+      }),
     );
 
     await expect(gated.execute({ a: 1 }, context)).rejects.toThrow(/digest/);
@@ -87,9 +101,9 @@ describe("withApproval", () => {
       }).execute({}, context),
     ).rejects.toThrow(/unavailable: boom/);
 
-    await expect(
-      withApproval(danger, (() => null) as never).execute({}, context),
-    ).rejects.toThrow(/unavailable/);
+    await expect(withApproval(danger, (() => null) as never).execute({}, context)).rejects.toThrow(
+      /unavailable/,
+    );
 
     await expect(
       withApproval(
@@ -181,5 +195,49 @@ describe("agent approval gate", () => {
     expect(decided).toHaveLength(1);
     expect(decided[0]?.type === "approval.decided" ? decided[0].outcome : null).toBe("rejected");
     expect(decided[0]?.type === "approval.decided" ? decided[0].reason : "").toContain("never");
+  });
+});
+
+describe("a hosted tool under the approval gate", () => {
+  function hosted() {
+    return tool({
+      name: "web_search",
+      description: "Search the web through the provider that runs it.",
+      inputSchema: z.object({ query: z.string() }),
+      kind: "hosted",
+      hosted: { provider: "web_search", spec: { type: "web_search" } },
+    });
+  }
+
+  it("is refused when the gate is declared, naming the tool and the provider", () => {
+    expect(() => withApproval(hosted(), () => true)).toThrow(ToolDefinitionError);
+    expect(() => withApproval(hosted(), () => true)).toThrow(/bypasses approval/);
+    expect(() => withApproval(hosted(), () => true)).toThrow(/web_search/);
+  });
+
+  it("passes through only when the caller names the bypass", () => {
+    const entry = hosted();
+    expect(withApproval(entry, () => true, { allowHosted: true })).toBe(entry);
+  });
+
+  it("stops an agent from wiring one behind an approval handler", () => {
+    expect(
+      () =>
+        new ToolCallingAgent({
+          model: new MockModel([]),
+          tools: [hosted()],
+          approve: () => true,
+        }),
+    ).toThrow(/bypasses approval/);
+  });
+
+  it("lets an agent opt in, and the tool still advertises itself", () => {
+    const agent = new ToolCallingAgent({
+      model: new MockModel([]),
+      tools: [hosted()],
+      approve: () => true,
+      allowHostedTools: true,
+    });
+    expect(agent).toBeDefined();
   });
 });

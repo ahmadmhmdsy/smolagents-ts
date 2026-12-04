@@ -112,13 +112,18 @@ export function encodeBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-function refuseUnsupported(part: Exclude<ContentPart, { type: "text" }>, capabilities: Pick<ModelCapabilities, "images" | "audio">): void {
+function refuseUnsupported(
+  part: Exclude<ContentPart, { type: "text" }>,
+  capabilities: Pick<ModelCapabilities, "images" | "audio">,
+): void {
   const declared = part.mediaType;
   const refuse = (message: string): never => {
     throw new UnsupportedContentError(message, { mediaType: declared });
   };
-  if (part.type === "image" && !capabilities.images) refuse("This model does not declare image input");
-  if (part.type === "audio" && !capabilities.audio) refuse("This model does not declare audio input");
+  if (part.type === "image" && !capabilities.images)
+    refuse("This model does not declare image input");
+  if (part.type === "audio" && !capabilities.audio)
+    refuse("This model does not declare audio input");
   if (!MEDIA_TYPES.includes(declared) || !declared.startsWith(part.type + "/")) {
     refuse("A " + part.type + " part cannot carry the media type " + String(declared));
   }
@@ -149,14 +154,20 @@ export function checkContentParts(
     const size = encodedLength(part.bytes.byteLength);
     if (size > limits.maxPartBytes) {
       throw new ContentTooLargeError(
-        "A part encodes to " + String(size) + " bytes, over the limit of " + String(limits.maxPartBytes),
+        "A part encodes to " +
+          String(size) +
+          " bytes, over the limit of " +
+          String(limits.maxPartBytes),
         { byteLength: size, limit: limits.maxPartBytes },
       );
     }
     total += size;
     if (total > limits.maxRunBytes) {
       throw new ContentTooLargeError(
-        "The run's media encodes to " + String(total) + " bytes, over the limit of " + String(limits.maxRunBytes),
+        "The run's media encodes to " +
+          String(total) +
+          " bytes, over the limit of " +
+          String(limits.maxRunBytes),
         { byteLength: total, limit: limits.maxRunBytes },
       );
     }

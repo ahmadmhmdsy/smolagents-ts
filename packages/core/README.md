@@ -16,10 +16,19 @@ supported path.
 
 ## Documentation
 
-The repository's `docs/` tree is the documentation. The published site is
-https://ahmadmhmdsy.github.io/smolagents-ts/
+- [Build your first agent](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/first-agent.md) — install,
+  a tool, a scripted model, the typed steps.
+- [Run durably and resume](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/durable-run-and-resume.md)
+  — the store seam, a parked approval, a second process.
+- [Where behaviour belongs](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/guides/where-behaviour-belongs.md)
+  — a model wrapper, a plugin, a tool, an executor, a store, middleware or a
+  listener.
+- [Guides index](https://github.com/ahmadmhmdsy/smolagents-ts/tree/main/docs/guides).
 
-Its design record is `docs/design/2026-10-12-smolagents-ts-v1-design.md`.
+The declarations this package publishes under `dist/` are the API reference
+until the generated one is published. The published site is
+https://ahmadmhmdsy.github.io/smolagents-ts/ Its design record is
+[`docs/design/2026-10-12-smolagents-ts-v1-design.md`](https://github.com/ahmadmhmdsy/smolagents-ts/blob/main/docs/design/2026-10-12-smolagents-ts-v1-design.md).
 
 ## Licence
 

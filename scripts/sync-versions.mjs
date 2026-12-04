@@ -34,15 +34,12 @@ for (const name of readdirSync(PACKAGES_DIR, { withFileTypes: true })
   .map((entry) => entry.name)
   .sort()) {
   const versionFile = join(PACKAGES_DIR, name, "src/version.ts");
-  const manifest = JSON.parse(
-    readFileSync(join(PACKAGES_DIR, name, "package.json"), "utf8"),
-  );
+  const manifest = JSON.parse(readFileSync(join(PACKAGES_DIR, name, "package.json"), "utf8"));
   let text;
   try {
     text = readFileSync(versionFile, "utf8");
   } catch {
-    if (!WITHOUT_MARKER.has(name))
-      missing.push(name + " has no src/version.ts");
+    if (!WITHOUT_MARKER.has(name)) missing.push(name + " has no src/version.ts");
     continue;
   }
   checked += 1;
@@ -53,19 +50,12 @@ for (const name of readdirSync(PACKAGES_DIR, { withFileTypes: true })
   }
   if (match[1] === manifest.version) continue;
   stale.push(
-    name +
-      ": src/version.ts says " +
-      match[1] +
-      " but package.json says " +
-      manifest.version,
+    name + ": src/version.ts says " + match[1] + " but package.json says " + manifest.version,
   );
   if (!CHECK) {
     writeFileSync(
       versionFile,
-      text.replace(
-        MARKER,
-        'export const VERSION = "' + manifest.version + '";',
-      ),
+      text.replace(MARKER, 'export const VERSION = "' + manifest.version + '";'),
     );
     updated.push(name);
   }
@@ -75,17 +65,12 @@ const problems = missing.concat(CHECK ? stale : []);
 if (problems.length > 0) {
   for (const problem of problems) console.error("  - " + problem);
   console.error(
-    (CHECK ? "version:check" : "version:sync") +
-      " FAILED: " +
-      problems.length +
-      " problem(s)",
+    (CHECK ? "version:check" : "version:sync") + " FAILED: " + problems.length + " problem(s)",
   );
   process.exit(1);
 }
 if (CHECK) {
-  console.log(
-    "version:check OK: " + checked + " marker(s) match their manifests",
-  );
+  console.log("version:check OK: " + checked + " marker(s) match their manifests");
 } else {
   console.log(
     "version:sync OK: " +

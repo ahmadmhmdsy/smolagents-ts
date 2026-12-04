@@ -24,7 +24,10 @@ check("Headers", () => typeof Headers === "function");
 check("TextEncoder", () => typeof TextEncoder === "function");
 check("structuredClone", () => typeof structuredClone === "function");
 check("crypto.randomUUID", () => typeof globalThis.crypto?.randomUUID === "function");
-check("async iterator symbol", () => typeof (async function* () {})()[Symbol.asyncIterator] === "function");
+check(
+  "async iterator symbol",
+  () => typeof (async function* () {})()[Symbol.asyncIterator] === "function",
+);
 
 const label = typeof Deno !== "undefined" ? "deno" : typeof Bun !== "undefined" ? "bun" : "node";
 

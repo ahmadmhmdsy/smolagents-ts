@@ -29,10 +29,7 @@ export const RUN_LIMITS_CEILING = {
 
 /** Why a run stopped on its budget. The reason is the event's payload, not a prose message. */
 export type LimitStopReason =
-  | "limitTurns"
-  | "limitOutputTokens"
-  | "limitTotalTokens"
-  | "limitCostUsd";
+  "limitTurns" | "limitOutputTokens" | "limitTotalTokens" | "limitCostUsd";
 
 /**
  * The visible budget record: the clamped limits and how much of each has been spent.
@@ -88,15 +85,26 @@ function clampCost(requested: number | undefined): number {
   if (!Number.isFinite(requested) || requested <= 0) {
     throw new RangeError("A run limit must be a positive finite number: maxCostUsd");
   }
-  return Math.max(1, Math.min(Math.round(requested * 1_000_000), RUN_LIMITS_CEILING.maxCostUsd * 1_000_000));
+  return Math.max(
+    1,
+    Math.min(Math.round(requested * 1_000_000), RUN_LIMITS_CEILING.maxCostUsd * 1_000_000),
+  );
 }
 
 /** Resolve requested limits into a budget record, clamped by the deployment ceiling. */
 export function resolveBudget(limits: RunLimits = {}, seed: RunBudgetSeed = {}): RunBudget {
   return {
     maxTurns: clamp(limits.maxTurns, RUN_LIMITS_CEILING.maxTurns, "maxTurns"),
-    maxOutputTokens: clamp(limits.maxOutputTokens, RUN_LIMITS_CEILING.maxOutputTokens, "maxOutputTokens"),
-    maxTotalTokens: clamp(limits.maxTotalTokens, RUN_LIMITS_CEILING.maxTotalTokens, "maxTotalTokens"),
+    maxOutputTokens: clamp(
+      limits.maxOutputTokens,
+      RUN_LIMITS_CEILING.maxOutputTokens,
+      "maxOutputTokens",
+    ),
+    maxTotalTokens: clamp(
+      limits.maxTotalTokens,
+      RUN_LIMITS_CEILING.maxTotalTokens,
+      "maxTotalTokens",
+    ),
     maxCostMicroUsd: clampCost(limits.maxCostUsd),
     turns: seed.turns ?? 0,
     outputTokens: seed.outputTokens ?? 0,
@@ -106,7 +114,10 @@ export function resolveBudget(limits: RunLimits = {}, seed: RunBudgetSeed = {}):
 }
 
 /** Create the handle a caller keeps to continue one budget across runs. */
-export function createBudgetHandle(limits: RunLimits = {}, seed: RunBudgetSeed = {}): RunBudgetHandle {
+export function createBudgetHandle(
+  limits: RunLimits = {},
+  seed: RunBudgetSeed = {},
+): RunBudgetHandle {
   return { budget: resolveBudget(limits, seed) };
 }
 

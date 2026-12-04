@@ -13,10 +13,23 @@ import { existsSync, mkdtempSync, writeFileSync, readdirSync, readFileSync, rmSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { gunzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const PACKAGES = ["core", "models", "tools", "exec-quickjs", "exec-pyodide", "exec-remote", "react", "react-ui", "cli", "mcp", "retrieval", "models-gateway"];
+const PACKAGES = [
+  "core",
+  "models",
+  "tools",
+  "exec-quickjs",
+  "exec-pyodide",
+  "exec-remote",
+  "react",
+  "react-ui",
+  "cli",
+  "mcp",
+  "retrieval",
+  "models-gateway",
+];
 /** The published name: its tarball is the only one that is not scoped. */
 const FACADE = "smolagents-ts";
 
@@ -58,10 +71,29 @@ function readTarballMembers(tarball) {
     const size = parseInt(field(124, 136).trim(), 8) || 0;
     const prefix = field(345, 500);
     const contentStart = offset + 512;
-    members.set(prefix === "" ? name : prefix + "/" + name, buffer.subarray(contentStart, contentStart + size));
+    members.set(
+      prefix === "" ? name : prefix + "/" + name,
+      buffer.subarray(contentStart, contentStart + size),
+    );
     offset = contentStart + Math.ceil(size / 512) * 512;
   }
   return members;
+}
+
+/** KiB with one decimal, for the size lines. */
+function kib(bytes) {
+  return (bytes / 1024).toFixed(1) + " KiB";
+}
+
+/**
+ * The packed size of one entry file: the bytes the tarball carries and the gzip of those
+ * bytes. The published artifact is not minified, so the gzip figure is an upper bound on
+ * the design's "min+gzip" target rather than a substitute for it.
+ */
+function packedEntrySize(tarball, member) {
+  const bytes = readTarballMembers(tarball).get("package/" + member);
+  if (bytes === undefined) throw new Error("no " + member + " in the tarball");
+  return { raw: bytes.length, gzip: gzipSync(bytes).length };
 }
 
 /**
@@ -111,7 +143,11 @@ try {
     return join(workspace, match);
   };
   const packed = [
-    ...PACKAGES.map((name) => ({ name, packageName: "@smolagents-ts/" + name, tarball: tarballFor(new RegExp("^smolagents-ts-" + name + "-\\d")) })),
+    ...PACKAGES.map((name) => ({
+      name,
+      packageName: "@smolagents-ts/" + name,
+      tarball: tarballFor(new RegExp("^smolagents-ts-" + name + "-\\d")),
+    })),
     // A name is matched up to the version digit, so "models" never takes the models-gateway tarball.
     // The facade's tarball is "smolagents-ts-<version>.tgz": the scoped packages
     // start with the same prefix, so the version digit is what separates them.
@@ -124,23 +160,91 @@ try {
   for (const { name, packageName, tarball } of packed) {
     const members = readTarballMembers(tarball);
     const manifestEntry = members.get("package/package.json");
-    if (manifestEntry === undefined) throw new Error("the " + name + " tarball carries no package/package.json");
+    if (manifestEntry === undefined)
+      throw new Error("the " + name + " tarball carries no package/package.json");
     const manifest = JSON.parse(manifestEntry.toString("utf8"));
     if (manifest.name !== packageName) {
-      throw new Error("the " + name + " tarball names itself " + JSON.stringify(manifest.name) + ", expected " + JSON.stringify(packageName));
+      throw new Error(
+        "the " +
+          name +
+          " tarball names itself " +
+          JSON.stringify(manifest.name) +
+          ", expected " +
+          JSON.stringify(packageName),
+      );
     }
     packedVersions[packageName] = manifest.version;
     for (const file of ["LICENSE", "NOTICE"]) {
       const content = members.get("package/" + file);
       if (content === undefined) throw new Error("the " + name + " tarball carries no " + file);
-      if (content.toString("utf8").trim().length === 0) throw new Error("the " + name + " tarball's " + file + " is empty");
+      if (content.toString("utf8").trim().length === 0)
+        throw new Error("the " + name + " tarball's " + file + " is empty");
     }
   }
+
+  // The design's size target names the core entry (<10 kB min+gzip excluding zod) and the
+  // facade is what a caller installs. The published entries are not minified, so record the
+  // packed bytes and their gzip as the measured upper bound, next to the tarball the registry
+  // receives: a number that is not printed here is not a number anyone can track.
+  const coreTarball = packed.find((entry) => entry.name === "core");
+  const facadeTarball = packed.find((entry) => entry.name === FACADE);
+  const coreEntry = packedEntrySize(coreTarball.tarball, "dist/index.js");
+  const facadeEntry = packedEntrySize(facadeTarball.tarball, "dist/index.js");
+  const tarballBytes = packed.reduce((sum, entry) => sum + readFileSync(entry.tarball).length, 0);
+  console.log(
+    "pack-smoke sizes: " +
+      packed.length +
+      " tarballs " +
+      kib(tarballBytes) +
+      " total; core dist/index.js " +
+      kib(coreEntry.raw) +
+      " raw / " +
+      kib(coreEntry.gzip) +
+      " gzip (not minified); facade dist/index.js " +
+      kib(facadeEntry.raw) +
+      " raw / " +
+      kib(facadeEntry.gzip) +
+      " gzip (re-export barrel, not the engine)",
+  );
+
+  // A number that is printed but never bounded regresses silently. These ceilings are ratchets,
+  // not the design target: the measured core entry is far past the design's "<10 kB min+gzip
+  // excluding zod" intent, so the gate can only stop it growing until that target is revisited;
+  // the runbook records the gap. Both ceilings carry about 20% headroom over the 2026-12-04
+  // measurement, so an ordinary feature lands and a new bundled dependency shows up as a failure.
+  const CORE_GZIP_CEILING = 72 * 1024;
+  const FACADE_RAW_CEILING = 8 * 1024;
+  if (coreEntry.gzip > CORE_GZIP_CEILING) {
+    throw new Error(
+      "the packed core entry grew to " +
+        kib(coreEntry.gzip) +
+        " gzip, past its " +
+        kib(CORE_GZIP_CEILING) +
+        " ceiling; if the growth is intended, raise the ceiling and record why",
+    );
+  }
+  if (facadeEntry.raw > FACADE_RAW_CEILING) {
+    throw new Error(
+      "the packed facade entry grew to " +
+        kib(facadeEntry.raw) +
+        " raw, past its " +
+        kib(FACADE_RAW_CEILING) +
+        " ceiling; the facade is a re-export barrel, so growth means it inlined an engine",
+    );
+  }
+  console.log(
+    "pack-smoke size ratchet: core gzip " +
+      kib(CORE_GZIP_CEILING) +
+      ", facade raw " +
+      kib(FACADE_RAW_CEILING),
+  );
 
   // PyodideWorkerExecutor starts dist/pyodide-worker.js from beside its entry (decision 0041),
   // so a tarball without that file breaks the worker at its first step, not at import.
   const pyodideTarball = packed.find((entry) => entry.name === "exec-pyodide");
-  const workerScript = pyodideTarball && readTarballMembers(pyodideTarball.tarball).get("package/dist/pyodide-worker.js");
+  const workerScript =
+    pyodideTarball &&
+    readTarballMembers(pyodideTarball.tarball).get("package/dist/pyodide-worker.js");
   if (workerScript === undefined || workerScript.toString("utf8").trim().length === 0) {
     throw new Error("the exec-pyodide tarball carries no dist/pyodide-worker.js");
   }
@@ -150,13 +254,31 @@ try {
     JSON.stringify({ name: "consumer", private: true, type: "module" }, null, 2),
   );
 
-  run("npm", ["install", "--no-audit", "--no-fund", ...packed.map((entry) => entry.tarball), peerSpec(), pyodideSpec()], workspace);
+  run(
+    "npm",
+    [
+      "install",
+      "--no-audit",
+      "--no-fund",
+      ...packed.map((entry) => entry.tarball),
+      peerSpec(),
+      pyodideSpec(),
+    ],
+    workspace,
+  );
 
   // The styled layer ships its stylesheet as plain text rather than as an imported module, so
   // "files" has to carry it into the tarball and dist/styles.css has to reach the consumer
   // intact. The token block is the theming contract, so each token name is read from the
   // installed copy rather than the workspace source.
-  const stylesPath = join(workspace, "node_modules", "@smolagents-ts", "react-ui", "dist", "styles.css");
+  const stylesPath = join(
+    workspace,
+    "node_modules",
+    "@smolagents-ts",
+    "react-ui",
+    "dist",
+    "styles.css",
+  );
   if (!existsSync(stylesPath)) {
     throw new Error("the packed react-ui carries no dist/styles.css");
   }
@@ -164,7 +286,13 @@ try {
   if (styles.trim().length === 0) {
     throw new Error("the packed react-ui dist/styles.css is empty");
   }
-  for (const token of ["--smol-surface", "--smol-text", "--smol-accent", "--smol-radius", "--smol-gap"]) {
+  for (const token of [
+    "--smol-surface",
+    "--smol-text",
+    "--smol-accent",
+    "--smol-radius",
+    "--smol-gap",
+  ]) {
     if (!styles.includes(token)) {
       throw new Error("the packed react-ui dist/styles.css is missing " + token);
     }
@@ -203,7 +331,9 @@ try {
   // A tarball whose manifest version disagrees with the VERSION the code exports is
   // a publishable defect: a caller cannot tell which release it is running.
   assertions.push(
-    "const versions = { " + versionBindings.map(([name, binding]) => JSON.stringify(name) + ": " + binding).join(", ") + " };",
+    "const versions = { " +
+      versionBindings.map(([name, binding]) => JSON.stringify(name) + ": " + binding).join(", ") +
+      " };",
     "const expectedVersions = " + JSON.stringify(packedVersions) + ";",
     "for (const [name, expected] of Object.entries(expectedVersions)) {",
     "  const actual = versions[name];",
@@ -233,7 +363,10 @@ try {
   // real sandbox, so the smoke does what examples/node-script does, against the packed
   // artifact rather than the workspace source. This is the only check that proves the
   // published package works rather than merely resolves.
-  writeFileSync(join(workspace, "run.mjs"), "import { CODE_FENCE, CodeAgent, MockModel, tool } from 'smolagents-ts';\nimport { QuickJSExecutor } from 'smolagents-ts/exec/quickjs';\nimport { z } from 'zod';\n\nconst greet = tool({\n  name: 'greet',\n  description: 'Greet one person by name.',\n  inputSchema: z.object({ name: z.string() }),\n  execute: ({ name }) => 'Hello, ' + name + '!',\n});\nconst program = \"const message = await greet({ name: \\\"world\\\" });\\nfinal_answer(message);\";\nconst model = new MockModel([\n  \"Thought: greet the caller, then answer with the greeting.\\nCode:\\n\" + CODE_FENCE + \"\\n\" + program + \"\\n\" + CODE_FENCE,\n]);\nconst executor = new QuickJSExecutor();\ntry {\n  const agent = new CodeAgent({ model, executor, tools: [greet] });\n  const result = await agent.run('Greet the world.');\n  if (result.output !== 'Hello, world!') {\n    throw new Error('the installed package returned ' + JSON.stringify(result.output));\n  }\n  console.log('pack-smoke run OK: ' + result.output);\n} finally {\n  await executor.dispose();\n}\n");
+  writeFileSync(
+    join(workspace, "run.mjs"),
+    "import { CODE_FENCE, CodeAgent, MockModel, tool } from 'smolagents-ts';\nimport { QuickJSExecutor } from 'smolagents-ts/exec/quickjs';\nimport { z } from 'zod';\n\nconst greet = tool({\n  name: 'greet',\n  description: 'Greet one person by name.',\n  inputSchema: z.object({ name: z.string() }),\n  execute: ({ name }) => 'Hello, ' + name + '!',\n});\nconst program = \"const message = await greet({ name: \\\"world\\\" });\\nfinal_answer(message);\";\nconst model = new MockModel([\n  \"Thought: greet the caller, then answer with the greeting.\\nCode:\\n\" + CODE_FENCE + \"\\n\" + program + \"\\n\" + CODE_FENCE,\n]);\nconst executor = new QuickJSExecutor();\ntry {\n  const agent = new CodeAgent({ model, executor, tools: [greet] });\n  const result = await agent.run('Greet the world.');\n  if (result.output !== 'Hello, world!') {\n    throw new Error('the installed package returned ' + JSON.stringify(result.output));\n  }\n  console.log('pack-smoke run OK: ' + result.output);\n} finally {\n  await executor.dispose();\n}\n",
+  );
   const runOutput = run("node", ["run.mjs"], workspace);
   if (!runOutput.includes("pack-smoke run OK: Hello, world!")) {
     throw new Error("the installed package did not run an agent");
@@ -257,7 +390,9 @@ try {
   // looks exactly like one that passed.
   const runLine = runOutput.trim().split("\n").pop();
   console.log(
-    "pack-smoke OK: " + packed.length + " tarballs packed (LICENSE/NOTICE and manifest versions checked), " +
+    "pack-smoke OK: " +
+      packed.length +
+      " tarballs packed (LICENSE/NOTICE and manifest versions checked), " +
       "installed and imported; the mcp/stdio and exec-remote/{process,docker,e2b} subpaths imported; the cli bin ran; " +
       runLine,
   );

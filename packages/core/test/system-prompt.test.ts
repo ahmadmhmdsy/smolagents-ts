@@ -94,7 +94,9 @@ describe("buildCodeAgentSystemPrompt", () => {
     });
     // Upstream places custom_instructions after the rules and before "Now Begin!".
     expect(prompt).toContain("Always answer in French.");
-    expect(prompt.indexOf("Always answer in French.")).toBeGreaterThan(prompt.indexOf("Don't give up!"));
+    expect(prompt.indexOf("Always answer in French.")).toBeGreaterThan(
+      prompt.indexOf("Don't give up!"),
+    );
     expect(prompt.trimEnd().endsWith("Now Begin!")).toBe(true);
   });
 

@@ -30,7 +30,11 @@ function answerTurn(answer: unknown, usage?: TokenUsage) {
     content: "",
     finishReason: "tool_calls" as const,
     toolCalls: [
-      { id: "c-" + String(answer), name: FINAL_ANSWER_TOOL_NAME, arguments: JSON.stringify({ answer }) },
+      {
+        id: "c-" + String(answer),
+        name: FINAL_ANSWER_TOOL_NAME,
+        arguments: JSON.stringify({ answer }),
+      },
     ],
     ...(usage === undefined ? {} : { usage }),
   };
@@ -72,7 +76,13 @@ function costLogger(options: {
           table: options.table,
         });
         options.log(
-          info.runId + "#" + info.stepIndex + " " + info.modelId + " " + (cost?.costUsd ?? "unpriced"),
+          info.runId +
+            "#" +
+            info.stepIndex +
+            " " +
+            info.modelId +
+            " " +
+            (cost?.costUsd ?? "unpriced"),
         );
       });
     },
@@ -136,7 +146,11 @@ describe("the monitor as a built-in plugin", () => {
 
   it("keeps its name: a user plugin may not take it", () => {
     const agent = new ToolCallingAgent({ model: new MockModel([answerTurn(1)]) });
-    const impostor = definePlugin({ name: MONITOR_PLUGIN_NAME, version: "9", setup: () => undefined });
+    const impostor = definePlugin({
+      name: MONITOR_PLUGIN_NAME,
+      version: "9",
+      setup: () => undefined,
+    });
 
     expect(() => agent.use(impostor)).toThrow(PluginError);
   });

@@ -34,7 +34,9 @@ function seeing(responses: MockTurn[], images = true): MockModel {
 
 function imagesIn(messages: readonly ChatMessage[]): ContentPart[] {
   return messages.flatMap((message) =>
-    typeof message.content === "string" ? [] : message.content.filter((part) => part.type === "image"),
+    typeof message.content === "string"
+      ? []
+      : message.content.filter((part) => part.type === "image"),
   );
 }
 
@@ -51,10 +53,17 @@ async function collect(stream: AsyncIterable<AgentEvent>): Promise<AgentEvent[]>
   return events;
 }
 
-async function parkedRun(media: MemoryMediaStore): Promise<{ store: MemoryRunStore; runId: string }> {
+async function parkedRun(
+  media: MemoryMediaStore,
+): Promise<{ store: MemoryRunStore; runId: string }> {
   const store = new MemoryRunStore();
   const runId = "run-1";
-  const agent = new ToolCallingAgent({ model: seeing([ANSWER]), tools: [], store, mediaStore: media });
+  const agent = new ToolCallingAgent({
+    model: seeing([ANSWER]),
+    tools: [],
+    store,
+    mediaStore: media,
+  });
   await agent.run(TASK, { runId });
   const record = store.load(runId) as RunRecord;
   // Put the record back to the state a crash leaves, so a later run continues it.
@@ -132,7 +141,9 @@ describe("the bytes of a run", () => {
 
     expect(digest).toMatch(/^v1:/);
     expect(await digestOf(TASK)).toBe(digest);
-    expect(await digestOf([TASK[0] as ContentPart, longer, TASK[2] as ContentPart])).not.toBe(digest);
+    expect(await digestOf([TASK[0] as ContentPart, longer, TASK[2] as ContentPart])).not.toBe(
+      digest,
+    );
   });
 
   it("keep the order of text and image", async () => {
@@ -149,9 +160,14 @@ describe("a resume of a run with media", () => {
     const { store, runId } = await parkedRun(media);
     const model = seeing([ANSWER]);
 
-    await new ToolCallingAgent({ model, tools: [], store, mediaStore: media }).run("Go on", { runId, reset: false });
+    await new ToolCallingAgent({ model, tools: [], store, mediaStore: media }).run("Go on", {
+      runId,
+      reset: false,
+    });
 
-    expect(imagesIn(model.calls[0] ?? []).map((part) => (part as ImagePart).bytes)).toEqual([PNG.bytes]);
+    expect(imagesIn(model.calls[0] ?? []).map((part) => (part as ImagePart).bytes)).toEqual([
+      PNG.bytes,
+    ]);
   });
 
   it("fails by name when the bytes are gone, with no call and the record unchanged", async () => {
@@ -159,7 +175,12 @@ describe("a resume of a run with media", () => {
     const before = JSON.stringify(await store.load(runId));
     const model = seeing([ANSWER]);
 
-    const agent = new ToolCallingAgent({ model, tools: [], store, mediaStore: new MemoryMediaStore() });
+    const agent = new ToolCallingAgent({
+      model,
+      tools: [],
+      store,
+      mediaStore: new MemoryMediaStore(),
+    });
     const events = await collect(agent.stream("Go on", { runId, reset: false }));
 
     expect(model.callCount).toBe(0);
@@ -177,7 +198,12 @@ describe("a resume of a run with media", () => {
       delete: (id) => media.delete(id),
     };
 
-    const agent = new ToolCallingAgent({ model: seeing([ANSWER]), tools: [], store, mediaStore: shortened });
+    const agent = new ToolCallingAgent({
+      model: seeing([ANSWER]),
+      tools: [],
+      store,
+      mediaStore: shortened,
+    });
     const error = await agent.run("Go on", { runId, reset: false }).then(
       () => undefined,
       (failure: unknown) => failure as AgentError,
@@ -225,7 +251,12 @@ describe("the store", () => {
     const media = new MemoryMediaStore();
     const ref = media.put(PNG);
 
-    expect(ref).toMatchObject({ mediaType: "image/png", byteLength: PNG.bytes.byteLength, alt: "a sign", detail: "low" });
+    expect(ref).toMatchObject({
+      mediaType: "image/png",
+      byteLength: PNG.bytes.byteLength,
+      alt: "a sign",
+      detail: "low",
+    });
     expect(media.get(ref)).toEqual(PNG.bytes);
     media.delete(ref.id);
     expect(await media.get(ref)).toBeUndefined();

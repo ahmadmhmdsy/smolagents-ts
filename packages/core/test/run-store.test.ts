@@ -18,11 +18,7 @@ import {
   stepToJSON,
   type AnyAgentStep,
 } from "../src/memory/steps.js";
-import {
-  MemoryRunStore,
-  type RunStore,
-  type StoredRun,
-} from "../src/session/run-store.js";
+import { MemoryRunStore, type RunStore, type StoredRun } from "../src/session/run-store.js";
 import {
   RUN_RECORD_VERSION,
   translateRecord,

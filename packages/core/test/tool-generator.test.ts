@@ -47,7 +47,10 @@ const counting = tool({
 describe("a generator tool", () => {
   it("resolves its return value and reports each yield to the sink", async () => {
     const seen: unknown[] = [];
-    const output = await counting.execute({}, context((progress) => seen.push(progress)));
+    const output = await counting.execute(
+      {},
+      context((progress) => seen.push(progress)),
+    );
     expect(output).toBe("done");
     expect(seen).toEqual(["a", "b"]);
   });
@@ -81,7 +84,9 @@ describe("a generator tool", () => {
 
     const named = events.filter(
       (event) =>
-        (event.type === "action.requested" || event.type === "action.progress" || event.type === "action.result") &&
+        (event.type === "action.requested" ||
+          event.type === "action.progress" ||
+          event.type === "action.result") &&
         event.name === "counting",
     );
     expect(named.map((event) => event.type)).toEqual([
@@ -106,9 +111,25 @@ describe("a generator tool", () => {
       handler: (code, options) => {
         if (!code.includes("counting()")) throw new Error("unexpected code: " + code);
         options.onToolCall?.({ type: "requested", callId: "call-1", name: "counting", args: {} });
-        options.onToolCall?.({ type: "progress", callId: "call-1", name: "counting", progress: "a" });
-        options.onToolCall?.({ type: "progress", callId: "call-1", name: "counting", progress: "b" });
-        options.onToolCall?.({ type: "result", callId: "call-1", name: "counting", output: "done", durationMs: 1 });
+        options.onToolCall?.({
+          type: "progress",
+          callId: "call-1",
+          name: "counting",
+          progress: "a",
+        });
+        options.onToolCall?.({
+          type: "progress",
+          callId: "call-1",
+          name: "counting",
+          progress: "b",
+        });
+        options.onToolCall?.({
+          type: "result",
+          callId: "call-1",
+          name: "counting",
+          output: "done",
+          durationMs: 1,
+        });
         return { logs: "", isFinalAnswer: false, durationMs: 1, toolCallCount: 1 };
       },
     });
@@ -144,7 +165,9 @@ describe("a hosted tool", () => {
     const agent = new ToolCallingAgent({ model: mock, tools: [hosted] });
     await agent.run("task");
 
-    const spec = (mock.requestOptions[0]!.tools ?? []).find((entry) => entry.name === "vendor_search");
+    const spec = (mock.requestOptions[0]!.tools ?? []).find(
+      (entry) => entry.name === "vendor_search",
+    );
     expect(spec).toBeDefined();
     expect(spec!.kind).toBe("hosted");
     expect(spec!.hosted).toEqual({ provider: "vendor-x", spec: { maxResults: 3 } });

@@ -12,8 +12,11 @@ const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
 const DEPCRUISE_PACKAGE = join(repoRoot, "node_modules/dependency-cruiser");
 const DEPCRUISE_BIN = join(
   DEPCRUISE_PACKAGE,
-  (JSON.parse(readFileSync(join(DEPCRUISE_PACKAGE, "package.json"), "utf8")) as { bin: Record<string, string> }).bin
-    .depcruise ?? "bin/dependency-cruiser.mjs",
+  (
+    JSON.parse(readFileSync(join(DEPCRUISE_PACKAGE, "package.json"), "utf8")) as {
+      bin: Record<string, string>;
+    }
+  ).bin.depcruise ?? "bin/dependency-cruiser.mjs",
 );
 
 // The architecture config is plain CommonJS, so it can be read directly today, before zod is installed.
@@ -37,43 +40,72 @@ const DEPCRUISE_TIMEOUT_MS = 120_000;
 const DEPCRUISE_CHILD_TIMEOUT_MS = 60_000;
 
 describe("architecture boundaries", () => {
-  it("dependency-cruiser reports no violations", () => {
-    let output: string;
-    try {
-      output = execFileSync(
-        process.execPath,
-        [DEPCRUISE_BIN, "packages/core/src", "--config", ".dependency-cruiser.cjs", "--output-type", "json"],
-        { encoding: "utf8", cwd: repoRoot, timeout: DEPCRUISE_CHILD_TIMEOUT_MS },
-      );
-    } catch (error) {
-      const stdout = (error as { stdout?: string }).stdout ?? "";
-      const stderr = (error as { stderr?: string }).stderr ?? "";
-      throw new Error("dependency-cruiser failed: " + (stdout + stderr).slice(0, 2000), { cause: error });
-    }
-    const report = JSON.parse(output) as { summary: { violations: unknown[] } };
-    expect(report.summary.violations).toEqual([]);
-  }, DEPCRUISE_TIMEOUT_MS);
+  it(
+    "dependency-cruiser reports no violations",
+    () => {
+      let output: string;
+      try {
+        output = execFileSync(
+          process.execPath,
+          [
+            DEPCRUISE_BIN,
+            "packages/core/src",
+            "--config",
+            ".dependency-cruiser.cjs",
+            "--output-type",
+            "json",
+          ],
+          { encoding: "utf8", cwd: repoRoot, timeout: DEPCRUISE_CHILD_TIMEOUT_MS },
+        );
+      } catch (error) {
+        const stdout = (error as { stdout?: string }).stdout ?? "";
+        const stderr = (error as { stderr?: string }).stderr ?? "";
+        throw new Error("dependency-cruiser failed: " + (stdout + stderr).slice(0, 2000), {
+          cause: error,
+        });
+      }
+      const report = JSON.parse(output) as { summary: { violations: unknown[] } };
+      expect(report.summary.violations).toEqual([]);
+    },
+    DEPCRUISE_TIMEOUT_MS,
+  );
 
   it("core-no-extra-runtime-deps exempts zod however pnpm resolves it", () => {
-    const rule = config.forbidden.find((candidate) => candidate.name === "core-no-extra-runtime-deps");
+    const rule = config.forbidden.find(
+      (candidate) => candidate.name === "core-no-extra-runtime-deps",
+    );
     expect(rule).toBeDefined();
     const exempt = new RegExp(rule?.to?.pathNot ?? "");
     expect(exempt.test("node_modules/zod/index.d.ts")).toBe(true);
     expect(exempt.test("node_modules/.pnpm/zod@4.6.7/node_modules/zod/index.d.ts")).toBe(true);
-    expect(exempt.test("../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/index.d.ts")).toBe(true);
-    expect(exempt.test("node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.d.ts")).toBe(false);
-    expect(exempt.test("node_modules/.pnpm/zodfoo@1.0.0/node_modules/zodfoo/index.d.ts")).toBe(false);
+    expect(exempt.test("../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/index.d.ts")).toBe(
+      true,
+    );
+    expect(
+      exempt.test(
+        "node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.d.ts",
+      ),
+    ).toBe(false);
+    expect(exempt.test("node_modules/.pnpm/zodfoo@1.0.0/node_modules/zodfoo/index.d.ts")).toBe(
+      false,
+    );
   });
 
   it("a source-dependency rule refuses packages no manifest declares", () => {
-    const rule = config.forbidden.find((candidate) => candidate.from?.path === "^packages/[^/]+/src");
+    const rule = config.forbidden.find(
+      (candidate) => candidate.from?.path === "^packages/[^/]+/src",
+    );
     expect(rule).toBeDefined();
     expect(rule?.to?.dependencyTypes).toContain("npm-no-pkg");
   });
 
   it("options.exclude cannot match inside node_modules", () => {
     const excluded = new RegExp(config.options.exclude.path);
-    expect(excluded.test("node_modules/.pnpm/vitest@5.0.3_@types+node@26/node_modules/vitest/dist/index.d.ts")).toBe(false);
+    expect(
+      excluded.test(
+        "node_modules/.pnpm/vitest@5.0.3_@types+node@26/node_modules/vitest/dist/index.d.ts",
+      ),
+    ).toBe(false);
     expect(excluded.test("packages/core/dist/index.js")).toBe(true);
   });
 });

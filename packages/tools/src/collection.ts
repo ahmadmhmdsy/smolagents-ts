@@ -1,9 +1,4 @@
-import {
-  ToolDefinitionError,
-  ToolRegistry,
-  type Tool,
-  type ToolSpec,
-} from "@smolagents-ts/core";
+import { ToolDefinitionError, ToolRegistry, type Tool, type ToolSpec } from "@smolagents-ts/core";
 
 export interface ToolCollectionOptions {
   /** The group's label, for a caller that keeps several. Defaults to "tools". */

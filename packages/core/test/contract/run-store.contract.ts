@@ -100,9 +100,13 @@ export const RUN_STORE_CHECKS: readonly RunStoreCheck[] = [
       const loaded = await read(store, "run-a");
       if (loaded === undefined) refuse("roundTrip", "load returned undefined after commit");
       if (loaded.schemaVersion !== RUN_RECORD_VERSION) {
-        refuse("roundTrip", "schemaVersion " + String(loaded.schemaVersion) + " was not translated");
+        refuse(
+          "roundTrip",
+          "schemaVersion " + String(loaded.schemaVersion) + " was not translated",
+        );
       }
-      if (loaded.runId !== "run-a") refuse("roundTrip", "runId became " + JSON.stringify(loaded.runId));
+      if (loaded.runId !== "run-a")
+        refuse("roundTrip", "runId became " + JSON.stringify(loaded.runId));
       same(loaded.memory.steps, STEPS_A, "roundTrip");
     },
   },
@@ -121,7 +125,8 @@ export const RUN_STORE_CHECKS: readonly RunStoreCheck[] = [
       await write(store, "run-b", STEPS_A);
       await write(store, "run-b", STEPS_B);
       const loaded = await read(store, "run-b");
-      if (loaded === undefined) refuse("overwrite", "load returned undefined after the second commit");
+      if (loaded === undefined)
+        refuse("overwrite", "load returned undefined after the second commit");
       same(loaded.memory.steps, STEPS_B, "overwrite");
     },
   },
@@ -154,7 +159,8 @@ export const RUN_STORE_CHECKS: readonly RunStoreCheck[] = [
         ["ключ-🙂", unicode],
       ] as const) {
         const loaded = await read(store, runId);
-        if (loaded === undefined) refuse("keys", "run id " + JSON.stringify(runId) + " was not preserved");
+        if (loaded === undefined)
+          refuse("keys", "run id " + JSON.stringify(runId) + " was not preserved");
         same(loaded.memory.steps, expected, "keys");
       }
     },
@@ -190,7 +196,8 @@ export const RUN_STORE_CHECKS: readonly RunStoreCheck[] = [
     check: async (store) => {
       await write(store, "run-g", STEPS_A);
       const loaded = await read(store, "run-g");
-      if (loaded === undefined) refuse("visible", "a resolved commit was not visible to the next load");
+      if (loaded === undefined)
+        refuse("visible", "a resolved commit was not visible to the next load");
       same(loaded.memory.steps, STEPS_A, "visible");
     },
   },
@@ -318,10 +325,10 @@ const COUNTEREXAMPLES: Readonly<
   claim: () => {
     const memory: Memory = new Map();
     return {
-    commit: (runId, saved) => void memory.set(runId, saved),
-    load: (runId) => memory.get(runId),
-    // Bumps nothing and names nobody: the first claim check must reject it.
-    claim: (runId) => record(runId, []),
+      commit: (runId, saved) => void memory.set(runId, saved),
+      load: (runId) => memory.get(runId),
+      // Bumps nothing and names nobody: the first claim check must reject it.
+      claim: (runId) => record(runId, []),
     };
   },
   stale: () => {

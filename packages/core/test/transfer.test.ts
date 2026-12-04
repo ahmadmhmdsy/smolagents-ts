@@ -49,7 +49,9 @@ describe("a declared transfer", () => {
 
     const names = agent.tools.list().map((entry) => entry.name);
     expect(names).toContain("transfer_to_researcher");
-    expect(names.filter((name) => name.startsWith("transfer_to_"))).toEqual(["transfer_to_researcher"]);
+    expect(names.filter((name) => name.startsWith("transfer_to_"))).toEqual([
+      "transfer_to_researcher",
+    ]);
     const declaredTool = agent.tools.get("transfer_to_researcher");
     expect(declaredTool).toBeDefined();
     expect(declaredTool?.description).toContain("Researches a topic");

@@ -29,12 +29,17 @@ const echo = tool({
   execute: async ({ value }) => value,
 });
 
-const fenced = (body: string): string => "\u0060\u0060\u0060javascript\n" + body + "\n\u0060\u0060\u0060";
+const fenced = (body: string): string =>
+  "\u0060\u0060\u0060javascript\n" + body + "\n\u0060\u0060\u0060";
 
 describe("the snapshot's conversation (decision 0031)", () => {
   it("matches the agent's own projection once a run has committed its steps", async () => {
     const model = new MockModel([
-      { content: "I will echo.", finishReason: "tool_calls", toolCalls: [call("echo", { value: "x" })] },
+      {
+        content: "I will echo.",
+        finishReason: "tool_calls",
+        toolCalls: [call("echo", { value: "x" })],
+      },
       answer(42),
     ]);
     const agent = new ToolCallingAgent({ model, tools: [echo] });
@@ -45,13 +50,19 @@ describe("the snapshot's conversation (decision 0031)", () => {
     const messages = session.getSnapshot().messages;
     expect(messages).toEqual(agent.messages);
     expect(messages[0]).toEqual({ role: "user", content: "Echo the value." });
-    expect(messages.some((message) => message.role === "assistant" && message.content === "42")).toBe(true);
+    expect(
+      messages.some((message) => message.role === "assistant" && message.content === "42"),
+    ).toBe(true);
   });
 
   it("does not move on a delta, only on a boundary", async () => {
     const model = new MockModel({
       responses: [
-        { content: "I will echo.", finishReason: "tool_calls", toolCalls: [call("echo", { value: "x" })] },
+        {
+          content: "I will echo.",
+          finishReason: "tool_calls",
+          toolCalls: [call("echo", { value: "x" })],
+        },
         answer(42),
       ],
       // Short chunks force the loop to emit message.delta events before message.completed.
@@ -102,7 +113,9 @@ describe("the snapshot's conversation (decision 0031)", () => {
     expect(duringFinal).toHaveLength(2);
     expect(duringFinal[0]).toEqual({ role: "user", content: "Run the code." });
     expect(duringFinal[1]?.role).toBe("assistant");
-    expect(duringFinal.some((message) => messageText(message).includes("final_answer"))).toBe(false);
+    expect(duringFinal.some((message) => messageText(message).includes("final_answer"))).toBe(
+      false,
+    );
   });
 
   it("spans turns when the session names a checkpoint", async () => {
@@ -123,7 +136,8 @@ describe("the snapshot's conversation (decision 0031)", () => {
     expect(messages[0]).toEqual({ role: "user", content: "remember the number 41" });
     expect(
       messages.some(
-        (message) => message.role === "user" && message.content === "what number did I ask you to remember?",
+        (message) =>
+          message.role === "user" && message.content === "what number did I ask you to remember?",
       ),
     ).toBe(true);
   });

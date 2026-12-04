@@ -54,7 +54,9 @@ describe("the agent path on events", () => {
     });
     const parent = new ToolCallingAgent({
       model: new MockModel([turn(delegate("junior", "compute 6*7")), turn(answer("42", "parent"))]),
-      managedAgents: [{ name: "junior", description: "A junior who does arithmetic.", agent: child }],
+      managedAgents: [
+        { name: "junior", description: "A junior who does arithmetic.", agent: child },
+      ],
     });
     const childEvents = listen(child);
     const parentEvents = listen(parent);
@@ -71,11 +73,17 @@ describe("the agent path on events", () => {
       model: new MockModel([turn(answer("draft", "writer"))]),
     });
     const child = new ToolCallingAgent({
-      model: new MockModel([turn(delegate("writer", "draft it")), turn(answer("report", "researcher"))]),
+      model: new MockModel([
+        turn(delegate("writer", "draft it")),
+        turn(answer("report", "researcher")),
+      ]),
       managedAgents: [{ name: "writer", description: "Writes the draft.", agent: grandchild }],
     });
     const parent = new ToolCallingAgent({
-      model: new MockModel([turn(delegate("researcher", "research it")), turn(answer("final", "parent"))]),
+      model: new MockModel([
+        turn(delegate("researcher", "research it")),
+        turn(answer("final", "parent")),
+      ]),
       managedAgents: [{ name: "researcher", description: "Researches the topic.", agent: child }],
     });
     const grandchildEvents = listen(grandchild);

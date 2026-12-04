@@ -31,7 +31,15 @@ export type AgentEventPayload =
   | { type: "action.progress"; callId: string; name: string; progress: unknown }
   | { type: "action.result"; callId: string; name: string; output: unknown; durationMs: number }
   | { type: "action.failed"; callId: string; name: string; error: AgentErrorInfo }
-  | { type: "approval.decided"; requestId: string; digest: string; name: string; stepIndex: number; outcome: ApprovalOutcome; reason?: string }
+  | {
+      type: "approval.decided";
+      requestId: string;
+      digest: string;
+      name: string;
+      stepIndex: number;
+      outcome: ApprovalOutcome;
+      reason?: string;
+    }
   | { type: "toolcalls.requested"; stepIndex: number; calls: ToolCall[] }
   | {
       type: "tool.policy";
@@ -107,35 +115,65 @@ export function assertNever(value: never): never {
 /** Human-readable label, used by devtools and the React step list. */
 export function describeEvent(event: AgentEvent): string {
   switch (event.type) {
-    case "run.started": return "run started";
-    case "planning.started": return "planning";
-    case "planning.delta": return "planning";
-    case "planning.completed": return "plan";
-    case "step.started": return "step " + String(event.stepIndex + 1);
-    case "code.delta": return "writing code";
-    case "code.completed": return "code";
-    case "action.requested": return event.name;
-    case "action.progress": return event.name + " progress";
-    case "action.result": return event.name + " done";
-    case "action.failed": return event.name + " failed";
-    case "approval.decided": return event.outcome === "allowed-once" ? "approval granted" : "approval " + event.outcome;
-    case "toolcalls.requested": return String(event.calls.length) + " tool call(s)";
-    case "tool.policy": return "tools for this step";
-    case "tool.requirementUnmet": return event.tool + " required";
-    case "logs.appended": return "output";
-    case "observation.completed": return event.isFinalAnswer ? "final answer" : "observation";
-    case "message.delta": return "message";
-    case "message.completed": return "message";
-    case "memory.condensed": return "memory condensed";
-    case "usage.updated": return "usage";
-    case "run.completed": return "run completed";
-    case "run.failed": return "run failed";
-    case "run.maxStepsReached": return "max steps reached";
-    case "run.limitReached": return "budget limit reached";
-    case "run.cancelled": return "run cancelled";
-    case "run.waiting": return "run waiting for a decision";
-    case "run.transferred": return "run transferred";
-    case "run.resumed": return "run resumed";
-    default: return assertNever(event);
+    case "run.started":
+      return "run started";
+    case "planning.started":
+      return "planning";
+    case "planning.delta":
+      return "planning";
+    case "planning.completed":
+      return "plan";
+    case "step.started":
+      return "step " + String(event.stepIndex + 1);
+    case "code.delta":
+      return "writing code";
+    case "code.completed":
+      return "code";
+    case "action.requested":
+      return event.name;
+    case "action.progress":
+      return event.name + " progress";
+    case "action.result":
+      return event.name + " done";
+    case "action.failed":
+      return event.name + " failed";
+    case "approval.decided":
+      return event.outcome === "allowed-once" ? "approval granted" : "approval " + event.outcome;
+    case "toolcalls.requested":
+      return String(event.calls.length) + " tool call(s)";
+    case "tool.policy":
+      return "tools for this step";
+    case "tool.requirementUnmet":
+      return event.tool + " required";
+    case "logs.appended":
+      return "output";
+    case "observation.completed":
+      return event.isFinalAnswer ? "final answer" : "observation";
+    case "message.delta":
+      return "message";
+    case "message.completed":
+      return "message";
+    case "memory.condensed":
+      return "memory condensed";
+    case "usage.updated":
+      return "usage";
+    case "run.completed":
+      return "run completed";
+    case "run.failed":
+      return "run failed";
+    case "run.maxStepsReached":
+      return "max steps reached";
+    case "run.limitReached":
+      return "budget limit reached";
+    case "run.cancelled":
+      return "run cancelled";
+    case "run.waiting":
+      return "run waiting for a decision";
+    case "run.transferred":
+      return "run transferred";
+    case "run.resumed":
+      return "run resumed";
+    default:
+      return assertNever(event);
   }
 }

@@ -50,12 +50,24 @@ export async function waitForRun(
       finish({ settled: true, timedOut: false, noProgress: false, aborted: false, record });
     });
     const onAbort = (): void => {
-      finish({ settled: false, timedOut: false, noProgress: false, aborted: true, record: baseline });
+      finish({
+        settled: false,
+        timedOut: false,
+        noProgress: false,
+        aborted: true,
+        record: baseline,
+      });
     };
     options.signal?.addEventListener("abort", onAbort, { once: true });
     if (options.timeoutMs !== undefined) {
       timer = setTimeout(() => {
-        finish({ settled: false, timedOut: true, noProgress: false, aborted: false, record: baseline });
+        finish({
+          settled: false,
+          timedOut: true,
+          noProgress: false,
+          aborted: false,
+          record: baseline,
+        });
       }, options.timeoutMs);
     }
 

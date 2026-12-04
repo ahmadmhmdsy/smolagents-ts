@@ -77,7 +77,9 @@ describe("the numbered adapter contract", () => {
     expect(upgraded.provider).toBe(legacy.provider);
     expect(upgraded.capabilities).toEqual(legacy.capabilities);
 
-    const completion = await upgraded.generate([{ role: "user", content: "hi" }], { temperature: 0.1 });
+    const completion = await upgraded.generate([{ role: "user", content: "hi" }], {
+      temperature: 0.1,
+    });
     expect(completion.content).toBe("hello");
     expect(legacy.requestOptions[0]?.temperature).toBe(0.1);
   });
@@ -143,19 +145,23 @@ describe("the shim over an earlier contract", () => {
 
   it("refuses media before a model written for version 1 is called", async () => {
     const { model, inner } = declaredV1();
-    await expect(upgradeModelAdapter(model).generate(WITH_MEDIA)).rejects.toBeInstanceOf(UnsupportedContentError);
-    await expect(drain(upgradeModelAdapter(model).generateStream(WITH_MEDIA))).rejects.toBeInstanceOf(
+    await expect(upgradeModelAdapter(model).generate(WITH_MEDIA)).rejects.toBeInstanceOf(
       UnsupportedContentError,
     );
+    await expect(
+      drain(upgradeModelAdapter(model).generateStream(WITH_MEDIA)),
+    ).rejects.toBeInstanceOf(UnsupportedContentError);
     expect(inner.callCount).toBe(0);
   });
 
   it("refuses media before a model with no declared version is called", async () => {
     const legacy = undeclared(["hello"]);
-    await expect(upgradeModelAdapter(legacy).generate(WITH_MEDIA)).rejects.toBeInstanceOf(UnsupportedContentError);
-    await expect(drain(upgradeModelAdapter(legacy).generateStream(WITH_MEDIA))).rejects.toBeInstanceOf(
+    await expect(upgradeModelAdapter(legacy).generate(WITH_MEDIA)).rejects.toBeInstanceOf(
       UnsupportedContentError,
     );
+    await expect(
+      drain(upgradeModelAdapter(legacy).generateStream(WITH_MEDIA)),
+    ).rejects.toBeInstanceOf(UnsupportedContentError);
     expect(legacy.callCount).toBe(0);
   });
 });

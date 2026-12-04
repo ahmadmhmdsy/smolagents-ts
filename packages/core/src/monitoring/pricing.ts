@@ -128,7 +128,10 @@ export function deriveCost(usage: TokenUsage, query: ModelPriceQuery): RunCost |
   if (price === undefined) return undefined;
   const cachedInputTokens = usage.cachedInputTokens ?? 0;
   const cacheWriteInputTokens = usage.cacheWriteInputTokens ?? 0;
-  const uncachedInputTokens = Math.max(0, usage.inputTokens - cachedInputTokens - cacheWriteInputTokens);
+  const uncachedInputTokens = Math.max(
+    0,
+    usage.inputTokens - cachedInputTokens - cacheWriteInputTokens,
+  );
   const micro = (tokens: number, ratePerMTok: number): number =>
     Math.round((tokens * microPerMTok(ratePerMTok)) / MICRO_PER_USD);
   const microUsd =

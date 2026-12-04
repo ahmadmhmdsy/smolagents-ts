@@ -83,9 +83,9 @@ describe("FileRunStore", () => {
     expect(claimed.generation).toBe(1);
     expect(claimed.owner).toBe("owner-a");
 
-    await expect(store.commit("run-1", record("run-1", { generation: 0 }), 0)).rejects.toBeInstanceOf(
-      StaleWriterError,
-    );
+    await expect(
+      store.commit("run-1", record("run-1", { generation: 0 }), 0),
+    ).rejects.toBeInstanceOf(StaleWriterError);
     expect((await loadRecord(store, "run-1")).generation).toBe(1);
   });
 

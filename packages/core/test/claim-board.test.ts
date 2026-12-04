@@ -46,7 +46,13 @@ describe("the claim board", () => {
     expect(claimed.owner).toBe("lead");
     expect(claimed.revision).toBe(1);
 
-    const updated = await updateTask(store, "parent-run", "task-1", { title: "Write the guide" }, 1);
+    const updated = await updateTask(
+      store,
+      "parent-run",
+      "task-1",
+      { title: "Write the guide" },
+      1,
+    );
     expect(updated.title).toBe("Write the guide");
     expect(updated.revision).toBe(2);
 
@@ -73,9 +79,9 @@ describe("the claim board", () => {
     await expect(claimTask(store, "parent-run", "task-1", "other", 0)).rejects.toBeInstanceOf(
       TaskStaleRevisionError,
     );
-    await expect(updateTask(store, "parent-run", "task-1", { title: "x" }, 0)).rejects.toBeInstanceOf(
-      TaskStaleRevisionError,
-    );
+    await expect(
+      updateTask(store, "parent-run", "task-1", { title: "x" }, 0),
+    ).rejects.toBeInstanceOf(TaskStaleRevisionError);
 
     const row = await rowOf(store, "parent-run", "task-1");
     expect(row?.revision).toBe(1);
@@ -107,9 +113,9 @@ describe("the claim board", () => {
     await expect(claimTask(store, "parent-run", "task-1", "lead", 1)).rejects.toBeInstanceOf(
       TaskDeletedError,
     );
-    await expect(updateTask(store, "parent-run", "task-1", { title: "x" }, 1)).rejects.toBeInstanceOf(
-      TaskDeletedError,
-    );
+    await expect(
+      updateTask(store, "parent-run", "task-1", { title: "x" }, 1),
+    ).rejects.toBeInstanceOf(TaskDeletedError);
     await expect(deleteTask(store, "parent-run", "task-1", 1)).rejects.toBeInstanceOf(
       TaskDeletedError,
     );

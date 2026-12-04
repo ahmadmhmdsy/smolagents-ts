@@ -69,7 +69,10 @@ describe("ToolCallingAgent", () => {
     };
     const offered = async (tools: Tool[], outputSchema?: z.ZodType) => {
       const model = new MockModel([finish]);
-      await drain(new ToolCallingAgent({ model, tools, ...(outputSchema ? { outputSchema } : {}) }), "finish");
+      await drain(
+        new ToolCallingAgent({ model, tools, ...(outputSchema ? { outputSchema } : {}) }),
+        "finish",
+      );
       return model.requestOptions[0]?.tools?.map((spec) => spec.name);
     };
 
@@ -95,21 +98,39 @@ describe("ToolCallingAgent", () => {
 
   it("executes a tool call and turns the result into an observation", async () => {
     const model = new MockModel([
-      { content: "", toolCalls: [call("get_weather", { city: "Paris" })], finishReason: "tool_calls" },
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "sunny" }, "c2")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call("get_weather", { city: "Paris" })],
+        finishReason: "tool_calls",
+      },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "sunny" }, "c2")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [weatherTool] });
     const result = await agent.run("Q");
     expect(result.output).toBe("sunny");
     expect(result.steps.find((step) => step.kind === "action")).toMatchObject({
-      toolCalls: [{ id: "c1", name: "get_weather", arguments: { city: "Paris" }, result: "sunny in Paris" }],
+      toolCalls: [
+        { id: "c1", name: "get_weather", arguments: { city: "Paris" }, result: "sunny in Paris" },
+      ],
     });
   });
 
   it("emits toolcalls.requested, action.requested and action.result in order", async () => {
     const model = new MockModel([
-      { content: "", toolCalls: [call("get_weather", { city: "Paris" })], finishReason: "tool_calls" },
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "sunny" }, "c2")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call("get_weather", { city: "Paris" })],
+        finishReason: "tool_calls",
+      },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "sunny" }, "c2")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [weatherTool] });
     const { types } = await drain(agent, "Q");
@@ -136,21 +157,35 @@ describe("ToolCallingAgent", () => {
 
   it("advertises the tool schemas on the request", async () => {
     const model = new MockModel([
-      { content: "", toolCalls: [call("get_weather", { city: "Paris" })], finishReason: "tool_calls" },
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "sunny" }, "c2")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call("get_weather", { city: "Paris" })],
+        finishReason: "tool_calls",
+      },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "sunny" }, "c2")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [weatherTool] });
     await agent.run("Q");
 
     const specs = model.requestOptions[0]?.tools ?? [];
     expect(specs.map((spec) => spec.name)).toContain("get_weather");
-    expect(specs.find((spec) => spec.name === "get_weather")?.inputSchema).toMatchObject({ type: "object" });
+    expect(specs.find((spec) => spec.name === "get_weather")?.inputSchema).toMatchObject({
+      type: "object",
+    });
   });
 
   it("records an unknown tool as a failed call and keeps the run alive", async () => {
     const model = new MockModel([
       { content: "", toolCalls: [call("nope", {})], finishReason: "tool_calls" },
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c2")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c2")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [weatherTool] });
     const { events } = await drain(agent, "Q");
@@ -162,8 +197,16 @@ describe("ToolCallingAgent", () => {
 
   it("reports arguments that are not valid JSON without throwing", async () => {
     const model = new MockModel([
-      { content: "", toolCalls: [{ id: "c1", name: "get_weather", arguments: "{not json" }], finishReason: "tool_calls" },
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c2")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [{ id: "c1", name: "get_weather", arguments: "{not json" }],
+        finishReason: "tool_calls",
+      },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c2")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [weatherTool] });
     const { events } = await drain(agent, "Q");
@@ -183,8 +226,16 @@ describe("ToolCallingAgent", () => {
       },
     });
     const model = new MockModel([
-      { content: "", toolCalls: [call("strict", { n: "not a number" })], finishReason: "tool_calls" },
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c2")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call("strict", { n: "not a number" })],
+        finishReason: "tool_calls",
+      },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c2")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [strict] });
     const { events } = await drain(agent, "Q");
@@ -195,7 +246,11 @@ describe("ToolCallingAgent", () => {
   it("reports a tool that throws without failing the run", async () => {
     const model = new MockModel([
       { content: "", toolCalls: [call("explode", {})], finishReason: "tool_calls" },
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c2")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: 1 }, "c2")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [failingTool] });
     const { events } = await drain(agent, "Q");
@@ -206,7 +261,11 @@ describe("ToolCallingAgent", () => {
 
   it("accepts a bare value as the final answer when there is no answer key", async () => {
     const model = new MockModel([
-      { content: "", toolCalls: [{ id: "c1", name: FINAL_ANSWER_TOOL_NAME, arguments: "42" }], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [{ id: "c1", name: FINAL_ANSWER_TOOL_NAME, arguments: "42" }],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model });
     const result = await agent.run("Q");
@@ -216,7 +275,11 @@ describe("ToolCallingAgent", () => {
   it("treats a reply with no tool calls as an empty action and keeps going", async () => {
     const model = new MockModel([
       "I am only chatting.",
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "done" }, "c2")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "done" }, "c2")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [weatherTool] });
     const { events } = await drain(agent, "Q");
@@ -229,10 +292,17 @@ describe("ToolCallingAgent", () => {
     const model = new MockModel([
       {
         content: "",
-        toolCalls: [call("get_weather", { city: "Paris" }, "c1"), call("get_weather", { city: "Rome" }, "c2")],
+        toolCalls: [
+          call("get_weather", { city: "Paris" }, "c1"),
+          call("get_weather", { city: "Rome" }, "c2"),
+        ],
         finishReason: "tool_calls",
       },
-      { content: "", toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "both sunny" }, "c3")], finishReason: "tool_calls" },
+      {
+        content: "",
+        toolCalls: [call(FINAL_ANSWER_TOOL_NAME, { answer: "both sunny" }, "c3")],
+        finishReason: "tool_calls",
+      },
     ]);
     const agent = new ToolCallingAgent({ model, tools: [weatherTool] });
     const { events } = await drain(agent, "Q");

@@ -51,7 +51,8 @@ function condensing() {
     hardLimit: 1_000_000,
     keepRecent: 1,
     estimate: historyChars,
-    summarize: (forgotten: readonly { id: string }[]) => "condensed " + forgotten.length + " step(s)",
+    summarize: (forgotten: readonly { id: string }[]) =>
+      "condensed " + forgotten.length + " step(s)",
   };
 }
 
@@ -82,7 +83,10 @@ class MemoryFiles implements RunFileSystem {
   }
 }
 
-async function stream(agent: ToolCallingAgent, options: { reset?: boolean } = {}): Promise<AgentEvent[]> {
+async function stream(
+  agent: ToolCallingAgent,
+  options: { reset?: boolean } = {},
+): Promise<AgentEvent[]> {
   const events: AgentEvent[] = [];
   for await (const event of agent.stream(TASK, { runId: RUN, ...options })) events.push(event);
   return events;
@@ -110,7 +114,11 @@ describe("Phase 3 exit criterion", () => {
 
     const trace = buildTrace(events);
     const spans: { name: string; attributes: Record<string, unknown> }[] = [];
-    const walk = (span: { name: string; attributes: Record<string, unknown>; children: readonly unknown[] }): void => {
+    const walk = (span: {
+      name: string;
+      attributes: Record<string, unknown>;
+      children: readonly unknown[];
+    }): void => {
       spans.push(span);
       for (const child of span.children) walk(child as typeof span);
     };

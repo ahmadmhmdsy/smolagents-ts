@@ -12,7 +12,12 @@ function context(): MiddlewareContext {
     stepIndex: 0,
     step: new ActionStep("raw"),
     signal: new AbortController().signal,
-    logger: { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined },
+    logger: {
+      debug: () => undefined,
+      info: () => undefined,
+      warn: () => undefined,
+      error: () => undefined,
+    },
     memory: new AgentMemory(),
     state: new Map<string, unknown>(),
   };
@@ -44,15 +49,16 @@ describe("composeMiddleware", () => {
 
   it("runs middleware as an onion, before and after", async () => {
     const order: string[] = [];
-    const tag = (name: string) => async function* (
-      _ctx: MiddlewareContext,
-      next: () => AsyncGenerator<AgentEventPayload, ActionOutcome>,
-    ): AsyncGenerator<AgentEventPayload, ActionOutcome> {
-      order.push("before " + name);
-      const outcome = yield* next();
-      order.push("after " + name);
-      return outcome;
-    };
+    const tag = (name: string) =>
+      async function* (
+        _ctx: MiddlewareContext,
+        next: () => AsyncGenerator<AgentEventPayload, ActionOutcome>,
+      ): AsyncGenerator<AgentEventPayload, ActionOutcome> {
+        order.push("before " + name);
+        const outcome = yield* next();
+        order.push("after " + name);
+        return outcome;
+      };
     const composed = composeMiddleware([tag("outer"), tag("inner")])(context(), terminal);
     await drain(composed);
     expect(order).toEqual(["before outer", "before inner", "after inner", "after outer"]);

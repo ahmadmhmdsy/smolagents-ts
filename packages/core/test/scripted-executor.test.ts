@@ -8,7 +8,12 @@ const options = () => ({
   signal: new AbortController().signal,
   timeoutMs: 1000,
   stepIndex: 0,
-  logger: { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined },
+  logger: {
+    debug: () => undefined,
+    info: () => undefined,
+    warn: () => undefined,
+    error: () => undefined,
+  },
 });
 
 describe("ScriptedExecutor", () => {
@@ -37,7 +42,12 @@ describe("ScriptedExecutor", () => {
   it("falls back to the handler for unrecorded code", async () => {
     const executor = new ScriptedExecutor({
       results: { known: finalAnswerResult(1) },
-      handler: (code) => ({ logs: "ran " + code, isFinalAnswer: false, durationMs: 1, toolCallCount: 0 }),
+      handler: (code) => ({
+        logs: "ran " + code,
+        isFinalAnswer: false,
+        durationMs: 1,
+        toolCallCount: 0,
+      }),
     });
     const result = await executor.execute("unknown", options());
     expect(result.logs).toBe("ran unknown");

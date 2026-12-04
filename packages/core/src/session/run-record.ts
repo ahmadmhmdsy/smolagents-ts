@@ -108,7 +108,8 @@ export function pluginDrift(
   recorded: readonly PluginEntry[] | undefined,
   current: readonly PluginEntry[],
 ): string | undefined {
-  const key = (entry: PluginEntry): string => entry.name + "@" + entry.version + "#" + entry.configDigest;
+  const key = (entry: PluginEntry): string =>
+    entry.name + "@" + entry.version + "#" + entry.configDigest;
   const before = new Set((recorded ?? []).map(key));
   const now = new Set(current.map(key));
   const removed = [...before].filter((entry) => !now.has(entry)).sort();

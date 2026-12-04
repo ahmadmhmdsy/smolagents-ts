@@ -3,7 +3,8 @@ const COMMENT = /<!--[\s\S]*?-->/g;
 const HEADING = /<(h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/gi;
 const LIST_ITEM = /<li\b[^>]*>([\s\S]*?)<\/li>/gi;
 const LINK = /<a\b[^>]*?href\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>([\s\S]*?)<\/a>/gi;
-const BLOCK_END = /<\/(?:p|div|section|article|ul|ol|tr|blockquote|pre|table|header|footer|main|nav)\s*>/gi;
+const BLOCK_END =
+  /<\/(?:p|div|section|article|ul|ol|tr|blockquote|pre|table|header|footer|main|nav)\s*>/gi;
 
 const NAMED: Record<string, string> = {
   amp: "&",

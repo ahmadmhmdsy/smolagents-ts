@@ -39,7 +39,10 @@ export function extractCodeBlock(text: string, fence: string = CODE_FENCE): stri
 export function extractThought(text: string, fence: string = CODE_FENCE): string {
   const index = text.indexOf(fence);
   const head = index === -1 ? text : text.slice(0, index);
-  return head.replace(/^\s*Thought:\s*/i, "").replace(/\n\s*Thought:[\s\S]*/i, "").trim();
+  return head
+    .replace(/^\s*Thought:\s*/i, "")
+    .replace(/\n\s*Thought:[\s\S]*/i, "")
+    .trim();
 }
 
 /**

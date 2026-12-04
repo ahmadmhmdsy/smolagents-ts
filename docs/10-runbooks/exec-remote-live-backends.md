@@ -1,6 +1,7 @@
 # 10 — Runbook: the remote executor backends against live infrastructure
 
 **Contract**
+
 - **Role:** the procedure that runs one remote-executor backend against the real thing —
   a host interpreter, a Docker daemon, or the E2B service — outside the recorded suite.
 - **Mutability:** rewrite in place when a backend's startup, its credential, or its image
@@ -79,6 +80,36 @@ step kills the session, which stops the container.
 
 The first run builds the image and takes minutes; later runs start in seconds.
 
+### Base image digest: refresh and scan cadence
+
+The Dockerfile pins the Python base by digest, not by tag (`packages/exec-remote/src/backends/docker.ts`):
+`python:3.12-slim@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159`.
+A tag would let a rebuild silently pick a different root filesystem, so the digest is
+the pinned input and a test asserts its form.
+
+Refresh the digest and scan it once a quarter — the first working week of January,
+April, July and October — and record the three facts in the table below:
+
+1. Resolve the tag's current digest: `docker pull python:3.12-slim`, then
+   `docker inspect --format '{{index .RepoDigests 0}}' python:3.12-slim`.
+2. Scan it: `docker scout cves python:3.12-slim` where Docker Scout is available,
+   otherwise `trivy image python:3.12-slim`; keep the vulnerability counts and their
+   severity split for the record.
+3. Replace the digest in the Dockerfile, rebuild the image, and re-run the Docker path
+   and the live suite above before recording the row.
+
+A digest update is a source change: it goes through the gate like any other, the Docker
+test that asserts the pinned form must stay green, and the refresh must not be folded
+into an unrelated change.
+
+| Refreshed  | Digest (first 12) | Scan                             | Docker path | Live suite |
+| ---------- | ----------------- | -------------------------------- | ----------- | ---------- |
+| 2026-10-31 | `aa943ce41142`    | not run — recorded as a residual | 5 checks ok | 7 of 7     |
+
+The row above is the state this runbook starts from: the digest that was pinned on
+2026-10-31 and exercised that day, with no CVE scan on record. Until a row carries a
+scan result, treat "pinned and exercised" as the whole claim — not "scanned".
+
 The smoke check proves the path; the live suite proves the boundary: the tool round trip,
 the unprivileged user, the caps on cgroup v1 or v2, the read-only root, the deny-all
 network, a forged frame, and a timeout that leaves no container behind.
@@ -135,15 +166,15 @@ carries the backend's own words and, where the backend attached one, the cause b
 
 ## Failure modes
 
-| Symptom | Cause | Action |
-|---|---|---|
-| `error AGENT_EXECUTION: The Docker sandbox could not start.` | no daemon is running, or the socket is unreachable | start Docker and re-run `docker version`; the cause line under the summary names the transport error |
-| `error AGENT_EXECUTION: The E2B sandbox could not be created.` | no credential, or the optional client is not installed | export `E2B_API_KEY` and confirm the peer resolved with `pnpm install` |
-| `UnsupportedNodeVersionError` naming the E2B floor | the runtime is below 22.19.0 | switch to Node 22.19.0 or newer |
-| `MissingPeerDependencyError` naming `dockerode` or the E2B client | the optional peer was never installed | `pnpm install`; the error names the package and the subpath that wanted it |
-| five `FAIL` lines with no error line | the step ran but produced no answer | read the printed logs; the guest's own output is the run buffer |
-| the process path fails to spawn | no interpreter on `PATH` under either name | install Python 3 and confirm `python --version` |
-| exit 2 with a usage line and no check output | the backend argument is not one of the three | pass `process`, `docker` or `e2b`; the script prints its usage and exits 2 |
+| Symptom                                                           | Cause                                                  | Action                                                                                               |
+| ----------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `error AGENT_EXECUTION: The Docker sandbox could not start.`      | no daemon is running, or the socket is unreachable     | start Docker and re-run `docker version`; the cause line under the summary names the transport error |
+| `error AGENT_EXECUTION: The E2B sandbox could not be created.`    | no credential, or the optional client is not installed | export `E2B_API_KEY` and confirm the peer resolved with `pnpm install`                               |
+| `UnsupportedNodeVersionError` naming the E2B floor                | the runtime is below 22.19.0                           | switch to Node 22.19.0 or newer                                                                      |
+| `MissingPeerDependencyError` naming `dockerode` or the E2B client | the optional peer was never installed                  | `pnpm install`; the error names the package and the subpath that wanted it                           |
+| five `FAIL` lines with no error line                              | the step ran but produced no answer                    | read the printed logs; the guest's own output is the run buffer                                      |
+| the process path fails to spawn                                   | no interpreter on `PATH` under either name             | install Python 3 and confirm `python --version`                                                      |
+| exit 2 with a usage line and no check output                      | the backend argument is not one of the three           | pass `process`, `docker` or `e2b`; the script prints its usage and exits 2                           |
 
 ## What this does not prove
 

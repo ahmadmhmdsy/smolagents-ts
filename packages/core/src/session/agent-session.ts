@@ -5,7 +5,12 @@ import type { ApprovalOutcome } from "../agent/approval.js";
 import type { MultiStepAgent } from "../agent/multi-step-agent.js";
 import type { RunResult } from "../agent/run-result.js";
 import { messageText } from "../media.js";
-import { type ChatMessage, type MessageContent, type TokenUsage, EMPTY_TOKEN_USAGE } from "../types.js";
+import {
+  type ChatMessage,
+  type MessageContent,
+  type TokenUsage,
+  EMPTY_TOKEN_USAGE,
+} from "../types.js";
 
 export type SessionStatus =
   | "idle"
@@ -571,9 +576,7 @@ function freezeRun(draft: RunDraft, lastEventType: AgentEventType | null): Agent
         }),
       ),
     ),
-    messages: Object.freeze(
-      draft.messages.map((message) => Object.freeze({ ...message })),
-    ),
+    messages: Object.freeze(draft.messages.map((message) => Object.freeze({ ...message }))),
     planning: Object.freeze(
       draft.planning.map((planning) =>
         Object.freeze({

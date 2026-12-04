@@ -99,7 +99,10 @@ function textOf(span: Record<string, unknown>, key: string): string | undefined 
   return picked === undefined ? undefined : String(picked);
 }
 
-function spanNamed(spans: readonly Record<string, unknown>[], name: string): Record<string, unknown> {
+function spanNamed(
+  spans: readonly Record<string, unknown>[],
+  name: string,
+): Record<string, unknown> {
   const found = spans.find((span) => span.name === name);
   if (found === undefined) throw new Error("no span named " + name);
   return found;
@@ -144,7 +147,10 @@ describe("the OTel exporter", () => {
     const resourceSpans = payload.resourceSpans as Record<string, unknown>[];
     expect(resourceSpans).toHaveLength(1);
     const resource = resourceSpans[0]?.resource as Record<string, unknown>;
-    const resourceAttributes = resource.attributes as { key: string; value: Record<string, unknown> }[];
+    const resourceAttributes = resource.attributes as {
+      key: string;
+      value: Record<string, unknown>;
+    }[];
     expect(
       resourceAttributes.find((entry) => entry.key === "service.name")?.value.stringValue,
     ).toBe("phase-5-test");

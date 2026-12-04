@@ -19,7 +19,9 @@ const weatherTool = tool({
   execute: () => "sunny",
 });
 
-async function run(agent: { stream(input: string): AsyncIterable<{ type: string }> }): Promise<void> {
+async function run(agent: {
+  stream(input: string): AsyncIterable<{ type: string }>;
+}): Promise<void> {
   for await (const event of agent.stream("answer")) {
     if (event.type === "run.completed" || event.type === "run.failed") return;
   }
@@ -27,10 +29,7 @@ async function run(agent: { stream(input: string): AsyncIterable<{ type: string 
 
 describe("the model options a caller pins", () => {
   it("reach every turn", async () => {
-    const model = new MockModel([
-      fenced("think", "x = 1"),
-      fenced("done", "final_answer(7)"),
-    ]);
+    const model = new MockModel([fenced("think", "x = 1"), fenced("done", "final_answer(7)")]);
     const agent = new CodeAgent({
       model,
       executor: new ScriptedExecutor({

@@ -50,7 +50,8 @@ describe("extractCodeBlock", () => {
   });
 
   it("accepts a closing fence with trailing prose", () => {
-    const text = "Here it is: " + CODE_FENCE + "\nfinal_answer(7)\n" + CODE_FENCE + " and that is all.";
+    const text =
+      "Here it is: " + CODE_FENCE + "\nfinal_answer(7)\n" + CODE_FENCE + " and that is all.";
     expect(extractCodeBlock(text)).toBe("final_answer(7)");
   });
 

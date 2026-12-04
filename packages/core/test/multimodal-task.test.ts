@@ -34,7 +34,9 @@ function seeing(responses: Array<string | MockTurn>): MockModel {
 
 function imagesIn(messages: readonly ChatMessage[]): ContentPart[] {
   return messages.flatMap((message) =>
-    typeof message.content === "string" ? [] : message.content.filter((part) => part.type === "image"),
+    typeof message.content === "string"
+      ? []
+      : message.content.filter((part) => part.type === "image"),
   );
 }
 
@@ -157,16 +159,22 @@ describe("a task that is only text", () => {
     const asString = seeing([ANSWER]);
     await new ToolCallingAgent({ model: asString, tools: [] }).run("What is this?");
     const asParts = seeing([ANSWER]);
-    await new ToolCallingAgent({ model: asParts, tools: [] }).run([{ type: "text", text: "What is this?" }]);
+    await new ToolCallingAgent({ model: asParts, tools: [] }).run([
+      { type: "text", text: "What is this?" },
+    ]);
 
     expect(asParts.calls).toEqual(asString.calls);
-    expect(asParts.calls[0]?.find((message) => message.role === "user")?.content).toBe("What is this?");
+    expect(asParts.calls[0]?.find((message) => message.role === "user")?.content).toBe(
+      "What is this?",
+    );
   });
 
   it("does not ask a blind model about parts that hold no media", async () => {
     const model = new MockModel([ANSWER]);
     const agent = new ToolCallingAgent({ model, tools: [] });
-    await expect(agent.run([{ type: "text", text: "hi" }])).resolves.toMatchObject({ output: "a sign" });
+    await expect(agent.run([{ type: "text", text: "hi" }])).resolves.toMatchObject({
+      output: "a sign",
+    });
   });
 });
 

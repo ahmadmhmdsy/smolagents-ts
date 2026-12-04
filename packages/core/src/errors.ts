@@ -77,10 +77,17 @@ export class AgentError extends Error {
     return info;
   }
 
-  static from(error: unknown, code: AgentErrorCode = "AGENT_ERROR", stepIndex?: number): AgentError {
+  static from(
+    error: unknown,
+    code: AgentErrorCode = "AGENT_ERROR",
+    stepIndex?: number,
+  ): AgentError {
     if (error instanceof AgentError) return error;
     const message = error instanceof Error ? error.message : String(error);
-    return new AgentError(message, stepIndex === undefined ? { code, cause: error } : { code, stepIndex, cause: error });
+    return new AgentError(
+      message,
+      stepIndex === undefined ? { code, cause: error } : { code, stepIndex, cause: error },
+    );
   }
 
   /**
@@ -93,7 +100,10 @@ export class AgentError extends Error {
     if (info.cause !== undefined) options.cause = info.cause;
     if (info.reason !== undefined) options.reason = info.reason;
     const Subclass = SUBCLASS_FOR_CODE[info.code];
-    const error = Subclass === undefined ? new AgentError(info.message, options) : new Subclass(info.message, options);
+    const error =
+      Subclass === undefined
+        ? new AgentError(info.message, options)
+        : new Subclass(info.message, options);
     error.name = info.name;
     return error;
   }
@@ -288,12 +298,7 @@ export class EffectOutcomeUnknownError extends AgentError {
   readonly toolName: string;
   readonly callId: string;
 
-  constructor(
-    message: string,
-    options: AgentErrorOptions = {},
-    toolName = "",
-    callId = "",
-  ) {
+  constructor(message: string, options: AgentErrorOptions = {}, toolName = "", callId = "") {
     super(message, { ...options, code: "AGENT_EFFECT_UNKNOWN" });
     this.name = "EffectOutcomeUnknownError";
     this.toolName = toolName;

@@ -71,8 +71,6 @@ export class ScriptedExecutor implements CodeExecutor {
     if (!this.scripted) {
       return Promise.resolve({ logs: "", isFinalAnswer: false, durationMs: 0, toolCallCount: 0 });
     }
-    return Promise.reject(
-      new Error("ScriptedExecutor has no scripted result for code: " + code),
-    );
+    return Promise.reject(new Error("ScriptedExecutor has no scripted result for code: " + code));
   }
 }

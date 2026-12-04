@@ -148,7 +148,8 @@ export class CodeAgent<TOut = unknown> extends MultiStepAgent<TOut> {
         // Spends the run's repair budget; past it, answerFailure throws and ends the run.
         const correction = this.answerFailure(invalid, context.finishReason, context.stepIndex);
         return {
-          observations: describeExecution(settled.result.logs, settled.result.error) + "\n" + correction,
+          observations:
+            describeExecution(settled.result.logs, settled.result.error) + "\n" + correction,
           isFinalAnswer: false,
         };
       }
@@ -184,7 +185,10 @@ export class CodeAgent<TOut = unknown> extends MultiStepAgent<TOut> {
     return {
       ...definition,
       execute: async (input: unknown, toolContext: ToolContext) =>
-        this.deliverToolResult(await this.admitToolResult(await definition.execute(input, toolContext)), context),
+        this.deliverToolResult(
+          await this.admitToolResult(await definition.execute(input, toolContext)),
+          context,
+        ),
     } as T;
   }
 

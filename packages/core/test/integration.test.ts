@@ -50,7 +50,13 @@ describe("end to end", () => {
           stepIndex: options.stepIndex,
           logger: options.logger,
         });
-        options.onToolCall?.({ type: "result", callId: "c1", name: "add", output, durationMs: Date.now() - startedAt });
+        options.onToolCall?.({
+          type: "result",
+          callId: "c1",
+          name: "add",
+          output,
+          durationMs: Date.now() - startedAt,
+        });
         options.onLog?.("20");
         return { logs: "20", isFinalAnswer: false, durationMs: 0, toolCallCount: 1 };
       },
@@ -85,13 +91,22 @@ describe("end to end", () => {
     expect(snapshot.status).toBe("success");
     expect(snapshot.steps).toHaveLength(2);
     expect(snapshot.steps[0]?.toolCalls).toEqual([
-      { id: "c1", name: "add", args: { a: 12, b: 8 }, status: "ok", output: 20, durationMs: expect.any(Number) },
+      {
+        id: "c1",
+        name: "add",
+        args: { a: 12, b: 8 },
+        status: "ok",
+        output: 20,
+        durationMs: expect.any(Number),
+      },
     ]);
     expect(snapshot.steps[1]?.isFinalAnswer).toBe(true);
   });
 
   it("builds a prompt a model can actually follow", () => {
-    const prompt = buildCodeAgentSystemPrompt({ toolDescriptions: new ToolRegistry([add]).renderDescriptions() });
+    const prompt = buildCodeAgentSystemPrompt({
+      toolDescriptions: new ToolRegistry([add]).renderDescriptions(),
+    });
     expect(prompt).toContain("add");
     expect(prompt).toContain("Add two numbers.");
     expect(prompt).toContain("a (number, required)");

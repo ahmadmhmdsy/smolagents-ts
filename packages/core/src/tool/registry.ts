@@ -54,7 +54,10 @@ export class ToolRegistry {
       if (select !== undefined && !select(entry)) continue;
       const spec = entry.toSpec();
       lines.push("- " + spec.name + ": " + spec.description);
-      const properties = (spec.inputSchema.properties ?? {}) as Record<string, Record<string, unknown>>;
+      const properties = (spec.inputSchema.properties ?? {}) as Record<
+        string,
+        Record<string, unknown>
+      >;
       const required = new Set((spec.inputSchema.required ?? []) as string[]);
       const names = Object.keys(properties);
       if (names.length === 0) {

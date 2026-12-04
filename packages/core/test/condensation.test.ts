@@ -53,7 +53,8 @@ function condensingOptions(overrides: Record<string, unknown> = {}) {
     hardLimit: 1_000_000,
     keepRecent: 1,
     estimate: historyChars,
-    summarize: (forgotten: readonly { id: string }[]) => "condensed " + forgotten.length + " step(s)",
+    summarize: (forgotten: readonly { id: string }[]) =>
+      "condensed " + forgotten.length + " step(s)",
     ...overrides,
   };
 }
@@ -64,20 +65,21 @@ async function runWith(
   extra: { store?: MemoryRunStore; withMessage?: boolean } = {},
 ): Promise<{ events: AgentEvent[]; model: MockModel; agent: ToolCallingAgent }> {
   const store = extra.store ?? new MemoryRunStore();
-  const tools = extra.withMessage === true
-    ? [
-        noteTool(),
-        tool({
-          name: "notify",
-          description: "Send the run a message.",
-          inputSchema: z.object({}),
-          async execute() {
-            await sendRunMessage(store, RUN, { from: "user", text: "keep the constraint" });
-            return "noted";
-          },
-        }),
-      ]
-    : [noteTool()];
+  const tools =
+    extra.withMessage === true
+      ? [
+          noteTool(),
+          tool({
+            name: "notify",
+            description: "Send the run a message.",
+            inputSchema: z.object({}),
+            async execute() {
+              await sendRunMessage(store, RUN, { from: "user", text: "keep the constraint" });
+              return "noted";
+            },
+          }),
+        ]
+      : [noteTool()];
   const model = new MockModel(turns as never);
   const agent = new ToolCallingAgent({
     model,
@@ -103,12 +105,16 @@ function recordOf(store: MemoryRunStore): RunRecord {
 describe("condensation as a step and an event", () => {
   it("condenses at the soft limit and hides the forgotten step from the transcript", async () => {
     const store = new MemoryRunStore();
-    const { events, model, agent } = await runWith({}, [
-      turn(call("note", { text: "first" }, "n1")),
-      turn(call("note", { text: "second" }, "n2")),
-      turn(call("note", { text: "third" }, "n3")),
-      answerTurn("done"),
-    ], { store });
+    const { events, model, agent } = await runWith(
+      {},
+      [
+        turn(call("note", { text: "first" }, "n1")),
+        turn(call("note", { text: "second" }, "n2")),
+        turn(call("note", { text: "third" }, "n3")),
+        answerTurn("done"),
+      ],
+      { store },
+    );
 
     const [firstAction] = agent.steps.filter((step) => step.kind === "action");
     expect(firstAction).toBeDefined();
@@ -124,9 +130,15 @@ describe("condensation as a step and an event", () => {
 
     // The third model call is the first one built after the condensation.
     const thirdCall = model.calls[2] ?? [];
-    expect(thirdCall.some((message) => messageText(message).includes(firstObservation))).toBe(false);
-    expect(thirdCall.some((message) => messageText(message).includes("Earlier steps, condensed:"))).toBe(true);
-    expect(thirdCall.some((message) => messageText(message).includes("condensed 1 step(s)"))).toBe(true);
+    expect(thirdCall.some((message) => messageText(message).includes(firstObservation))).toBe(
+      false,
+    );
+    expect(
+      thirdCall.some((message) => messageText(message).includes("Earlier steps, condensed:")),
+    ).toBe(true);
+    expect(thirdCall.some((message) => messageText(message).includes("condensed 1 step(s)"))).toBe(
+      true,
+    );
     expect(thirdCall[0]?.role).toBe("system");
     expect(thirdCall.some((message) => message.content === TASK)).toBe(true);
 
@@ -138,12 +150,16 @@ describe("condensation as a step and an event", () => {
 
   it("projects a reloaded record identically and never condenses twice", async () => {
     const store = new MemoryRunStore();
-    const { agent } = await runWith({}, [
-      turn(call("note", { text: "first" }, "n1")),
-      turn(call("note", { text: "second" }, "n2")),
-      turn(call("note", { text: "third" }, "n3")),
-      answerTurn("done"),
-    ], { store });
+    const { agent } = await runWith(
+      {},
+      [
+        turn(call("note", { text: "first" }, "n1")),
+        turn(call("note", { text: "second" }, "n2")),
+        turn(call("note", { text: "third" }, "n3")),
+        answerTurn("done"),
+      ],
+      { store },
+    );
     const record = recordOf(store);
     const systemPrompt = record.memory.steps.find((step) => step.kind === "system_prompt");
     const firstAction = agent.steps.filter((step) => step.kind === "action")[0];
@@ -158,29 +174,35 @@ describe("condensation as a step and an event", () => {
     });
 
     expect(projected).toEqual(again);
-    expect(projected.some((message) => messageText(message).includes("first " + "x".repeat(180)))).toBe(false);
+    expect(
+      projected.some((message) => messageText(message).includes("first " + "x".repeat(180))),
+    ).toBe(false);
     const condensations = record.memory.steps.filter((step) => step.kind === "condensation");
     expect(condensations.length).toBeGreaterThanOrEqual(1);
-    expect(projected.filter((message) => messageText(message).includes("Earlier steps, condensed:"))).toHaveLength(
-      condensations.length,
-    );
+    expect(
+      projected.filter((message) => messageText(message).includes("Earlier steps, condensed:")),
+    ).toHaveLength(condensations.length);
     expect(record.memory.steps.some((step) => step.id === firstAction?.id)).toBe(true);
   });
 
   it("condenses under the hard limit with a deterministic summary when the summarizer throws", async () => {
     const store = new MemoryRunStore();
-    const { events, model } = await runWith({
-      softLimit: 1_000_000,
-      hardLimit: 300,
-      summarize: () => {
-        throw new Error("the summarizer is down");
+    const { events, model } = await runWith(
+      {
+        softLimit: 1_000_000,
+        hardLimit: 300,
+        summarize: () => {
+          throw new Error("the summarizer is down");
+        },
       },
-    }, [
-      turn(call("note", { text: "first" }, "n1")),
-      turn(call("note", { text: "second" }, "n2")),
-      turn(call("note", { text: "third" }, "n3")),
-      answerTurn("done"),
-    ], { store });
+      [
+        turn(call("note", { text: "first" }, "n1")),
+        turn(call("note", { text: "second" }, "n2")),
+        turn(call("note", { text: "third" }, "n3")),
+        answerTurn("done"),
+      ],
+      { store },
+    );
 
     const found = condensed(events);
     expect(found.length).toBeGreaterThanOrEqual(1);
@@ -192,31 +214,41 @@ describe("condensation as a step and an event", () => {
 
   it("defers a soft condensation whose summarizer throws and leaves the transcript intact", async () => {
     const store = new MemoryRunStore();
-    const { events, model } = await runWith({
-      summarize: () => {
-        throw new Error("the summarizer is down");
+    const { events, model } = await runWith(
+      {
+        summarize: () => {
+          throw new Error("the summarizer is down");
+        },
       },
-    }, [
-      turn(call("note", { text: "first" }, "n1")),
-      turn(call("note", { text: "second" }, "n2")),
-      turn(call("note", { text: "third" }, "n3")),
-      answerTurn("done"),
-    ], { store });
+      [
+        turn(call("note", { text: "first" }, "n1")),
+        turn(call("note", { text: "second" }, "n2")),
+        turn(call("note", { text: "third" }, "n3")),
+        answerTurn("done"),
+      ],
+      { store },
+    );
 
     expect(condensed(events)).toHaveLength(0);
     const thirdCall = model.calls[2] ?? [];
-    expect(thirdCall.some((message) => messageText(message).includes("first " + "x".repeat(180)))).toBe(true);
+    expect(
+      thirdCall.some((message) => messageText(message).includes("first " + "x".repeat(180))),
+    ).toBe(true);
   });
 
   it("never forgets the task, the system prompt, a message step or the recent window", async () => {
     const store = new MemoryRunStore();
-    const { events, agent } = await runWith({}, [
-      turn(call("note", { text: "first" }, "n1")),
-      turn(call("notify", {}, "m1")),
-      turn(call("note", { text: "second" }, "n2")),
-      turn(call("note", { text: "third" }, "n3")),
-      answerTurn("done"),
-    ], { store, withMessage: true });
+    const { events, agent } = await runWith(
+      {},
+      [
+        turn(call("note", { text: "first" }, "n1")),
+        turn(call("notify", {}, "m1")),
+        turn(call("note", { text: "second" }, "n2")),
+        turn(call("note", { text: "third" }, "n3")),
+        answerTurn("done"),
+      ],
+      { store, withMessage: true },
+    );
 
     const record = recordOf(store);
     const forgotten = new Set(condensed(events).flatMap((event) => event.forgotten ?? []));

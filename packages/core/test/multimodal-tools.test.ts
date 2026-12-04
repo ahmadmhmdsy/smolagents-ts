@@ -43,7 +43,9 @@ function seeing(responses: MockTurn[], images = true): MockModel {
 
 function imagesIn(messages: readonly ChatMessage[] | undefined): ContentPart[] {
   return (messages ?? []).flatMap((message) =>
-    typeof message.content === "string" ? [] : message.content.filter((part) => part.type === "image"),
+    typeof message.content === "string"
+      ? []
+      : message.content.filter((part) => part.type === "image"),
   );
 }
 
@@ -72,7 +74,12 @@ describe("a tool's media", () => {
   });
 
   it("leaves a run with no media exactly as it was", async () => {
-    const plain = tool({ name: "plain", description: "Say hi.", inputSchema: z.object({}), execute: () => "hi" });
+    const plain = tool({
+      name: "plain",
+      description: "Say hi.",
+      inputSchema: z.object({}),
+      execute: () => "hi",
+    });
     const model = seeing([call("a", "plain", {}), ANSWER]);
 
     await new ToolCallingAgent({ model, tools: [plain] }).run("Look");
@@ -125,10 +132,18 @@ describe.each([
       },
     });
     const fenced = CODE_FENCE + "\nscreenshot()\n" + CODE_FENCE;
-    const model = seeing([{ content: "Thought: t\nCode:\n" + fenced }, { content: "Thought: t\nCode:\n" + fenced }]);
+    const model = seeing([
+      { content: "Thought: t\nCode:\n" + fenced },
+      { content: "Thought: t\nCode:\n" + fenced },
+    ]);
     const held = store();
 
-    const agent = new CodeAgent({ model, tools: [screenshot], executor, ...(held ? { store: held } : {}) });
+    const agent = new CodeAgent({
+      model,
+      tools: [screenshot],
+      executor,
+      ...(held ? { store: held } : {}),
+    });
     const result = await agent.run("Look", held ? { runId: "run-1" } : {});
 
     expect(result.output).toBe("done");
@@ -173,7 +188,12 @@ describe("a refused attachment", () => {
 describe("a later run over the same record", () => {
   async function parkedRun(media: MemoryMediaStore): Promise<MemoryRunStore> {
     const store = new MemoryRunStore();
-    await new ToolCallingAgent({ model: seeing(TURNS), tools: [screenshot], store, mediaStore: media }).run("Look", {
+    await new ToolCallingAgent({
+      model: seeing(TURNS),
+      tools: [screenshot],
+      store,
+      mediaStore: media,
+    }).run("Look", {
       runId: "run-1",
     });
     const record = store.load("run-1") as RunRecord;
@@ -197,10 +217,13 @@ describe("a later run over the same record", () => {
     const store = await parkedRun(media);
     const model = seeing([ANSWER]);
 
-    await new ToolCallingAgent({ model, tools: [screenshot], store, mediaStore: media }).run("Go on", {
-      runId: "run-1",
-      reset: false,
-    });
+    await new ToolCallingAgent({ model, tools: [screenshot], store, mediaStore: media }).run(
+      "Go on",
+      {
+        runId: "run-1",
+        reset: false,
+      },
+    );
 
     expect(imagesIn(model.calls[0]).map((part) => (part as ImagePart).bytes)).toEqual([PNG.bytes]);
   });
@@ -209,7 +232,12 @@ describe("a later run over the same record", () => {
     const store = await parkedRun(new MemoryMediaStore());
     const model = seeing([ANSWER]);
 
-    const agent = new ToolCallingAgent({ model, tools: [screenshot], store, mediaStore: new MemoryMediaStore() });
+    const agent = new ToolCallingAgent({
+      model,
+      tools: [screenshot],
+      store,
+      mediaStore: new MemoryMediaStore(),
+    });
     const events = await collect(agent.stream("Go on", { runId: "run-1", reset: false }));
 
     expect(model.callCount).toBe(0);

@@ -5,11 +5,7 @@ import type { ApprovalHandler } from "../src/agent/approval.js";
 import { RunMessageRefusedError } from "../src/errors.js";
 import { FileRunStore, type RunFileSystem } from "../src/session/file-run-store.js";
 import { sendRunMessage } from "../src/session/messages.js";
-import {
-  RUN_RECORD_VERSION,
-  translateRecord,
-  type RunRecord,
-} from "../src/session/run-record.js";
+import { RUN_RECORD_VERSION, translateRecord, type RunRecord } from "../src/session/run-record.js";
 import { MemoryRunStore } from "../src/session/run-store.js";
 import { MockModel } from "../src/testing/mock-model.js";
 import { tool } from "../src/tool/tool.js";
@@ -23,7 +19,11 @@ function call(name: string, args: unknown, id: string): ToolCallRequest {
 }
 
 function gatedTurn(args: unknown, id = "call-1") {
-  return { content: "", finishReason: "tool_calls" as const, toolCalls: [call("secret", args, id)] };
+  return {
+    content: "",
+    finishReason: "tool_calls" as const,
+    toolCalls: [call("secret", args, id)],
+  };
 }
 
 function answerTurn(value: unknown) {

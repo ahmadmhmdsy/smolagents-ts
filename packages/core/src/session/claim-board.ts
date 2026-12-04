@@ -1,4 +1,9 @@
-import { RunNotFoundError, TaskBlockedError, TaskDeletedError, TaskStaleRevisionError } from "../errors.js";
+import {
+  RunNotFoundError,
+  TaskBlockedError,
+  TaskDeletedError,
+  TaskStaleRevisionError,
+} from "../errors.js";
 import { translateRecord, type RunRecord } from "./run-record.js";
 import type { RunStore } from "./run-store.js";
 
@@ -234,7 +239,11 @@ function checkRevision(row: BoardTask, expectedRevision: number, taskId: string)
   }
 }
 
-function replaceRow(rows: readonly BoardTask[], taskId: string, next: BoardTask): readonly BoardTask[] {
+function replaceRow(
+  rows: readonly BoardTask[],
+  taskId: string,
+  next: BoardTask,
+): readonly BoardTask[] {
   return rows.map((row) => (row.id === taskId ? next : row));
 }
 
