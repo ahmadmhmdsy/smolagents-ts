@@ -33,6 +33,24 @@ entry is prepended inside the markers below.
 ---
 
 <!-- rotate:begin -->
+## 2026-12-04T16:20:00+03:00 — 0.2.0 is published
+
+**State.** 0.2.0 is live on npm for thirteen names, tagged, and released on GitHub. `main` is at 216cfd7 and its CI and context workflows are green.
+
+**Did.** Versioned the tree, gated it (exit 0: 1686 tests, 13 tarballs, site 250 pages), committed and pushed the release commit f64cddc and two follow-ups (test stability, handoff rotation), then ran `pnpm changeset publish` at 16:16+03:00, pushed the tags, and created the GitHub release from `docs/reports/2026-12-04-0.2.0-release-note.md`.
+
+**Verified.** The publish printed "Successfully published:" for all thirteen names and "Created git tags."; `npm view` answered 0.2.0 for the ten names and 0.1.2 / 0.1.1 / 0.1.1 for the patches after about four minutes. A clean consumer directory installed the facade (VERSION 0.2.0, 146 exports) and imported `/react`, `/models`, `/tools`, retrieval and models-gateway. CI run 47341109681 succeeded; the context workflow succeeded on the same sha.
+
+**Unverified / open.** No live model-provider call was made for this release, the browser Pyodide path is still unproven, and T-70 still has no E2B key. The validator now reports 28 warnings locally, two of them from duplicate sentences in the generated changelogs.
+
+**Next.** Open T-79 (context-pack truth), T-80 (durability and security residuals) and T-81 (adoption surface) in parallel with disjoint write scopes; T-82 closes the record.
+
+**Blockers.** None.
+
+**Artifacts.** https://github.com/ahmadmhmdsy/smolagents-ts/releases/tag/smolagents-ts%400.2.0, `.superpowers/publish-0.2.0.log`, `docs/10-runbooks/publish-0.1.0.md`, `docs/reports/2026-12-04-0.2.0-release-note.md`.
+
+---
+
 ## 2026-12-04T15:45:00+03:00 — 0.2.0 prepared: blockers cleared, gate green
 
 **State.** 0.2.0 was ready to version, not yet published. Nine changesets resolved to 0.2.0 for ten names and patches for the CLI, exec-remote and mcp; the local gate was green.
@@ -87,22 +105,4 @@ entry is prepended inside the markers below.
 **Unverified / open.** The PR #963 branch was not run. The comment says the design is "shipped" in the port, but T-56 is still unmerged on `release/0.2-multimodal`.
 
 **Next.** Option 5, the design RFCs (skills #1848, pre-tool hook #2117/#2654/#2557, memory summary #901/#694, async #1342). Watch #3135, #2686, #2687, #3016, #2724 and #963.
-
-## 2026-11-10T16:30:00+03:00 — Upstream contribution: option 3 review of PR #2724 is posted
-
-**State.** Nothing in this repo's packages changed. The owner approved, and we posted a COMMENT review on [PR #2724](https://github.com/huggingface/smolagents/pull/2724#pullrequestreview-5843298514), the pluggable-executors PR for #2722. The review names the TypeScript port in one line. Daytona had already validated the PR, so the review raises only two points the thread had not covered:
-- `FINAL_ANSWER_EXCEPTION_BASE = "Exception"` lets `except Exception` in model code swallow the final answer. Our shim writes the answer frame before it raises.
-- Two lifecycle gaps: the factory's `TypeError` path drops the created executor without cleanup, and the `cleanup()` docstring implies `CodeAgent` cleans up after a failed `__init__`.
-
-**Did.** Read the diff at 5d49484 and upstream `main` 96f33fa. Compared the final-answer path with `packages/exec-remote/src/shim-source.ts:255`.
-
-**Verified.** The CPython script `repro_swallow.py` (session scratchpad) shows that a `BaseException` base reaches the executor and an `Exception` base is swallowed. `gh` shows the review as `COMMENTED` by ahmadmhmdsy.
-
-**Unverified / open.** The PR branch was not run. Upstream `DockerExecutor.cleanup()` uses `container.stop()` with the default 10 s timeout, the same bug we fixed with `t: 0`. That stop has not been timed upstream, so it's a possible separate issue.
-
-**Next.** Option 4, the multimodal tool-media RFC (#963, #1184, #3025, #3007). Keep watching #3135, #2686, #2687, #3016 and #2724.
-
-**Blockers.** Maintainer responses.
-
-**Artifacts.** `reports/upstream-comments-option3-draft.md` (local, untracked).
 <!-- rotate:end -->

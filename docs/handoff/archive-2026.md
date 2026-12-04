@@ -4,6 +4,24 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-11-10T16:30:00+03:00 — Upstream contribution: option 3 review of PR #2724 is posted
+
+**State.** Nothing in this repo's packages changed. The owner approved, and we posted a COMMENT review on [PR #2724](https://github.com/huggingface/smolagents/pull/2724#pullrequestreview-5843298514), the pluggable-executors PR for #2722. The review names the TypeScript port in one line. Daytona had already validated the PR, so the review raises only two points the thread had not covered:
+- `FINAL_ANSWER_EXCEPTION_BASE = "Exception"` lets `except Exception` in model code swallow the final answer. Our shim writes the answer frame before it raises.
+- Two lifecycle gaps: the factory's `TypeError` path drops the created executor without cleanup, and the `cleanup()` docstring implies `CodeAgent` cleans up after a failed `__init__`.
+
+**Did.** Read the diff at 5d49484 and upstream `main` 96f33fa. Compared the final-answer path with `packages/exec-remote/src/shim-source.ts:255`.
+
+**Verified.** The CPython script `repro_swallow.py` (session scratchpad) shows that a `BaseException` base reaches the executor and an `Exception` base is swallowed. `gh` shows the review as `COMMENTED` by ahmadmhmdsy.
+
+**Unverified / open.** The PR branch was not run. Upstream `DockerExecutor.cleanup()` uses `container.stop()` with the default 10 s timeout, the same bug we fixed with `t: 0`. That stop has not been timed upstream, so it's a possible separate issue.
+
+**Next.** Option 4, the multimodal tool-media RFC (#963, #1184, #3025, #3007). Keep watching #3135, #2686, #2687, #3016 and #2724.
+
+**Blockers.** Maintainer responses.
+
+**Artifacts.** `reports/upstream-comments-option3-draft.md` (local, untracked).
+
 ## 2026-11-10T15:00:00+03:00 — Upstream contribution: option 2 evidence and reviews are posted
 
 **State.** Nothing in this repo's packages changed. The owner approved and we posted three upstream comments, each naming the TypeScript port in one line: a design-evidence comment on [#2686](https://github.com/huggingface/smolagents/issues/2686#issuecomment-6769479425), and COMMENT reviews on [PR #2687](https://github.com/huggingface/smolagents/pull/2687#pullrequestreview-5843178227) and [PR #3016](https://github.com/huggingface/smolagents/pull/3016#pullrequestreview-5843178635). #3130 / PR #3134 were skipped: the bug is already reproduced and claimed, and our port has no evidence to add.

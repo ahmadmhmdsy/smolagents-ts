@@ -106,6 +106,7 @@ Completed task rows, moved verbatim from `docs/04-tasks.md`. Rotation moves; it 
 
 ## Closed 2026-12-04
 
+| T-78 | cut and publish 0.2.0 from a green release sha, then record it | in_progress | lead | `.changeset/**`, `package.json`, `packages/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.gitignore`, `scripts/check-ci.mjs`, `docs/10-runbooks/**`, `docs/reports/**` | the P0 blockers in `docs/reports/2026-12-04-remaining-work-review.md` are cleared, the local gate is green, CI is green on the release sha, and the npm token is present | `docs/plans/2026-12-04-finish-0.2.0-plan.md` |
 | id | title | status | owner | scope | gate | evidence |
 |---|---|---|---|---|---|---|
 | T-14 | publish 0.1.0 to the registry | done | owner | `.changeset/**`, `packages/**` | the owner claims the npm scope and supplies a 2FA-bypass token; then `docs/10-runbooks/release-guide.md` from `release/0.1.0` (`0037`) | `docs/09-decisions/0037-0-1-0-ships-from-a-frozen-release-line.md` |
