@@ -1,6 +1,6 @@
 # Phase 6 — model and output depth: execution plan
 
-**Date:** 2026-10-25 · **Status:** complete · **Owner:** lead · **Parent:**
+**Date:** 2026-10-25 · **Status:** done · **Owner:** lead · **Parent:**
 [apply the competitor findings](2026-10-22-apply-the-competitor-findings-plan.md), rows 6.1, 6.3
 and 6.4 (6.2 deferred).
 

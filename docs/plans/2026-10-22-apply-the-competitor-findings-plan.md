@@ -6,7 +6,7 @@
 - **Read when:** deciding what to build next, or starting a phase.
 - **Update when:** a phase lands, an open question is answered, or the research behind an item is superseded.
 
-- **Status:** done 2026-10-25 — Phases 0–6 closed
+- **Status:** done — Phases 0–6 closed 2026-10-25
 - **Owner:** owner
 - **Created:** 2026-10-22T14:20:00+03:00
 - **Authorized by:** owner, 2026-10-24 ("open Phase 0"); the dive's adoptable items and the delegation ruling are approved (`0025`), and Phase 0 executes under [`2026-10-24-phase-0-execution-plan.md`](docs/plans/2026-10-24-phase-0-execution-plan.md).
@@ -233,3 +233,8 @@ The plan is done when every item in Phases 0 to 6 is either shipped with a test 
 - The research behind this plan is a pinned snapshot: [the ranked backlog](docs/research/competitors/_synthesis/20-ranked-backlog.md), [the gap matrix](docs/research/competitors/_synthesis/10-gap-matrix.md) and [the lane briefs](docs/research/competitors/README.md). Re-read a dive when starting the item it prices, not before.
 - Start each phase by re-checking its rows against the code. The study already caught one stale record (`T-30`), so the first task of any phase is the cheapest possible proof that the row is still true.
 - Phase 0 is deliberately unambitious. It is the phase that makes the rest trustworthy.
+
+## Post-close correction — 2026-12-04
+
+The task table above stopped at creation state. Both rows became real work and both closed: `T-41` (Phase 0) and `T-42` (Phase 1) are `done` in `docs/tasks/archive-2026.md:33-34`, and the Phase 1 execution plan records "T-42 is complete" (`docs/plans/2026-10-24-phase-1-execution-plan.md:303`). The plan's own close is the authority above: all six phases closed on 2026-10-25.
+

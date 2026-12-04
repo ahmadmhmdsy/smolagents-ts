@@ -1,6 +1,6 @@
 # Phase 3 — memory and streams: execution plan
 
-**Date:** 2026-10-24 · **Status:** complete · **Owner:** lead · **Parent:**
+**Date:** 2026-10-24 · **Status:** done · **Owner:** lead · **Parent:**
 [apply the competitor findings](2026-10-22-apply-the-competitor-findings-plan.md), rows 3.1–3.2.
 
 **Contract**

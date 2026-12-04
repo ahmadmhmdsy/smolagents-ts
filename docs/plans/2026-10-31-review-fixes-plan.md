@@ -6,7 +6,7 @@
 - **Read when:** checking whether a 2026-10-31 review finding is fixed, or picking up one that is not.
 - **Update when:** a finding is fixed, deferred, or found not to reproduce.
 
-- **Status:** in_progress
+- **Status:** done — T-58 to T-66 landed at `18d9c03`; every row of the task table below reads done
 - **Owner:** lead
 - **Created:** 2026-10-31T11:00:00+03:00
 - **Authorized by:** the owner in chat, 2026-10-31: "save the report then create a plan to fix them all then proceed". That covers changes in the tree. It does not cover a commit or a push.

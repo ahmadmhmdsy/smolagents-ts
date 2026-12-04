@@ -1,6 +1,6 @@
 # Phase 5 — observation and cost: execution plan
 
-**Date:** 2026-10-25 · **Status:** complete · **Owner:** lead · **Parent:**
+**Date:** 2026-10-25 · **Status:** done · **Owner:** lead · **Parent:**
 [apply the competitor findings](2026-10-22-apply-the-competitor-findings-plan.md), rows 5.1–5.2.
 
 **Contract**

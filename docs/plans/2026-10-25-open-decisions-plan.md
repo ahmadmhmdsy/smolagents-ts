@@ -1,6 +1,6 @@
 # Open decisions — release and after: decision plan
 
-**Date:** 2026-10-25 · **Status:** in_progress · **Owner:** lead · **Revision reviewed:** `d7e1677` (main equals origin/main)
+**Date:** 2026-10-25 · **Status:** done · **Owner:** lead · **Revision reviewed:** `d7e1677` (main equals origin/main)
 
 **Contract**
 - **Role:** the decision agenda that follows the Phase 0–6 program — every open row, the options behind it, a recommendation, the longer-term cost of each choice, and the register that records what the owner picks.
@@ -8,7 +8,7 @@
 - **Read when:** choosing the next unit of work, or executing the implementation once the register is settled.
 - **Update when:** the owner decides a row, a recommendation is accepted or rejected, or a premise stops matching the code.
 
-**Status:** filed 2026-10-25. D-01 to D-08 are decided; the rest of the register is open. Implementation starts only after the register is settled. Each discussion picks one row, so this file is the durable copy of the agenda and the decisions.
+**Status:** done — the register closed on 2026-10-25 (see `## Changes`); D-01 to D-12 are decided and implementation is tracked by the phase plans and the task board.
 
 ## Why this plan
 

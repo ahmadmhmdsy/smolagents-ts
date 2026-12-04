@@ -6,7 +6,7 @@
 - **Read when:** starting or resuming Phase 1.
 - **Update when:** an item lands, or a criterion proves wrong.
 
-- **Status:** active
+- **Status:** done — Phase 1 closed 2026-10-24; the `## Phase close` entry below names the exit criterion, `packages/cli/test/phase-1-close.test.ts`
 - **Owner:** owner
 - **Created:** 2026-10-24T15:10:00+03:00
 - **Opened by:** owner, "continue to next phase" (2026-10-24)
