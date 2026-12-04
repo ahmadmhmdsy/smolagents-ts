@@ -8,6 +8,10 @@ export default defineProject({
     // loopback HTTP/WebSocket server and an injected Engine API double, and the E2B suite a
     // doubled vendor client: no daemon and no credential is reached, so fileParallelism is
     // safe to leave at its default.
+    // The default 5 s per test covers a Python child start on an idle host but not while the
+    // whole workspace is testing; the 2026-12-04 gate failed one shim test on exactly that.
+    testTimeout: 20_000,
+    hookTimeout: 20_000,
   },
   resolve: {
     // Resolve core to its source, because the gate runs this project before any build exists:

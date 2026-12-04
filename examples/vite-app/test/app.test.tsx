@@ -7,9 +7,15 @@ async function renderApp(): Promise<void> {
   await act(async () => {
     render(<App />);
   });
-  await waitFor(() => {
-    expect(screen.getByRole("status").textContent).toBe("Finished");
-  });
+  await waitFor(
+    () => {
+      expect(screen.getByRole("status").textContent).toBe("Finished");
+    },
+    // The run executes real QuickJS. Under a saturated gate this can take longer than
+    // Testing Library's 1 s default, which made the first gate run fail while the app
+    // was still on its first step; the assertion is the same, only the wait is honest.
+    { timeout: 10_000 },
+  );
 }
 
 describe("the browser example", () => {
@@ -52,9 +58,12 @@ describe("the browser example", () => {
     await act(async () => {
       screen.getByRole("button", { name: "Run it again" }).click();
     });
-    await waitFor(() => {
-      expect(screen.getByRole("status").textContent).toBe("Finished");
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole("status").textContent).toBe("Finished");
+      },
+      { timeout: 10_000 },
+    );
 
     expect(document.querySelectorAll("section.agent-step-action")).toHaveLength(2);
     expect(document.querySelectorAll(".agent-tool-call")).toHaveLength(1);
