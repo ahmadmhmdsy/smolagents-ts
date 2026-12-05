@@ -4,6 +4,22 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-04T23:20:00+03:00 — the owner round landed and the example-parity work started
+
+**State.** The executable half of the owner's 2026-12-04 round is done: decisions 0044-0047, coverage floors in the gate, the 64 KiB bundle ratchet, Prettier over the whole tree, provenance pre-registered. T-85 (owner accounts and posting) and T-86 (baseline on 2026-12-09) remain owner-gated; the competitor-example recreations are the only live work (T-84).
+
+**Did.** 0044: only `LICENSE`/`NOTICE` are byte-frozen, and `docs/attribution.md` is live under its own Contract. 0045: the budget error carries the reason alone; the stale `errors.ts` comment is corrected. 0046: `@smolagents-ts/react` is on the core line, `react-ui` separate. 0047: coverage 89/80/93/90 after `test`, core gzip ceiling 72 to 64 KiB with a design erratum, `prettier --check .`, OIDC publish pre-registered for the first non-owner publish. The 438-file pass exposed a malformed single-backtick fence in `docs/plans/2026-10-14-s5-react-layer-plan.md` that made Prettier non-idempotent; repaired, lesson recorded. `.prettierignore` keeps generated trees, surfaces Prettier never touches, the byte-capped claims region, and the byte-compared fixture/guide pair. CI gained `pnpm coverage`.
+
+**Verified.** `pnpm gate` exit 0 (`.dsh/gate-2026-12-04-owner-round-3.txt`): 1706 tests, coverage floors pass, format clean, 13 tarballs, 264-page site. Validator 0 errors / 24 warnings (one duplicate-facts warning from the pass; the baseline re-run is T-86); `rotate --check` 0.
+
+**Unverified / open.** CI on the commit. The parity suite is starting from the fetched upstream matrix.
+
+**Next.** Build and run the parity recreations, then write the honest comparison.
+
+**Blockers.** T-85 owner accounts and posting yes; T-86 calendar.
+
+**Artifacts.** `docs/09-decisions/0044`-`0047`; `docs/10-runbooks/gate.md` stages 3 and 6; this entry.
+
 ## 2026-12-04T19:20:00+03:00 — the first CI attempt on 9d8e587 failed once on a Windows process test
 
 The first attempt of CI run 47370987941 on 9d8e587 failed one test in the windows job: `packages/exec-remote/test/executor.test.ts` — "does not let a guest print the bare marker to answer the step", assertion `expected undefined to be 'real'` — while the same suite passed twice on this host in the gate. `gh run rerun --failed` then passed, and context (47370987948) and Pages (47373070109) are green on the same commit. No cause was found; if it recurs the process backend's stdout line framing is the place to look. The test never touches the E2B backend, so it is not evidence about the chunk fix.
