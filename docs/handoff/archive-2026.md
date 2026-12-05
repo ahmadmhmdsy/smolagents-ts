@@ -4,6 +4,38 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-05T20:25:00+03:00 — the DSH bridge plan is approved; Step Zero starts
+
+**State.** The owner approved decision 0048: one bridge core mounted as a visible `smolagents_run` tool, an external `SubagentProvider`, and a selectable "Smolagents CodeAgent" preset, with the child model on the harness route and a pre-registered three-arm benchmark. The approval allows tuning or changing the solution if the real-task test shows it lacking. Nothing is implemented or installed yet.
+
+**Did.** Decision 0048 and its index row; `docs/plans/2026-12-05-dsh-smolagents-integration-plan.md`; T-88 (in progress), T-89 and T-90 (blocked by the phase before); the session claim.
+
+**Verified.** Validator with the baseline: no errors, no new warnings; `python scripts/rotate.py --check` clean; prettier clean; `python scripts/selftest.py` 33 tests OK.
+
+**Unverified / open.** The whole bridge: `ctx.llm.stream` with tools, schema conversion, nested approval and denial, abort and dispose, installed-layout QuickJS and parent-log isolation are T-88 probes, not facts.
+
+**Next.** T-88: the `smolbench` profile and plugin skeleton at `E:\dsh-plugins\dsh-smolagents`, the tsx import probe, then probe 1 with its raw output before feature code.
+
+**Blockers.** None for T-88; T-89 and T-90 wait on the phase before.
+
+**Artifacts.** `docs/09-decisions/0048-the-harness-integration-is-a-delegation-backend-and-a-preset.md`; `docs/plans/2026-12-05-dsh-smolagents-integration-plan.md`; `.dsh/council/` (internal).
+
+## 2026-12-05T18:57:00+03:00 — CI, context and Pages confirm the demo commit
+
+**State.** `2dac70a` carries the demo layer (nine demos, the runner, the scripts, README, WALKTHROUGH, the `tsx` devDependency and the lockfile) and is green on all three workflows.
+
+**Did.** Pushed `abc3cc3..2dac70a`; no code changed after the gate run recorded in the entry below.
+
+**Verified.** CI 47538620153 (3m49s), context 47538620198 (11s) and Pages 47538986849 (40s) all success on `2dac70a`.
+
+**Unverified / open.** Nothing for this change. T-87's two contracts remain open.
+
+**Next.** T-87: decide MCP `structuredContent` validation and the per-run executor factory.
+
+**Blockers.** None.
+
+**Artifacts.** `examples/upstream-parity/README.md`; `examples/upstream-parity/WALKTHROUGH.md`; commit `2dac70a`.
+
 ## 2026-12-05T18:48:00+03:00 — the nine recreations are runnable demos with a walkthrough
 
 **State.** `examples/upstream-parity` now has a second, human-facing layer beside the 25 tests: nine runnable demos, a shared transcript printer, a runner with a pass/fail summary, package scripts and a walkthrough. `abc3cc3` carried the tests; this session adds the demo layer and leaves T-87 (the two open contracts) pending.

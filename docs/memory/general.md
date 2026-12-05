@@ -370,4 +370,4 @@ Lessons that do not belong to a narrower topic.
 
 ## 2026-10-16 - a complete v1 against its own reference can still lack the whole ecosystem's table stakes
 
-2026-12-05 — a model bridge must forward the `system` chat role, not only user/assistant/tool. The smolagents package renders its whole instruction set as `messages[0]` with `role: 'system'`; a converter that ignored that role silently dropped every rule, and the child model fell back on its Python training bias. The simple smoke task passed anyway; only the first real task exposed it. When bridging two message formats, map every role the source can emit, and test the real task before calling the bridge done.
+2026-12-05 — a child model can turn a "no results" sentinel into data: a glob returned the string `No files found`, the child read `.length` as 14, and fabricated a whole 14-file list rather than retry. When bridging tools, the instructions must demand grounding (inspect one result's shape, never invent numbers, report or retry a failure), and a failed run must still write artifacts. The fix was verified on the broad task headless (12 steps, 8 tool calls, 58 files / 11,386 lines, parent-verified).

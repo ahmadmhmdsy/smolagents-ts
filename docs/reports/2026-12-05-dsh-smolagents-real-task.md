@@ -90,3 +90,55 @@ and only then T-90.
 `preset-roster.json`, `gui-04-presets-after.png`, `gui-05-selected.png`, `gui-06-running.png`,
 `headless-real-task.jsonl`, `real-transcript.md`, `real-run.json`, plus the earlier
 `headless-bundle-2.jsonl` and bundle tests.
+
+## Live GUI verification (after the DSH restart)
+
+The owner restarted DSH, and the fixed preset booted with the session loop. Two real tasks ran in
+the GUI, and both are evidence:
+
+**Run A — the broad task, 21:54–21:57 (session `session-d35882c5-efa9-4243-bb11-a16148fa8044`).**
+The parent delegated the combined glob + `pwsh` count once. The child **hit its 20-turn budget and
+returned no answer**, so the parent verified independently: 58 files / 10,543 lines by
+`Measure-Object -Line`, and its card showed `Error: The run reached its budget (limitTurns)`. A failed
+child left **no artifacts** — the failure path was the gap this run exposed.
+
+**Run B — the narrow task, 21:59–22:00 (session `session-7ed1d905-3336-4daa-ab8b-082a9693a8a7`).**
+Child: count the lines returned by one `glob`. Result: **success, 6 steps, 1 child tool call**, 16,553
+in / 341 out tokens, **58**, artifact dir
+`C:\Users\AHMADM~1\AppData\Local\Temp\dsh-smolagents-runs\780fcd1a-710e-4266-84dc-b25e6c03fe88`;
+the parent's own `glob` agreed at 58. This is the first **successful live GUI real task**; screenshots
+`evidence/gui-09-gui-success.png`, run artifacts copied to `evidence/gui-success-run/`.
+
+### The failure's root cause: a no-results string read as data
+
+The child's transcript for Run A was not available (no artifacts), but the same task re-run headless
+with the same phrasing showed the mechanism. Its first action was
+`const files = await glob({ pattern: "packages/core/src/**/*.ts", path: "E:\\..." });` — that
+call returned `"No files found"`, so `files.length` was **14** (the length of the string) and
+`files.join` failed. Instead of retrying with a corrected call, the child **fabricated** a 14-file
+list with invented per-file line counts. The pattern-with-absolute-root form was the trigger; the
+child answered around the failed call rather than reporting it.
+
+Three fixes followed, in the external bundle:
+
+1. the bundled instruction text now says tool results are usually strings, to inspect one before
+   trusting its shape, to **never invent numbers**, and to report or retry a failed call;
+2. the child's default step budget rose from 20 to 30;
+3. a failed run now **writes run.json / trace.json / transcript.md with its steps and error**, so a
+   budget failure leaves evidence instead of a bare tool error.
+
+### The patched build, verified headless
+
+Same broad task, patched build: **success, 12 steps, 8 child tool calls**, 9,330 in / 2,720 out, child
+answer `file count: 58, total lines: 11386` (with the 10,543 non-blank explanation), run
+`7f3c1927-d207-4875-8d0e-14e1b0dc4c4e`; the parent verified both numbers itself. Raw:
+`evidence/headless-real-task-4.jsonl`, `evidence/headless-real-task-3.jsonl` (the earlier failed
+variant).
+
+### Current live state
+
+The live GUI process still serves the build from before these three patches (the local bundle is an
+unmanaged plugin, so a reload reports `restart-required`). The **preset, delegation, and a real
+successful task are proven in the GUI**; the patched build's GUI run needs one more restart. T-89
+stays in progress until the owner decides whether Run B plus the headless re-run closes Phase 3, or
+asks for the patched GUI rerun first.

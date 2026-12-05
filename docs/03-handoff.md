@@ -35,6 +35,20 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-05T22:12:00+03:00 — the live preset ran two real tasks in the GUI
+
+**State.** T-89 in progress. After the owner's restart, the live GUI picker ran the Smolagents CodeAgent preset twice. A narrow task succeeded (58, 6 steps, 1 child tool call, artifact dir 780fcd1a, session 7ed1d905); a broad combined task failed in the child (20-turn budget) while the parent verified 58/10,543 itself (session d35882c5). The failed child left no artifacts, and a headless re-run exposed why: a glob call returned "No files found", the child read its length (14) and fabricated a file list. Three fixes followed: grounding rules (never invent; inspect a result's shape; report or retry a failed call), a 30-step default budget, and failure artifacts for thrown runs. Patched build headless: success, 12 steps, 8 child tool calls, 58 / 11,386 (10,543 non-blank), run 7f3c1927.
+
+**Did.** Two live GUI real tasks, parent-verified numbers, failure diagnosis, three bundle fixes, headless re-proof, evidence and report.
+
+**Verified.** Live GUI narrow success with card and artifact; parent-verified counts; patched headless broad success; 7/7 offline tests. Not verified: the patched build in the live GUI (needs one more restart), or the owner's verdict.
+
+**Next.** Owner decision: accept Run B + headless re-run for Phase 3, or restart once more and rerun the broad task in the GUI. Then T-89 close-out and T-90.
+
+**Blockers.** The restart and the Phase 3 verdict are the owner's; T-90 gated on T-89.
+
+**Artifacts.** docs/reports/2026-12-05-dsh-smolagents-real-task.md; .dsh/spike/2026-12-05-dsh-bridge/evidence/{gui-09-gui-success.png,gui-success-run/,headless-real-task-4.jsonl}.
+
 ## 2026-12-05T21:52:00+03:00 — a live preset, a first real task, and a dropped system prompt
 
 **State.** T-89 is in progress. The bundle is installed live in the `web` profile through `plugin_manager install_bundle` (`applied`), and the **Smolagents CodeAgent** preset is selectable in the GUI picker after three composition fixes (bare package name for the scoped tool row, `maxDepth: provider-managed` on the delegate row, dropped Host-only `modelSelectionSettings`). The first real GUI task then failed in the child: it emitted Python, 16 steps, 0 tool calls, answer `hello`. The bridge dropped `role: 'system'` messages, so the child never saw its JavaScript instructions. Fixed in `model.ts` with a regression test; the same task headless now succeeds (10 steps, 6 child tool calls, 58 files / 11,386 lines, 9,759 in / 5,796 out).
@@ -78,36 +92,4 @@ entry is prepended inside the markers below.
 **Blockers.** None for T-89; T-90 waits on it.
 
 **Artifacts.** `docs/reports/2026-12-05-dsh-step-zero.md`; `evidence/probe-codeagent-1796492533281.json`; plan `docs/plans/2026-12-05-dsh-smolagents-integration-plan.md`.
-
-## 2026-12-05T20:25:00+03:00 — the DSH bridge plan is approved; Step Zero starts
-
-**State.** The owner approved decision 0048: one bridge core mounted as a visible `smolagents_run` tool, an external `SubagentProvider`, and a selectable "Smolagents CodeAgent" preset, with the child model on the harness route and a pre-registered three-arm benchmark. The approval allows tuning or changing the solution if the real-task test shows it lacking. Nothing is implemented or installed yet.
-
-**Did.** Decision 0048 and its index row; `docs/plans/2026-12-05-dsh-smolagents-integration-plan.md`; T-88 (in progress), T-89 and T-90 (blocked by the phase before); the session claim.
-
-**Verified.** Validator with the baseline: no errors, no new warnings; `python scripts/rotate.py --check` clean; prettier clean; `python scripts/selftest.py` 33 tests OK.
-
-**Unverified / open.** The whole bridge: `ctx.llm.stream` with tools, schema conversion, nested approval and denial, abort and dispose, installed-layout QuickJS and parent-log isolation are T-88 probes, not facts.
-
-**Next.** T-88: the `smolbench` profile and plugin skeleton at `E:\dsh-plugins\dsh-smolagents`, the tsx import probe, then probe 1 with its raw output before feature code.
-
-**Blockers.** None for T-88; T-89 and T-90 wait on the phase before.
-
-**Artifacts.** `docs/09-decisions/0048-the-harness-integration-is-a-delegation-backend-and-a-preset.md`; `docs/plans/2026-12-05-dsh-smolagents-integration-plan.md`; `.dsh/council/` (internal).
-
-## 2026-12-05T18:57:00+03:00 — CI, context and Pages confirm the demo commit
-
-**State.** `2dac70a` carries the demo layer (nine demos, the runner, the scripts, README, WALKTHROUGH, the `tsx` devDependency and the lockfile) and is green on all three workflows.
-
-**Did.** Pushed `abc3cc3..2dac70a`; no code changed after the gate run recorded in the entry below.
-
-**Verified.** CI 47538620153 (3m49s), context 47538620198 (11s) and Pages 47538986849 (40s) all success on `2dac70a`.
-
-**Unverified / open.** Nothing for this change. T-87's two contracts remain open.
-
-**Next.** T-87: decide MCP `structuredContent` validation and the per-run executor factory.
-
-**Blockers.** None.
-
-**Artifacts.** `examples/upstream-parity/README.md`; `examples/upstream-parity/WALKTHROUGH.md`; commit `2dac70a`.
 <!-- rotate:end -->
