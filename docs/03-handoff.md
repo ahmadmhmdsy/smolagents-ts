@@ -35,6 +35,20 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-05T23:35:00+03:00 — decision 0049 accepts both contracts; implementation is running
+
+**State.** The owner accepted both recommendations. Decision 0049 fixes MCP structured-content validation (`ToolOutputValidationError` on the normal tool path when `structuredOutput: true` and a schema is present) and a shipped per-run `QuickJSExecutor` factory so `agent.run()` is repeatable. T-87 is done by that record and T-90 moved to in progress. Implementation of both contracts is delegated with instructions to test, add a changeset, commit and push; the Lead still owes the handoff/report update after it lands.
+
+**Did.** Recorded 0049 (ab6e5dd), settled T-87 with evidence, moved T-90 to in progress, fixed the task table to 0 validator errors.
+
+**Verified.** Decision committed; docs validator 0 errors; format green on 9b2d6dd. Not verified yet: the implementation, its tests, or CI on this round.
+
+**Next.** Review the implementation commit and its gate result, freeze T-90's pre-registration, then run the 18 runs. T-91 needs a DSH restart.
+
+**Blockers.** None for T-90; T-91 waits on the restart.
+
+**Artifacts.** docs/09-decisions/0049-enforce-structured-content-and-ship-a-per-run-executor-factory.md.
+
 ## 2026-12-05T22:35:00+03:00 — T-89 closed; the live preset works, and the patched build is proven headless
 
 **State.** T-89 is done. The live GUI Smolagents CodeAgent preset ran a real task (narrow: child 58, 6 steps, card and artifacts); the broad task's failure was diagnosed and fixed (grounding rules, 30-step budget, failure artifacts), and the patched build passes the broad task headless (12 steps, 8 child tool calls, 58 / 11,386, parent-verified). T-91 (pending) tracks the patched GUI rerun after the next restart. T-90 is next.
