@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CodeAgent, type AgentEvent, type Tool } from "@smolagents-ts/core";
 import { QuickJSExecutor } from "@smolagents-ts/exec-quickjs";
+import { ToolOutputValidationError } from "@smolagents-ts/mcp";
 import {
   openWeatherClient,
   TASK,
@@ -109,7 +110,7 @@ describe("structured_output_tool recreation", () => {
     }
   });
 
-  it("records what happens to structuredContent that ignores the declared schema", async () => {
+  it("rejects structuredContent that ignores the declared schema", async () => {
     const mismatched = { location: "Tokyo", temperature: "warm" };
     const { client } = await openWeatherClient(true, { structuredContent: mismatched });
     try {
@@ -117,14 +118,13 @@ describe("structured_output_tool recreation", () => {
       const schema = weather.outputSchema;
       if (schema === undefined) throw new Error("the adapted tool carries no output schema");
 
-      const answer = await weather.execute({ city: UPSTREAM_CITY }, directToolContext());
-      // Honest current behaviour, recorded rather than worked around: the adapter returns the
-      // server's structuredContent untouched and never checks it against the output schema it
-      // attached, although parameters.ts:60-62 says the schema "is validated". Upstream routes
-      // the model through pydantic, so a real parity gap; not fixed here (packages/ is out of
-      // scope for this project).
-      expect(answer).toEqual(mismatched);
-      expect(schema.safeParse(answer).success).toBe(false);
+      // Decision 0049: the adapter validates structuredContent against the output schema it
+      // attaches, so a schema-violating value fails as a typed tool error instead of passing
+      // through. Upstream routes the model through pydantic, which is the same contract.
+      await expect(weather.execute({ city: UPSTREAM_CITY }, directToolContext())).rejects.toThrow(
+        ToolOutputValidationError,
+      );
+      expect(schema.safeParse(mismatched).success).toBe(false);
     } finally {
       client.disconnect();
     }
