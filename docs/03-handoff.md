@@ -35,6 +35,20 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-05T21:52:00+03:00 — a live preset, a first real task, and a dropped system prompt
+
+**State.** T-89 is in progress. The bundle is installed live in the `web` profile through `plugin_manager install_bundle` (`applied`), and the **Smolagents CodeAgent** preset is selectable in the GUI picker after three composition fixes (bare package name for the scoped tool row, `maxDepth: provider-managed` on the delegate row, dropped Host-only `modelSelectionSettings`). The first real GUI task then failed in the child: it emitted Python, 16 steps, 0 tool calls, answer `hello`. The bridge dropped `role: 'system'` messages, so the child never saw its JavaScript instructions. Fixed in `model.ts` with a regression test; the same task headless now succeeds (10 steps, 6 child tool calls, 58 files / 11,386 lines, 9,759 in / 5,796 out).
+
+**Did.** Live install, preset probe and three fixes, real GUI task, root-cause and fix, headless re-run, evidence and the report.
+
+**Verified.** Probe roster with no `broken` field; picker screenshots; `headless-real-task.jsonl`; run artifacts. Not verified: the fixed build in the live GUI (toggle answers `restart-required`/`unmanaged-plugin`), the owner's real task, T-90.
+
+**Next.** Restart DSH, select Smolagents CodeAgent, run the same real task in a fresh GUI session, record card/answer/artifact, then the owner verdict; then T-90.
+
+**Blockers.** The GUI restart is the owner's action; T-90 gated on T-89.
+
+**Artifacts.** docs/reports/2026-12-05-dsh-smolagents-real-task.md; .dsh/spike/2026-12-05-dsh-bridge/evidence/{preset-probe2.stderr.txt,headless-real-task.jsonl,real-transcript.md,gui-04-presets-after.png}.
+
 ## 2026-12-05T21:10:00+03:00 — bundle v1 loads in an installed profile and runs one task
 
 **State.** T-89 is in progress. The bundle at E:\dsh-plugins\dsh-smolagents is built and tested: HarnessModel over ctx.llm.stream, JSON-Schema->zod, bridged tools, a CodeAgent runner with run.json/trace.json/transcript.md, smolagents_run (preset row plus a disabled host row), the smolagents SubagentProvider, the preset patch and the README. A fresh smolbench headless profile installed it and ran one task on opencode-go/deepseek-v4.1-flash: exactly one smolagents_run call/result pair (BRIDGE-INSTALLED-OK, success, 5 steps, 144/325 tokens), the parent answered BRIDGE-PARENT-DONE, three artifacts written.
@@ -96,20 +110,4 @@ entry is prepended inside the markers below.
 **Blockers.** None.
 
 **Artifacts.** `examples/upstream-parity/README.md`; `examples/upstream-parity/WALKTHROUGH.md`; commit `2dac70a`.
-
-## 2026-12-05T18:48:00+03:00 — the nine recreations are runnable demos with a walkthrough
-
-**State.** `examples/upstream-parity` now has a second, human-facing layer beside the 25 tests: nine runnable demos, a shared transcript printer, a runner with a pass/fail summary, package scripts and a walkthrough. `abc3cc3` carried the tests; this session adds the demo layer and leaves T-87 (the two open contracts) pending.
-
-**Did.** Added `demo/transcript.ts` (banner, step walker, usage, trace printer, direct-run guard), `demo/01`–`09` mirroring each recreation's run order, `demo/run-all.ts` (runs all, `--only=` filter, non-zero exit on failure), `demo:*` scripts and `tsx` as the example's devDependency; expanded `README.md`; added `WALKTHROUGH.md` with per-example upstream/question/run/what-to-watch/substitution sections; formatted the lockfile.
-
-**Verified.** `pnpm --filter example-upstream-parity run demo`: 9/9 completed, exit 0. `pnpm vitest run --project example-upstream-parity`: 9 files, 25 tests, exit 0. Example typecheck and `pnpm exec eslint examples/upstream-parity` exit 0. `pnpm gate` exit 0 (`.dsh/gate-2026-12-05-demos.txt`): 208 files / 1,724 passed + 7 skipped, coverage 72 files / 834 tests, 13 tarballs 639.0 KiB, 265-page site.
-
-**Unverified / open.** CI/context/Pages on this sha (checked after push). A demo's transcript is not asserted — the 25 tests stay the proof layer, so a demo can drift if both are edited apart. T-87 remains open (MCP structuredContent validation; per-run executor factory).
-
-**Next.** Push and watch the three workflows; then settle T-87's two decisions.
-
-**Blockers.** None for this work; T-85/T-86 remain owner/calendar gated.
-
-**Artifacts.** `examples/upstream-parity/README.md`; `examples/upstream-parity/WALKTHROUGH.md`; `examples/upstream-parity/demo/run-all.ts`; `docs/reports/2026-12-04-example-parity.md`.
 <!-- rotate:end -->

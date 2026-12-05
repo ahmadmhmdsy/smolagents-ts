@@ -4,6 +4,22 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-05T18:48:00+03:00 — the nine recreations are runnable demos with a walkthrough
+
+**State.** `examples/upstream-parity` now has a second, human-facing layer beside the 25 tests: nine runnable demos, a shared transcript printer, a runner with a pass/fail summary, package scripts and a walkthrough. `abc3cc3` carried the tests; this session adds the demo layer and leaves T-87 (the two open contracts) pending.
+
+**Did.** Added `demo/transcript.ts` (banner, step walker, usage, trace printer, direct-run guard), `demo/01`–`09` mirroring each recreation's run order, `demo/run-all.ts` (runs all, `--only=` filter, non-zero exit on failure), `demo:*` scripts and `tsx` as the example's devDependency; expanded `README.md`; added `WALKTHROUGH.md` with per-example upstream/question/run/what-to-watch/substitution sections; formatted the lockfile.
+
+**Verified.** `pnpm --filter example-upstream-parity run demo`: 9/9 completed, exit 0. `pnpm vitest run --project example-upstream-parity`: 9 files, 25 tests, exit 0. Example typecheck and `pnpm exec eslint examples/upstream-parity` exit 0. `pnpm gate` exit 0 (`.dsh/gate-2026-12-05-demos.txt`): 208 files / 1,724 passed + 7 skipped, coverage 72 files / 834 tests, 13 tarballs 639.0 KiB, 265-page site.
+
+**Unverified / open.** CI/context/Pages on this sha (checked after push). A demo's transcript is not asserted — the 25 tests stay the proof layer, so a demo can drift if both are edited apart. T-87 remains open (MCP structuredContent validation; per-run executor factory).
+
+**Next.** Push and watch the three workflows; then settle T-87's two decisions.
+
+**Blockers.** None for this work; T-85/T-86 remain owner/calendar gated.
+
+**Artifacts.** `examples/upstream-parity/README.md`; `examples/upstream-parity/WALKTHROUGH.md`; `examples/upstream-parity/demo/run-all.ts`; `docs/reports/2026-12-04-example-parity.md`.
+
 ## 2026-12-05T00:25:00+03:00 — the parity work is committed green and CI confirms it
 
 **State.** 58ed181 carries T-84: nine upstream examples recreated offline under `examples/upstream-parity` (9 files, 25 tests), the dated parity report, the README, the corrected MCP comment, T-84 archived and T-87 opened for the two contracts the report leaves open. Gate and all three workflows are green on that sha.
