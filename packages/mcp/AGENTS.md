@@ -30,7 +30,7 @@ dependency from this package.
 
     pnpm vitest run --project mcp
 
-Expected result: fourteen files with one hundred and forty-five tests, exit code 0. The
+Expected result: fourteen files with one hundred and forty-eight tests, exit code 0. The
 suite drives a recorded fixture transport, so it needs no live server and no
 key. Run
 `pnpm --filter @smolagents-ts/mcp run typecheck` beside it: the runner erases
@@ -57,7 +57,11 @@ from the `/stdio` subpath, either directly or through `transportFactory`.
   with a logged warning rather than carried as a permissive schema.
 - `structuredOutput` defaults to false and routes upstream's change notice
   through the injected logger; with it true, a tool answers with the server's
-  structured content rather than the joined text of its content blocks.
+  structured content rather than the joined text of its content blocks. When the
+  server also declares an output schema, that structured content is validated
+  against it and a mismatch fails with `ToolOutputValidationError`; with no output
+  schema the value passes through unchanged, and with the switch off behaviour is
+  unchanged.
 - The client connects during construction, so `MCPClient.create(...)` is the
   entry point and the constructor is private; a construction that cannot connect
   closes what it opened and rejects with the original failure.

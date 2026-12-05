@@ -780,6 +780,15 @@ export abstract class MultiStepAgent<TOut = unknown> {
   }
 
   /**
+   * Acquire anything the run owns. Called once the run has started and before its transcript
+   * is built; the paired release happens in stream()'s finally. An agent that owns a sandbox
+   * builds it here.
+   */
+  protected async beginRun(): Promise<void> {
+    // Nothing to acquire by default.
+  }
+
+  /**
    * Release anything the run held. Called once, after the terminal event, from the
    * generator's finally, which an async generator runs on completion, on failure and on a
    * consumer's early return() — but not if a consumer abandons the stream without returning.
@@ -886,6 +895,8 @@ export abstract class MultiStepAgent<TOut = unknown> {
       yield this.emit({ type: "run.failed", error: loadFailure.info });
       return;
     }
+    // A subclass that owns per-run resources acquires them here, before the transcript is built.
+    await this.beginRun();
     if (parts !== undefined) {
       // Before memory or the record changes, so a refused task costs nothing and leaves no trace.
       try {

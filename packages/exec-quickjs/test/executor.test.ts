@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
+  AgentExecutionError,
   ToolRegistry,
   noopLogger,
   tool,
@@ -9,6 +10,7 @@ import {
   type ToolCallEvent,
 } from "@smolagents-ts/core";
 import { QuickJSExecutor } from "../src/executor.js";
+import { createQuickJSExecutorFactory } from "../src/factory.js";
 
 const weather = tool({
   name: "get_weather",
@@ -243,6 +245,29 @@ describe("QuickJSExecutor", () => {
     } finally {
       await h.executor.dispose();
     }
+  });
+
+  it("refuses to run once disposed, naming the factory that replaces it", async () => {
+    const h = harness();
+    await h.executor.dispose();
+    const failure = (await h.run("final_answer(1);").then(
+      () => undefined,
+      (error: unknown) => error,
+    )) as AgentExecutionError;
+    expect(failure).toBeInstanceOf(AgentExecutionError);
+    expect(failure.name).toBe("AgentExecutionError");
+    expect(failure.message).toMatch(/createQuickJSExecutorFactory/);
+  });
+
+  it("builds a fresh executor with the constructor's options on every factory call", () => {
+    const factory = createQuickJSExecutorFactory({ memoryLimitBytes: 1024 });
+    const first = factory();
+    const second = factory();
+    expect(first).toBeInstanceOf(QuickJSExecutor);
+    expect(second).toBeInstanceOf(QuickJSExecutor);
+    expect(second).not.toBe(first);
+    expect(first.capabilities.memoryLimitBytes).toBe(1024);
+    expect(second.capabilities.memoryLimitBytes).toBe(1024);
   });
 
   it("bounds the log buffer as the guest keeps printing", async () => {

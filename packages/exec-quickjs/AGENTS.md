@@ -6,14 +6,16 @@
 `CodeExecutor` seam: it runs agent-authored JavaScript in a QuickJS-WASM realm
 and reports an explicit capability set. One instance serves one agent run — the
 realm is created on the first step, reused by every later step so a variable
-defined in one step is readable in the next, and released when the run ends.
+defined in one step is readable in the next, and released when the run ends. A
+run that must repeat takes a fresh instance from `createQuickJSExecutorFactory`.
 
 ## Entry points
 
 | entry point | path | notes |
 |---|---|---|
-| public barrel | `packages/exec-quickjs/src/index.ts` | the three names the surface test pins |
+| public barrel | `packages/exec-quickjs/src/index.ts` | the names the surface test pins |
 | executor | `packages/exec-quickjs/src/executor.ts` | `QuickJSExecutor`; the realm, the bridge and `dispose()` |
+| factory | `packages/exec-quickjs/src/factory.ts` | `createQuickJSExecutorFactory`; a fresh executor per call, with the constructor's options |
 | guest program | `packages/exec-quickjs/src/guest-source.ts` | `buildGuestSource`; the prelude, the wrapper and the capture epilogue |
 | marshalling | `packages/exec-quickjs/src/marshal.ts` | tool results out as JSON, guest failures into `AgentErrorInfo` |
 | version marker | `packages/exec-quickjs/src/version.ts` | the value the smoke test asserts |
@@ -22,7 +24,7 @@ defined in one step is readable in the next, and released when the run ends.
 
     pnpm vitest run --project exec-quickjs
 
-Expected result: eight files with forty-four tests, exit code 0. Run
+Expected result: eight files with forty-eight tests, exit code 0. Run
 `pnpm --filter @smolagents-ts/exec-quickjs run typecheck` beside it: the runner
 erases types, so only the compiler checks the QuickJS handle lifetimes this
 package is built on.
@@ -41,6 +43,9 @@ core, and the seam's types are not re-exported here.
   `dispose()` reports it through the last logger it saw.
 - A host function returns a handle or nothing: a number return value is read as a
   pointer, which aborted the first spike run.
+- A concrete instance is single-use. Its agent disposes it after the run, and a
+  second run under the same instance fails with `AgentExecutionError`, whose
+  message points at `createQuickJSExecutorFactory`.
 - One realm serves every step, so a second top-level `const` is a redeclaration
   error. The prelude declares with `var`, tool names are bracket assignments, and
   a declaration made inside the async wrapper is copied onto the global object

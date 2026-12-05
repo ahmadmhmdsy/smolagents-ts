@@ -1,9 +1,19 @@
 import { FINAL_ANSWER_TOOL_NAME, type ActionOutcome, type InterpretedAction } from "./action.js";
 import { MultiStepAgent, type AgentOptions, type RunContext } from "./multi-step-agent.js";
 import type { AgentEventPayload } from "../events.js";
-import type { CodeExecutor, ToolCallEvent } from "../executor.js";
+import type {
+  CodeExecutor,
+  CodeExecutorFactory,
+  ExecutorLanguage,
+  ToolCallEvent,
+} from "../executor.js";
 import type { ActionStep } from "../memory/steps.js";
-import { type AgentErrorInfo, EffectOutcomeUnknownError, ReplayDivergedError } from "../errors.js";
+import {
+  AgentError,
+  type AgentErrorInfo,
+  EffectOutcomeUnknownError,
+  ReplayDivergedError,
+} from "../errors.js";
 import type { ChatCompletion } from "../model.js";
 import { buildCodeAgentSystemPrompt } from "../prompts/system-prompt.js";
 import { CODE_FENCE } from "../prompts/templates.js";
@@ -15,7 +25,12 @@ import { createAsyncQueue } from "../utils/async-queue.js";
 import { extractCodeBlock, hasFinalAnswerCall } from "../utils/parse-code-blocks.js";
 
 export interface CodeAgentOptions extends AgentOptions {
-  executor: CodeExecutor;
+  /**
+   * A concrete executor for one run, or a per-run factory. A factory is called at the start
+   * of every run and its executor disposed at the end; a concrete instance serves the first
+   * run and is disposed with it.
+   */
+  executor: CodeExecutor | CodeExecutorFactory;
 }
 
 /**
@@ -23,11 +38,16 @@ export interface CodeAgentOptions extends AgentOptions {
  * executor runs it; the run ends when the guest calls final_answer.
  */
 export class CodeAgent<TOut = unknown> extends MultiStepAgent<TOut> {
-  readonly executor: CodeExecutor;
+  /** The concrete executor or per-run factory this agent was built with. */
+  readonly executor: CodeExecutor | CodeExecutorFactory;
+  private readonly executorFactory: CodeExecutorFactory | undefined;
+  /** The executor this run owns; beginRun installs it and releaseResources disposes it. */
+  private activeExecutor: CodeExecutor | undefined;
 
   constructor(options: CodeAgentOptions) {
     super(options);
     this.executor = options.executor;
+    this.executorFactory = typeof options.executor === "function" ? options.executor : undefined;
   }
 
   protected override buildSystemPrompt(): string {
@@ -36,12 +56,19 @@ export class CodeAgent<TOut = unknown> extends MultiStepAgent<TOut> {
       buildCodeAgentSystemPrompt({
         toolDescriptions: this.renderToolDescriptions(),
         managedAgentDescriptions: this.renderManagedAgents(),
-        language: this.executor.language === "python" ? "Python" : "JavaScript",
+        language: this.executorLanguage === "python" ? "Python" : "JavaScript",
         ...(customInstructions === undefined ? {} : { customInstructions }),
       }) +
       this.answerSchemaText() +
       this.renderToolPolicyNotice()
     );
+  }
+
+  /** The language the prompt names, known before a factory has built the run's executor. */
+  private get executorLanguage(): ExecutorLanguage {
+    if (this.activeExecutor !== undefined) return this.activeExecutor.language;
+    if (this.executorFactory !== undefined) return this.executorFactory.language ?? "javascript";
+    return (this.executor as CodeExecutor).language;
   }
 
   protected override interpret(completion: ChatCompletion): InterpretedAction {
@@ -89,7 +116,7 @@ export class CodeAgent<TOut = unknown> extends MultiStepAgent<TOut> {
     let submittedFinal = false;
     const stepIndex = context.stepIndex;
 
-    const execution = this.executor
+    const execution = this.runExecutor()
       .execute(action.code, {
         tools: this.journaledTools(context),
         finalAnswer: {
@@ -265,8 +292,27 @@ export class CodeAgent<TOut = unknown> extends MultiStepAgent<TOut> {
     }
   }
 
+  /** Build this run's executor from the factory, or reuse the one concrete instance. */
+  protected override async beginRun(): Promise<void> {
+    this.activeExecutor =
+      this.executorFactory === undefined ? (this.executor as CodeExecutor) : this.executorFactory();
+  }
+
+  /** The executor beginRun acquired for this run. */
+  private runExecutor(): CodeExecutor {
+    const executor = this.activeExecutor;
+    if (executor === undefined) {
+      throw new AgentError("This CodeAgent has no executor for the run.");
+    }
+    return executor;
+  }
+
   protected override async releaseResources(): Promise<void> {
-    await this.executor.dispose?.();
+    const executor =
+      this.activeExecutor ??
+      (this.executorFactory === undefined ? (this.executor as CodeExecutor) : undefined);
+    this.activeExecutor = undefined;
+    await executor?.dispose?.();
   }
 }
 

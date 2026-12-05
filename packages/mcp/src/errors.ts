@@ -103,6 +103,21 @@ export class MCPToolError extends MCPError {
 }
 
 /**
+ * A tool's structured content did not match the output schema the server declared for it.
+ * Carries the tool's MCP name and the failing value, so a caller can see what the server
+ * sent instead of receiving it as a successful observation.
+ */
+export class ToolOutputValidationError extends MCPToolError {
+  /** The value the server returned for structuredContent. */
+  readonly value: unknown;
+
+  constructor(message: string, toolName: string, server: string, value: unknown) {
+    super(message, toolName, server);
+    this.value = value;
+  }
+}
+
+/**
  * Two tools this client would register under one name. Upstream merges such a pair
  * silently through its adapter; a silently shadowed tool is the one outcome a caller
  * cannot debug, so this port refuses instead.

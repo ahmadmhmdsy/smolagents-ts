@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { tool, type Logger, type Tool, type ToolContext } from "@smolagents-ts/core";
-import { MCPToolCollisionError, MCPToolError } from "./errors.js";
+import { MCPToolCollisionError, MCPToolError, ToolOutputValidationError } from "./errors.js";
 import type { MCPProgress, MCPRequestOptions } from "./notifications.js";
 
 /** One entry of a tools/list page, as the protocol defines it. */
@@ -113,7 +113,7 @@ function adaptTool(entry: MCPToolListEntry, server: string, options: AdaptToolsO
     inputSchema,
     ...(outputSchema === undefined ? {} : { outputSchema }),
     execute: async (input: unknown, ctx: ToolContext): Promise<unknown> =>
-      callTool(entry, server, options, input, ctx),
+      callTool(entry, server, options, outputSchema, input, ctx),
   });
   return Object.assign(base, { mcpName: entry.name, server });
 }
@@ -144,6 +144,7 @@ async function callTool(
   entry: MCPToolListEntry,
   server: string,
   options: AdaptToolsOptions,
+  outputSchema: z.ZodType | undefined,
   input: unknown,
   ctx: ToolContext,
 ): Promise<unknown> {
@@ -194,7 +195,11 @@ async function callTool(
     );
   }
   if (options.structuredOutput) {
-    if ("structuredContent" in result) return result["structuredContent"];
+    if ("structuredContent" in result) {
+      const value = result["structuredContent"];
+      if (outputSchema !== undefined) assertStructuredOutput(entry, server, outputSchema, value);
+      return value;
+    }
     // The specification's fallback: a server may put the structured result in the
     // text block. Only parse when it is an object; a plain string is not one.
     const text = contentText(result["content"]);
@@ -207,6 +212,31 @@ async function callTool(
     return text;
   }
   return contentText(result["content"]);
+}
+
+/**
+ * Validates the value a server returned as structuredContent against the output schema the
+ * server declared. A mismatch is this tool's failure, never a successful observation.
+ */
+function assertStructuredOutput(
+  entry: MCPToolListEntry,
+  server: string,
+  schema: z.ZodType,
+  value: unknown,
+): void {
+  const parsed = schema.safeParse(value);
+  if (parsed.success) return;
+  throw new ToolOutputValidationError(
+    "The MCP tool '" +
+      entry.name +
+      "' on " +
+      server +
+      " returned structured content that does not match its output schema: " +
+      parsed.error.message,
+    entry.name,
+    server,
+    value,
+  );
 }
 
 /**

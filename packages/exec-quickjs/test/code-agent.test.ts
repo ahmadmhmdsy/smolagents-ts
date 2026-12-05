@@ -10,6 +10,7 @@ import {
   type Tool,
 } from "@smolagents-ts/core";
 import { QuickJSExecutor } from "../src/executor.js";
+import { createQuickJSExecutorFactory } from "../src/factory.js";
 
 function fenced(thought: string, code: string): string {
   return "Thought: " + thought + "\nCode:\n" + CODE_FENCE + "\n" + code + "\n" + CODE_FENCE;
@@ -115,6 +116,57 @@ describe("QuickJSExecutor under a CodeAgent", () => {
       if (event.type === "run.started") break;
     }
     expect(disposals).toBe(1);
+  });
+
+  it("runs twice under the per-run factory, disposing each run's executor", async () => {
+    const make = createQuickJSExecutorFactory();
+    const used: QuickJSExecutor[] = [];
+    let disposals = 0;
+    const factory = (): QuickJSExecutor => {
+      const executor = make();
+      used.push(executor);
+      const real = executor.dispose.bind(executor);
+      executor.dispose = async () => {
+        disposals += 1;
+        await real();
+      };
+      return executor;
+    };
+    const agent = new CodeAgent({
+      model: new MockModel([fenced("look it up", weatherCode), fenced("look it up", weatherCode)]),
+      executor: factory,
+      tools: [weather],
+    });
+    const first = await agent.run("What is the weather in Paris?");
+    const second = await agent.run("What is the weather in Paris?");
+    expect(first.output).toBe("sunny in Paris");
+    expect(second.output).toBe("sunny in Paris");
+    expect(used).toHaveLength(2);
+    expect(used[0]).not.toBe(used[1]);
+    expect(disposals).toBe(2);
+  });
+
+  it("refuses a second run under a concrete executor, naming the factory", async () => {
+    const executor = new QuickJSExecutor();
+    try {
+      const agent = new CodeAgent({
+        model: new MockModel([
+          fenced("look it up", weatherCode),
+          fenced("look it up", weatherCode),
+        ]),
+        executor,
+        tools: [weather],
+      });
+      await agent.run("What is the weather in Paris?");
+      const failure = (await agent.run("What is the weather in Paris?").then(
+        () => undefined,
+        (error: unknown) => error,
+      )) as Error;
+      expect(failure.name).toBe("AgentExecutionError");
+      expect(failure.message).toMatch(/createQuickJSExecutorFactory/);
+    } finally {
+      await executor.dispose();
+    }
   });
 
   it("keeps a step's variables for the next step", async () => {

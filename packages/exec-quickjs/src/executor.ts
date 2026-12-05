@@ -114,7 +114,7 @@ export class QuickJSExecutor implements CodeExecutor {
   async execute(code: string, options: ExecuteOptions): Promise<CodeResult> {
     if (this.disposed) {
       throw new AgentExecutionError(
-        "This QuickJS executor has been disposed; one instance serves one run.",
+        "This QuickJS executor was disposed when its one run ended; one instance serves one run. Build a fresh executor for the next run with createQuickJSExecutorFactory() from @smolagents-ts/exec-quickjs.",
         { stepIndex: options.stepIndex },
       );
     }

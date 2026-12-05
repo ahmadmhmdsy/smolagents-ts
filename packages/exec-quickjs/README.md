@@ -2,7 +2,9 @@
 
 The default `CodeExecutor`: agent-authored JavaScript in a QuickJS-WASM realm,
 with the async tool-call bridge that lets a guest program call a host tool. One
-instance serves one run, and its realm is reused across the run's steps.
+instance serves one run, and its realm is reused across the run's steps;
+`createQuickJSExecutorFactory` builds a fresh instance for every run, so an
+agent can run again without being rebuilt.
 
 ## Install the facade, not this package
 

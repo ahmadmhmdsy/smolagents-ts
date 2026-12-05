@@ -46,6 +46,7 @@ export {
   MCPToolCollisionError,
   MCPToolError,
   MCPTransportError,
+  ToolOutputValidationError,
 } from "./errors.js";
 export type {
   MCPNotification,

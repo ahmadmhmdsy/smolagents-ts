@@ -7,7 +7,12 @@ import {
   sanitizeToolName,
   type MCPTool,
 } from "../src/tool-adapter.js";
-import { MCPToolCollisionError, MCPToolError, MCPConnectionError } from "../src/errors.js";
+import {
+  MCPToolCollisionError,
+  MCPToolError,
+  MCPConnectionError,
+  ToolOutputValidationError,
+} from "../src/errors.js";
 import type { MCPMessage } from "../src/json-rpc.js";
 import type { MCPTransport } from "../src/transport.js";
 import { FixtureTransport } from "./fixture-transport.js";
@@ -172,12 +177,44 @@ describe("the tool adapter", () => {
     await expect(structured.execute({ a: 1 }, context())).resolves.toEqual({ total: 7 });
   });
 
+  it("fails structured content that violates the declared output schema, naming the tool and value", async () => {
+    const adapted = adaptTools(ENTRIES, "server", {
+      logger: recordingLogger(),
+      structuredOutput: true,
+      request: async () => ({ structuredContent: { total: "three" } }),
+    });
+    const structured = adapted.find((entry) => entry.name === "structured");
+    if (structured === undefined) throw new Error("the structured tool is missing");
+    const failure = (await Promise.resolve(structured.execute({ a: 1 }, context())).then(
+      () => undefined,
+      (error: unknown) => error,
+    )) as ToolOutputValidationError;
+    expect(failure).toBeInstanceOf(ToolOutputValidationError);
+    expect(failure).toBeInstanceOf(MCPToolError);
+    expect(failure.name).toBe("ToolOutputValidationError");
+    expect(failure.toolName).toBe("structured");
+    expect(failure.server).toBe("server");
+    expect(failure.value).toEqual({ total: "three" });
+    expect(failure.message).toMatch(/structured.*output schema/s);
+  });
+
+  it("passes structured content through when the tool declares no output schema", async () => {
+    const adapted = adaptTools(ENTRIES, "server", {
+      logger: recordingLogger(),
+      structuredOutput: true,
+      request: async () => ({ structuredContent: { total: "three" } }),
+    });
+    const noSchema = adapted.find((entry) => entry.name === "noSchema");
+    if (noSchema === undefined) throw new Error("the noSchema tool is missing");
+    await expect(noSchema.execute({}, context())).resolves.toEqual({ total: "three" });
+  });
+
   it("returns plain text when structured output is off even if the server sends the object", async () => {
     const adapted = adaptTools(ENTRIES, "server", {
       logger: recordingLogger(),
       structuredOutput: false,
       request: async () => ({
-        structuredContent: { total: 3 },
+        structuredContent: { total: "three" },
         content: [{ type: "text", text: "3" }],
       }),
     });

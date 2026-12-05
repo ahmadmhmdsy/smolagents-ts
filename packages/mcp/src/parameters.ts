@@ -59,9 +59,10 @@ export interface MCPClientOptions {
   /**
    * Upstream's structured-output switch. Defaults to false, with upstream's notice
    * routed through the logger; when true, the response's structuredContent is returned
-   * instead of the joined text, and the server's output schema is carried on the adapted
-   * tool. Validation is not performed on this path: a caller that needs it validates the
-   * value itself (a managed-agent child validates its own report).
+   * instead of the joined text. When the server also declares an output schema, the
+   * returned structuredContent is validated against it and a mismatch fails with
+   * ToolOutputValidationError. With no output schema the value passes through unchanged,
+   * and with the switch false behaviour is unchanged.
    */
   readonly structuredOutput?: boolean;
   /** Receives every typed notification; client.onNotification registers more later. */

@@ -72,3 +72,13 @@ export interface CodeExecutor {
   execute(code: string, options: ExecuteOptions): Promise<CodeResult>;
   dispose?(): Promise<void>;
 }
+
+/**
+ * Builds a fresh executor for one run. An agent given a factory calls it at the start of
+ * every run and disposes the result at the end, so the one-run sandbox guarantee survives a
+ * second agent.run() without the caller rebuilding the agent. The optional language lets an
+ * agent render its prompt before the first run has built an executor.
+ */
+export type CodeExecutorFactory = (() => CodeExecutor) & {
+  readonly language?: ExecutorLanguage;
+};

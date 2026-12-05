@@ -35,6 +35,7 @@ const RUNTIME_EXPORTS = [
   "MCPConnectionError",
   "MCPToolError",
   "MCPToolCollisionError",
+  "ToolOutputValidationError",
   "MCPCapabilityError",
   "MCPListLimitError",
   "MCPHttpStatusError",
