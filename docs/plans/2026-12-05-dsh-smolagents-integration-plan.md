@@ -50,15 +50,16 @@ One bridge core, three mounts, one private local bundle.
 
 ### Phase 1 — Step Zero spike (T-88)
 
-- **Status:** in_progress from 2026-12-05T20:20+03:00.
+- **Status:** done 2026-12-05T20:58+03:00; evidence `docs/reports/2026-12-05-dsh-step-zero.md`.
 - **Deliverable:** a headless spike proving the bridge before bundle code: ctx.llm.stream from our plugin with a streaming CodeAgent run on the configured route; a withInitiator(parent) tool round-trip through ctx.tools.execute with real standard-preset schemas; an approval-gated tool where deny cannot be bypassed from guest code; abort mid-guest-CPU plus dispose reaching quiescence; exactly one delegation call/result pair in the parent log; QuickJS WASM loading from the installed-plugin layout; a tsx import probe (IMPORT_OK) of the plugin path.
 - **Files likely affected:** external E:\dsh-plugins\dsh-smolagents (skeleton only), C:\Users\AhmadMhmoud\.dsh\profiles\smolbench, .dsh/spike/**, docs/reports/2026-12-05-dsh-step-zero.md.
 - **Exit criterion:** every probe item passes with its raw output captured, or a probe fails and the report says which and what it means for the plan.
 - **Verification:** the report records each command, its full output, and the environment (node --version, harness checkout sha, route); console output is copied, not summarized.
+- **Outcome:** pass — the streaming CodeAgent returned `bridge-ok` over `ctx.llm.stream` in 2647 ms; 27/27 standard schemas converted and a real tool round-tripped; timeout/abort/dispose are measured; denial cannot be escalated by guest code; plugin import and QuickJS load from the bundle-shaped layout. Caveat for T-89: delegated native calls go through the tools runtime and sandbox but not the parent loop's interactive approval gate, so v1 documents that and never claims otherwise.
 
 ### Phase 2 — build the bundle v1 and install it (T-89)
 
-- **Status:** blocked by Phase 1.
+- **Status:** next from 2026-12-05T20:58+03:00; Phase 1 is done.
 - **Deliverable:** the private bundle at E:\dsh-plugins\dsh-smolagents with src/index.ts, src/bridge (model, tools, runner, schema converter), cordis.patch.yml (tool row, provider row, preset row), package.json with the dsh.bundle.patch field and dependencies on the published @smolagents-ts 0.2.0 packages, a README with honest capability limits, unit tests with a fake ctx for the model/tool/result mappings, and one real headless run on a task whose output is a file in a scratch directory.
 - **Files likely affected:** external plugin directory; docs/reports/2026-12-05-dsh-smolagents-bundle.md; docs/04-tasks.md.
 - **Exit criterion:** unit tests pass; the installed smolbench profile selects the preset and answers a headless task through it; the smolagents_run tool call and its result appear exactly once in the parent transcript; artifacts exist under the run directory; removing the bundle row restores the profile exactly.
@@ -116,8 +117,9 @@ Remove the three bundle rows and the bundle dependency from the profile package.
 
 | Task ID | Phase     | Status          |
 | ------- | --------- | --------------- |
-| T-88    | Phase 1   | in_progress     |
-| T-89    | Phase 2-3 | blocked by T-88 |
+| T-88    | Phase 1   | done            |
+| T-89    | Phase 2-3 | pending         |
+| T-90    | Phase 4   | blocked by T-89 |
 | T-90    | Phase 4   | blocked by T-89 |
 
 ## Notes

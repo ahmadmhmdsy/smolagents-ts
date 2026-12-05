@@ -4,6 +4,22 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-04T23:50:00+03:00 — nine competitor examples recreated, measured, and one MCP claim corrected
+
+**State.** T-84 is done: nine of the eighteen examples counted from `huggingface/smolagents` at 96f33fa are recreated under `examples/upstream-parity/` and run offline. The comparison verdict is written and honest: parity on the agent loop, behind on ecosystem breadth, ahead on determinism, default isolation and typing. T-85 and T-86 remain owner/calendar gated.
+
+**Did.** New private example project with nine files and a shared scripted-model helper: multiple-tools, text-to-SQL (node:sqlite), three-provider swap, MCP structured output, managed-agent inspection, async run/stream, BM25 RAG, sandboxed execution, planning (partial — no plan-edit seam). Fixed `packages/mcp/src/parameters.ts`: the structured-output comment claimed validation that the normal tool path does not perform; the pass-through is now asserted instead. README for the example project and the dated report written.
+
+**Verified.** `pnpm vitest run --project example-upstream-parity`: 9 files, 25 tests, exit 0. Project typecheck, ESLint and Prettier clean. Reproduced gaps as assertions: QuickJS one-run dispose blocks a second `agent.run`; schema-violating `structuredContent` passes through unchanged.
+
+**Unverified / open.** Full `pnpm gate` and CI on the commit are not run yet at this entry's time. No live model, MCP server or benchmark traffic was used, so no latency, cost or answer-quality claim is made.
+
+**Next.** Run `pnpm gate`, commit and push the parity work, read CI.
+
+**Blockers.** T-85 owner accounts and posting yes; T-86 calendar.
+
+**Artifacts.** `docs/reports/2026-12-04-example-parity.md`; `examples/upstream-parity/README.md`; `packages/mcp/src/parameters.ts:59`.
+
 ## 2026-12-04T23:20:00+03:00 — the owner round landed and the example-parity work started
 
 **State.** The executable half of the owner's 2026-12-04 round is done: decisions 0044-0047, coverage floors in the gate, the 64 KiB bundle ratchet, Prettier over the whole tree, provenance pre-registered. T-85 (owner accounts and posting) and T-86 (baseline on 2026-12-09) remain owner-gated; the competitor-example recreations are the only live work (T-84).
