@@ -59,11 +59,11 @@ One bridge core, three mounts, one private local bundle.
 
 ### Phase 2 — build the bundle v1 and install it (T-89)
 
-- **Status:** next from 2026-12-05T20:58+03:00; Phase 1 is done.
+- **Status:** in progress from 2026-12-05T20:58+03:00; v1 built, unit-tested and proven in the installed `smolbench` headless profile on 2026-12-05T21:06+03:00 (`docs/reports/2026-12-05-dsh-smolagents-bundle.md`). The preset roster, the live `web` install and the owner's real task are Phase 3.
 - **Deliverable:** the private bundle at E:\dsh-plugins\dsh-smolagents with src/index.ts, src/bridge (model, tools, runner, schema converter), cordis.patch.yml (tool row, provider row, preset row), package.json with the dsh.bundle.patch field and dependencies on the published @smolagents-ts 0.2.0 packages, a README with honest capability limits, unit tests with a fake ctx for the model/tool/result mappings, and one real headless run on a task whose output is a file in a scratch directory.
 - **Files likely affected:** external plugin directory; docs/reports/2026-12-05-dsh-smolagents-bundle.md; docs/04-tasks.md.
-- **Exit criterion:** unit tests pass; the installed smolbench profile selects the preset and answers a headless task through it; the smolagents_run tool call and its result appear exactly once in the parent transcript; artifacts exist under the run directory; removing the bundle row restores the profile exactly.
-- **Verification:** the test command and its output, the headless run's transcript and artifacts, a diff of the profile package.json before/after, and the README read back against the code.
+- **Exit criterion:** unit tests pass; the installed smolbench profile loads the bundle and answers a headless task through it; the smolagents_run tool call and its result appear exactly once in the parent transcript; artifacts exist under the run directory; removing the bundle row restores the profile exactly. Met for the host mounting: 7/7 unit tests pass and the installed-profile headless run produced exactly one call/result pair with BRIDGE-INSTALLED-OK, one success child run and its three artifacts. Not yet met for the preset: the smolagents-preset row reports pending (waiting for service: agentPresets) in headless, so preset selection is checked in the web profile in Phase 3; the restore-by-removing-the-row check is deferred to that install.
+- **Verification:** the test command and its output (evidence/bundle-tests.txt), the headless run's transcript and artifacts (evidence/headless-bundle-2.jsonl, bundle-run.json, bundle-trace.json, bundle-transcript.md), the smolbench profile package.json (evidence/smolbench-package.json), and the README read back against the code.
 
 ### Phase 3 — real-task test and owner review (T-89 close-out)
 
@@ -118,8 +118,7 @@ Remove the three bundle rows and the bundle dependency from the profile package.
 | Task ID | Phase     | Status          |
 | ------- | --------- | --------------- |
 | T-88    | Phase 1   | done            |
-| T-89    | Phase 2-3 | pending         |
-| T-90    | Phase 4   | blocked by T-89 |
+| T-89    | Phase 2-3 | in progress     |
 | T-90    | Phase 4   | blocked by T-89 |
 
 ## Notes

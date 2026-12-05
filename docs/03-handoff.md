@@ -35,6 +35,20 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-05T21:10:00+03:00 — bundle v1 loads in an installed profile and runs one task
+
+**State.** T-89 is in progress. The bundle at E:\dsh-plugins\dsh-smolagents is built and tested: HarnessModel over ctx.llm.stream, JSON-Schema->zod, bridged tools, a CodeAgent runner with run.json/trace.json/transcript.md, smolagents_run (preset row plus a disabled host row), the smolagents SubagentProvider, the preset patch and the README. A fresh smolbench headless profile installed it and ran one task on opencode-go/deepseek-v4.1-flash: exactly one smolagents_run call/result pair (BRIDGE-INSTALLED-OK, success, 5 steps, 144/325 tokens), the parent answered BRIDGE-PARENT-DONE, three artifacts written.
+
+**Did.** Built the bundle; fixed two install defects (the harness rejects timeoutMs 0, and a file: bundle copy does not refresh on pnpm install --force); created the smolbench profile; wrote the bundle report.
+
+**Verified.** npm test 7/7 offline; raw headless JSONL; run/trace/transcript artifacts; pnpm install exit 0. Not verified: the preset row (headless has no agentPresets service, so it reports pending), the live web install, the owner's real task, the provider over a real route, approval semantics.
+
+**Next.** Install into web (backup, one bundle row, restart), select Smolagents CodeAgent, run one real task in the GUI, record it; then T-90.
+
+**Blockers.** T-90 is blocked by T-89; the preset/web phase needs the live GUI.
+
+**Artifacts.** docs/reports/2026-12-05-dsh-smolagents-bundle.md; .dsh/spike/2026-12-05-dsh-bridge/evidence/headless-bundle-2.jsonl; E:\dsh-plugins\dsh-smolagents\README.md.
+
 ## 2026-12-05T20:58:00+03:00 — Step Zero passed: a CodeAgent runs inside a harness turn
 
 **State.** T-88 is done with raw evidence. A Cordis plugin mounted by a `--patch` overlay into the `headless` profile drove the published `@smolagents-ts` 0.2.0 packages inside a real turn: a `CodeAgent` ran its code-as-action loop over `ctx.llm.stream` and returned `bridge-ok` (62/187 tokens, 2647 ms); 27/27 standard tool schemas converted and a real `read` executed through `ctx.tools.execute`. Nothing is installed in a profile yet; T-89 starts from this.
@@ -98,20 +112,4 @@ entry is prepended inside the markers below.
 **Blockers.** None for this work; T-85/T-86 remain owner/calendar gated.
 
 **Artifacts.** `examples/upstream-parity/README.md`; `examples/upstream-parity/WALKTHROUGH.md`; `examples/upstream-parity/demo/run-all.ts`; `docs/reports/2026-12-04-example-parity.md`.
-
-## 2026-12-05T00:25:00+03:00 — the parity work is committed green and CI confirms it
-
-**State.** 58ed181 carries T-84: nine upstream examples recreated offline under `examples/upstream-parity` (9 files, 25 tests), the dated parity report, the README, the corrected MCP comment, T-84 archived and T-87 opened for the two contracts the report leaves open. Gate and all three workflows are green on that sha.
-
-**Did.** Committed 32 files (2,816 insertions): the example project, the report and README, the `structuredOutput` comment correction in `packages/mcp/src/parameters.ts`, the handoff/tasks/memory records, and the lockfile importer. Pushed to main.
-
-**Verified.** `pnpm gate` exit 0 (`.dsh/gate-2026-12-04-parity.txt`): 208 files / 1,724 passed + 7 skipped; coverage floors pass; format clean; 13 tarballs, 639.0 KiB; 265-page site. Validator 0 errors / 25 warnings; `rotate.py --check` exit 0. CI 47424574822, context 47424574878 and Pages 47425191148 all success on 58ed181.
-
-**Unverified / open.** No live model, MCP server or benchmark traffic was used; no latency, cost or answer-quality claim. T-87's two decisions are unstarted.
-
-**Next.** Start T-87: decide MCP `structuredContent` validate-vs-pass-through and whether a per-run executor factory makes QuickJS agent reuse repeatable.
-
-**Blockers.** T-85 owner accounts and posting yes; T-86 calendar.
-
-**Artifacts.** `docs/reports/2026-12-04-example-parity.md`; `examples/upstream-parity/README.md`; commit 58ed181.
 <!-- rotate:end -->
