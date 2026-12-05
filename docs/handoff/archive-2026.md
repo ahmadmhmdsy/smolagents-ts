@@ -4,6 +4,22 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-05T20:58:00+03:00 — Step Zero passed: a CodeAgent runs inside a harness turn
+
+**State.** T-88 is done with raw evidence. A Cordis plugin mounted by a `--patch` overlay into the `headless` profile drove the published `@smolagents-ts` 0.2.0 packages inside a real turn: a `CodeAgent` ran its code-as-action loop over `ctx.llm.stream` and returned `bridge-ok` (62/187 tokens, 2647 ms); 27/27 standard tool schemas converted and a real `read` executed through `ctx.tools.execute`. Nothing is installed in a profile yet; T-89 starts from this.
+
+**Did.** Probe plugin and two overlays under `.dsh/spike/2026-12-05-dsh-bridge/`, raw JSON under `evidence/`, `docs/reports/2026-12-05-dsh-step-zero.md`; T-88 done with evidence path, T-89 unblocked to pending; plan and tasks updated.
+
+**Verified.** Exact `PROBE-OK` (the route 400s without a `sessionId`); 27/27 schemas; an unknown tool is a tool error, not a throw; QuickJS timeout 503 ms, abort 323 ms, dispose 4 ms; under `workspace-write` + `ask` the outside-workspace write and its escalated retry are both denied with no file created; one parent `tool_call`/`tool_result` pair per run.
+
+**Unverified / open.** The installed layout with a restarted host; a human-answered approval (headless has none, only fail-closed recorded); child token accounting, step cards and resume stay design limits. Finding for T-89: delegated native calls run the tools runtime and sandbox, not the parent loop's interactive approval gate; v1 documents it, owner profile stays `never`. Headless disables the credential store, so smolbench restores those rows.
+
+**Next.** T-89: build `E:\dsh-plugins\dsh-smolagents` (model bridge, tool bridge, runner, `smolagents_run`, provider, preset, tests), install into a new `smolbench` profile first.
+
+**Blockers.** None for T-89; T-90 waits on it.
+
+**Artifacts.** `docs/reports/2026-12-05-dsh-step-zero.md`; `evidence/probe-codeagent-1796492533281.json`; plan `docs/plans/2026-12-05-dsh-smolagents-integration-plan.md`.
+
 ## 2026-12-05T20:25:00+03:00 — the DSH bridge plan is approved; Step Zero starts
 
 **State.** The owner approved decision 0048: one bridge core mounted as a visible `smolagents_run` tool, an external `SubagentProvider`, and a selectable "Smolagents CodeAgent" preset, with the child model on the harness route and a pre-registered three-arm benchmark. The approval allows tuning or changing the solution if the real-task test shows it lacking. Nothing is implemented or installed yet.
