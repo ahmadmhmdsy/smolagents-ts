@@ -13,5 +13,5 @@
       "@smolagents-ts/retrieval": ["../../packages/retrieval/src/index.ts"]
     }
   },
-  "include": ["src", "test", "vitest.config.ts"]
+  "include": ["src", "test", "demo", "vitest.config.ts"]
 }

@@ -4,7 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "demo": "tsx demo/run-all.ts",
+    "demo:multiple-tools": "tsx demo/01-multiple-tools.ts",
+    "demo:text-to-sql": "tsx demo/02-text-to-sql.ts",
+    "demo:agent-from-any-llm": "tsx demo/03-agent-from-any-llm.ts",
+    "demo:structured-output-tool": "tsx demo/04-structured-output-tool.ts",
+    "demo:inspect-multiagent-run": "tsx demo/05-inspect-multiagent-run.ts",
+    "demo:async-agent-do-web-search": "tsx demo/06-async-agent-do-web-search.ts",
+    "demo:rag-bm25": "tsx demo/07-rag-bm25.ts",
+    "demo:sandboxed-execution": "tsx demo/08-sandboxed-execution.ts",
+    "demo:plan-customization": "tsx demo/09-plan-customization.ts"
   },
   "dependencies": {
     "@smolagents-ts/core": "workspace:*",
@@ -14,5 +24,8 @@
     "@smolagents-ts/retrieval": "workspace:*",
     "@smolagents-ts/tools": "workspace:*",
     "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "tsx": "4.23.13"
   }
 }
