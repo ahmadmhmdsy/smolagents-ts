@@ -75,7 +75,7 @@ One bridge core, three mounts, one private local bundle.
 
 ### Phase 4 — pre-register and run the benchmark (T-90)
 
-- **Status:** blocked by Phase 2 and 3.
+- **Status:** done 2026-12-06T20:45+03:00 as an executed pilot: 18/18 attempted, 1/18 pass, and the report refuses attribution because the pre-registered parent-token cap bound 10 control-arm runs (T-92 is the cap-corrected rerun). Evidence: `docs/reports/2026-12-06-dsh-benchmark.md`.
 - **Deliverable:** a committed pre-registration (tasks, hidden tests, arms, caps, metrics, analysis, artifact layout, hash) before the first scored run; then 2 tasks x 3 arms x 3 repeats = 18 runs with B0 (standard preset direct), B1 (Smolagents preset delegating) and B2 (package-only control: a minimal headless composition whose only instruction is to call smolagents_run once), alternating order, same route and parameters, caps pre-registered; every run kept, including failures and cap exceedances.
 - **Files likely affected:** docs/reports/2026-12-05-dsh-benchmark.md and its pre-registration section; .dsh/bench/** for raw artifacts and scratch worktrees; docs/04-tasks.md.
 - **Exit criterion:** all 18 runs attempted (or the stop rule fires), the report gives pass@1 per arm with medians and ranges, token/call/step/wall tables, every run's artifact path, the limits (no seed, hosted drift, tool-surface asymmetry), and a verdict that separates B2-vs-B0 from B1-vs-B2.

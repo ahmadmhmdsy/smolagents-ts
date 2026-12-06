@@ -41,12 +41,12 @@ is fixed by `_templates/task-row.md`, so a row can be copied from that form.
 
 <!-- rotate:begin -->
 
-| id   | title                                                                   | status      | owner | scope                              | gate                                                                                                                                                                                 | evidence                                              |
-| ---- | ----------------------------------------------------------------------- | ----------- | ----- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| T-91 | Rerun the patched broad task in the live GUI                            | pending     | Lead  | —                                  | After the next DSH restart, select Smolagents CodeAgent and run the same broad task; capture the card, answer and artifact, and confirm the grounding rules hold                     | `docs/reports/2026-12-05-dsh-smolagents-real-task.md` |
-| T-90 | pre-register and run the three-arm DSH-vs-package benchmark             | in_progress | lead  | `.dsh/bench/**`, `docs/reports/**` | T-89 is installed and demoed; the pre-registration is committed before the first scored run                                                                                          | -                                                     |
-| T-85 | publish the announcement and apply the repo settings the owner owes     | blocked     | owner | `docs/reports/**`                  | owner accounts plus a fresh yes for the post and blog (O-15), and the O-10 settings order; drafts and allowed claims are ready in `docs/reports/2026-12-04-remaining-work-review.md` | -                                                     |
-| T-86 | re-run the docs baseline after 2026-12-09, writing it only if unchanged | blocked     | lead  | `docs/.baseline.json`              | calendar: on or after 2026-12-09, dry run first; a new finding is fixed, never absorbed                                                                                              | -                                                     |
+| id | title | status | owner | scope | gate | evidence |
+|---|---|---|---|---|---|---|
+| T-91 | Rerun the patched broad task in the live GUI | pending | Lead | — | After the next DSH restart, select Smolagents CodeAgent and run the same broad task; capture the card, answer and artifact, and confirm the grounding rules hold | `docs/reports/2026-12-05-dsh-smolagents-real-task.md` |
+| T-92 | rerun T-90 with a cap sized from observed need and child usage surfaced | pending | Lead | `.dsh/bench/**`, `docs/reports/**` | Refrozen pre-registration before the first run: parent cap >= 2,000,000 tokens (or per-step), child token usage read from smolagents run artifacts; keep the same 18-run matrix | — |
+| T-85 | publish the announcement and apply the repo settings the owner owes | blocked | owner | `docs/reports/**` | owner accounts plus a fresh yes for the post and blog (O-15), and the O-10 settings order; drafts and allowed claims are ready in `docs/reports/2026-12-04-remaining-work-review.md` | - |
+| T-86 | re-run the docs baseline after 2026-12-09, writing it only if unchanged | blocked | lead | `docs/.baseline.json` | calendar: on or after 2026-12-09, dry run first; a new finding is fixed, never absorbed | - |
 
 <!-- rotate:end -->
 
