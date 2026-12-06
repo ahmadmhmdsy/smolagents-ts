@@ -7,7 +7,7 @@
 - **Read when:** starting or auditing a T-90 run, or reading the benchmark report.
 - **Update when:** never after the first scored run.
 
-- **Status:** frozen (pre-run)
+- **Status:** frozen (pre-run); **refrozen 2026-12-06T19:12:00+03:00** for the two headless readings below, before any scored run.
 - **Date:** 2026-12-06T19:00:00+03:00
 - **Authorized by:** decision 0048 (benchmark shape) and decision 0049 (the two tasks), owner-approved 2026-12-05.
 - **Base commit:** `bd26cb4` (last commit before the implementation of decision 0049; no worktree may contain that implementation).
@@ -30,8 +30,10 @@ Each task's hidden test file is copied into the worktree only for grading, run w
 | arm | harness | what it does |
 | --- | --- | --- |
 | **B0** | standard preset, direct | one harness session receives the task prompt and works in the worktree with the standard toolset; no smolagents tool, no delegation |
-| **B1** | Smolagents CodeAgent preset | one harness session with the same prompt; substantive work is routed through `smolagents_run` once, then the parent verifies and answers |
-| **B2** | package-only control | a minimal headless composition whose only added row is `tool-smolagents`; the prompt says to call `smolagents_run` exactly once with the task text and then answer with the child's result; the parent has no file tools |
+| **B1** | preset-equivalent smolbench composition | the Standard preset's toolset, same prompt prefix and routing guidance, with the bundle's host-plane `smolagents-run` tool enabled in a headless session (headless composes no preset registry, so the Web preset cannot be selected; this is the closest reproducible equivalent and the manifest lists every row that differs from the Web preset); substantive work is routed through `smolagents_run` once, then the parent verifies and answers |
+| **B2** | package-only control | a headless session with the standard tool plane (so the child inherits it through `ctx.tools.schemas`) plus the host-plane `smolagents-run` tool; the prompt says to call `smolagents_run` exactly once with the task text, to perform **no file work itself**, and to answer with the child's result only. Interpretation: all substantive work is done by the package child, not that the parent lacks tools |
+
+**Headless reality, restated for every run.** Headless composes no agent-preset registry, so B1 is a preset-equivalent composition, not the Web preset row; both B1 and B2 keep the standard tool plane mounted because the child inherits its tools from its parent (`ctx.tools.schemas`). The report names this as a deviation from a literal Web-preset arm.
 
 All arms use the same route (`opencode-go` / `deepseek-v4.1-flash`), the same profile-level reasoning effort, and fresh scratch worktrees created from `bd26cb4` under `.dsh/bench/2026-12-06/worktrees/<arm>-<task>-<repeat>`. Arms run in an interleaved order that alternates the three arms within each task, repeats after all three arms of a task have run once; the exact order is recorded in the manifest before the first run.
 
