@@ -4,6 +4,20 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-05T21:10:00+03:00 — bundle v1 loads in an installed profile and runs one task
+
+**State.** T-89 is in progress. The bundle at E:\dsh-plugins\dsh-smolagents is built and tested: HarnessModel over ctx.llm.stream, JSON-Schema->zod, bridged tools, a CodeAgent runner with run.json/trace.json/transcript.md, smolagents_run (preset row plus a disabled host row), the smolagents SubagentProvider, the preset patch and the README. A fresh smolbench headless profile installed it and ran one task on opencode-go/deepseek-v4.1-flash: exactly one smolagents_run call/result pair (BRIDGE-INSTALLED-OK, success, 5 steps, 144/325 tokens), the parent answered BRIDGE-PARENT-DONE, three artifacts written.
+
+**Did.** Built the bundle; fixed two install defects (the harness rejects timeoutMs 0, and a file: bundle copy does not refresh on pnpm install --force); created the smolbench profile; wrote the bundle report.
+
+**Verified.** npm test 7/7 offline; raw headless JSONL; run/trace/transcript artifacts; pnpm install exit 0. Not verified: the preset row (headless has no agentPresets service, so it reports pending), the live web install, the owner's real task, the provider over a real route, approval semantics.
+
+**Next.** Install into web (backup, one bundle row, restart), select Smolagents CodeAgent, run one real task in the GUI, record it; then T-90.
+
+**Blockers.** T-90 is blocked by T-89; the preset/web phase needs the live GUI.
+
+**Artifacts.** docs/reports/2026-12-05-dsh-smolagents-bundle.md; .dsh/spike/2026-12-05-dsh-bridge/evidence/headless-bundle-2.jsonl; E:\dsh-plugins\dsh-smolagents\README.md.
+
 ## 2026-12-05T20:58:00+03:00 — Step Zero passed: a CodeAgent runs inside a harness turn
 
 **State.** T-88 is done with raw evidence. A Cordis plugin mounted by a `--patch` overlay into the `headless` profile drove the published `@smolagents-ts` 0.2.0 packages inside a real turn: a `CodeAgent` ran its code-as-action loop over `ctx.llm.stream` and returned `bridge-ok` (62/187 tokens, 2647 ms); 27/27 standard tool schemas converted and a real `read` executed through `ctx.tools.execute`. Nothing is installed in a profile yet; T-89 starts from this.

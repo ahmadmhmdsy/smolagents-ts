@@ -35,6 +35,20 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-06T19:02:00+03:00 — T-90 pre-registration frozen; the web bundle copy is refreshed
+
+**State.** The two contracts are implemented and gated (commits 1fd5c17, 8966f0f; CI green). The T-90 pre-registration is committed at docs/reports/2026-12-06-dsh-benchmark-preregistration.md, freezing two tasks (MCP structured-content validation; per-run executor factory), arms B0/B1/B2, caps, stop rule, metrics and artifact layout before any scored run. The web profile's dsh-smolagents copy is refreshed on disk to the patched build (grounding rules, 30-step default, failure artifacts); the running GUI still has the 21:34 build in memory, so T-91 needs one restart.
+
+**Did.** Ran the full pnpm gate green (exit 0), updated the parity example to the 0049 contract, refreshed the web profile copy, wrote and committed the pre-registration.
+
+**Verified.** pnpm gate exit 0; CI on 8966f0f success; web copy timestamp 22:09 with grounding text present. Not verified: any scored run (none started), T-91 in the GUI.
+
+**Next.** Build hidden tests plus the bench runner under .dsh/bench/, then run the interleaved 18 runs and write the report. T-91 clears after the next restart.
+
+**Blockers.** Runs wait on the runner and hidden tests; T-91 waits on a restart.
+
+**Artifacts.** docs/reports/2026-12-06-dsh-benchmark-preregistration.md.
+
 ## 2026-12-05T23:35:00+03:00 — decision 0049 accepts both contracts; implementation is running
 
 **State.** The owner accepted both recommendations. Decision 0049 fixes MCP structured-content validation (`ToolOutputValidationError` on the normal tool path when `structuredOutput: true` and a schema is present) and a shipped per-run `QuickJSExecutor` factory so `agent.run()` is repeatable. T-87 is done by that record and T-90 moved to in progress. Implementation of both contracts is delegated with instructions to test, add a changeset, commit and push; the Lead still owes the handoff/report update after it lands.
@@ -90,18 +104,4 @@ entry is prepended inside the markers below.
 **Blockers.** The GUI restart is the owner's action; T-90 gated on T-89.
 
 **Artifacts.** docs/reports/2026-12-05-dsh-smolagents-real-task.md; .dsh/spike/2026-12-05-dsh-bridge/evidence/{preset-probe2.stderr.txt,headless-real-task.jsonl,real-transcript.md,gui-04-presets-after.png}.
-
-## 2026-12-05T21:10:00+03:00 — bundle v1 loads in an installed profile and runs one task
-
-**State.** T-89 is in progress. The bundle at E:\dsh-plugins\dsh-smolagents is built and tested: HarnessModel over ctx.llm.stream, JSON-Schema->zod, bridged tools, a CodeAgent runner with run.json/trace.json/transcript.md, smolagents_run (preset row plus a disabled host row), the smolagents SubagentProvider, the preset patch and the README. A fresh smolbench headless profile installed it and ran one task on opencode-go/deepseek-v4.1-flash: exactly one smolagents_run call/result pair (BRIDGE-INSTALLED-OK, success, 5 steps, 144/325 tokens), the parent answered BRIDGE-PARENT-DONE, three artifacts written.
-
-**Did.** Built the bundle; fixed two install defects (the harness rejects timeoutMs 0, and a file: bundle copy does not refresh on pnpm install --force); created the smolbench profile; wrote the bundle report.
-
-**Verified.** npm test 7/7 offline; raw headless JSONL; run/trace/transcript artifacts; pnpm install exit 0. Not verified: the preset row (headless has no agentPresets service, so it reports pending), the live web install, the owner's real task, the provider over a real route, approval semantics.
-
-**Next.** Install into web (backup, one bundle row, restart), select Smolagents CodeAgent, run one real task in the GUI, record it; then T-90.
-
-**Blockers.** T-90 is blocked by T-89; the preset/web phase needs the live GUI.
-
-**Artifacts.** docs/reports/2026-12-05-dsh-smolagents-bundle.md; .dsh/spike/2026-12-05-dsh-bridge/evidence/headless-bundle-2.jsonl; E:\dsh-plugins\dsh-smolagents\README.md.
 <!-- rotate:end -->
