@@ -59,3 +59,13 @@ All arms use the same route (`opencode-go` / `deepseek-v4.1-flash`), the same pr
 ## Freeze
 
 This file's committed blob hash is recorded in `manifest.json` together with the base commit `bd26cb4` and the hidden-test file hashes **before any scored run**. The manifest is written by the runner on its first invocation and refuses to start if it already exists with a different pre-registration hash.
+## Amendment 2026-12-07 — T-92 refrozen rerun
+
+This amendment refreezes the matrix for a cap-corrected rerun; every arm, task, repeat, route, prompt, hidden test and grading rule above is unchanged. Only these values change:
+
+- **Run root:** `.dsh/bench/2026-12-07/` (new manifest, worktrees, runs). The 2026-12-06 artifacts stay as the T-90 pilot record and are never pooled with this run.
+- **Parent cap:** **2,000,000 parent tokens** per run (was 600,000). Reason: in T-90 ten of the twelve B0/B1 runs hit the 600k cap while B2 stayed at 25k-131k, so the cap, not the arm, decided the contrast.
+- **Child caps:** unchanged (30 steps, 120 s per action); the 45-minute wall clock per run is unchanged.
+- **Child usage:** for delegated arms the child token usage is read from the run artifacts (run.json), because the provider seam carries no usage; the report labels it as artifact-derived.
+
+The manifest written under the new run root records this file blob hash, the base commit `bd26cb4`, the hidden-test hashes and the exact order before any scored run.
