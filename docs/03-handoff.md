@@ -35,6 +35,18 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-07T22:46:00+03:00 — live GUI final validation passed: the delegation-first preset delegates unprompted
+
+**State.** After the owner's restart the live `web` GUI ran the neutral task on **Smolagents CodeAgent** with no mention of the tool: it read the project instructions, ran one inventory command, then called `smolagents_run` unprompted. Child **success**: 13 steps, 9 child tool calls, 31,784 in / 12,779 out, 140 s, artifact `fafe3579-b5e3-4d5b-a96f-756fc6ff004e`. Parent verified independently: 58 files / 11,453 lines, top three 2,592 / 611 / 541 with 7 / 9 / 39 exported names (re-export nuance explained); 9 parent steps, 411K parent tokens, no workspace changes. The `maxWallMs` cap build was live. T-93 is closed on live evidence; adoption gate is complete.
+
+**Verified.** Live GUI card + run.json of `fafe3579`; session `session-7362b661-c8e7-43ba-bc32-21ad8379b086`; parent's own counters.
+
+**Next.** T-92: refrozen, cap-corrected 18-run benchmark (only source of a package-vs-baseline number).
+
+**Blockers.** None.
+
+**Artifacts.** `smolexp` on 3081; child run `fafe3579-…` in `%TEMP%\dsh-smolagents-runs`.
+
 ## 2026-12-07T22:40:00+03:00 — T-94 done: the bridge now caps the whole child run
 
 **State.** `RuntimeConfig.maxWallMs` (default 600,000 ms) is enforced two ways: an `AbortController` timer that aborts the child run, and a per-generation deadline check that throws before the next model call. A failure keeps its artifact and the error names the cap. The new slow-child test is in `test/bridge.test.mjs`; 8/8 pass. `smolexp` and `web` copies refreshed. Next: restart the live GUI once for the final neutral-task validation, then T-92.
@@ -100,18 +112,4 @@ entry is prepended inside the markers below.
 **Blockers.** T-91 needs a DSH restart.
 
 **Artifacts.** docs/reports/2026-12-06-dsh-benchmark.md; .dsh/bench/2026-12-06/.
-
-## 2026-12-06T19:02:00+03:00 — T-90 pre-registration frozen; the web bundle copy is refreshed
-
-**State.** The two contracts are implemented and gated (commits 1fd5c17, 8966f0f; CI green). The T-90 pre-registration is committed at docs/reports/2026-12-06-dsh-benchmark-preregistration.md, freezing two tasks (MCP structured-content validation; per-run executor factory), arms B0/B1/B2, caps, stop rule, metrics and artifact layout before any scored run. The web profile's dsh-smolagents copy is refreshed on disk to the patched build (grounding rules, 30-step default, failure artifacts); the running GUI still has the 21:34 build in memory, so T-91 needs one restart.
-
-**Did.** Ran the full pnpm gate green (exit 0), updated the parity example to the 0049 contract, refreshed the web profile copy, wrote and committed the pre-registration.
-
-**Verified.** pnpm gate exit 0; CI on 8966f0f success; web copy timestamp 22:09 with grounding text present. Not verified: any scored run (none started), T-91 in the GUI.
-
-**Next.** Build hidden tests plus the bench runner under .dsh/bench/, then run the interleaved 18 runs and write the report. T-91 clears after the next restart.
-
-**Blockers.** Runs wait on the runner and hidden tests; T-91 waits on a restart.
-
-**Artifacts.** docs/reports/2026-12-06-dsh-benchmark-preregistration.md.
 <!-- rotate:end -->
