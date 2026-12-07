@@ -4,6 +4,20 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-05T22:35:00+03:00 — T-89 closed; the live preset works, and the patched build is proven headless
+
+**State.** T-89 is done. The live GUI Smolagents CodeAgent preset ran a real task (narrow: child 58, 6 steps, card and artifacts); the broad task's failure was diagnosed and fixed (grounding rules, 30-step budget, failure artifacts), and the patched build passes the broad task headless (12 steps, 8 child tool calls, 58 / 11,386, parent-verified). T-91 (pending) tracks the patched GUI rerun after the next restart. T-90 is next.
+
+**Did.** Closed T-89 on the owner's continue, recorded the verdict and the carry-over.
+
+**Verified.** GUI narrow success; headless broad success on the patched build; 7/7 tests; docs valid. Not verified: the patched build inside the live GUI.
+
+**Next.** T-90: commit the benchmark pre-registration, then run the approved 18-run comparison; T-91 when a restart happens.
+
+**Blockers.** None for T-90; T-91 needs a DSH restart.
+
+**Artifacts.** docs/reports/2026-12-05-dsh-smolagents-real-task.md.
+
 ## 2026-12-05T22:12:00+03:00 — the live preset ran two real tasks in the GUI
 
 **State.** T-89 in progress. After the owner's restart, the live GUI picker ran the Smolagents CodeAgent preset twice. A narrow task succeeded (58, 6 steps, 1 child tool call, artifact dir 780fcd1a, session 7ed1d905); a broad combined task failed in the child (20-turn budget) while the parent verified 58/10,543 itself (session d35882c5). The failed child left no artifacts, and a headless re-run exposed why: a glob call returned "No files found", the child read its length (14) and fabricated a file list. Three fixes followed: grounding rules (never invent; inspect a result's shape; report or retry a failed call), a 30-step default budget, and failure artifacts for thrown runs. Patched build headless: success, 12 steps, 8 child tool calls, 58 / 11,386 (10,543 non-blank), run 7f3c1927.

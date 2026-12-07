@@ -35,6 +35,18 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-07T19:36:00+03:00 — adoption gate passed 2/2; native agent dropped; a missing wall-clock cap surfaced
+
+**State.** In `smolexp` (port 3081) the delegation-first preset (strong "delegation is the default" persona + host row `maxSteps: 60`) delegated unprompted on both neutral live tasks. Task A child succeeded (16 steps, 32,120 in / 14,603 out, 224 s); the parent verified 58 files / 11,453 lines itself, 396K parent tokens vs 516K direct. Task B delegated too, but its child ran >23 min and held the parent tool call; it was stopped. Root cause: `RuntimeConfig` has per-action timeout and step cap but **no total wall-clock cap**. T-94 now covers `maxWallMs`. T-93 is done; native agent is dropped per the council gate.
+
+**Verified.** Delegation 2/2 unprompted (tool card visible, child artifacts for task A); parent verification of task A numbers. Not verified: task B answer, live main GUI (needs restart).
+
+**Next.** Implement `maxWallMs` (T-94), refresh the web profile copy, then the single live-GUI validation and T-92.
+
+**Blockers.** Final GUI validation needs a restart after T-94.
+
+**Artifacts.** `smolexp` server on 3081; child dirs 84f4f0f6 (task A); T-93/T-94 rows.
+
 ## 2026-12-07T17:52:00+03:00 — adoption diagnosis: the tool was invisible outside the preset, and a soft prompt does not change routing
 
 **State.** Owner reported another project's agent never used `smolagents_run` unless told. Cause: the tool was mounted only by the Smolagents preset (host row disabled), so standard-preset and spawned agents had no such tool. Even with it mounted, a neutral prompt under a soft persona delegated 0 times (18 pwsh calls), a blanket "must delegate" persona made it delegate, but the child then errored at 31 steps (budget), and the calibrated persona delegated 0 times (14 pwsh) — prompt wording alone is fragile. T-93 now covers the availability fix (host-plane tool enabled for every agent) and the persona/tool-description rewrites; profile copies refreshed. Live neutral test blocked on the next restart, and a structural routing decision is open if the live test still delegates 0.
@@ -104,18 +116,4 @@ entry is prepended inside the markers below.
 **Blockers.** None for T-90; T-91 waits on the restart.
 
 **Artifacts.** docs/09-decisions/0049-enforce-structured-content-and-ship-a-per-run-executor-factory.md.
-
-## 2026-12-05T22:35:00+03:00 — T-89 closed; the live preset works, and the patched build is proven headless
-
-**State.** T-89 is done. The live GUI Smolagents CodeAgent preset ran a real task (narrow: child 58, 6 steps, card and artifacts); the broad task's failure was diagnosed and fixed (grounding rules, 30-step budget, failure artifacts), and the patched build passes the broad task headless (12 steps, 8 child tool calls, 58 / 11,386, parent-verified). T-91 (pending) tracks the patched GUI rerun after the next restart. T-90 is next.
-
-**Did.** Closed T-89 on the owner's continue, recorded the verdict and the carry-over.
-
-**Verified.** GUI narrow success; headless broad success on the patched build; 7/7 tests; docs valid. Not verified: the patched build inside the live GUI.
-
-**Next.** T-90: commit the benchmark pre-registration, then run the approved 18-run comparison; T-91 when a restart happens.
-
-**Blockers.** None for T-90; T-91 needs a DSH restart.
-
-**Artifacts.** docs/reports/2026-12-05-dsh-smolagents-real-task.md.
 <!-- rotate:end -->
