@@ -35,6 +35,20 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-07T17:52:00+03:00 — adoption diagnosis: the tool was invisible outside the preset, and a soft prompt does not change routing
+
+**State.** Owner reported another project's agent never used `smolagents_run` unless told. Cause: the tool was mounted only by the Smolagents preset (host row disabled), so standard-preset and spawned agents had no such tool. Even with it mounted, a neutral prompt under a soft persona delegated 0 times (18 pwsh calls), while a blanket "must delegate" persona produced deliberation without a call under boot-set obligations. T-93 now covers the fix: host-plane tool enabled for every agent, preset persona rewritten with an explicit trigger, tool description rewritten, profile copies refreshed. Live neutral test blocked on the next restart.
+
+**Did.** Ran three headless adoption experiments in `.dsh/adopt/` (explicit call success: 11 steps, 8 calls, 10,042 in / 4,197 out; soft persona: 0 delegation; strict persona: 0 call), enabled `smolagents-run-host`, removed the preset's duplicate tool row, refreshed `web` and `smolbench`.
+
+**Verified.** Host mount works headlessly and the child succeeds with its artifact dir. Not verified: live GUI adoption, which needs the restart (T-93).
+
+**Next.** After restart: one neutral live GUI task on the Smolagents preset and one on the standard preset (tool visible, no explicit instruction); record which calls what.
+
+**Blockers.** T-93 needs a DSH restart.
+
+**Artifacts.** `.dsh/adopt/overlay*.yml`, `prompt2.txt`; `C:\Users\AhmadMhmoud\AppData\Local\Temp\smol-adopt*`; plugin patch `E:\dsh-plugins\dsh-smolagents\cordis.patch.yml`.
+
 ## 2026-12-07T17:26:00+03:00 — T-91 closed: the patched build works in the live GUI
 
 **State.** After the owner's restart the live GUI ran the broad task through Smolagents CodeAgent on the patched build. Child success (14 steps, 4 child tool calls, 28,011 in / 9,480 out), 58 files / 11,453 lines (10,605 non-blank), parent verified with glob + pwsh + GCI, artifact dir c93b539d, session 5dc8d555. T-91 is done. Open work: T-92 (cap-corrected benchmark rerun).
@@ -104,18 +118,4 @@ entry is prepended inside the markers below.
 **Blockers.** None for T-90; T-91 needs a DSH restart.
 
 **Artifacts.** docs/reports/2026-12-05-dsh-smolagents-real-task.md.
-
-## 2026-12-05T22:12:00+03:00 — the live preset ran two real tasks in the GUI
-
-**State.** T-89 in progress. After the owner's restart, the live GUI picker ran the Smolagents CodeAgent preset twice. A narrow task succeeded (58, 6 steps, 1 child tool call, artifact dir 780fcd1a, session 7ed1d905); a broad combined task failed in the child (20-turn budget) while the parent verified 58/10,543 itself (session d35882c5). The failed child left no artifacts, and a headless re-run exposed why: a glob call returned "No files found", the child read its length (14) and fabricated a file list. Three fixes followed: grounding rules (never invent; inspect a result's shape; report or retry a failed call), a 30-step default budget, and failure artifacts for thrown runs. Patched build headless: success, 12 steps, 8 child tool calls, 58 / 11,386 (10,543 non-blank), run 7f3c1927.
-
-**Did.** Two live GUI real tasks, parent-verified numbers, failure diagnosis, three bundle fixes, headless re-proof, evidence and report.
-
-**Verified.** Live GUI narrow success with card and artifact; parent-verified counts; patched headless broad success; 7/7 offline tests. Not verified: the patched build in the live GUI (needs one more restart), or the owner's verdict.
-
-**Next.** Owner decision: accept Run B + headless re-run for Phase 3, or restart once more and rerun the broad task in the GUI. Then T-89 close-out and T-90.
-
-**Blockers.** The restart and the Phase 3 verdict are the owner's; T-90 gated on T-89.
-
-**Artifacts.** docs/reports/2026-12-05-dsh-smolagents-real-task.md; .dsh/spike/2026-12-05-dsh-bridge/evidence/{gui-09-gui-success.png,gui-success-run/,headless-real-task-4.jsonl}.
 <!-- rotate:end -->

@@ -4,6 +4,20 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-05T22:12:00+03:00 — the live preset ran two real tasks in the GUI
+
+**State.** T-89 in progress. After the owner's restart, the live GUI picker ran the Smolagents CodeAgent preset twice. A narrow task succeeded (58, 6 steps, 1 child tool call, artifact dir 780fcd1a, session 7ed1d905); a broad combined task failed in the child (20-turn budget) while the parent verified 58/10,543 itself (session d35882c5). The failed child left no artifacts, and a headless re-run exposed why: a glob call returned "No files found", the child read its length (14) and fabricated a file list. Three fixes followed: grounding rules (never invent; inspect a result's shape; report or retry a failed call), a 30-step default budget, and failure artifacts for thrown runs. Patched build headless: success, 12 steps, 8 child tool calls, 58 / 11,386 (10,543 non-blank), run 7f3c1927.
+
+**Did.** Two live GUI real tasks, parent-verified numbers, failure diagnosis, three bundle fixes, headless re-proof, evidence and report.
+
+**Verified.** Live GUI narrow success with card and artifact; parent-verified counts; patched headless broad success; 7/7 offline tests. Not verified: the patched build in the live GUI (needs one more restart), or the owner's verdict.
+
+**Next.** Owner decision: accept Run B + headless re-run for Phase 3, or restart once more and rerun the broad task in the GUI. Then T-89 close-out and T-90.
+
+**Blockers.** The restart and the Phase 3 verdict are the owner's; T-90 gated on T-89.
+
+**Artifacts.** docs/reports/2026-12-05-dsh-smolagents-real-task.md; .dsh/spike/2026-12-05-dsh-bridge/evidence/{gui-09-gui-success.png,gui-success-run/,headless-real-task-4.jsonl}.
+
 ## 2026-12-05T21:52:00+03:00 — a live preset, a first real task, and a dropped system prompt
 
 **State.** T-89 is in progress. The bundle is installed live in the `web` profile through `plugin_manager install_bundle` (`applied`), and the **Smolagents CodeAgent** preset is selectable in the GUI picker after three composition fixes (bare package name for the scoped tool row, `maxDepth: provider-managed` on the delegate row, dropped Host-only `modelSelectionSettings`). The first real GUI task then failed in the child: it emitted Python, 16 steps, 0 tool calls, answer `hello`. The bridge dropped `role: 'system'` messages, so the child never saw its JavaScript instructions. Fixed in `model.ts` with a regression test; the same task headless now succeeds (10 steps, 6 child tool calls, 58 files / 11,386 lines, 9,759 in / 5,796 out).
