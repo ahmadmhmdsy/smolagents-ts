@@ -41,11 +41,11 @@ is fixed by `_templates/task-row.md`, so a row can be copied from that form.
 
 <!-- rotate:begin -->
 
-| id | title | status | owner | scope | gate | evidence |
-|---|---|---|---|---|---|---|
-| T-92 | rerun T-90 with a cap sized from observed need and child usage surfaced | pending | Lead | `.dsh/bench/**`, `docs/reports/**` | refrozen prereg: parent cap >= 2,000,000 or per-step, child usage from run artifacts, same 18-run matrix | — |
-| T-85 | publish the announcement and apply the repo settings the owner owes | blocked | owner | `docs/reports/**` | owner accounts plus a fresh yes for the post and blog (O-15), and the O-10 settings order; drafts and allowed claims are ready in `docs/reports/2026-12-04-remaining-work-review.md` | - |
-| T-86 | re-run the docs baseline after 2026-12-09, writing it only if unchanged | blocked | lead | `docs/.baseline.json` | calendar: on or after 2026-12-09, dry run first; a new finding is fixed, never absorbed | - |
+| id   | title                                                                   | status  | owner | scope                              | gate                                                                                                                                                                                 | evidence |
+| ---- | ----------------------------------------------------------------------- | ------- | ----- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| T-92 | rerun T-90 with a cap sized from observed need and child usage surfaced | pending | Lead  | `.dsh/bench/**`, `docs/reports/**` | refrozen prereg: parent cap >= 2,000,000 or per-step, child usage from run artifacts, same 18-run matrix                                                                             | —        |
+| T-85 | publish the announcement and apply the repo settings the owner owes     | blocked | owner | `docs/reports/**`                  | owner accounts plus a fresh yes for the post and blog (O-15), and the O-10 settings order; drafts and allowed claims are ready in `docs/reports/2026-12-04-remaining-work-review.md` | -        |
+| T-86 | re-run the docs baseline after 2026-12-09, writing it only if unchanged | blocked | lead  | `docs/.baseline.json`              | calendar: on or after 2026-12-09, dry run first; a new finding is fixed, never absorbed                                                                                              | -        |
 
 <!-- rotate:end -->
 
