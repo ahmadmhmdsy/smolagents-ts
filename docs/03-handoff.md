@@ -35,6 +35,18 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-07T22:40:00+03:00 — T-94 done: the bridge now caps the whole child run
+
+**State.** `RuntimeConfig.maxWallMs` (default 600,000 ms) is enforced two ways: an `AbortController` timer that aborts the child run, and a per-generation deadline check that throws before the next model call. A failure keeps its artifact and the error names the cap. The new slow-child test is in `test/bridge.test.mjs`; 8/8 pass. `smolexp` and `web` copies refreshed. Next: restart the live GUI once for the final neutral-task validation, then T-92.
+
+**Verified.** `npm run build` + 8/8 tests. Not verified: the live GUI path (needs the restart).
+
+**Next.** Owner restart; final live-GUI validation (neutral task must delegate unprompted); T-92.
+
+**Blockers.** Final GUI validation needs the restart.
+
+**Artifacts.** `E:\dsh-plugins\dsh-smolagents` (runner + test); T-94 done.
+
 ## 2026-12-07T19:36:00+03:00 — adoption gate passed 2/2; native agent dropped; a missing wall-clock cap surfaced
 
 **State.** In `smolexp` (port 3081) the delegation-first preset (strong "delegation is the default" persona + host row `maxSteps: 60`) delegated unprompted on both neutral live tasks. Task A child succeeded (16 steps, 32,120 in / 14,603 out, 224 s); the parent verified 58 files / 11,453 lines itself, 396K parent tokens vs 516K direct. Task B delegated too, but its child ran >23 min and held the parent tool call; it was stopped. Root cause: `RuntimeConfig` has per-action timeout and step cap but **no total wall-clock cap**. T-94 now covers `maxWallMs`. T-93 is done; native agent is dropped per the council gate.
@@ -102,18 +114,4 @@ entry is prepended inside the markers below.
 **Blockers.** Runs wait on the runner and hidden tests; T-91 waits on a restart.
 
 **Artifacts.** docs/reports/2026-12-06-dsh-benchmark-preregistration.md.
-
-## 2026-12-05T23:35:00+03:00 — decision 0049 accepts both contracts; implementation is running
-
-**State.** The owner accepted both recommendations. Decision 0049 fixes MCP structured-content validation (`ToolOutputValidationError` on the normal tool path when `structuredOutput: true` and a schema is present) and a shipped per-run `QuickJSExecutor` factory so `agent.run()` is repeatable. T-87 is done by that record and T-90 moved to in progress. Implementation of both contracts is delegated with instructions to test, add a changeset, commit and push; the Lead still owes the handoff/report update after it lands.
-
-**Did.** Recorded 0049 (ab6e5dd), settled T-87 with evidence, moved T-90 to in progress, fixed the task table to 0 validator errors.
-
-**Verified.** Decision committed; docs validator 0 errors; format green on 9b2d6dd. Not verified yet: the implementation, its tests, or CI on this round.
-
-**Next.** Review the implementation commit and its gate result, freeze T-90's pre-registration, then run the 18 runs. T-91 needs a DSH restart.
-
-**Blockers.** None for T-90; T-91 waits on the restart.
-
-**Artifacts.** docs/09-decisions/0049-enforce-structured-content-and-ship-a-per-run-executor-factory.md.
 <!-- rotate:end -->
