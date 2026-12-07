@@ -104,3 +104,6 @@ backend; its weak spot is measurement discipline under a cap, not the bridge's a
 **Verdict:** the package and plugin are delivered and usable as a delegation backend; the integration is
 **partially validated**, with a concrete two-step path (restart, then T-92) to a defensible result, and a
 clear list of what would still be missing if the requirement was a native agent type.
+## Update 2026-12-07T17:26+03:00 — T-91 closed: the patched build works in the live GUI
+
+After the owner's restart the live GUI ran the broad task through **Smolagents CodeAgent** with the patched build (grounding rules, 30-step default, failure artifacts): the child **succeeded** (14 steps, 4 child tool calls, 28,011 in / 9,480 out tokens, 141 s), returned **58 files / 11,453 total lines (10,605 non-blank)**, and the parent verified both numbers with its own `glob`, `pwsh` and `Get-ChildItem` calls before answering. Artifact dir `c93b539d-e1b7-417c-9d87-6ed73ff65cb0`; GUI session `session-5dc8d555-89a1-468a-879a-edf4a39392d5`; screenshot `evidence/gui-10-t91-success.png`. The line totals differ from the 2026-12-05 runs because the repository grew (decision 0049 implementation landed); the convention (total vs non-blank) is the same and was explained by the parent.
