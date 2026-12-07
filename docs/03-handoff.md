@@ -35,6 +35,18 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-07T22:55:00+03:00 — live validation passed; T-92 refrozen; the runner was damaged by a truncated edit
+
+**State.** Live GUI validation passed: neutral task on Smolagents CodeAgent delegated unprompted; child success 13 steps / 31,784 in / 12,779 out / 140 s; parent verified 58 files / 11,453 lines (artifact `fafe3579`). T-92 prereg amendment committed (`2868d21`): new run root `2026-12-07`, parent cap 2,000,000. **Incident:** while editing `.dsh/bench/run-bench.mjs`, `read` returned only ~50 KB of the ~70 KB file; the write truncated it (1280 of ~1800 lines), so the runner has a syntax error. The 2026-12-06 manifest/runs are intact and no scored tokens were spent. T-95 opened to rebuild the runner; T-92 is blocked on it.
+
+**Verified.** Live GUI card + child run.json; prereg commit; T-92 dry-run fails only at the runner's syntax, not at any prereg check.
+
+**Next.** T-95 rebuild; `--dry-run` + `--verify` green; then T-92 scored run.
+
+**Blockers.** T-92 blocked by T-95.
+
+**Artifacts.** `.dsh/bench/2026-12-06/` untouched; `.dsh/bench/2026-12-07/` not created.
+
 ## 2026-12-07T22:46:00+03:00 — live GUI final validation passed: the delegation-first preset delegates unprompted
 
 **State.** After the owner's restart the live `web` GUI ran the neutral task on **Smolagents CodeAgent** with no mention of the tool: it read the project instructions, ran one inventory command, then called `smolagents_run` unprompted. Child **success**: 13 steps, 9 child tool calls, 31,784 in / 12,779 out, 140 s, artifact `fafe3579-b5e3-4d5b-a96f-756fc6ff004e`. Parent verified independently: 58 files / 11,453 lines, top three 2,592 / 611 / 541 with 7 / 9 / 39 exported names (re-export nuance explained); 9 parent steps, 411K parent tokens, no workspace changes. The `maxWallMs` cap build was live. T-93 is closed on live evidence; adoption gate is complete.
