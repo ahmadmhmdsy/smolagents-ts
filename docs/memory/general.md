@@ -371,3 +371,9 @@ Lessons that do not belong to a narrower topic.
 ## 2026-10-16 - a complete v1 against its own reference can still lack the whole ecosystem's table stakes
 
 2026-12-05 — a child model can turn a "no results" sentinel into data: a glob returned the string `No files found`, the child read `.length` as 14, and fabricated a whole 14-file list rather than retry. When bridging tools, the instructions must demand grounding (inspect one result's shape, never invent numbers, report or retry a failure), and a failed run must still write artifacts. The fix was verified on the broad task headless (12 steps, 8 tool calls, 58 files / 11,386 lines, parent-verified).
+
+## 2026-12-09 - a hard run ceiling and a delegation-first persona are both softer than their names
+
+- **Status:** validated
+- **Lesson:** two controls that looked like policy were not. `RUN_LIMITS_CEILING.maxTotalTokens` is a hard 1,000,000 in the package, so no plugin config can raise a child's budget past it and a real single-package editing task (29 steps) can exhaust it; a preset persona that says "delegate multi-step work" is advisory, and a model asked to implement a focused task works directly even with the delegation tool and the text in its system prompt. Benchmark caps must be checked against the package ceiling before any spend, and adoption claimed from one broad task does not generalise to focused tasks.
+- **Evidence:** 2026-12-09 GUI pilot `.dsh/prodbench/2026-12-09/`: unprompted preset 0 `smolagents_run` calls in 25 steps; forced child `run.json` state `error`, `The run reached its budget (limitTotalTokens)` at 29/60 steps / ~960K counted tokens; `packages/core/src/session/budget.ts:26`.

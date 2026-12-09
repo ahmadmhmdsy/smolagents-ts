@@ -35,6 +35,16 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-09T21:25:00+03:00 — production pilot: every preset solves task A; autonomous delegation 0/1; child capped at 1M tokens
+
+**State.** Four live-GUI arms ran task A (MCP structured-content validation, base `bd26cb4`, fresh worktree, hidden test): Standard **1/1** (660 s), Creator + PTC **1/1** (811 s), Smolagents CodeAgent autonomous **1/1** (232 s, **0 child calls**), Smolagents forced **1/1** (920 s). The autonomous preset had the strict persona and tool schema and still worked directly; the forced child wrote the implementation then died at `limitTotalTokens` (29/60 steps, ~960K tokens) and the parent recovered and passed. Parent billed tokens 115.0K / 136.0K / 96.4K; forced 136.8K + 59.1K child.
+
+**Verified.** Four hidden-test grades exit 0 (155/155 ×3, 159/159); child artifact `4c1cda31…` says `error — The run reached its budget (limitTotalTokens)`; `packages/core/src/session/budget.ts:26` is the hard 1_000_000 ceiling; transcripts confirm 0 / 1 `smolagents_run` calls.
+
+**Next.** Owner decision on T-97 (raise/expose the ceiling, set host-row `maxTotalTokens`, restart), then one forced re-test before T-96 refreezes. T-97 gates T-96; n=1 per arm, no dollar price claimed.
+
+**Artifacts.** `.dsh/prodbench/2026-12-09/`; `docs/reports/2026-12-09-prodbench-pilot.md`; sessions `0458ef5f`, `4cad1210`, `fd0dbb93`, `fd461983`.
+
 ## 2026-12-07T22:55:00+03:00 — live validation passed; T-92 refrozen; the runner was damaged by a truncated edit
 
 **State.** Live GUI validation passed: neutral task on Smolagents CodeAgent delegated unprompted; child success 13 steps / 31,784 in / 12,779 out / 140 s; parent verified 58 files / 11,453 lines (artifact `fafe3579`). T-92 prereg amendment committed (`2868d21`): new run root `2026-12-07`, parent cap 2,000,000. **Incident:** while editing `.dsh/bench/run-bench.mjs`, `read` returned only ~50 KB of the ~70 KB file; the write truncated it (1280 of ~1800 lines), so the runner has a syntax error. The 2026-12-06 manifest/runs are intact and no scored tokens were spent. T-95 opened to rebuild the runner; T-92 is blocked on it.
@@ -96,32 +106,4 @@ entry is prepended inside the markers below.
 **Blockers.** T-93 needs a DSH restart.
 
 **Artifacts.** `.dsh/adopt/overlay*.yml`, `prompt2.txt`; `C:\Users\AhmadMhmoud\AppData\Local\Temp\smol-adopt*`; plugin patch `E:\dsh-plugins\dsh-smolagents\cordis.patch.yml`.
-
-## 2026-12-07T17:26:00+03:00 — T-91 closed: the patched build works in the live GUI
-
-**State.** After the owner's restart the live GUI ran the broad task through Smolagents CodeAgent on the patched build. Child success (14 steps, 4 child tool calls, 28,011 in / 9,480 out), 58 files / 11,453 lines (10,605 non-blank), parent verified with glob + pwsh + GCI, artifact dir c93b539d, session 5dc8d555. T-91 is done. Open work: T-92 (cap-corrected benchmark rerun).
-
-**Did.** Ran the patched GUI task, captured the screenshot and run artifacts, closed T-91 with evidence.
-
-**Verified.** GUI card and final answer; child run.json; parent cross-check. Not verified: any benchmark comparison (T-92).
-
-**Next.** T-92 refrozen rerun with a cap sized from observed need and child usage surfaced.
-
-**Blockers.** None.
-
-**Artifacts.** docs/reports/2026-12-06-dsh-smolagents-status.md; .dsh/spike/2026-12-05-dsh-bridge/evidence/gui-10-t91-success.png.
-
-## 2026-12-06T20:45:00+03:00 — the T-90 matrix ran; its cap, not the package, decided the comparison
-
-**State.** All 18 runs attempted in 54 minutes: **1/18 pass** (B2-task-b repeat 2). Ten runs hit the pre-registered 600k parent-token cap, five of six B0 and five of six B1, while B2 sat at 25k-131k; two B0/B1 runs used 0 tokens (unexplained transport failure). The verdict is written: no B2-vs-B0 or B1-vs-B2 attribution while the cap binds the controls; child token usage is absent from the ledger by design. T-90 is done as attempt+honest report, T-92 opened for a refrozen cap-corrected rerun.
-
-**Did.** Ran the frozen matrix with the runner, kept every run, wrote docs/reports/2026-12-06-dsh-benchmark.md from summary.json.
-
-**Verified.** 18 run dirs with transcripts/diffs/grades; hidden-test verification fail-on-base pass-on-impl; the single pass's diff touches only the task prefix. Not verified: any capability claim (refused), T-91.
-
-**Next.** T-92 refrozen rerun (raise cap, surface child usage); T-91 clears after a restart.
-
-**Blockers.** T-91 needs a DSH restart.
-
-**Artifacts.** docs/reports/2026-12-06-dsh-benchmark.md; .dsh/bench/2026-12-06/.
 <!-- rotate:end -->
