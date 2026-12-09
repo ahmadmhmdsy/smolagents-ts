@@ -62,6 +62,36 @@ and the package, not a verdict.
 actual price table is not in the repository and no dollar amount is claimed; this
 column is an explicitly labelled comparison index only.
 
+**Fair accounting, including sub-agents (added 2026-12-09T21:45).** The owner asked
+that the sub-agent's tokens, steps and time be counted in the comparison, not listed
+beside it. Totals below are parent + every child it spawned; a child counts its
+recorded steps, its tool calls, its billed tokens and its wall inside the parent turn.
+
+| arm | total billed | total processed | model turns (parent+child) | tool calls (parent+child) | wall (child share) |
+| --- | --- | --- | --- | --- | --- |
+| Standard mode | 115,019 | 2,397,899 | 31 + 0 | 46 + 0 | 660.5 s (0) |
+| Creator + PTC mode | 135,990 | 2,468,278 | 32 + 0 | 31 + 0 | 811.4 s (0) |
+| Smolagents autonomous | 96,412 | 1,634,716 | 25 + 0 | 45 + 0 | 231.9 s (0) |
+| Smolagents forced | **195,853** | **3,863,565** | **36 + 27** | **57 + 31** | 919.6 s (209.7 s, 22.8%) |
+
+The forced child recorded 29 steps in the runner (27 action/model turns), 31 tool
+calls, 44,751 uncached input + 14,315 output = **59,066 billed**, and 959,930
+cache-inclusive processed tokens (900,864 cache reads). Marginal cost of the child in
+that arm: +43% over the arm's own parent-only bill (136,787), +70% over Standard's
+whole bill, +103% over the autonomous arm's; it added 4.0× the autonomous arm's wall
+clock to the forced arm. Because all four arms solved the task, the fair ranking is
+unchanged — autonomous, Standard, Creator + PTC, forced — but the forced arm's gap is
+larger than a parent-only table shows.
+
+**Measurement defect this exposed.** On a failed child the runner writes
+`tokenUsage: {0,0,0}` and `timing: null` into `run.json` and throws an error that
+carries no usage; the real numbers exist only in `trace.json` step entries and were
+recovered by summing them. A parent-only ledger, and a failed-mode artifact, both
+understate a delegation by the whole child. Tracked as T-98 and fixed before any
+further benchmark. The other three arms have zero children — verified by their tool
+call counts, which contain no `subagent`/`smolagents_run` call — so their totals are
+unaffected.
+
 Diff shape after each run (all inside `packages/mcp`, no commits):
 Standard 7 files / +99/-10; Creator + PTC 7 files / +99/-9; Smolagents autonomous
 7 files / +99/-10; Smolagents forced 8 files / +198/-9 (adds README + AGENTS edits
@@ -127,7 +157,15 @@ finish after the child died, and the arm's own final answer says so.
 6. **The child's cost is invisible to the parent ledger.** `smolagents_run`
    returns its own tokens and steps, but the DSH session totals do not include
    them; the pilot had to read `run.json`/`trace.json`. Any cost-per-task claim
-   that uses only parent counters will understate the package path.
+   that uses only parent counters will understate the package path. On failure it
+   is worse: `run.json` reports zero usage and the thrown error carries none, so
+   even the artifact understates the child until the trace is summed by hand.
+7. **The fair totals do not overturn the pilot, they sharpen it.** The forced arm's
+   whole bill is 195,853 billed / 3.86M processed, and its 209.7 s child is 22.8% of
+   its 919.6 s wall. Against the autonomous arm that never used the package, the
+   forced path cost +103% billed and 4.0× the wall for the same grade on this task.
+   That is a statement about this task and a failed child, not a general package
+   verdict; see the routing council for the retest that would make it one.
 
 ## Recommendations (ordered)
 
@@ -140,7 +178,8 @@ finish after the child died, and the arm's own final answer says so.
 2. **Plugin: set the child budget explicitly** in `smolagents-run-host` config
    (`maxTotalTokens: 2_500_000` once (1) lands; `maxSteps: 60` stays) and surface
    child usage in the tool result and the run artifact (the tool already returns
-   tokens; the parent ledger still omits them). Refresh the installed profile copy
+   tokens; the parent ledger still omits them, and the failure path reports zero
+   usage — T-98 fixes that first). Refresh the installed profile copy
    and restart the GUI once.
 3. **Adoption: do not promise delegation-first.** Either target broad tasks where
    the persona fires, make delegation an explicit user choice in the preset's

@@ -4,6 +4,20 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-07T17:52:00+03:00 — adoption diagnosis: the tool was invisible outside the preset, and a soft prompt does not change routing
+
+**State.** Owner reported another project's agent never used `smolagents_run` unless told. Cause: the tool was mounted only by the Smolagents preset (host row disabled), so standard-preset and spawned agents had no such tool. Even with it mounted, a neutral prompt under a soft persona delegated 0 times (18 pwsh calls), a blanket "must delegate" persona made it delegate, but the child then errored at 31 steps (budget), and the calibrated persona delegated 0 times (14 pwsh) — prompt wording alone is fragile. T-93 now covers the availability fix (host-plane tool enabled for every agent) and the persona/tool-description rewrites; profile copies refreshed. Live neutral test blocked on the next restart, and a structural routing decision is open if the live test still delegates 0.
+
+**Did.** Ran three headless adoption experiments in `.dsh/adopt/` (explicit call success: 11 steps, 8 calls, 10,042 in / 4,197 out; soft persona: 0 delegation; strict persona: 0 call), enabled `smolagents-run-host`, removed the preset's duplicate tool row, refreshed `web` and `smolbench`.
+
+**Verified.** Host mount works headlessly and the child succeeds with its artifact dir. Not verified: live GUI adoption, which needs the restart (T-93).
+
+**Next.** After restart: one neutral live GUI task on the Smolagents preset and one on the standard preset (tool visible, no explicit instruction); record which calls what.
+
+**Blockers.** T-93 needs a DSH restart.
+
+**Artifacts.** `.dsh/adopt/overlay*.yml`, `prompt2.txt`; `C:\Users\AhmadMhmoud\AppData\Local\Temp\smol-adopt*`; plugin patch `E:\dsh-plugins\dsh-smolagents\cordis.patch.yml`.
+
 ## 2026-12-07T17:26:00+03:00 — T-91 closed: the patched build works in the live GUI
 
 **State.** After the owner's restart the live GUI ran the broad task through Smolagents CodeAgent on the patched build. Child success (14 steps, 4 child tool calls, 28,011 in / 9,480 out), 58 files / 11,453 lines (10,605 non-blank), parent verified with glob + pwsh + GCI, artifact dir c93b539d, session 5dc8d555. T-91 is done. Open work: T-92 (cap-corrected benchmark rerun).
