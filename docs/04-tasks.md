@@ -41,11 +41,12 @@ is fixed by `_templates/task-row.md`, so a row can be copied from that form.
 
 <!-- rotate:begin -->
 
-| id   | title                                                                   | status      | owner | scope                              | gate                                                                                                                                                                                 | evidence |
-| ---- | ----------------------------------------------------------------------- | ----------- | ----- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| T-92 | rerun T-90 with a cap sized from observed need and child usage surfaced | in_progress | Lead  | `.dsh/bench/**`, `docs/reports/**` | refrozen prereg committed `2868d21` (run root 2026-12-07, parent cap 2,000,000); manifest, 18 worktrees and a 4/4 verify in place; scored matrix running                             | —        |
-| T-85 | publish the announcement and apply the repo settings the owner owes     | blocked     | owner | `docs/reports/**`                  | owner accounts plus a fresh yes for the post and blog (O-15), and the O-10 settings order; drafts and allowed claims are ready in `docs/reports/2026-12-04-remaining-work-review.md` | -        |
-| T-86 | re-run the docs baseline after 2026-12-09, writing it only if unchanged | blocked     | lead  | `docs/.baseline.json`              | calendar: on or after 2026-12-09, dry run first; a new finding is fixed, never absorbed                                                                                              | -        |
+| id   | title                                                                   | status  | owner | scope                 | gate                                                                                                                                                                                 | evidence |
+| ---- | ----------------------------------------------------------------------- | ------- | ----- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| T-85 | publish the announcement and apply the repo settings the owner owes     | blocked | owner | `docs/reports/**`     | owner accounts plus a fresh yes for the post and blog (O-15), and the O-10 settings order; drafts and allowed claims are ready in `docs/reports/2026-12-04-remaining-work-review.md` | -        |
+| T-86 | re-run the docs baseline after 2026-12-09, writing it only if unchanged | blocked | lead  | `docs/.baseline.json` | calendar: on or after 2026-12-09, dry run first; a new finding is fixed, never absorbed                                                                                              | -        |
+
+| T-96 | delegated-arm rerun at the shipped 60-step child budget | pending | lead | `.dsh/bench/**`, `docs/reports/**` | owner approval, then a refrozen 12-run B1/B2 extension with `childMaxSteps: 60`; pass@1 per cell, caps, child artifacts; no pooling with T-92 | blocked: needs the owner's yes for another ≈6M parent tokens (T-92 shows the 30-step child cap, not delegation quality, produced the delegated-arm failures) |
 
 <!-- rotate:end -->
 
