@@ -347,8 +347,11 @@ record is `docs/09-decisions/0050-a-deployment-sets-the-run-limits-ceiling.md`.
 
 ### Phase 5 — native, configurable condensation (T-106/T-107)
 
-- **Status:** council ruled 2026-12-10; the design is drafted and awaits the owner's yes on the
-  defaults. Report: `docs/reports/2026-12-10-condensation-comparison-council.md`; Maestro ruling:
+- **Status:** the owner approved the seven defaults on 2026-12-10 and T-106 is delivered offline:
+  the 0.4.0 policy is implemented, the full core suite is green and Step Zero v2 measured it. The
+  release and any paid A/B still need a separate yes. Report:
+  `docs/reports/2026-12-10-condensation-comparison-council.md`; implementation record:
+  `docs/reports/2026-12-10-condensation-0.4.0.md`; Maestro ruling:
   `.dsh/nativebench/2026-12-10/condensation-council/07-verdict.md`; seat memos `01`–`06` there.
 - **Council answer:** native `condensation` is not the same result as either repository. It is the
   same design class as `dsh-autocompact` and the OpenHands condenser (engine-owned, non-destructive
@@ -364,9 +367,10 @@ record is `docs/09-decisions/0050-a-deployment-sets-the-run-limits-ceiling.md`.
   plugin); no model-visible knob.
 - **Accounting contract:** a summary returns `{text, usage}`; usage enters `context.usage` exactly
   once, is spent against `RunBudget` before the next call, rides on `CondensationStep.usage`,
-  appears in `RunResult.condensations {count, usage, cost, basis}`, in `memory.condensed`
-  (`stepIndex`, before/after estimate, `summaryTokens`, `usage`, `forced?`), and in the bridge
-  `run.json` on success and failure. A skip emits `memory.condense.skipped`.
+  appears in `RunResult.condensations {count, usage, usageUnknown, cost?, costBasis}`, in
+  `memory.condensed` (`stepIndex`, before/after estimate, `summaryTokens`, `usage`), and in the
+  bridge `run.json` on success and failure. A skip emits `memory.condensationSkipped` with its
+  reason.
 - **Policy shape:** absolute limits first-class; optional `softRatio`/`hardRatio` resolved over
   `ModelCapabilities.contextWindow` when declared, else explicit `trigger.windowTokens` (a ratio
   without either is a construction error); `retain {keepRecentSteps, tailTokens}` over whole steps
@@ -375,11 +379,15 @@ record is `docs/09-decisions/0050-a-deployment-sets-the-run-limits-ceiling.md`.
   `minRemainingSteps`; summary deterministic by default, built-in model summarizer opt-in with a
   fixed checkpoint template, bounded output and counted usage; bounded structured checkpoint as the
   hard-failure fallback; validation rejects NaN, zero, negative and `soft > hard` at construction.
-- **Work:** T-106 closes on the owner's yes on defaults; then the offline 0.4.0 implementation and
-  Step Zero re-run. T-107 wires the plugin row and child (`runner.ts:474-485`), echoes the applied
-  config, count, usage, cost/basis and per-compaction sizes, and runs one A/B on the same task
-  measuring processed tokens, calls, wall and cost basis (child-attributed, never pooled; n=1 is
-  reported as a single result, not a rate).
+- **Delivered (T-106, 2026-12-10):** the additive 0.4.0 policy, its accounting, guards, archive seam,
+  events and result field; `packages/core/test/condensation-policy.test.ts` (27 tests) and the
+  legacy 0.3.0 suite are green; Step Zero v2 (`bench/step-zero-v2.test.ts`, V1–V6, offline
+  simulated) proves the accounting equality, the payoff refusal, ratio resolution, tail retention
+  and unknown-spend rule. No provider call or release happened.
+- **Remaining (T-107, after the 0.4.0 release):** wire the plugin row and child
+  (`runner.ts:474-485`), echo the applied config, count, usage, cost/basis and per-compaction
+  sizes, and run one A/B on the same task measuring processed tokens, calls, wall and cost basis
+  (child-attributed, never pooled; n=1 is reported as a single result, not a rate).
 - **Deferred to 0.5.0:** tool-result splitting/pruning (tool-pair risk) and rolling/hierarchical
   summaries; the filesystem archive and recall tool are plugin/consumer work after the 0.4.0 seam.
 - **Non-goal:** changing the harness session's own context policy; that is `dsh-autocompact`'s
@@ -387,18 +395,18 @@ record is `docs/09-decisions/0050-a-deployment-sets-the-run-limits-ceiling.md`.
 
 ## Task map
 
-| task        | phase                                                               | owner gate                    | close when                                                                                                                                                 |
-| ----------- | ------------------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T-98        | Phase 0                                                             | none                          | the failure ledger test and the tool-result test are green; no zero header on a failed run                                                                 |
-| T-102 (new) | Phase 0                                                             | reinstall + restart           | the plane/deny-list, depth, pack, limits echo, capabilities, step count, approval and preset tests are green; README corrected                             |
-| T-101       | Phase 0 (reasoning/forward) + Phase 1 (probe) + Phase 4 (converter) | Phase 1 spend                 | reasoning echo test green, probe pre-registered and run, corpus captured; converter is a Phase 4 decision                                                  |
-| T-103 (new) | Phase 1                                                             | probe/smoke spend             | probe and Z smoke results recorded; G1 decision written                                                                                                    |
-| T-97        | Phase 2                                                             | publish + reinstall + restart | a live child run echoes 4M/150/120 without a `limitTotalTokens` stop; installed core version + SHA recorded                                                |
-| T-105       | Phase 2 follow-up                                                   | owner release                 | a deployment price table reaches the child, so `maxCostUsd` can stop a priced route                                                                        |
-| T-106       | Phase 5                                                             | owner config                  | the council design is accepted by the owner; every threshold configurable; token payoff gate and summarizer-usage accounting specified; Step Zero recorded |
-| T-107       | Phase 5                                                             | after T-106 + 0.4.0           | the bridge child condenses on the configured thresholds, echoes the applied policy, and reports the summarizer's own usage                                 |
-| T-99        | Phase 3 input                                                       | benchmark spend               | child-attributed G2 result recorded; routing decision separately gated                                                                                     |
-| T-96        | after G2                                                            | owner                         | frozen until G2 passes                                                                                                                                     |
+| task        | phase                                                               | owner gate                       | close when                                                                                                                                         |
+| ----------- | ------------------------------------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-98        | Phase 0                                                             | none                             | the failure ledger test and the tool-result test are green; no zero header on a failed run                                                         |
+| T-102 (new) | Phase 0                                                             | reinstall + restart              | the plane/deny-list, depth, pack, limits echo, capabilities, step count, approval and preset tests are green; README corrected                     |
+| T-101       | Phase 0 (reasoning/forward) + Phase 1 (probe) + Phase 4 (converter) | Phase 1 spend                    | reasoning echo test green, probe pre-registered and run, corpus captured; converter is a Phase 4 decision                                          |
+| T-103 (new) | Phase 1                                                             | probe/smoke spend                | probe and Z smoke results recorded; G1 decision written                                                                                            |
+| T-97        | Phase 2                                                             | publish + reinstall + restart    | a live child run echoes 4M/150/120 without a `limitTotalTokens` stop; installed core version + SHA recorded                                        |
+| T-105       | Phase 2 follow-up                                                   | owner release                    | a deployment price table reaches the child, so `maxCostUsd` can stop a priced route                                                                |
+| T-106       | Phase 5                                                             | done 2026-12-10 (owner approved) | the council design is implemented offline; every threshold configurable; payoff gate and summarizer-usage accounting tested; Step Zero v2 recorded |
+| T-107       | Phase 5                                                             | after 0.4.0 release + yes        | the bridge child condenses on the configured thresholds, echoes the applied policy, and reports the summarizer's own usage                         |
+| T-99        | Phase 3 input                                                       | benchmark spend                  | child-attributed G2 result recorded; routing decision separately gated                                                                             |
+| T-96        | after G2                                                            | owner                            | frozen until G2 passes                                                                                                                             |
 
 ## Metrics and accounting (pinned for every phase)
 

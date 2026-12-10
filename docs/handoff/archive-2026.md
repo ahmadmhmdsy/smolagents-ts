@@ -4,6 +4,22 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-10T15:06:00+03:00 — G1 passed: the nested-dispatch fix is live and the Z rerun passes
+
+**State.** After the 15:00 restart the installed build with the `parent` token fix is live. The Z task was rerun unchanged on the same dirty worktree: `state: success`, 10 action / 13 memory steps, 8 child tool calls (6 pwsh, 1 read, 1 edit), **0 collapse errors**, 94,043 ms wall, 15,166 billed input + 2,201 output = 17,367, 130,391 processed, limit 1M not hit. The child repaired line 372 and reported 20 files / 157 tests green; independently verified: worktree clean at `bd26cb4`, suite exits 0 in 15.3 s. **G1 passes**, so Phase 2 is allowed. Three `AGENT_PARSING` repair steps remained under the 30 KB pack.
+
+**Did.** Reran Z on the restarted build; verified the worktree, the suite and the artifact ledger; appended the pass to the wiring report; marked T-103/T-104 done and left T-97's gate as the owner release yes.
+
+**Verified.** Result `2823b360-14d0-4d53-91c6-65958697cd8e`; trace has 8 calls and 0 `only run_code is callable directly` observations; `run.json` and the tool result agree; worktree `git status` empty.
+
+**Unverified / open.** n=1 Z; Standard arm not staged; the DSML repair cost is unquantified beyond 3 steps in this run.
+
+**Next.** Phase 2: decision record, `resolveBudget` ceiling seam, 0.3.0 publish, plugin dep bump, 3M row, restart. Owner yes needed for the release steps; local code can start now.
+
+**Blockers.** Owner release yes for T-97 (publish/restart). Nothing else.
+
+**Artifacts.** `docs/reports/2026-12-10-phase1-wiring-smoke.md` (addendum), `.dsh/prodbench/2026-12-10/phase1/z/bridge-run-live-1.json`, run dir above.
+
 ## 2026-12-10T14:50:00+03:00 — Phase 1 Z smoke rejected the child tool plane; nested-dispatch fix built, restart pending
 
 **State.** The format probe closed (48/48 fenced, 0/48 native markup, 125,558 processed, echo 200 both ways). The Z wiring smoke then rejected the Phase 0 build: in a clean `bd26cb4` worktree with one injected `include_usage` defect, the child made 69 tool calls and **all 69 failed** with "unknown tool `pwsh`: only `run_code` is callable directly", so 54 memory steps / 780,200 processed / 599 s ended cancelled and the defect stayed unfixed. Root cause: the bridge executed parent tools through `ctx.tools.execute` without the PTC nested-dispatch `parent` token. Fix built: forward `exec.token` through `runBridge` and `bridgeTools`; A12 models the collapse; `npm test` 20/20; installed dist refreshed. Not live until a restart.

@@ -35,6 +35,22 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-10T18:50:00+03:00 — 0.4.0 condensation is implemented offline; only the release yes is missing
+
+**State.** The owner approved the council's seven defaults ("approve, go"). The additive 0.4.0 condensation policy is implemented in the worktree: absolute/ratio triggers, whole-step text retention, deterministic or model summary, payoff and attempt guards, exact summarizer accounting, archive seam, skip events and `RunResult.condensations`. No release, reinstall, provider call or A/B happened; core 0.3.0 and plugin 1.1.0 remain the published state.
+
+**Did.** Added `packages/core/src/agent/condensation.ts` (resolve/validate), expanded `CondensationOptions`, the loop and events, and `RunResult.condensations`; added 27 policy tests and Step Zero v2 (V1–V6, offline simulated). Wrote the guide `docs/guides/condensation-budget.md`, changeset, implementation report, plan Phase 5 record and T-106/T-107 rows.
+
+**Verified.** `pnpm vitest run --project core` = 73 files / 866 tests passed; `pnpm typecheck` = 25/25 projects; policy file 27/27; legacy `condensation.test.ts` 6/6; bench 3 files / 12 tests green and `bench/results-v2.json` written. V1 shows run and budget equal main plus summary exactly; V3 refuses an unpayable summary yet counts its spend; V5 marks an unreported spend unknown, not zero.
+
+**Unverified / open.** No provider-measured saving, summary fidelity or cache behavior; no release, reinstall or plugin wiring. The bridge child (`runner.ts:474-485`) still builds without `condensation`. T-97's live 4M echo still waits on the owner restarting the GUI.
+
+**Next.** Ask the owner for one explicit yes to release 0.4.0 from this worktree; then wire T-107 and run the A/B separately.
+
+**Blockers.** 0.4.0 release needs a separate owner yes; T-107 waits on it; T-97 on the GUI restart.
+
+**Artifacts.** `docs/guides/condensation-budget.md`, `packages/core/test/condensation-policy.test.ts`, `docs/reports/2026-12-10-condensation-0.4.0.md`, `.dsh/nativebench/2026-12-10/condensation-council/bench/results-v2.json`.
+
 ## 2026-12-10T18:45:00+03:00 — condensation council ruled: native is safer, not the same result; the 0.4.0 design awaits the owner's yes
 
 **State.** Six offline seats ruled native `condensation` is not the same result as `dsh-autocompact` or `auto-compact`. It is the same design class as dsh-autocompact (engine-owned, non-destructive), safer on the stored run, weaker on knowledge and cost; auto-compact is host-owned and not portable. Step Zero (simulated): E1 −58.6% total tokens, E2 loses a needed fact, E3 summarizer spend invisible (~48% under-report), E4 break-even 2 naive vs ~7 cache-aware, E5 ~3,205-token floor. No code changed; T-106 awaits the owner's yes on defaults.
@@ -82,20 +98,4 @@ entry is prepended inside the markers below.
 **Blockers.** None technical; the release is irreversible and the GUI restart is the owner's.
 
 **Artifacts.** `docs/plans/2026-12-10-bridge-package-v1-1-plan.md` (Phase 2 outcome), `docs/reports/2026-12-10-phase2-ceiling-council.md`, `.changeset/phase2-run-limits-ceiling.md`, `E:/dsh-plugins/dsh-smolagents`.
-
-## 2026-12-10T15:06:00+03:00 — G1 passed: the nested-dispatch fix is live and the Z rerun passes
-
-**State.** After the 15:00 restart the installed build with the `parent` token fix is live. The Z task was rerun unchanged on the same dirty worktree: `state: success`, 10 action / 13 memory steps, 8 child tool calls (6 pwsh, 1 read, 1 edit), **0 collapse errors**, 94,043 ms wall, 15,166 billed input + 2,201 output = 17,367, 130,391 processed, limit 1M not hit. The child repaired line 372 and reported 20 files / 157 tests green; independently verified: worktree clean at `bd26cb4`, suite exits 0 in 15.3 s. **G1 passes**, so Phase 2 is allowed. Three `AGENT_PARSING` repair steps remained under the 30 KB pack.
-
-**Did.** Reran Z on the restarted build; verified the worktree, the suite and the artifact ledger; appended the pass to the wiring report; marked T-103/T-104 done and left T-97's gate as the owner release yes.
-
-**Verified.** Result `2823b360-14d0-4d53-91c6-65958697cd8e`; trace has 8 calls and 0 `only run_code is callable directly` observations; `run.json` and the tool result agree; worktree `git status` empty.
-
-**Unverified / open.** n=1 Z; Standard arm not staged; the DSML repair cost is unquantified beyond 3 steps in this run.
-
-**Next.** Phase 2: decision record, `resolveBudget` ceiling seam, 0.3.0 publish, plugin dep bump, 3M row, restart. Owner yes needed for the release steps; local code can start now.
-
-**Blockers.** Owner release yes for T-97 (publish/restart). Nothing else.
-
-**Artifacts.** `docs/reports/2026-12-10-phase1-wiring-smoke.md` (addendum), `.dsh/prodbench/2026-12-10/phase1/z/bridge-run-live-1.json`, run dir above.
 <!-- rotate:end -->
