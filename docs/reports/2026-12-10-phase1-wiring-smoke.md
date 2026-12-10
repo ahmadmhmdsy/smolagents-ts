@@ -101,3 +101,35 @@ confirms the repair path keeps markup from being fatal.
   — 54 steps, 69 tool calls, 69 collapse errors.
 - `7c915210-ed07-4123-a4b7-e6eba9ae6dbd` — the 120 s attempt.
 - A12 in `E:/dsh-plugins/dsh-smolagents/test/phase0.test.mjs`.
+
+## Addendum: Z rerun after the restart — pass (2026-12-10T15:06+03:00)
+
+The owner restarted the GUI, so the installed build with the nested-dispatch fix went live. The
+same task, worktree and injected defect were rerun unchanged.
+
+| measure | value |
+|---|---|
+| state | success |
+| action / memory steps | 10 / 13 |
+| child tool calls | 8 (6 pwsh, 1 read, 1 edit), **0 collapse errors** |
+| wall | 94,043 ms |
+| billed input / output | 15,166 / 2,201 = 17,367 |
+| processed total | 130,391 (cache 113,024) |
+| limits | 60 steps, 900,000 ms, 1,000,000 total, clamped false |
+| pack | 30,152 chars, 7 sources, not capped |
+
+The child diagnosed the defect, edited line 372, reran the suite and reported 20 files / 157
+tests passing. Independently verified afterwards: worktree clean at `bd26cb4`, 
+`pnpm vitest run --project models` exits 0 (20/157, 15.3 s). Artifacts:
+`C:/Users/AHMADM~1/AppData/Local/Temp/dsh-smolagents-runs/2823b360-14d0-4d53-91c6-65958697cd8e`, 
+result copy at `.dsh/prodbench/2026-12-10/phase1/z/bridge-run-live-1.json`.
+
+Three `AGENT_PARSING` steps remained (the format repair path was used again); they cost steps but
+recovered. This is the pack-heavy child again, not a new failure mode.
+
+## G1 verdict
+
+**Pass.** The probe corpus is captured and the Z smoke now passes, with usage matching the
+artifact (17,367 billed / 130,391 processed; the tool result and `run.json` agree). The
+pre-registered success row is met, so Phase 2 is allowed. Limits of this evidence: n=1 Z run,
+one route, and the Standard arm remains unrun; no comparative tax claim is made.

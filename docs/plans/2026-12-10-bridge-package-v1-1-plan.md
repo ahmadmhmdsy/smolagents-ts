@@ -412,8 +412,9 @@ pnpm --filter @smolagents-ts/core run typecheck
 
 - Probe: 6 sessions x 8 turns, 48/48 fenced, 0/48 native markup, 125,558 processed, echo 200 with
   and without `reasoning_effort`; see the probe report.
-- Z wiring smoke: **rejected**. The child made 69 tool calls and all 69 returned the harness's
-  PTC collapse error (`only run_code is callable directly`); the one-line defect stayed unfixed.
-  Root cause and fix are in the wiring report and T-104.
-- G1 is **not passed**: Phase 2 and T-97 stay blocked until the fix is live (owner restart) and the
-  same Z task is rerun unchanged. The Standard arm was not staged (no headless provider adapter).
+- Z wiring smoke: **first run rejected** (0/69 child tool calls; PTC collapse). The fix forwards the
+  enclosing `exec.token` as the nested-dispatch `parent`; after the owner's 15:00 restart the same Z
+  task, worktree and defect were rerun unchanged: **pass** (10 action steps, 8/8 calls, 94 s,
+  17,367 billed / 130,391 processed, defect repaired, suite 20/157 green).
+- **G1 passed** on 2026-12-10T15:06. Phase 2 is allowed, pending the owner's release yes. The
+  Standard arm was not staged (no headless provider adapter); no comparative tax claim is made.
