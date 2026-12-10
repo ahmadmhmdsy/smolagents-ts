@@ -35,6 +35,22 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-10T12:45:00+03:00 — bridge/package council: truthful ledger and bounded child first; ceiling deferred; T-99 suspended
+
+**State.** Council ruling and plan delivered. Answer: fix the instrument and the child's safety first, plugin-only (no package release); improve context and audit; defer the converter and the ceiling until cheap evidence; suspend T-99 until a child-attributed Task A pass and a provider usage channel exist.
+
+**Did.** Mode C Qiyas Council (5 seats, brief, revision, cross) under `.dsh/nativebench/2026-12-10/council/`; wrote the council report and the v1.1 plan (Phase 0 plugin-only, Phase 1 cheap evidence, Phase 2 ceiling minor, Phase 3 child-attributed gate, Phase 4 later); updated T-96/T-97/T-98/T-99/T-101, added T-102/T-103. Docs only; no code or benchmark change.
+
+**Verified.** Ceiling is a package constant (`packages/core/src/session/budget.ts:23-28,95-114`); bridge drops `providerOptions`/reasoning (`src/bridge/model.ts:120-145`); repair branch exists (`multi-step-agent.ts:1226-1245`); failure path zeroes usage and keeps no reply (`src/bridge/runner.ts:247-276`); child plane = parent minus `smolagents_run` (`src/bridge/tools.ts:38-49`); the approval README claim is contradicted by `core/tools/src/index.ts:1512-1519`; the parent pack is reachable as `agent-instructions` messages; the hidden test asserts a contract the prompt omits.
+
+**Unverified / open.** No live run; Phase 0 tests not implemented; the bundle was not reinstalled; owner gates unanswered (reinstall/restart, Phase 1 spend, Phase 2 release/ceiling, Phase 3 spend, one door).
+
+**Next.** Owner yes to Phase 0: rebuild and reinstall `E:/dsh-plugins/dsh-smolagents`, restart the GUI, run `npm test` there; then Phase 1.
+
+**Blockers.** T-99 suspended; T-96 frozen until G2; T-97 needs the package-release yes; T-101's converter needs the Phase 1 corpus.
+
+**Artifacts.** `docs/reports/2026-12-10-bridge-package-council.md`, `docs/plans/2026-12-10-bridge-package-v1-1-plan.md`, `.dsh/nativebench/2026-12-10/council/`.
+
 ## 2026-12-10T08:25:00+03:00 — three-rig comparison: the raw package dies at the 1M ceiling; keep the bridge, expand format/budget/model seams
 
 **State.** Task A (MCP structured-content validation, `bd26cb4`, one hidden test, one route) now has a harness-free package arm beside the published ones: raw package at the shipped 1M ceiling **3/7 fail**, 224.0 s, 30 action turns, 20 tool calls, 102,525 billed / 965,245 processed, **0 files changed** (died `limitTotalTokens` before its first edit); same runner at 5M **2/7 fail**, 803.9 s, 54 turns, 88 calls, 136,943 / 3,081,839, 8 files +144/−8 — it finished but invented the error contract (`extends MCPError`, no `server`, wrong ctor) instead of the repo's `MCPToolError` subclass. Standard native **pass** (660.5 s, 31 steps, 46 calls, 115,019 / 2,397,899); bridge forced **pass** (919.6 s; parent 136,787 + child 59,066 billed; combined 3,863,565 processed; child died at the same 1M cap after 10 edits/2 writes). Both package runs that edited first did so at ~0.2–0.68M processed; the one allowed to finish needed 3.08M — the ceiling is the binding constraint, for raw and bridge alike (T-97 premise confirmed, ~3x headroom needed).
@@ -62,62 +78,4 @@ entry is prepended inside the markers below.
 **Next.** T-98 error-path usage/timing first; then owner yes for T-97; then one forced retest under the council's Step Zero rule before T-99/T-96.
 
 **Artifacts.** docs/reports/2026-12-09-subagent-routing-council.md; docs/reports/2026-12-09-prodbench-pilot.md; child 4c1cda31.
-
-## 2026-12-09T21:25:00+03:00 — production pilot: every preset solves task A; autonomous delegation 0/1; child capped at 1M tokens
-
-**State.** Four live-GUI arms ran task A (MCP structured-content validation, base `bd26cb4`, fresh worktree, hidden test): Standard **1/1** (660 s), Creator + PTC **1/1** (811 s), Smolagents CodeAgent autonomous **1/1** (232 s, **0 child calls**), Smolagents forced **1/1** (920 s). The autonomous preset had the strict persona and tool schema and still worked directly; the forced child wrote the implementation then died at `limitTotalTokens` (29/60 steps, ~960K tokens) and the parent recovered and passed. Parent billed tokens 115.0K / 136.0K / 96.4K; forced 136.8K + 59.1K child.
-
-**Verified.** Four hidden-test grades exit 0 (155/155 ×3, 159/159); child artifact `4c1cda31…` says `error — The run reached its budget (limitTotalTokens)`; `packages/core/src/session/budget.ts:26` is the hard 1_000_000 ceiling; transcripts confirm 0 / 1 `smolagents_run` calls.
-
-**Next.** Owner decision on T-97 (raise/expose the ceiling, set host-row `maxTotalTokens`, restart), then one forced re-test before T-96 refreezes. T-97 gates T-96; n=1 per arm, no dollar price claimed.
-
-**Artifacts.** `.dsh/prodbench/2026-12-09/`; `docs/reports/2026-12-09-prodbench-pilot.md`; sessions `0458ef5f`, `4cad1210`, `fd0dbb93`, `fd461983`.
-
-## 2026-12-07T22:55:00+03:00 — live validation passed; T-92 refrozen; the runner was damaged by a truncated edit
-
-**State.** Live GUI validation passed: neutral task on Smolagents CodeAgent delegated unprompted; child success 13 steps / 31,784 in / 12,779 out / 140 s; parent verified 58 files / 11,453 lines (artifact `fafe3579`). T-92 prereg amendment committed (`2868d21`): new run root `2026-12-07`, parent cap 2,000,000. **Incident:** while editing `.dsh/bench/run-bench.mjs`, `read` returned only ~50 KB of the ~70 KB file; the write truncated it (1280 of ~1800 lines), so the runner has a syntax error. The 2026-12-06 manifest/runs are intact and no scored tokens were spent. T-95 opened to rebuild the runner; T-92 is blocked on it.
-
-**Verified.** Live GUI card + child run.json; prereg commit; T-92 dry-run fails only at the runner's syntax, not at any prereg check.
-
-**Next.** T-95 rebuild; `--dry-run` + `--verify` green; then T-92 scored run.
-
-**Blockers.** T-92 blocked by T-95.
-
-**Artifacts.** `.dsh/bench/2026-12-06/` untouched; `.dsh/bench/2026-12-07/` not created.
-
-## 2026-12-07T22:46:00+03:00 — live GUI final validation passed: the delegation-first preset delegates unprompted
-
-**State.** After the owner's restart the live `web` GUI ran the neutral task on **Smolagents CodeAgent** with no mention of the tool: it read the project instructions, ran one inventory command, then called `smolagents_run` unprompted. Child **success**: 13 steps, 9 child tool calls, 31,784 in / 12,779 out, 140 s, artifact `fafe3579-b5e3-4d5b-a96f-756fc6ff004e`. Parent verified independently: 58 files / 11,453 lines, top three 2,592 / 611 / 541 with 7 / 9 / 39 exported names (re-export nuance explained); 9 parent steps, 411K parent tokens, no workspace changes. The `maxWallMs` cap build was live. T-93 is closed on live evidence; adoption gate is complete.
-
-**Verified.** Live GUI card + run.json of `fafe3579`; session `session-7362b661-c8e7-43ba-bc32-21ad8379b086`; parent's own counters.
-
-**Next.** T-92: refrozen, cap-corrected 18-run benchmark (only source of a package-vs-baseline number).
-
-**Blockers.** None.
-
-**Artifacts.** `smolexp` on 3081; child run `fafe3579-…` in `%TEMP%\dsh-smolagents-runs`.
-
-## 2026-12-07T22:40:00+03:00 — T-94 done: the bridge now caps the whole child run
-
-**State.** `RuntimeConfig.maxWallMs` (default 600,000 ms) is enforced two ways: an `AbortController` timer that aborts the child run, and a per-generation deadline check that throws before the next model call. A failure keeps its artifact and the error names the cap. The new slow-child test is in `test/bridge.test.mjs`; 8/8 pass. `smolexp` and `web` copies refreshed. Next: restart the live GUI once for the final neutral-task validation, then T-92.
-
-**Verified.** `npm run build` + 8/8 tests. Not verified: the live GUI path (needs the restart).
-
-**Next.** Owner restart; final live-GUI validation (neutral task must delegate unprompted); T-92.
-
-**Blockers.** Final GUI validation needs the restart.
-
-**Artifacts.** `E:\dsh-plugins\dsh-smolagents` (runner + test); T-94 done.
-
-## 2026-12-07T19:36:00+03:00 — adoption gate passed 2/2; native agent dropped; a missing wall-clock cap surfaced
-
-**State.** In `smolexp` (port 3081) the delegation-first preset (strong "delegation is the default" persona + host row `maxSteps: 60`) delegated unprompted on both neutral live tasks. Task A child succeeded (16 steps, 32,120 in / 14,603 out, 224 s); the parent verified 58 files / 11,453 lines itself, 396K parent tokens vs 516K direct. Task B delegated too, but its child ran >23 min and held the parent tool call; it was stopped. Root cause: `RuntimeConfig` has per-action timeout and step cap but **no total wall-clock cap**. T-94 now covers `maxWallMs`. T-93 is done; native agent is dropped per the council gate.
-
-**Verified.** Delegation 2/2 unprompted (tool card visible, child artifacts for task A); parent verification of task A numbers. Not verified: task B answer, live main GUI (needs restart).
-
-**Next.** Implement `maxWallMs` (T-94), refresh the web profile copy, then the single live-GUI validation and T-92.
-
-**Blockers.** Final GUI validation needs a restart after T-94.
-
-**Artifacts.** `smolexp` server on 3081; child dirs 84f4f0f6 (task A); T-93/T-94 rows.
 <!-- rotate:end -->
