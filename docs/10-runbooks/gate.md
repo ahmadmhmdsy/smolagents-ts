@@ -70,16 +70,19 @@ stage 6 runs `pnpm coverage` after `pnpm test`, and stage 11 fails past a ceilin
                        branches 81.90%, functions 94.64%, lines 91.45% over 2,983
                        source lines (2,728 hit); floors 89/80/93/90 leave about a
                        point of headroom on each
-    pnpm pack:smoke -> 13 tarballs 637.4 KiB total; core dist/index.js 243.5 KiB raw
-                       / 59.6 KiB gzip, not minified; facade dist/index.js 0.1 KiB
+    pnpm pack:smoke -> 13 tarballs 661.5 KiB total; core dist/index.js 265.9 KiB raw
+                       / 65.0 KiB gzip, not minified; facade dist/index.js 0.1 KiB
                        raw / 0.1 KiB gzip (a re-export barrel, not the engine); core
-                       gzip ceiling 64 KiB leaves about 7% headroom; exit 0
+                       gzip ceiling 68 KiB leaves about 4.6% headroom; exit 0
+                       (re-measured 2026-12-10 at 0.4.0; the 64 KiB ceiling from
+                       0.3.0 measured 59.6 KiB and was raised for the condensation
+                       policy, +5.4 KiB gzip)
 
 The floors ratchet up only with a new decision; dropping one needs a record. The
 design's 80% line floor is exceeded on statements, functions and lines on core, and
 branches sit just above their own floor.
 
-The packed-size ceilings are ratchets (core gzip 64 KiB, facade raw 8 KiB), not the
+The packed-size ceilings are ratchets (core gzip 68 KiB since 0.4.0, facade raw 8 KiB), not the
 design target. The design's "under 10 kB min+gzip excluding zod" was never measured
 or reached: the measured core entry is 59.6 KiB gzip without minification, and
 minification would not close a six-fold gap. That is recorded as a dated erratum

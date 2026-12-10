@@ -210,9 +210,11 @@ try {
   // A number that is printed but never bounded regresses silently. These ceilings are ratchets,
   // not the design target: the measured core entry (59.6 KiB gzip, unminified, on 2026-12-04) is
   // far past the design's "<10 kB min+gzip excluding zod" intent, which was never measured or
-  // reached; decision 0047 records the correction. The 64 KiB ceiling leaves about 7% headroom,
-  // so an ordinary feature lands and a new bundled dependency shows up as a failure.
-  const CORE_GZIP_CEILING = 64 * 1024;
+  // reached; decision 0047 records the correction. The 64 KiB ceiling left about 7% headroom.
+  // Raised to 68 KiB on 2026-12-10 for 0.4.0: the configurable condensation policy and its
+  // accounting measured 65.0 KiB gzip (+5.4 KiB), still unminified and still far past the design
+  // target, so the ratchet moves with the feature and keeps ~4.6% headroom.
+  const CORE_GZIP_CEILING = 68 * 1024;
   const FACADE_RAW_CEILING = 8 * 1024;
   if (coreEntry.gzip > CORE_GZIP_CEILING) {
     throw new Error(
