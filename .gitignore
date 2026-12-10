@@ -47,3 +47,6 @@ packages/*/NOTICE
 .github/hooks/
 .github/skills/
 .claude/
+
+# local probe script from a models investigation; not part of the release
+packages/models/.raw-probe.mjs

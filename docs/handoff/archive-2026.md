@@ -4,6 +4,22 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-10T13:35:00+03:00 — Phase 0 bridge truth/safety implemented: 19 offline tests green; 1.0.1 reinstalled, GUI restart pending
+
+**State.** Phase 0 of the v1.1 plan is implemented in `E:/dsh-plugins/dsh-smolagents` at 1.0.1. A failed child now returns the tokens it spent, the measured wall, the error and its artifact directory; delegation doors are denied by name and a nested child is refused at depth 1; the parent's instruction pack is inherited after the format line; effective limits are echoed with `clamped`; `reasoningEffort` is forwarded; the patch carries the six-tool plane and an opt-in persona. All 19 offline tests pass. The profile was reinstalled with the new build, but the running GUI still has 0.1.0 in memory: one restart is the remaining gate.
+
+**Did.** Changed `src/bridge/runner.ts` (failure result, measured ledger, limits echo, wall 900 s, ALS depth bound, `modelOutput`/`modelOutputs`, artifact fields), `src/bridge/tools.ts` (deny list, `childTools` plane, diagnostics), `src/bridge/model.ts` (reasoning passthrough, capabilities), `src/bridge/instructions.ts` (new pack collector), `src/tool.ts` (failure-as-result, additive schema, renderer), `src/provider.ts` (pack, failure diagnostic), `src/host.ts` (comment), `cordis.patch.yml` (host limits/plane, delegate row removed, standard parity rows, persona/description), `README.md`; added `test/phase0.test.mjs` (A1-A11). Reinstalled the profile copy (pnpm treats the file snapshot as unchanged; it required remove+add) and kept a backup.
+
+**Verified.** `cd E:/dsh-plugins/dsh-smolagents && npm test` → 19 pass, 0 fail; the 9 installed `dist/*.js` hashes equal the source build; installed version 1.0.1 and its patch carries `maxWallMs: 900000` + `childTools`; backup at `C:/Users/AhmadMhmoud/.dsh/profiles/web/.dsh-smolagents-backup-20261210-133009`; docs validator 0 errors.
+
+**Unverified / open.** No live smoke and no model call spent; the running session still uses the old build until restart; T-98/T-102 stay in_progress until the restart and one `smolagents_run` smoke returns nonzero tokens, a wall and an artifact directory; Phase 1 has not started.
+
+**Next.** Restart the GUI, run the one small smoke, then start Phase 1 (T-101 probe + T-103 wiring smoke) under its own token yes.
+
+**Blockers.** GUI restart (owner); Phase 1 spend (owner); T-97 package release (owner); T-99 suspended.
+
+**Artifacts.** `docs/reports/2026-12-10-phase0-bridge-implementation.md`, `E:/dsh-plugins/dsh-smolagents/test/phase0.test.mjs`, backup path above.
+
 ## 2026-12-10T12:45:00+03:00 — bridge/package council: truthful ledger and bounded child first; ceiling deferred; T-99 suspended
 
 **State.** Council ruling and plan delivered. Answer: fix the instrument and the child's safety first, plugin-only (no package release); improve context and audit; defer the converter and the ceiling until cheap evidence; suspend T-99 until a child-attributed Task A pass and a provider usage channel exist.
