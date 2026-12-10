@@ -1,6 +1,6 @@
 {
   "name": "@smolagents-ts/retrieval",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "sideEffects": false,
   "description": "Retrieval beside the agent: an embedder interface with a deterministic local default, a vector store interface with an in-memory reference, and a retriever that augments a task or becomes a tool.",

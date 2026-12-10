@@ -1,5 +1,13 @@
 # @smolagents-ts/react-ui
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [405b0e5]
+  - @smolagents-ts/core@0.4.0
+  - @smolagents-ts/react@0.4.0
+
 ## 0.2.1
 
 ### Patch Changes

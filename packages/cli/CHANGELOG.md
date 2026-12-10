@@ -1,5 +1,15 @@
 # @smolagents-ts/cli
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [405b0e5]
+  - @smolagents-ts/core@0.4.0
+  - @smolagents-ts/exec-quickjs@0.4.0
+  - @smolagents-ts/models@0.4.0
+  - @smolagents-ts/tools@0.4.0
+
 ## 0.1.3
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @smolagents-ts/exec-remote
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [405b0e5]
+  - @smolagents-ts/core@0.4.0
+
 ## 0.1.2
 
 ### Patch Changes

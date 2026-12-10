@@ -1,5 +1,11 @@
 # @smolagents-ts/core
 
+## 0.4.0
+
+### Minor Changes
+
+- 405b0e5: Condensation becomes a configurable, accounted policy. `AgentOptions.condensation` gains absolute or window-ratio triggers (`trigger.softLimitTokens`, `hardLimitTokens`, `softRatio`, `hardRatio`, `windowTokens`, `reserveOutputTokens`), whole-step retention (`retain.keepRecentSteps`, `tailTokens`), a deterministic or built-in model summary, and economics guards (`maxCompactionsPerRun`, `minStepsBetween`, `minRemainingSteps`, `payoff`, `payoffRatio`). A summary's reported usage now enters the run exactly once — it is spent against `RunBudget`, stored on the `CondensationStep`, reported as `RunResult.condensations {count, usage, usageUnknown, cost?, costBasis}`, and carried by `memory.condensed`; a refused attempt emits `memory.condensationSkipped` with its reason, and a summary whose spend cannot repay its saving is skipped by default. The 0.3.0 shape (`softLimit`, `hardLimit`, `keepRecent`, `summarize`, `estimate`) keeps its exact thresholds and count-only fallback, an omitted policy is unchanged, and `ModelCapabilities.contextWindow` is never guessed. New guide: `docs/guides/condensation-budget.md`.
+
 ## 0.3.0
 
 ### Minor Changes

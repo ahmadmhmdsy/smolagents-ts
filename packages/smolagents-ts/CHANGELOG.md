@@ -1,5 +1,16 @@
 # smolagents-ts
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies [405b0e5]
+  - @smolagents-ts/core@0.4.0
+  - @smolagents-ts/exec-quickjs@0.4.0
+  - @smolagents-ts/models@0.4.0
+  - @smolagents-ts/react@0.4.0
+  - @smolagents-ts/tools@0.4.0
+
 ## 0.3.0
 
 ### Patch Changes
