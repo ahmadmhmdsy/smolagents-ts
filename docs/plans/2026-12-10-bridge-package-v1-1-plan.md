@@ -348,8 +348,9 @@ record is `docs/09-decisions/0050-a-deployment-sets-the-run-limits-ceiling.md`.
 ### Phase 5 — native, configurable condensation (T-106/T-107)
 
 - **Status:** the owner approved the seven defaults on 2026-12-10 and T-106 is delivered offline:
-  the 0.4.0 policy is implemented, the full core suite is green and Step Zero v2 measured it. The
-  release and any paid A/B still need a separate yes. Report:
+  the 0.4.0 policy is implemented, the full core suite is green and Step Zero v2 measured it. It was
+  released on 2026-12-10 (`1108ed6`, all 13 names, tags pushed) and the plugin's web-profile copy was
+  reinstalled at 1.1.1 on core 0.4.0; any paid A/B still needs a separate yes. Report:
   `docs/reports/2026-12-10-condensation-comparison-council.md`; implementation record:
   `docs/reports/2026-12-10-condensation-0.4.0.md`; Maestro ruling:
   `.dsh/nativebench/2026-12-10/condensation-council/07-verdict.md`; seat memos `01`–`06` there.

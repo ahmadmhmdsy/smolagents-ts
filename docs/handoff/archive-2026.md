@@ -4,6 +4,22 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-10T16:10:00+03:00 — Phase 2 is implemented and green; the release, reinstall and restart remain
+
+**State.** The deployment-ceiling seam is in the package and the plugin: `resolveLimitsCeiling` plus the third ceiling argument, `AgentOptions.limitsCeiling`, a run-local handle view, the plugin echo (`limitsCeiling`, `costPricing`), and a 4M/150/120 row with `maxSteps: 120`. Core typecheck, build and 72 files / 839 tests pass; the plugin compiles and its 23 offline tests pass. Nothing is published or installed yet.
+
+**Did.** Implemented the seam and its tests (A13-A15), bumped the plugin to 1.1.0 and its ranges to `^0.3.0`, wrote the 0.3.0 changeset, and recorded the Phase 2 outcome and a native-condensation Phase 5 in the plan.
+
+**Verified.** `pnpm --filter @smolagents-ts/core typecheck` and `build` exit 0; `pnpm vitest run --project core` 72/839 green; `npm test` in the plugin 23/23; `npm whoami` answers `ahmadmhmdsy` from the gitignored `.env` token, so the release can run.
+
+**Unverified / open.** The 0.3.0 release gate and publish; the reinstall and restart; the live 4M echo. The `opencode-go` route stays unpriced, so `maxCostUsd` is advisory until T-105 forwards a price table. Condensation is a plan, not code (T-106/T-107).
+
+**Next.** Run the release gate, publish 0.3.0, bump/install the plugin, restart, then the live acceptance.
+
+**Blockers.** None technical; the release is irreversible and the GUI restart is the owner's.
+
+**Artifacts.** `docs/plans/2026-12-10-bridge-package-v1-1-plan.md` (Phase 2 outcome), `docs/reports/2026-12-10-phase2-ceiling-council.md`, `.changeset/phase2-run-limits-ceiling.md`, `E:/dsh-plugins/dsh-smolagents`.
+
 ## 2026-12-10T15:06:00+03:00 — G1 passed: the nested-dispatch fix is live and the Z rerun passes
 
 **State.** After the 15:00 restart the installed build with the `parent` token fix is live. The Z task was rerun unchanged on the same dirty worktree: `state: success`, 10 action / 13 memory steps, 8 child tool calls (6 pwsh, 1 read, 1 edit), **0 collapse errors**, 94,043 ms wall, 15,166 billed input + 2,201 output = 17,367, 130,391 processed, limit 1M not hit. The child repaired line 372 and reported 20 files / 157 tests green; independently verified: worktree clean at `bd26cb4`, suite exits 0 in 15.3 s. **G1 passes**, so Phase 2 is allowed. Three `AGENT_PARSING` repair steps remained under the 30 KB pack.

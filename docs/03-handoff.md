@@ -35,6 +35,22 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-10T21:25:00+03:00 — 0.4.0 is published and installed; restart, T-97 echo and T-107 A/B remain
+
+**State.** 0.4.0 is on npm (13 names: six fixed plus the facade at 0.4.0, independents at 0.2.2/0.1.4/0.1.3); tags and the GitHub release are up. Plugin 1.1.1 runs on the published core 0.4.0 and is reinstalled in the web profile; the running GUI keeps the old modules until restarted. T-107 is unwired and T-97's live 4M echo is unrun.
+
+**Did.** Fixed lint and raised the packed-core gzip ratchet from 64 to 68 KiB (0.4.0 measures 65.0 KiB), recorded in pack-smoke, the gate runbook and project risks. Gate green; bumped, published, pushed tags, created the release, ran a clean-consumer check, rebuilt/tested plugin 1.1.1 on `^0.4.0`, and reinstalled the profile copy.
+
+**Verified.** `pnpm gate` exit 0. Publish printed all 13 names; `npm view` answered each. A clean install showed facade 0.4.0/147 exports and core 0.4.0 with `resolveLimitsCeiling`. Plugin 23/23 on core 0.4.0; profile 1.1.1 with core/exec-quickjs 0.4.0; 9/9 dist hashes match.
+
+**Unverified / open.** The live GUI loads the old modules until restart; the T-97 4M/150/120 echo is pending. No T-107 wiring/A-B or provider-measured saving. The `opencode-go` route is unpriced, so `maxCostUsd` is advisory.
+
+**Next.** Owner restarts the GUI; one small `smolagents_run` proves T-97 and the installed 0.4.0; then the T-107 A/B yes.
+
+**Blockers.** Owner restart (T-97); owner A/B spend yes (T-107).
+
+**Artifacts.** `docs/reports/2026-12-10-0.4.0-release-note.md`; tag `smolagents-ts@0.4.0`; `E:/dsh-plugins/dsh-smolagents`; profile `C:/Users/AhmadMhmoud/.dsh/profiles/web`; backup `.dsh-smolagents-backup-20261210-211856`.
+
 ## 2026-12-10T18:50:00+03:00 — 0.4.0 condensation is implemented offline; only the release yes is missing
 
 **State.** The owner approved the council's seven defaults ("approve, go"). The additive 0.4.0 condensation policy is implemented in the worktree: absolute/ratio triggers, whole-step text retention, deterministic or model summary, payoff and attempt guards, exact summarizer accounting, archive seam, skip events and `RunResult.condensations`. No release, reinstall, provider call or A/B happened; core 0.3.0 and plugin 1.1.0 remain the published state.
@@ -82,20 +98,4 @@ entry is prepended inside the markers below.
 **Blockers.** Owner restart; nothing else.
 
 **Artifacts.** `docs/reports/2026-12-10-0.3.0-release-note.md`, `docs/reports/2026-12-10-phase2-ceiling-council.md`, tag `smolagents-ts@0.3.0`, profile `C:/Users/AhmadMhmoud/.dsh/profiles/web`.
-
-## 2026-12-10T16:10:00+03:00 — Phase 2 is implemented and green; the release, reinstall and restart remain
-
-**State.** The deployment-ceiling seam is in the package and the plugin: `resolveLimitsCeiling` plus the third ceiling argument, `AgentOptions.limitsCeiling`, a run-local handle view, the plugin echo (`limitsCeiling`, `costPricing`), and a 4M/150/120 row with `maxSteps: 120`. Core typecheck, build and 72 files / 839 tests pass; the plugin compiles and its 23 offline tests pass. Nothing is published or installed yet.
-
-**Did.** Implemented the seam and its tests (A13-A15), bumped the plugin to 1.1.0 and its ranges to `^0.3.0`, wrote the 0.3.0 changeset, and recorded the Phase 2 outcome and a native-condensation Phase 5 in the plan.
-
-**Verified.** `pnpm --filter @smolagents-ts/core typecheck` and `build` exit 0; `pnpm vitest run --project core` 72/839 green; `npm test` in the plugin 23/23; `npm whoami` answers `ahmadmhmdsy` from the gitignored `.env` token, so the release can run.
-
-**Unverified / open.** The 0.3.0 release gate and publish; the reinstall and restart; the live 4M echo. The `opencode-go` route stays unpriced, so `maxCostUsd` is advisory until T-105 forwards a price table. Condensation is a plan, not code (T-106/T-107).
-
-**Next.** Run the release gate, publish 0.3.0, bump/install the plugin, restart, then the live acceptance.
-
-**Blockers.** None technical; the release is irreversible and the GUI restart is the owner's.
-
-**Artifacts.** `docs/plans/2026-12-10-bridge-package-v1-1-plan.md` (Phase 2 outcome), `docs/reports/2026-12-10-phase2-ceiling-council.md`, `.changeset/phase2-run-limits-ceiling.md`, `E:/dsh-plugins/dsh-smolagents`.
 <!-- rotate:end -->
