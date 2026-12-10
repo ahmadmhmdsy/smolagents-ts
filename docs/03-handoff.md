@@ -34,6 +34,7 @@ entry is prepended inside the markers below.
 ---
 
 <!-- rotate:begin -->
+
 ## 2026-12-10T16:10:00+03:00 — Phase 2 is implemented and green; the release, reinstall and restart remain
 
 **State.** The deployment-ceiling seam is in the package and the plugin: `resolveLimitsCeiling` plus the third ceiling argument, `AgentOptions.limitsCeiling`, a run-local handle view, the plugin echo (`limitsCeiling`, `costPricing`), and a 4M/150/120 row with `maxSteps: 120`. Core typecheck, build and 72 files / 839 tests pass; the plugin compiles and its 23 offline tests pass. Nothing is published or installed yet.
