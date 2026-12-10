@@ -4,6 +4,22 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-10T08:25:00+03:00 — three-rig comparison: the raw package dies at the 1M ceiling; keep the bridge, expand format/budget/model seams
+
+**State.** Task A (MCP structured-content validation, `bd26cb4`, one hidden test, one route) now has a harness-free package arm beside the published ones: raw package at the shipped 1M ceiling **3/7 fail**, 224.0 s, 30 action turns, 20 tool calls, 102,525 billed / 965,245 processed, **0 files changed** (died `limitTotalTokens` before its first edit); same runner at 5M **2/7 fail**, 803.9 s, 54 turns, 88 calls, 136,943 / 3,081,839, 8 files +144/−8 — it finished but invented the error contract (`extends MCPError`, no `server`, wrong ctor) instead of the repo's `MCPToolError` subclass. Standard native **pass** (660.5 s, 31 steps, 46 calls, 115,019 / 2,397,899); bridge forced **pass** (919.6 s; parent 136,787 + child 59,066 billed; combined 3,863,565 processed; child died at the same 1M cap after 10 edits/2 writes). Both package runs that edited first did so at ~0.2–0.68M processed; the one allowed to finish needed 3.08M — the ceiling is the binding constraint, for raw and bridge alike (T-97 premise confirmed, ~3x headroom needed).
+
+**Did.** Built and ran the harness-free runner (`.dsh/nativebench/2026-12-10/runner.mjs`: package loop, 6 worktree-contained tools, bridge `DEFAULT_INSTRUCTIONS` verbatim, no harness), two budgets (shipped 1M; runtime-mutated 5M ceiling, no source change), graded both worktrees; audited the 2026-12-09 arms and the DSH anatomy via teammates; wrote `docs/reports/2026-12-10-package-three-arm-comparison.md` (mechanism map, metrics, F1–F8, wrap/bridge/expand recommendation); added T-101 and gated T-99 on it, cited the report in T-97/T-98.
+
+**Verified.** Grades: shipped raw exit 1, 3/7 hidden fail (identical to base precheck, 0-file diff); 5M raw exit 1, 2/7 fail, 5/7 pass; both `grade-*.json` under each run root. Published arms re-derived exactly (auditor: deltas 0; Creator+PTC corrected to 251,056 / 4,334,000 with its hidden verifier child). Hidden-test contract read directly: `new ToolOutputValidationError(msg, toolName, server, value)`, `instanceof MCPToolError`, fields `name/toolName/server/value`. Format mismatches observed 13/30 (shipped raw), 5/27 (child), 0/54 (5M raw); controlled probe 2/4 non-stream, 4/4 stream contained DSML native markup.
+
+**Unverified / open.** n=1 per arm; the 1M and 5M raw runs are different samples, so the 3.08M figure includes model luck; the raw tool plane is a hand-written 180-line runner, not a shipped deployment; Standard ran the shipped web profile (94 tools incl. `smolagents_run`, unused; ~48.4K chars injected instructions), not a bare preset; the bridge's child approval-gate claim is documented, not re-tested; no dollar price claimed.
+
+**Next.** T-98 (failure-path accounting) then T-97 (configurable ceiling) — both are gates for any package-as-subagent number; then T-101's format probe (n≥6) and the format/model-options expansion; only then T-99's Step Zero under a raised, configured ceiling with the same instruction pack and tool plane on both sides.
+
+**Blockers.** Owner yes for the T-97 ceiling change and GUI restart; owner read of the comparison recommendation; T-99 gated on T-97/T-98/T-101; T-96 must not refreeze a package arm before the format tax is fixed.
+
+**Artifacts.** docs/reports/2026-12-10-package-three-arm-comparison.md; .dsh/nativebench/2026-12-10/{runner.mjs,memos,evidence}; .dsh/prodbench/2026-12-09/{raw,raw-uncapped} run roots + grade JSONs; child 4c1cda31.
+
 ## 2026-12-09T21:50:00+03:00 — council: fair child accounting and routing sub-agents through the package
 
 **State.** Fair totals include the child: forced arm 195,853 billed / 3,863,565 processed / 36+27 model turns / 57+31 tool calls / 919.6 s, child 209.7 s (22.8%), 59,066 billed / 959,930 counted, 27 action turns; the other arms spawned zero children, so the ranking stands and forced is +70% billed vs Standard, +103% vs the autonomous arm, 4.0x its wall. The child died at the 1M ceiling and the failure artifact reported zero usage; recovered by summing the trace (T-98).

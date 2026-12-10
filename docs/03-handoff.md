@@ -35,6 +35,22 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-10T14:20:00+03:00 — Phase 0 closed by the live smoke; Phase 1 probe: 48/48 fenced, 0 native markup
+
+**State.** Phase 0 is live: the 13:37 restart runs plugin 1.0.1. One `smolagents_run` smoke returned 6,292 tokens, a 2,842 ms wall, 1 action step, 4 memory steps and an artifact dir, with the six-tool plane, the inherited 12,169-char pack and `clamped:false`. The Phase 1 format probe is done: 6 sessions x 8 streaming turns gave 48/48 fenced replies, 0 native-markup replies, 0 transport errors; the reasoning echo returned 200 with and without `reasoning_effort:"max"`. Only the T-103 wiring smoke remains in Phase 1.
+
+**Did.** Exported `DEFAULT_INSTRUCTIONS`; appended the Phase 1 pre-registration; added `test/format-probe.mjs` (real CodeAgent prompt + six fake tools, resumable after the 120 s runner deadline killed the first attempt at turn 40); wrote the probe run under `.dsh/prodbench/2026-12-10/phase1/`; closed T-98/T-102.
+
+**Verified.** Smoke: answer "4", state success, 6,155 in + 137 out = 6,292, wall 2,842 ms, memorySteps 4, limits 60/900000, childPlane six, pack sources AGENTS.md+CLAUDE.md+packages/core/AGENTS.md sha256 87e05518…; run.json and trace.json carry the new fields. Probe: 118,820 input + 6,738 output = 125,558 processed, no cache; echo 1.43 s plain, 1.34 s effort-max.
+
+**Unverified / open.** The probe used the base child prompt (9,612 chars) without the 12 K parent pack, so it bounds the template+format-line tax only; n=6; one route/model; no file executed. The Z smoke has not run.
+
+**Next.** Run the T-103 Z wiring smoke (type repair at `bd26cb4`, n=2/arm, bridge child vs DSH Standard, reject-only); G1 then decides Phase 2.
+
+**Blockers.** T-103 spend (≤4 short runs) under the earlier yes; T-97 package release and T-99 stay owner/suspended.
+
+**Artifacts.** `docs/reports/2026-12-10-phase1-format-probe.md`, `.dsh/prodbench/2026-12-10/phase1/{probe.json,probe-raw.jsonl,echo.json}`, smoke dir `…/dsh-smolagents-runs/56735324-012b-4c0d-876e-7461f391d38f`.
+
 ## 2026-12-10T13:35:00+03:00 — Phase 0 bridge truth/safety implemented: 19 offline tests green; 1.0.1 reinstalled, GUI restart pending
 
 **State.** Phase 0 of the v1.1 plan is implemented in `E:/dsh-plugins/dsh-smolagents` at 1.0.1. A failed child now returns the tokens it spent, the measured wall, the error and its artifact directory; delegation doors are denied by name and a nested child is refused at depth 1; the parent's instruction pack is inherited after the format line; effective limits are echoed with `clamped`; `reasoningEffort` is forwarded; the patch carries the six-tool plane and an opt-in persona. All 19 offline tests pass. The profile was reinstalled with the new build, but the running GUI still has 0.1.0 in memory: one restart is the remaining gate.
@@ -66,20 +82,4 @@ entry is prepended inside the markers below.
 **Blockers.** T-99 suspended; T-96 frozen until G2; T-97 needs the package-release yes; T-101's converter needs the Phase 1 corpus.
 
 **Artifacts.** `docs/reports/2026-12-10-bridge-package-council.md`, `docs/plans/2026-12-10-bridge-package-v1-1-plan.md`, `.dsh/nativebench/2026-12-10/council/`.
-
-## 2026-12-10T08:25:00+03:00 — three-rig comparison: the raw package dies at the 1M ceiling; keep the bridge, expand format/budget/model seams
-
-**State.** Task A (MCP structured-content validation, `bd26cb4`, one hidden test, one route) now has a harness-free package arm beside the published ones: raw package at the shipped 1M ceiling **3/7 fail**, 224.0 s, 30 action turns, 20 tool calls, 102,525 billed / 965,245 processed, **0 files changed** (died `limitTotalTokens` before its first edit); same runner at 5M **2/7 fail**, 803.9 s, 54 turns, 88 calls, 136,943 / 3,081,839, 8 files +144/−8 — it finished but invented the error contract (`extends MCPError`, no `server`, wrong ctor) instead of the repo's `MCPToolError` subclass. Standard native **pass** (660.5 s, 31 steps, 46 calls, 115,019 / 2,397,899); bridge forced **pass** (919.6 s; parent 136,787 + child 59,066 billed; combined 3,863,565 processed; child died at the same 1M cap after 10 edits/2 writes). Both package runs that edited first did so at ~0.2–0.68M processed; the one allowed to finish needed 3.08M — the ceiling is the binding constraint, for raw and bridge alike (T-97 premise confirmed, ~3x headroom needed).
-
-**Did.** Built and ran the harness-free runner (`.dsh/nativebench/2026-12-10/runner.mjs`: package loop, 6 worktree-contained tools, bridge `DEFAULT_INSTRUCTIONS` verbatim, no harness), two budgets (shipped 1M; runtime-mutated 5M ceiling, no source change), graded both worktrees; audited the 2026-12-09 arms and the DSH anatomy via teammates; wrote `docs/reports/2026-12-10-package-three-arm-comparison.md` (mechanism map, metrics, F1–F8, wrap/bridge/expand recommendation); added T-101 and gated T-99 on it, cited the report in T-97/T-98.
-
-**Verified.** Grades: shipped raw exit 1, 3/7 hidden fail (identical to base precheck, 0-file diff); 5M raw exit 1, 2/7 fail, 5/7 pass; both `grade-*.json` under each run root. Published arms re-derived exactly (auditor: deltas 0; Creator+PTC corrected to 251,056 / 4,334,000 with its hidden verifier child). Hidden-test contract read directly: `new ToolOutputValidationError(msg, toolName, server, value)`, `instanceof MCPToolError`, fields `name/toolName/server/value`. Format mismatches observed 13/30 (shipped raw), 5/27 (child), 0/54 (5M raw); controlled probe 2/4 non-stream, 4/4 stream contained DSML native markup.
-
-**Unverified / open.** n=1 per arm; the 1M and 5M raw runs are different samples, so the 3.08M figure includes model luck; the raw tool plane is a hand-written 180-line runner, not a shipped deployment; Standard ran the shipped web profile (94 tools incl. `smolagents_run`, unused; ~48.4K chars injected instructions), not a bare preset; the bridge's child approval-gate claim is documented, not re-tested; no dollar price claimed.
-
-**Next.** T-98 (failure-path accounting) then T-97 (configurable ceiling) — both are gates for any package-as-subagent number; then T-101's format probe (n≥6) and the format/model-options expansion; only then T-99's Step Zero under a raised, configured ceiling with the same instruction pack and tool plane on both sides.
-
-**Blockers.** Owner yes for the T-97 ceiling change and GUI restart; owner read of the comparison recommendation; T-99 gated on T-97/T-98/T-101; T-96 must not refreeze a package arm before the format tax is fixed.
-
-**Artifacts.** docs/reports/2026-12-10-package-three-arm-comparison.md; .dsh/nativebench/2026-12-10/{runner.mjs,memos,evidence}; .dsh/prodbench/2026-12-09/{raw,raw-uncapped} run roots + grade JSONs; child 4c1cda31.
 <!-- rotate:end -->

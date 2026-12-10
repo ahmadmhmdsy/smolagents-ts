@@ -381,3 +381,29 @@ pnpm --filter @smolagents-ts/core run typecheck
   `0048-the-harness-integration-is-a-delegation-backend-and-a-preset.md`.
 - Plugin: `E:/dsh-plugins/dsh-smolagents`; installed profile:
   `C:/Users/AhmadMhmoud/.dsh/profiles/web`.
+
+## Phase 1 pre-registration (written 2026-12-10T13:55+03:00, before the first probe request)
+
+- **Owner gate:** satisfied by the direct "continue" after the Phase 0 smoke.
+- **Spend cap:** 48 streaming turns (6 independent sessions x 8 turns) + 2 reasoning-echo
+  requests; one route (`opencode-go/deepseek-v4.1-flash`); no retry after 3 consecutive transport
+  errors - that is an environment stop, not a format result.
+- **Format probe** (`E:/dsh-plugins/dsh-smolagents/test/format-probe.mjs`): each session builds the
+  real child system prompt (CodeAgent template + `DEFAULT_INSTRUCTIONS` + the six fake-tool
+  descriptions), then 8 streaming turns. A reply with no fenced block is answered with the repair
+  observation the loop would give ("Error: No code block found..."); a fenced reply is answered
+  "Observation: ok". Metric: sessions with >=1 native-markup reply (DSML / `<|tool` token),
+  turns with markup, and replies containing a fence. Raw replies are the corpus for any converter;
+  the session count bounds every rate claim (n=6).
+- **Decision rule (fixed before data):** a markup-bearing reply must become a repair observation,
+  never a parse error, before a converter is considered; if >=1 session shows markup, Phase 4's
+  converter threshold (13+6 corpus) is checked against this corpus and the probe is repeated at
+  that corpus size before any converter code lands.
+- **Reasoning echo:** two non-streaming requests through the same route, one with
+  `extraBody: { reasoning_effort: "max" }`, one without. Metric: HTTP 200 and no transport error;
+  quality is not evaluated. This only verifies the route accepts the field, not that the bridge's
+  DSH-level forwarding changes the request body.
+- **Wiring smoke (Z, demoted):** unchanged from the plan: one-line type repair at `bd26cb4` in a
+  clean worktree, arms = fixed bridge child (six tools, pack, 1M) and DSH Standard, n=2/arm,
+  alternating order, reject-only; it is a wiring check, not a format ruler.
+- **Evidence location:** `.dsh/prodbench/2026-12-10/phase1/{probe.json,probe-raw.jsonl,echo.json}`.
