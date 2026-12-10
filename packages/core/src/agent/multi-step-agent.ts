@@ -152,7 +152,6 @@ import { z } from "zod";
 import type {
   AgentOptions,
   StepToolView,
-  CondensationOptions,
   RunOptions,
   RunContext,
   AgentEventListener,
@@ -2690,7 +2689,7 @@ export abstract class MultiStepAgent<TOut = unknown> {
 
     let text: string;
     let usage: TokenUsage | undefined;
-    let usageReported = false;
+    let usageReported: boolean;
     if (attemptCapReached) {
       // The cap is reached and the trigger is hard: the local fallback is the bounded way to
       // keep the next call safe, and it reports a known zero spend.

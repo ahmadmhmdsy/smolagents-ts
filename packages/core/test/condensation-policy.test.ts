@@ -10,7 +10,6 @@ import { MockModel, type MockTurn } from "../src/testing/mock-model.js";
 import { tool } from "../src/tool/tool.js";
 import type { ChatMessage, TokenUsage, ToolCallRequest } from "../src/types.js";
 
-const RUN = "condense-policy-run";
 const TASK = "Collect three notes and answer.";
 
 const NOTE_USAGE: TokenUsage = { inputTokens: 10, outputTokens: 2, totalTokens: 12 };
@@ -522,7 +521,7 @@ describe("condensation policy: whole-step retention", () => {
   });
 
   it("round-trips the measured sizes through a checkpoint", async () => {
-    const { events, agent } = await run(policy(), [
+    const { agent } = await run(policy(), [
       turn(call("note", { text: "first" }, "n1")),
       turn(call("note", { text: "second" }, "n2")),
       answerTurn("done"),

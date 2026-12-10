@@ -7,7 +7,6 @@ import type {
   CondensationArchiveEntry,
   CondensationOptions,
   CondensationSummary,
-  CondensationSummaryOptions,
   CondensationTriggerOptions,
 } from "./agent-options.js";
 import type { ChatMessage, TokenUsage } from "../types.js";
@@ -148,7 +147,6 @@ export function resolveCondensation(
 ): ResolvedCondensation {
   const { softLimit, hardLimit } = resolveTrigger(options, capabilities);
   const { keepRecent, tailTokens } = resolveRetain(options);
-  const trigger = options.trigger ?? {};
   const summary = options.summary ?? {};
   const economics = options.economics ?? {};
   const legacyShape =
