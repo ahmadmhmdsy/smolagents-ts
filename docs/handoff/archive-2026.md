@@ -4,6 +4,18 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-09T21:50:00+03:00 — council: fair child accounting and routing sub-agents through the package
+
+**State.** Fair totals include the child: forced arm 195,853 billed / 3,863,565 processed / 36+27 model turns / 57+31 tool calls / 919.6 s, child 209.7 s (22.8%), 59,066 billed / 959,930 counted, 27 action turns; the other arms spawned zero children, so the ranking stands and forced is +70% billed vs Standard, +103% vs the autonomous arm, 4.0x its wall. The child died at the 1M ceiling and the failure artifact reported zero usage; recovered by summing the trace (T-98).
+
+**Did.** Council (Mode C, docs/reports/2026-12-09-subagent-routing-council.md) ruled: survive T-98 accounting, T-97 ceiling raise, and P1 — repoint the Smolagents preset's subagent row at provider smolagents; downgrade a host-plane delegate to opt-in after a recursion guard; suspend spawn-child-with-Smolagents-preset; drop shipped-preset overrides and Agent Teams-via-provider (teams need continuable children; the continuation manager owns their turns). Added T-98/T-99/T-100 and the fair table to the pilot report.
+
+**Verified.** Child trace 29 entries sum to 959,930 processed and 44,751+14,315 billed; run.json has zeros on the error path; installed patch has provider=spawn/spawn/smolagents; agent-team config freshProvider=spawn and continuable spec types.
+
+**Next.** T-98 error-path usage/timing first; then owner yes for T-97; then one forced retest under the council's Step Zero rule before T-99/T-96.
+
+**Artifacts.** docs/reports/2026-12-09-subagent-routing-council.md; docs/reports/2026-12-09-prodbench-pilot.md; child 4c1cda31.
+
 ## 2026-12-09T21:25:00+03:00 — production pilot: every preset solves task A; autonomous delegation 0/1; child capped at 1M tokens
 
 **State.** Four live-GUI arms ran task A (MCP structured-content validation, base `bd26cb4`, fresh worktree, hidden test): Standard **1/1** (660 s), Creator + PTC **1/1** (811 s), Smolagents CodeAgent autonomous **1/1** (232 s, **0 child calls**), Smolagents forced **1/1** (920 s). The autonomous preset had the strict persona and tool schema and still worked directly; the forced child wrote the implementation then died at `limitTotalTokens` (29/60 steps, ~960K tokens) and the parent recovered and passed. Parent billed tokens 115.0K / 136.0K / 96.4K; forced 136.8K + 59.1K child.
