@@ -11,6 +11,23 @@ import type { TransferSignal } from "./transfer.js";
  */
 export type RunState = "success" | "waiting";
 
+/** What condensation spent and how much it hid, so the summary's cost is never invisible. */
+export interface RunCondensations {
+  /** Condensations this run's memory holds, resumed history included. */
+  readonly count: number;
+  /** Input and output tokens the summary turns reported. Zero-token local summaries add none. */
+  readonly usage: TokenUsage;
+  /**
+   * True when at least one summary's spend is unknown (a caller's summarizer reported none).
+   * Then `cost` is absent and `costBasis` is "unknown"; an unknown spend is never a zero.
+   */
+  readonly usageUnknown: boolean;
+  /** What those tokens cost, when every summary reported usage and the table prices the model. */
+  readonly cost?: RunCost;
+  /** Whether `cost` rests on a price row; "unknown" is never a zero cost. */
+  readonly costBasis: "table" | "unknown";
+}
+
 export interface RunResult<TOut = unknown> {
   readonly output: TOut;
   readonly steps: readonly AnyAgentStep[];
@@ -29,6 +46,8 @@ export interface RunResult<TOut = unknown> {
   readonly cost?: RunCost;
   /** Whether the number above rests on a price row; "unknown" is never a zero cost. Absent only on a result built by hand. */
   readonly costBasis?: "table" | "unknown";
+  /** Condensation's count and spend. Absent when the run condensed nothing. */
+  readonly condensations?: RunCondensations;
 }
 
 export interface MakeRunResultInput<TOut> {
@@ -44,6 +63,7 @@ export interface MakeRunResultInput<TOut> {
   pending?: PendingApproval;
   transfer?: TransferSignal;
   cost?: RunCost;
+  condensations?: RunCondensations;
 }
 
 export function makeRunResult<TOut>(input: MakeRunResultInput<TOut>): RunResult<TOut> {
@@ -60,5 +80,6 @@ export function makeRunResult<TOut>(input: MakeRunResultInput<TOut>): RunResult<
     ...(input.transfer === undefined ? {} : { transfer: { ...input.transfer } }),
     ...(input.cost === undefined ? {} : { cost: input.cost }),
     costBasis: input.cost === undefined ? "unknown" : "table",
+    ...(input.condensations === undefined ? {} : { condensations: input.condensations }),
   };
 }

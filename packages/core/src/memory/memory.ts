@@ -36,6 +36,11 @@ export interface ToMessagesOptions {
    * model output, and the task and the condensation summaries stay.
    */
   summaryMode?: boolean;
+  /**
+   * Steps left out of this projection, as size accounting renders candidate tails. The stored
+   * steps are untouched; only this one read omits them.
+   */
+  omitSteps?: ReadonlySet<string>;
 }
 
 /**
@@ -158,6 +163,7 @@ export class AgentMemory {
     }
     for (const step of this.items) {
       if (forgotten.has(step.id)) continue;
+      if (options.omitSteps?.has(step.id) === true) continue;
       if (summaryMode) {
         // What the run learned, without what it was thinking: a planning update re-plans from
         // outcomes, so earlier thoughts and earlier plans would bias it towards themselves.

@@ -160,23 +160,114 @@ export interface StepToolView {
 }
 
 /**
- * The condensation budget. The estimate is a heuristic over the transcript, not a provider's
- * tokenizer: the loop asks before a model call, so it needs a number before the usage arrives.
+ * Where a condensation is due. A trigger may state absolute tokens, a fraction of the model's
+ * context window, or both; the lowest resolved soft line and the lowest resolved hard line win.
+ * A ratio needs a window: the model's declared `capabilities.contextWindow`, or `windowTokens`.
+ * There is no package default window, because a wrong one is a silent safety failure.
+ */
+export interface CondensationTriggerOptions {
+  /** Estimated tokens at which a condensation is due. */
+  readonly softLimitTokens?: number;
+  /** Estimated tokens at which a model call is unsafe without condensing. */
+  readonly hardLimitTokens?: number;
+  /** Fraction of the usable window at which a condensation is due. Needs a window. */
+  readonly softRatio?: number;
+  /** Fraction of the usable window at which a model call is unsafe. Needs a window. */
+  readonly hardRatio?: number;
+  /** The usable context window, when `model.capabilities.contextWindow` is not declared. */
+  readonly windowTokens?: number;
+  /** Tokens held back from the window for the answer. Defaults to 0. */
+  readonly reserveOutputTokens?: number;
+}
+
+/** How much recent history the projection never hides. Everything is measured in whole steps. */
+export interface CondensationRetainOptions {
+  /** The newest action and planning steps never forgotten. Defaults to 4, or `keepRecent`. */
+  readonly keepRecentSteps?: number;
+  /** Keep at least this many estimated tokens of the newest steps, rounded up to whole steps. */
+  readonly tailTokens?: number;
+}
+
+/** How the summary is made. The local deterministic summary spends no tokens; a model one does. */
+export interface CondensationSummaryOptions {
+  /** `"deterministic"` (default) builds a local digest; `"model"` spends a model turn. */
+  readonly kind?: "deterministic" | "model";
+  /** Completion-token bound for a model summary. Defaults to 512. */
+  readonly maxOutputTokens?: number;
+  /** Prompt template for a model summary, with `{{steps}}` and `{{count}}` placeholders. */
+  readonly template?: string;
+  /** Characters kept per forgotten step in a deterministic digest. Defaults to 400. */
+  readonly maxStepChars?: number;
+}
+
+/**
+ * The guards that keep condensation from costing more than it saves. Every field is a documented
+ * default and every field is configurable; a value is never invented at the call site.
+ */
+export interface CondensationEconomicsOptions {
+  /** Condensations (and summarizer calls) one run may make. Defaults to 8. */
+  readonly maxCompactionsPerRun?: number;
+  /** Step boundaries that must pass between two condensations. Defaults to 1. */
+  readonly minStepsBetween?: number;
+  /** Do not condense when fewer steps than this remain. Defaults to 0. */
+  readonly minRemainingSteps?: number;
+  /** `"token"` (default) requires the saved input to repay the summary; `"none"` disables it. */
+  readonly payoff?: "none" | "token" | "cost";
+  /** How many tokens of saved input one summary token must repay. Defaults to 2. */
+  readonly payoffRatio?: number;
+}
+
+/** The steps one condensation hid, handed to the archive seam before the projection hides them. */
+export interface CondensationArchiveEntry {
+  readonly steps: readonly AnyAgentStep[];
+  readonly summary: string;
+  readonly trigger: "soft" | "hard";
+  readonly estimatedBefore: number;
+  readonly estimatedAfter: number;
+}
+
+/** Where a caller (or a plugin) keeps the verbatim steps an earlier projection hid. */
+export type CondensationArchiver = (entry: CondensationArchiveEntry) => void | Promise<void>;
+
+/** A summary may carry the usage its model call reported, so the spend is never invisible. */
+export type CondensationSummary = string | { readonly text: string; readonly usage?: TokenUsage };
+
+/**
+ * Opt-in condensation. The estimate is a heuristic over the transcript, not a provider's tokenizer:
+ * the loop asks before a model call, so it needs a number before the usage arrives.
+ *
+ * The legacy shape (`softLimit` + `hardLimit` + `keepRecent` + `summarize` + `estimate`) keeps
+ * its exact 0.3.0 meaning. The grouped shape adds ratios, tail retention, a model summarizer,
+ * spend-accounting guards and an archive seam; every field is optional and every default is
+ * documented on the type that owns it.
  */
 export interface CondensationOptions {
-  /** Estimated tokens at which a condensation is due. */
-  readonly softLimit: number;
-  /** Estimated tokens at which the next model call is unsafe without condensing. */
-  readonly hardLimit: number;
-  /** The newest action steps never forgotten. Defaults to 4. */
+  /** Estimated tokens at which a condensation is due. Legacy absolute form. */
+  readonly softLimit?: number;
+  /** Estimated tokens at which the next model call is unsafe without condensing. Legacy form. */
+  readonly hardLimit?: number;
+  /** The newest action steps never forgotten. Defaults to 4. Legacy form of keepRecentSteps. */
   readonly keepRecent?: number;
-  /** Produces the summary; absent uses a deterministic one. A throw defers a soft trigger. */
+  /**
+   * Produces the summary; absent uses a deterministic one. A throw defers a soft trigger, and a
+   * hard trigger falls back to the local deterministic summary. A returned usage is accounted.
+   */
   readonly summarize?: (
     forgotten: readonly AnyAgentStep[],
     transcript: readonly ChatMessage[],
-  ) => string | Promise<string>;
+  ) => CondensationSummary | Promise<CondensationSummary>;
   /** Estimates the transcript's size. Defaults to ceil(characters / 4). */
   readonly estimate?: (messages: readonly ChatMessage[]) => number;
+  /** Absolute and ratio triggers. Omitted uses `softLimit` and `hardLimit`. */
+  readonly trigger?: CondensationTriggerOptions;
+  /** Whole-step retention floor. Omitted uses `keepRecent`, then 4. */
+  readonly retain?: CondensationRetainOptions;
+  /** Summary maker. Omitted is the legacy deterministic summary (or `summarize`). */
+  readonly summary?: CondensationSummaryOptions;
+  /** Guards and payoff gate. Omitted applies the documented defaults. */
+  readonly economics?: CondensationEconomicsOptions;
+  /** Verbatim archive seam, called before the projection forgets a step. */
+  readonly archive?: CondensationArchiver;
 }
 
 export interface RunOptions {

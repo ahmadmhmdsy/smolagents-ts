@@ -59,6 +59,28 @@ export type AgentEventPayload =
       forgotten: readonly string[];
       summary: string;
       trigger: "soft" | "hard";
+      /** The boundary the condensation happened at, when the loop knows it. */
+      stepIndex?: number;
+      /** Estimated transcript tokens before and after, when the loop measured them. */
+      estimatedBefore?: number;
+      estimatedAfter?: number;
+      /** The summary turn's spend, when it was a model call that reported usage. */
+      usage?: TokenUsage;
+      summaryTokens?: number;
+    }
+  | {
+      type: "memory.condensationSkipped";
+      stepIndex: number;
+      trigger: "soft" | "hard";
+      reason:
+        | "compactions"
+        | "interval"
+        | "remaining"
+        | "space"
+        | "payoff"
+        | "unknownCost"
+        | "summarizer"
+        | "limit";
     }
   | { type: "usage.updated"; usage: TokenUsage }
   | { type: "run.completed"; result: RunResult }
@@ -155,6 +177,8 @@ export function describeEvent(event: AgentEvent): string {
       return "message";
     case "memory.condensed":
       return "memory condensed";
+    case "memory.condensationSkipped":
+      return "memory condensation skipped";
     case "usage.updated":
       return "usage";
     case "run.completed":

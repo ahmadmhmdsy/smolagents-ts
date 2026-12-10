@@ -57,6 +57,12 @@ const SAMPLES: Record<AgentEventType, AgentEventPayload> = {
     summary: "condensed",
     trigger: "soft",
   },
+  "memory.condensationSkipped": {
+    type: "memory.condensationSkipped",
+    stepIndex: 0,
+    trigger: "soft",
+    reason: "payoff",
+  },
   "usage.updated": {
     type: "usage.updated",
     usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
@@ -119,7 +125,7 @@ const SAMPLES: Record<AgentEventType, AgentEventPayload> = {
 describe("the event contract is complete", () => {
   it("covers every declared AgentEventType", () => {
     const declared = Object.keys(SAMPLES).sort();
-    expect(declared).toHaveLength(29);
+    expect(declared).toHaveLength(30);
   });
 
   it("classifies exactly the delta events as advisory", () => {

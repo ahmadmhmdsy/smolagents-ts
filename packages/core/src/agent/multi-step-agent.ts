@@ -101,7 +101,12 @@ import {
   EMPTY_TOKEN_USAGE,
   addTokenUsage,
 } from "../types.js";
-import { makeRunResult, type RunResult, type RunState } from "./run-result.js";
+import {
+  makeRunResult,
+  type RunCondensations,
+  type RunResult,
+  type RunState,
+} from "./run-result.js";
 import { FINAL_ANSWER_TOOL_NAME, type ActionOutcome, type InterpretedAction } from "./action.js";
 import { managedAgent, type ManagedAgent } from "./managed-agent.js";
 import {
@@ -159,16 +164,31 @@ import {
   isAdmittedToolMedia,
   partFromRef,
   withoutBytes,
-  deterministicSummary,
   guardrailError,
   exhaustedBudget,
   storeError,
 } from "./loop-helpers.js";
 import type { AdmittedToolMedia } from "./loop-helpers.js";
+import {
+  checkpointSummary,
+  countSummary,
+  normalizeSummary,
+  renderSummaryPrompt,
+  resolveCondensation,
+  selectForgettable,
+  type ResolvedCondensation,
+} from "./condensation.js";
 
 export type {
   AgentOptions,
+  CondensationArchiveEntry,
+  CondensationArchiver,
+  CondensationEconomicsOptions,
   CondensationOptions,
+  CondensationRetainOptions,
+  CondensationSummary,
+  CondensationSummaryOptions,
+  CondensationTriggerOptions,
   RunOptions,
   RunContext,
   AgentEventListener,
@@ -180,6 +200,12 @@ const MAX_ANSWER_REPAIRS = 2;
 
 /** How many policy refusals one run may spend before the unmet requirement ends it. */
 const MAX_POLICY_REPAIRS = 2;
+
+/** The reasons a due condensation can decline to happen, as the skip event reports them. */
+type CondensationSkipReason = Extract<
+  AgentEventPayload,
+  { type: "memory.condensationSkipped" }
+>["reason"];
 
 /**
  * The ReAct loop, shared by every agent flavour (design spec 6.2).
@@ -236,7 +262,12 @@ export abstract class MultiStepAgent<TOut = unknown> {
   private toolsGated = false;
   private readonly guardrails: Guardrails | undefined;
   private readonly outputSchema: z.ZodType | undefined;
-  private readonly condensation: CondensationOptions | undefined;
+  /** The validated condensation policy, or undefined when the agent never condenses. */
+  private readonly condensation: ResolvedCondensation | undefined;
+  /** Condensations and summarizer attempts this run has spent, bounded by the policy. */
+  private condensationAttempts = 0;
+  /** The boundary of the latest attempt, so two soft attempts cannot sit on one step. */
+  private lastCondensationAttemptStep: number | undefined;
   /** The run's tool policy, or the provider the loop asks once per step. */
   private readonly toolPolicy: ToolPolicy | ToolPolicyProvider | undefined;
   /** The step in flight's resolved tool view; undefined until the first step resolves one. */
@@ -279,7 +310,10 @@ export abstract class MultiStepAgent<TOut = unknown> {
     this.maxRecordedEvents = options.maxRecordedEvents ?? 256;
     this.guardrails = options.guardrails;
     this.outputSchema = options.outputSchema;
-    this.condensation = options.condensation;
+    this.condensation =
+      options.condensation === undefined
+        ? undefined
+        : resolveCondensation(options.condensation, options.model.capabilities);
     this.toolPolicy = options.toolPolicy;
     this.exporter = options.exporter;
     this.priceTable = options.priceTable;
@@ -672,11 +706,12 @@ export abstract class MultiStepAgent<TOut = unknown> {
   }
 
   /** The one place the transcript options are assembled. */
-  protected transcript(mediaAsText = false): ChatMessage[] {
+  protected transcript(mediaAsText = false, omitSteps?: ReadonlySet<string>): ChatMessage[] {
     return this.memory.toMessages({
       systemPrompt: this.systemPrompt,
       toolResults: this.transcriptStyle,
       mediaAsText,
+      ...(omitSteps === undefined ? {} : { omitSteps }),
     });
   }
 
@@ -854,6 +889,8 @@ export abstract class MultiStepAgent<TOut = unknown> {
     this.parkingDecision = undefined;
     this.answerRepairs = 0;
     this.policyRepairs = 0;
+    this.condensationAttempts = 0;
+    this.lastCondensationAttemptStep = undefined;
     this.mediaBytes = 0;
     this.policyCalled.clear();
     this.stepCalled = new Set<string>();
@@ -1090,7 +1127,13 @@ export abstract class MultiStepAgent<TOut = unknown> {
         return;
       }
 
-      yield* this.maybeCondense();
+      yield* this.maybeCondense(context);
+      // A model summary spends against the same budget as a turn, so a summary that crossed the
+      // limit ends the run here instead of letting the next model call start.
+      if (context.limitReached !== undefined) {
+        yield* this.limitRun(context, context.limitReached);
+        return;
+      }
 
       if (
         this.planningInterval > 0 &&
@@ -2538,6 +2581,7 @@ export abstract class MultiStepAgent<TOut = unknown> {
 
   private buildResult(output: unknown, context: RunContext, state: RunState): RunResult<TOut> {
     const cost = this.priceUsage(context.usage);
+    const condensations = this.condensationSummary();
     return makeRunResult<TOut>({
       runId: context.runId,
       output: output as TOut,
@@ -2552,62 +2596,265 @@ export abstract class MultiStepAgent<TOut = unknown> {
       ...(context.pending === undefined ? {} : { pending: context.pending }),
       ...(context.transfer === undefined ? {} : { transfer: context.transfer }),
       ...(cost === undefined ? {} : { cost }),
+      ...(condensations === undefined ? {} : { condensations }),
     });
   }
 
   /**
-   * Hide the oldest action steps behind a summary when the transcript is over budget. The stored
-   * steps stay: this appends a condensation step whose ids the read-time projection drops, and
-   * emits the event that names the loss. A soft trigger whose summarizer throws defers to the next
-   * boundary; a hard trigger falls back to a deterministic summary, because the next model call is
-   * the risk it exists to avoid.
+   * Condensation's share of a result, read from the steps themselves so a resumed run reports the
+   * same count and spend without a second counter that could drift.
    */
-  private async *maybeCondense(): AsyncGenerator<AgentEvent, void> {
-    const options = this.condensation;
-    if (options === undefined) return;
-    const transcript = this.transcript();
-    const estimate = options.estimate ?? estimatedTokens;
-    const size = estimate(transcript);
-    // Whichever limit is lower decides that a condensation is due; the hard one only decides how
-    // it may proceed when the summarizer is unavailable.
-    if (size < Math.min(options.softLimit, options.hardLimit)) return;
+  private condensationSummary(): RunCondensations | undefined {
+    const steps = this.memory.condensationSteps;
+    if (steps.length === 0) return undefined;
+    let usage = EMPTY_TOKEN_USAGE;
+    let usageUnknown = false;
+    for (const step of steps) {
+      if (step.tokenUsage !== undefined) usage = addTokenUsage(usage, step.tokenUsage);
+      if (step.usageReported !== true) usageUnknown = true;
+    }
+    // A spend nobody reported cannot be priced as zero; the result says so instead.
+    const cost = usageUnknown ? undefined : this.priceUsage(usage);
+    return {
+      count: steps.length,
+      usage,
+      usageUnknown,
+      ...(cost === undefined ? {} : { cost }),
+      costBasis: cost === undefined ? "unknown" : "table",
+    };
+  }
 
-    const keepRecent = options.keepRecent ?? 4;
+  /**
+   * Hide the oldest eligible steps behind a summary when the transcript is over the resolved line.
+   * The stored steps stay: this appends a condensation step whose ids the read-time projection
+   * drops, and emits the event that names the loss. The summary's spend is counted against the
+   * same budget as a model turn, and the guards can decline a condensation whose spend would
+   * outrun its saving. A soft trigger whose summarizer throws defers to the next boundary; a hard
+   * trigger falls back to a local summary, because the next model call is the risk it exists to
+   * avoid.
+   */
+  private async *maybeCondense(context: RunContext): AsyncGenerator<AgentEvent, void> {
+    const policy = this.condensation;
+    if (policy === undefined) return;
+    const estimate = policy.estimate ?? estimatedTokens;
+    // A tool-advertising agent sends schemas the transcript does not hold; the default estimate
+    // adds them, so a trigger does not fire late on a tool-heavy step.
+    const overhead = policy.estimate === undefined ? this.estimatedToolPromptTokens() : 0;
+    const transcript = this.transcript();
+    const size = estimate(transcript) + overhead;
+    if (size < Math.min(policy.softLimit, policy.hardLimit)) return;
+
+    const trigger: "soft" | "hard" = size >= policy.hardLimit ? "hard" : "soft";
+    const stepIndex = context.stepIndex;
+    const skipped = (reason: CondensationSkipReason): AgentEvent =>
+      this.emit({ type: "memory.condensationSkipped", stepIndex, trigger, reason });
+
+    // A hard trigger is a safety line: once the attempt cap is spent it still lands a local
+    // summary, which costs nothing. Only a soft trigger is bounded by the cap alone.
+    const attemptCapReached = this.condensationAttempts >= policy.maxCompactionsPerRun;
+    if (attemptCapReached && trigger === "soft") {
+      yield skipped("compactions");
+      return;
+    }
+    // Hard means the next request may not fit, so only the bounded attempt cap applies to it; a
+    // soft line also respects the spacing and remaining-step guards.
+    if (trigger === "soft") {
+      if (
+        this.lastCondensationAttemptStep !== undefined &&
+        stepIndex - this.lastCondensationAttemptStep <= policy.minStepsBetween
+      ) {
+        yield skipped("interval");
+        return;
+      }
+      if (this.maxSteps - stepIndex < policy.minRemainingSteps) {
+        yield skipped("remaining");
+        return;
+      }
+    }
+
     const forgottenIds = this.memory.forgottenIds;
     const candidates = this.memory.steps.filter(
       (step) => (step.kind === "action" || step.kind === "planning") && !forgottenIds.has(step.id),
     );
-    const forgettable = candidates.slice(0, Math.max(0, candidates.length - keepRecent));
-    if (forgettable.length === 0) return;
+    const forgettable = selectForgettable(
+      candidates,
+      policy.keepRecent,
+      policy.tailTokens,
+      estimate,
+      (omit) => this.transcript(false, omit),
+    );
+    if (forgettable.length === 0) {
+      yield skipped("space");
+      return;
+    }
 
-    const trigger: "soft" | "hard" = size >= options.hardLimit ? "hard" : "soft";
-    let summary: string;
-    try {
-      summary =
-        options.summarize === undefined
-          ? deterministicSummary(forgettable.length)
-          : await options.summarize(forgettable, transcript);
-    } catch (error) {
-      if (trigger === "soft") return;
-      this.logger.warn(
-        "The summarizer threw; the hard trigger used a deterministic summary",
-        error,
-      );
-      summary = deterministicSummary(forgettable.length);
+    let text: string;
+    let usage: TokenUsage | undefined;
+    let usageReported = false;
+    if (attemptCapReached) {
+      // The cap is reached and the trigger is hard: the local fallback is the bounded way to
+      // keep the next call safe, and it reports a known zero spend.
+      text =
+        policy.fallbackKind === "count"
+          ? countSummary(forgettable.length)
+          : checkpointSummary(forgettable, policy.maxStepChars);
+      usageReported = true;
+      this.lastCondensationAttemptStep = stepIndex;
+    } else {
+      this.condensationAttempts += 1;
+      this.lastCondensationAttemptStep = stepIndex;
+      try {
+        const produced = await this.produceCondensationSummary(
+          policy,
+          forgettable,
+          transcript,
+          context,
+        );
+        text = produced.text;
+        usage = produced.usage;
+        usageReported = produced.usage !== undefined || produced.local;
+        if (text.trim() === "") throw new Error("the summarizer returned an empty summary");
+      } catch (error) {
+        if (trigger === "soft") {
+          this.logger.warn("The summarizer threw; the soft trigger deferred", error);
+          yield skipped("summarizer");
+          return;
+        }
+        this.logger.warn(
+          "The summarizer threw; the hard trigger used a local deterministic summary",
+          error,
+        );
+        text =
+          policy.fallbackKind === "count"
+            ? countSummary(forgettable.length)
+            : checkpointSummary(forgettable, policy.maxStepChars);
+        usage = undefined;
+        usageReported = true;
+      }
+    }
+
+    // Account the summary before any guard can discard it: the spend happened either way, and a
+    // cost limit must see it before the next model call.
+    if (usage !== undefined) {
+      context.usage = addTokenUsage(context.usage, usage);
+      const costReason = this.spendRunCost(usage, context.budget);
+      context.limitReached = spendBudget(context.budget, usage) ?? costReason;
+      yield this.emit({ type: "usage.updated", usage: context.usage });
+    }
+
+    const forgotten = new Set(forgettable.map((step) => step.id));
+    const kept = this.transcript(false, forgotten);
+    const summaryTurnTokens = Math.ceil(("Earlier steps, condensed:\n" + text).length / 4);
+    const estimatedAfter = estimate(kept) + summaryTurnTokens + overhead;
+    const saved = Math.max(0, size - estimatedAfter);
+
+    // A hard trigger is forced: its payoff gate would trade a known window overflow for a
+    // possible saving, so the gate applies to soft condensations only.
+    if (trigger === "soft" && usage !== undefined && policy.payoff !== "none") {
+      if (policy.payoff === "token") {
+        if (saved < policy.payoffRatio * usage.totalTokens) {
+          yield skipped("payoff");
+          return;
+        }
+      } else {
+        const spent = this.priceUsage(usage);
+        if (spent === undefined) {
+          yield skipped("unknownCost");
+          return;
+        }
+        // The saving is priced at the model's input rate; unknown is never treated as free.
+        const savedCost = this.priceUsage({
+          inputTokens: saved,
+          outputTokens: 0,
+          totalTokens: saved,
+        });
+        if ((savedCost?.microUsd ?? 0) < policy.payoffRatio * spent.microUsd) {
+          yield skipped("payoff");
+          return;
+        }
+      }
+    }
+
+    if (policy.archive !== undefined) {
+      try {
+        await policy.archive({
+          steps: forgettable,
+          summary: text,
+          trigger,
+          estimatedBefore: size,
+          estimatedAfter,
+        });
+      } catch (error) {
+        this.logger.warn("The condensation archive threw; the projection still lands", error);
+      }
     }
 
     const step = new CondensationStep(
-      summary,
+      text,
       forgettable.map((entry) => entry.id),
       trigger,
     );
+    step.estimatedBefore = size;
+    step.estimatedAfter = estimatedAfter;
+    step.usageReported = usageReported;
+    if (usage !== undefined) step.tokenUsage = usage;
     this.memory.addStep(step);
     yield this.emit({
       type: "memory.condensed",
       forgotten: step.forgotten,
       summary: step.summary,
       trigger: step.trigger,
+      stepIndex,
+      estimatedBefore: size,
+      estimatedAfter,
+      ...(usage === undefined ? {} : { usage }),
+      ...(usage === undefined ? {} : { summaryTokens: usage.totalTokens }),
     });
+  }
+
+  /** Produce one summary: the caller's callback, the built-in model, or the local digest. */
+  private async produceCondensationSummary(
+    policy: ResolvedCondensation,
+    forgotten: readonly AnyAgentStep[],
+    transcript: readonly ChatMessage[],
+    context: RunContext,
+  ): Promise<{ text: string; usage: TokenUsage | undefined; local: boolean }> {
+    if (policy.summarize !== undefined) {
+      return { ...normalizeSummary(await policy.summarize(forgotten, transcript)), local: false };
+    }
+    if (policy.summaryKind === "model") {
+      const digest = checkpointSummary(forgotten, policy.maxStepChars);
+      const prompt = renderSummaryPrompt(policy.template, digest, forgotten.length);
+      const completion = await this.model.generate([{ role: "system", content: prompt }], {
+        maxTokens: policy.maxOutputTokens,
+        temperature: 0,
+        signal: context.signal,
+      });
+      return { text: completion.content, usage: completion.usage, local: false };
+    }
+    if (policy.summaryKind === "legacy") {
+      // The 0.3.0 default: no configured summarizer means the count-only local summary.
+      return { text: countSummary(forgotten.length), usage: undefined, local: true };
+    }
+    return {
+      text: checkpointSummary(forgotten, policy.maxStepChars),
+      usage: undefined,
+      local: true,
+    };
+  }
+
+  /**
+   * The estimated tokens the advertised tool schemas add to every request. Zero for an agent
+   * that sends no tools; an estimation failure never blocks a run.
+   */
+  private estimatedToolPromptTokens(): number {
+    if (!this.advertisesTools) return 0;
+    try {
+      const specs = [...this.advertisedRegistry().toSpecs(), this.finalAnswerSpec()];
+      return Math.ceil(JSON.stringify(specs).length / 4);
+    } catch {
+      return 0;
+    }
   }
 
   protected emit(

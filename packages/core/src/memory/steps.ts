@@ -113,6 +113,15 @@ export class CondensationStep extends AgentStep {
   readonly summary: string;
   readonly forgotten: readonly string[];
   readonly trigger: "soft" | "hard";
+  /** The estimated transcript size before this projection was added, when the loop measured it. */
+  estimatedBefore: number | undefined = undefined;
+  /** The estimated transcript size after it, so the event and result can prove what it saved. */
+  estimatedAfter: number | undefined = undefined;
+  /**
+   * Whether the summary's spend is known. True with reported usage or a local zero-spend summary;
+   * false for a caller's summarizer that returned no usage, where zero would be a lie.
+   */
+  usageReported: boolean | undefined = undefined;
 
   constructor(summary: string, forgotten: readonly string[], trigger: "soft" | "hard") {
     super();
@@ -181,6 +190,9 @@ export type StepJSON =
       readonly summary: string;
       readonly forgotten: readonly string[];
       readonly trigger: "soft" | "hard";
+      readonly estimatedBefore?: number;
+      readonly estimatedAfter?: number;
+      readonly usageReported?: boolean;
     })
   | (StepMetaJSON & { readonly kind: "final_answer"; readonly output: unknown });
 
@@ -229,6 +241,9 @@ export function stepToJSON(step: AnyAgentStep): StepJSON {
         summary: step.summary,
         forgotten: step.forgotten,
         trigger: step.trigger,
+        ...(step.estimatedBefore === undefined ? {} : { estimatedBefore: step.estimatedBefore }),
+        ...(step.estimatedAfter === undefined ? {} : { estimatedAfter: step.estimatedAfter }),
+        ...(step.usageReported === undefined ? {} : { usageReported: step.usageReported }),
       };
     case "final_answer":
       return { ...meta, kind: "final_answer", output: step.output };
@@ -272,8 +287,13 @@ function constructStep(json: StepJSON): AnyAgentStep {
     }
     case "message":
       return new MessageStep(json.from, json.text);
-    case "condensation":
-      return new CondensationStep(json.summary, json.forgotten, json.trigger);
+    case "condensation": {
+      const step = new CondensationStep(json.summary, json.forgotten, json.trigger);
+      step.estimatedBefore = json.estimatedBefore;
+      step.estimatedAfter = json.estimatedAfter;
+      step.usageReported = json.usageReported;
+      return step;
+    }
     case "final_answer":
       return new FinalAnswerStep(json.output);
   }

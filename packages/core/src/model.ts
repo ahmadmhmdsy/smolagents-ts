@@ -71,6 +71,12 @@ export interface ModelCapabilities {
   toolCalls: boolean;
   images: boolean;
   audio: boolean;
+  /**
+   * The provider's usable context window in tokens, when the adapter knows it. Condensation
+   * reads it to resolve ratio triggers; absent, a policy that uses ratios must name
+   * `windowTokens` itself. Never guessed: a wrong window is a silent safety failure.
+   */
+  contextWindow?: number;
 }
 
 export interface GenerateOptions {
