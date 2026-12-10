@@ -136,6 +136,7 @@ import { undeliveredMessages, type RunMessage } from "../session/messages.js";
 import {
   budgetSeedFromSteps,
   resolveBudget,
+  resolveLimitsCeiling,
   spendBudget,
   spendCostBudget,
   type LimitStopReason,
@@ -198,6 +199,8 @@ export abstract class MultiStepAgent<TOut = unknown> {
   /** The declared transfer targets, kept so a test or a caller can read the declaration back. */
   readonly transfers: readonly TransferTarget[];
   readonly limits: RunLimits;
+  /** The deployment ceiling every run of this agent resolves against. */
+  private readonly limitsCeiling: Required<RunLimits>;
   private readonly mediaLimits: MediaLimits;
   /** The encoded media this run has admitted so far, counted against `maxRunBytes`. */
   private mediaBytes = 0;
@@ -265,6 +268,7 @@ export abstract class MultiStepAgent<TOut = unknown> {
   constructor(options: AgentOptions) {
     this.model = options.model;
     this.limits = options.limits ?? {};
+    this.limitsCeiling = resolveLimitsCeiling(options.limitsCeiling ?? {});
     this.mediaLimits = { ...DEFAULT_MEDIA_LIMITS, ...options.mediaLimits };
     this.mediaStore = options.mediaStore ?? new MemoryMediaStore();
     this.ownsMediaStore = options.mediaStore === undefined;
@@ -816,7 +820,7 @@ export abstract class MultiStepAgent<TOut = unknown> {
       state: new Map<string, unknown>(),
       usage: EMPTY_TOKEN_USAGE,
       trace: this.exporter === undefined ? undefined : new TraceBuilder(),
-      budget: options.budget?.budget ?? resolveBudget(this.limits),
+      budget: this.runBudget(options),
       limitReached: undefined,
       stepIndex: 0,
       durable: this.store !== undefined && (options.runId !== undefined || fork !== undefined),
@@ -2481,6 +2485,49 @@ export abstract class MultiStepAgent<TOut = unknown> {
       model: this.model.id,
       ...(this.priceTable === undefined ? {} : { table: this.priceTable }),
     });
+  }
+
+  /**
+   * The budget this run enforces. Without a caller handle, resolve the requested limits against the
+   * deployment ceiling. With one, wrap it in a run-local view: the maxima are min(handle, ceiling),
+   * the counters are accessors onto the handle's own counters, and the handle's maxima are never
+   * written, so a shared handle keeps one accounting and a resumed run continues its spend.
+   */
+  private runBudget(options: RunOptions): RunBudget {
+    if (options.budget === undefined) return resolveBudget(this.limits, {}, this.limitsCeiling);
+    const source = options.budget.budget;
+    const ceiling = this.limitsCeiling;
+    const ceilingMicroUsd = Math.round(ceiling.maxCostUsd * 1_000_000);
+    return {
+      maxTurns: Math.min(source.maxTurns, ceiling.maxTurns),
+      maxOutputTokens: Math.min(source.maxOutputTokens, ceiling.maxOutputTokens),
+      maxTotalTokens: Math.min(source.maxTotalTokens, ceiling.maxTotalTokens),
+      maxCostMicroUsd: Math.min(source.maxCostMicroUsd, ceilingMicroUsd),
+      get turns() {
+        return source.turns;
+      },
+      set turns(value: number) {
+        source.turns = value;
+      },
+      get outputTokens() {
+        return source.outputTokens;
+      },
+      set outputTokens(value: number) {
+        source.outputTokens = value;
+      },
+      get totalTokens() {
+        return source.totalTokens;
+      },
+      set totalTokens(value: number) {
+        source.totalTokens = value;
+      },
+      get costMicroUsd() {
+        return source.costMicroUsd;
+      },
+      set costMicroUsd(value: number) {
+        source.costMicroUsd = value;
+      },
+    };
   }
 
   /** Count one turn's cost against the budget, so the cap stops the run before the next call. */

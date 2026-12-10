@@ -7,6 +7,7 @@ import {
   budgetSeedFromSteps,
   createBudgetHandle,
   resolveBudget,
+  resolveLimitsCeiling,
   spendBudget,
 } from "../src/session/budget.js";
 import { MemoryRunStore } from "../src/session/run-store.js";
@@ -134,6 +135,63 @@ describe("the run budget", () => {
       reason: "limitTotalTokens",
     });
     expect(budget.budget.totalTokens).toBe(6);
+  });
+
+  it("lets a deployment raise one ceiling field and keeps the others at the default", () => {
+    const raised = resolveBudget({ maxTotalTokens: 5_000_000 }, {}, { maxTotalTokens: 3_000_000 });
+    expect(raised.maxTotalTokens).toBe(3_000_000);
+    expect(raised.maxTurns).toBe(RUN_LIMITS_CEILING.maxTurns);
+    expect(raised.maxOutputTokens).toBe(RUN_LIMITS_CEILING.maxOutputTokens);
+    expect(
+      resolveBudget({ maxTotalTokens: 2_000_000 }, {}, { maxTotalTokens: 3_000_000 })
+        .maxTotalTokens,
+    ).toBe(2_000_000);
+    expect(
+      resolveBudget({ maxTotalTokens: 99_000_000 }, {}, { maxTotalTokens: 3_000_000 })
+        .maxTotalTokens,
+    ).toBe(3_000_000);
+  });
+
+  it("validates a deployment ceiling before it is used", () => {
+    expect(resolveLimitsCeiling()).toEqual(RUN_LIMITS_CEILING);
+    expect(() => resolveLimitsCeiling({ maxTotalTokens: 1.5 })).toThrow(/maxTotalTokens/);
+    expect(() => resolveLimitsCeiling({ maxOutputTokens: 0 })).toThrow(/maxOutputTokens/);
+    expect(() => resolveLimitsCeiling({ maxCostUsd: Number.POSITIVE_INFINITY })).toThrow(
+      /maxCostUsd/,
+    );
+  });
+
+  it("honours a raised deployment ceiling an agent reports in its result", async () => {
+    const agent = new ToolCallingAgent({
+      model: new MockModel([workTurn(2, "c1"), answerTurn(2, "c2")] as never),
+      tools: [noop],
+      limits: { maxTotalTokens: 2_000_000 },
+      limitsCeiling: { maxTotalTokens: 3_000_000 },
+    });
+    const events = await drain(agent, "work");
+    const last = events.at(-1);
+    expect(last?.type).toBe("run.completed");
+    expect(last?.type === "run.completed" ? last.result.budget?.maxTotalTokens : undefined).toBe(
+      2_000_000,
+    );
+  });
+
+  it("clamps a shared handle run-locally without mutating its maxima", async () => {
+    const handle = createBudgetHandle(
+      { maxTotalTokens: 5_000_000 },
+      {},
+      { maxTotalTokens: 5_000_000 },
+    );
+    const agent = new ToolCallingAgent({
+      model: new MockModel([workTurn(4, "c1"), answerTurn(2, "c2")] as never),
+      tools: [noop],
+      limits: { maxTotalTokens: 5_000_000 },
+      limitsCeiling: { maxTotalTokens: 2 },
+    });
+    const events = await drain(agent, "work", { budget: handle });
+    expect(events.at(-1)).toMatchObject({ type: "run.limitReached", reason: "limitTotalTokens" });
+    expect(handle.budget.maxTotalTokens).toBe(5_000_000);
+    expect(handle.budget.totalTokens).toBe(4);
   });
 
   it("does not reset the counters when a run resumes a record", async () => {

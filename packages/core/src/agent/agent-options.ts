@@ -121,6 +121,13 @@ export interface AgentOptions {
    */
   limits?: RunLimits;
   /**
+   * The ceiling a deployment may raise. Omitted, the package's default ceiling applies. Every
+   * defined field is merged field-wise over `RUN_LIMITS_CEILING` and validated when the agent is
+   * built; a run's requested `limits` are clamped by it. Deployment-only: it must never be derived
+   * from model input.
+   */
+  limitsCeiling?: RunLimits;
+  /**
    * What this run may show and call, as data. A policy narrows the registered tools; a provider
    * is asked once per step and may narrow it further. Omitted, every tool is visible and callable,
    * exactly as before.

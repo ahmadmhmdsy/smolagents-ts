@@ -129,6 +129,7 @@ const RUNTIME_EXPORTS = [
   // budget: limits, a caller-held handle that continues one budget, and its typed stop reason
   "RUN_LIMITS_CEILING",
   "resolveBudget",
+  "resolveLimitsCeiling",
   "createBudgetHandle",
   "spendBudget",
   "budgetSeedFromSteps",

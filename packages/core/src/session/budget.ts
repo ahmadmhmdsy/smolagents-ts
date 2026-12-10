@@ -2,8 +2,9 @@ import type { TokenUsage } from "../types.js";
 import type { AnyAgentStep } from "../memory/steps.js";
 
 /**
- * What a run may spend. Every field is optional; a deployment clamps each one with
- * `RUN_LIMITS_CEILING`, so a caller can ask for a tighter budget but never a looser one.
+ * What a run may spend. Every field is optional; a deployment clamps each one with its own
+ * `limitsCeiling`, which defaults to `RUN_LIMITS_CEILING`, so a caller can ask for a tighter
+ * budget but never a looser one.
  */
 export interface RunLimits {
   /** Model turns, planning turns included. */
@@ -19,7 +20,7 @@ export interface RunLimits {
   readonly maxCostUsd?: number;
 }
 
-/** The ceiling a deployment enforces, whatever a caller asks for. */
+/** The default ceiling: what an unconfigured deployment enforces. A deployment may override it. */
 export const RUN_LIMITS_CEILING = {
   maxTurns: 100,
   maxOutputTokens: 200_000,
@@ -80,32 +81,81 @@ function clamp(requested: number | undefined, ceiling: number, field: keyof RunL
  * clamped by the ceiling. A positive request can never resolve to zero, which would cost nothing
  * and stop the run before its first turn for a reason the caller did not ask for.
  */
-function clampCost(requested: number | undefined): number {
-  if (requested === undefined) return RUN_LIMITS_CEILING.maxCostUsd * 1_000_000;
+function clampCost(requested: number | undefined, ceilingUsd: number): number {
+  const ceilingMicroUsd = Math.round(ceilingUsd * 1_000_000);
+  if (requested === undefined) return ceilingMicroUsd;
   if (!Number.isFinite(requested) || requested <= 0) {
     throw new RangeError("A run limit must be a positive finite number: maxCostUsd");
   }
-  return Math.max(
-    1,
-    Math.min(Math.round(requested * 1_000_000), RUN_LIMITS_CEILING.maxCostUsd * 1_000_000),
-  );
+  const microUsd = Math.round(requested * 1_000_000);
+  if (!Number.isSafeInteger(microUsd)) {
+    throw new RangeError("A run limit is too large to represent in micro-dollars: maxCostUsd");
+  }
+  return Math.max(1, Math.min(microUsd, ceilingMicroUsd));
 }
 
-/** Resolve requested limits into a budget record, clamped by the deployment ceiling. */
-export function resolveBudget(limits: RunLimits = {}, seed: RunBudgetSeed = {}): RunBudget {
+/**
+ * Resolve a deployment ceiling: every defined field is validated and merged field-wise over
+ * `RUN_LIMITS_CEILING`; an omitted field keeps the package default. The package ships no absolute
+ * hard cap — a deployment may choose any representable value — so the bounds here are
+ * representational: a positive safe integer for turns and tokens, a positive finite USD ceiling
+ * whose micro-dollar product is safe.
+ */
+export function resolveLimitsCeiling(overrides: RunLimits = {}): Required<RunLimits> {
   return {
-    maxTurns: clamp(limits.maxTurns, RUN_LIMITS_CEILING.maxTurns, "maxTurns"),
-    maxOutputTokens: clamp(
-      limits.maxOutputTokens,
+    maxTurns: ceilingValue(overrides.maxTurns, RUN_LIMITS_CEILING.maxTurns, "maxTurns"),
+    maxOutputTokens: ceilingValue(
+      overrides.maxOutputTokens,
       RUN_LIMITS_CEILING.maxOutputTokens,
       "maxOutputTokens",
     ),
-    maxTotalTokens: clamp(
-      limits.maxTotalTokens,
+    maxTotalTokens: ceilingValue(
+      overrides.maxTotalTokens,
       RUN_LIMITS_CEILING.maxTotalTokens,
       "maxTotalTokens",
     ),
-    maxCostMicroUsd: clampCost(limits.maxCostUsd),
+    maxCostUsd: ceilingCost(overrides.maxCostUsd, RUN_LIMITS_CEILING.maxCostUsd),
+  };
+}
+
+function ceilingValue(
+  requested: number | undefined,
+  fallback: number,
+  field: keyof RunLimits,
+): number {
+  if (requested === undefined) return fallback;
+  if (!Number.isSafeInteger(requested) || requested <= 0) {
+    throw new RangeError("A deployment ceiling must be a positive safe integer: " + field);
+  }
+  return requested;
+}
+
+function ceilingCost(requested: number | undefined, fallback: number): number {
+  const value = requested ?? fallback;
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new RangeError("A deployment ceiling must be a positive finite number: maxCostUsd");
+  }
+  const microUsd = Math.round(value * 1_000_000);
+  if (microUsd <= 0 || !Number.isSafeInteger(microUsd)) {
+    throw new RangeError(
+      "A deployment ceiling is too large to represent in micro-dollars: maxCostUsd",
+    );
+  }
+  return value;
+}
+
+/** Resolve requested limits into a budget record, clamped by the deployment ceiling. */
+export function resolveBudget(
+  limits: RunLimits = {},
+  seed: RunBudgetSeed = {},
+  ceiling: RunLimits = RUN_LIMITS_CEILING,
+): RunBudget {
+  const bounds = resolveLimitsCeiling(ceiling);
+  return {
+    maxTurns: clamp(limits.maxTurns, bounds.maxTurns, "maxTurns"),
+    maxOutputTokens: clamp(limits.maxOutputTokens, bounds.maxOutputTokens, "maxOutputTokens"),
+    maxTotalTokens: clamp(limits.maxTotalTokens, bounds.maxTotalTokens, "maxTotalTokens"),
+    maxCostMicroUsd: clampCost(limits.maxCostUsd, bounds.maxCostUsd),
     turns: seed.turns ?? 0,
     outputTokens: seed.outputTokens ?? 0,
     totalTokens: seed.totalTokens ?? 0,
@@ -117,8 +167,9 @@ export function resolveBudget(limits: RunLimits = {}, seed: RunBudgetSeed = {}):
 export function createBudgetHandle(
   limits: RunLimits = {},
   seed: RunBudgetSeed = {},
+  ceiling: RunLimits = RUN_LIMITS_CEILING,
 ): RunBudgetHandle {
-  return { budget: resolveBudget(limits, seed) };
+  return { budget: resolveBudget(limits, seed, ceiling) };
 }
 
 /**
