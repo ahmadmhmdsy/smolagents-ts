@@ -35,6 +35,22 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-10T18:45:00+03:00 — condensation council ruled: native is safer, not the same result; the 0.4.0 design awaits the owner's yes
+
+**State.** Six offline seats ruled native `condensation` is not the same result as `dsh-autocompact` or `auto-compact`. It is the same design class as dsh-autocompact (engine-owned, non-destructive), safer on the stored run, weaker on knowledge and cost; auto-compact is host-owned and not portable. Step Zero (simulated): E1 −58.6% total tokens, E2 loses a needed fact, E3 summarizer spend invisible (~48% under-report), E4 break-even 2 naive vs ~7 cache-aware, E5 ~3,205-token floor. No code changed; T-106 awaits the owner's yes on defaults.
+
+**Did.** Ran Step Zero (E1–E5, 5/5 pass), wrote `00-brief.md`–`07-verdict.md` under `.dsh/nativebench/2026-12-10/condensation-council/`, the comparison report, refined plan Phase 5 and T-106/T-107, and updated T-106's evidence.
+
+**Verified.** `bench/step-zero.test.ts` 5/5 green offline; `bench/results.json` written; no provider call or install; no package test run (no package file changed).
+
+**Unverified / open.** No provider-measured number; real summarizer fidelity; provider cache/TTL; DSH live config; commit-order crash window; the bridge builds the child without `condensation` (`runner.ts:474-485`).
+
+**Next.** Owner answers the report's seven default questions; then implement 0.4.0 offline (accounting first).
+
+**Blockers.** Owner yes on defaults (T-106); a separate 0.4.0 release yes; T-97 GUI restart still open.
+
+**Artifacts.** `docs/reports/2026-12-10-condensation-comparison-council.md`, `.dsh/nativebench/2026-12-10/condensation-council/07-verdict.md`, `.../bench/results.json`.
+
 ## 2026-12-10T16:35:00+03:00 — 0.3.0 is published and the profile copy is reinstalled; the restart and live echo remain
 
 **State.** `smolagents-ts@0.3.0` and its twelve scoped packages are on npm: the six fixed-group names at 0.3.0, `exec-pyodide`/`models-gateway`/`react-ui`/`retrieval` at 0.2.1, the CLI at 0.1.3, and `mcp`/`exec-remote` at 0.1.2. The release commit is `7b980de`, its tags are pushed, and CI on it was green. The plugin is 1.1.0 on `@smolagents-ts/core@0.3.0`; the web profile's installed copy carries the 4M/150/120 row and the new runner. The running GUI still holds 1.0.1 until the owner restarts.
@@ -82,20 +98,4 @@ entry is prepended inside the markers below.
 **Blockers.** Owner release yes for T-97 (publish/restart). Nothing else.
 
 **Artifacts.** `docs/reports/2026-12-10-phase1-wiring-smoke.md` (addendum), `.dsh/prodbench/2026-12-10/phase1/z/bridge-run-live-1.json`, run dir above.
-
-## 2026-12-10T14:50:00+03:00 — Phase 1 Z smoke rejected the child tool plane; nested-dispatch fix built, restart pending
-
-**State.** The format probe closed (48/48 fenced, 0/48 native markup, 125,558 processed, echo 200 both ways). The Z wiring smoke then rejected the Phase 0 build: in a clean `bd26cb4` worktree with one injected `include_usage` defect, the child made 69 tool calls and **all 69 failed** with "unknown tool `pwsh`: only `run_code` is callable directly", so 54 memory steps / 780,200 processed / 599 s ended cancelled and the defect stayed unfixed. Root cause: the bridge executed parent tools through `ctx.tools.execute` without the PTC nested-dispatch `parent` token. Fix built: forward `exec.token` through `runBridge` and `bridgeTools`; A12 models the collapse; `npm test` 20/20; installed dist refreshed. Not live until a restart.
-
-**Did.** Ran probe and Z; diagnosed with the DSH source (`core/tools/src/index.ts:1359,1416`; `ptc.ts:547`); changed `src/bridge/tools.ts`, `src/bridge/runner.ts`, `src/tool.ts`; added A12; wrote the wiring report; refreshed the 9 installed dist files.
-
-**Verified.** Probe numbers above; Z evidence: run `c215cd7d` (54 steps, 69/69 collapse errors) and `7c915210`; worktree still holds `include_usage: false`; installed hashes match; 20/20 tests.
-
-**Unverified / open.** Fix not live; Z rerun not done; Standard arm absent (the headless profile has no provider adapter); the first child reply was DSML under a 25.5 KB pack — repeat the pack probe in Phase 4.
-
-**Next.** Owner restarts the GUI; rerun the Z task unchanged; only a pass moves G1 and unblocks Phase 2.
-
-**Blockers.** GUI restart (owner). Phase 2 and T-97 stay blocked on G1.
-
-**Artifacts.** `docs/reports/2026-12-10-phase1-wiring-smoke.md`, `.dsh/prodbench/2026-12-10/phase1/z/`, the run dirs above, A12 in `test/phase0.test.mjs`.
 <!-- rotate:end -->
