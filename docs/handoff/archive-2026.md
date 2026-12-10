@@ -4,6 +4,22 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-10T12:45:00+03:00 — bridge/package council: truthful ledger and bounded child first; ceiling deferred; T-99 suspended
+
+**State.** Council ruling and plan delivered. Answer: fix the instrument and the child's safety first, plugin-only (no package release); improve context and audit; defer the converter and the ceiling until cheap evidence; suspend T-99 until a child-attributed Task A pass and a provider usage channel exist.
+
+**Did.** Mode C Qiyas Council (5 seats, brief, revision, cross) under `.dsh/nativebench/2026-12-10/council/`; wrote the council report and the v1.1 plan (Phase 0 plugin-only, Phase 1 cheap evidence, Phase 2 ceiling minor, Phase 3 child-attributed gate, Phase 4 later); updated T-96/T-97/T-98/T-99/T-101, added T-102/T-103. Docs only; no code or benchmark change.
+
+**Verified.** Ceiling is a package constant (`packages/core/src/session/budget.ts:23-28,95-114`); bridge drops `providerOptions`/reasoning (`src/bridge/model.ts:120-145`); repair branch exists (`multi-step-agent.ts:1226-1245`); failure path zeroes usage and keeps no reply (`src/bridge/runner.ts:247-276`); child plane = parent minus `smolagents_run` (`src/bridge/tools.ts:38-49`); the approval README claim is contradicted by `core/tools/src/index.ts:1512-1519`; the parent pack is reachable as `agent-instructions` messages; the hidden test asserts a contract the prompt omits.
+
+**Unverified / open.** No live run; Phase 0 tests not implemented; the bundle was not reinstalled; owner gates unanswered (reinstall/restart, Phase 1 spend, Phase 2 release/ceiling, Phase 3 spend, one door).
+
+**Next.** Owner yes to Phase 0: rebuild and reinstall `E:/dsh-plugins/dsh-smolagents`, restart the GUI, run `npm test` there; then Phase 1.
+
+**Blockers.** T-99 suspended; T-96 frozen until G2; T-97 needs the package-release yes; T-101's converter needs the Phase 1 corpus.
+
+**Artifacts.** `docs/reports/2026-12-10-bridge-package-council.md`, `docs/plans/2026-12-10-bridge-package-v1-1-plan.md`, `.dsh/nativebench/2026-12-10/council/`.
+
 ## 2026-12-10T08:25:00+03:00 — three-rig comparison: the raw package dies at the 1M ceiling; keep the bridge, expand format/budget/model seams
 
 **State.** Task A (MCP structured-content validation, `bd26cb4`, one hidden test, one route) now has a harness-free package arm beside the published ones: raw package at the shipped 1M ceiling **3/7 fail**, 224.0 s, 30 action turns, 20 tool calls, 102,525 billed / 965,245 processed, **0 files changed** (died `limitTotalTokens` before its first edit); same runner at 5M **2/7 fail**, 803.9 s, 54 turns, 88 calls, 136,943 / 3,081,839, 8 files +144/−8 — it finished but invented the error contract (`extends MCPError`, no `server`, wrong ctor) instead of the repo's `MCPToolError` subclass. Standard native **pass** (660.5 s, 31 steps, 46 calls, 115,019 / 2,397,899); bridge forced **pass** (919.6 s; parent 136,787 + child 59,066 billed; combined 3,863,565 processed; child died at the same 1M cap after 10 edits/2 writes). Both package runs that edited first did so at ~0.2–0.68M processed; the one allowed to finish needed 3.08M — the ceiling is the binding constraint, for raw and bridge alike (T-97 premise confirmed, ~3x headroom needed).

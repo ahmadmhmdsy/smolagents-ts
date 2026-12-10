@@ -35,6 +35,22 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-10T14:50:00+03:00 — Phase 1 Z smoke rejected the child tool plane; nested-dispatch fix built, restart pending
+
+**State.** The format probe closed (48/48 fenced, 0/48 native markup, 125,558 processed, echo 200 both ways). The Z wiring smoke then rejected the Phase 0 build: in a clean `bd26cb4` worktree with one injected `include_usage` defect, the child made 69 tool calls and **all 69 failed** with "unknown tool `pwsh`: only `run_code` is callable directly", so 54 memory steps / 780,200 processed / 599 s ended cancelled and the defect stayed unfixed. Root cause: the bridge executed parent tools through `ctx.tools.execute` without the PTC nested-dispatch `parent` token. Fix built: forward `exec.token` through `runBridge` and `bridgeTools`; A12 models the collapse; `npm test` 20/20; installed dist refreshed. Not live until a restart.
+
+**Did.** Ran probe and Z; diagnosed with the DSH source (`core/tools/src/index.ts:1359,1416`; `ptc.ts:547`); changed `src/bridge/tools.ts`, `src/bridge/runner.ts`, `src/tool.ts`; added A12; wrote the wiring report; refreshed the 9 installed dist files.
+
+**Verified.** Probe numbers above; Z evidence: run `c215cd7d` (54 steps, 69/69 collapse errors) and `7c915210`; worktree still holds `include_usage: false`; installed hashes match; 20/20 tests.
+
+**Unverified / open.** Fix not live; Z rerun not done; Standard arm absent (the headless profile has no provider adapter); the first child reply was DSML under a 25.5 KB pack — repeat the pack probe in Phase 4.
+
+**Next.** Owner restarts the GUI; rerun the Z task unchanged; only a pass moves G1 and unblocks Phase 2.
+
+**Blockers.** GUI restart (owner). Phase 2 and T-97 stay blocked on G1.
+
+**Artifacts.** `docs/reports/2026-12-10-phase1-wiring-smoke.md`, `.dsh/prodbench/2026-12-10/phase1/z/`, the run dirs above, A12 in `test/phase0.test.mjs`.
+
 ## 2026-12-10T14:20:00+03:00 — Phase 0 closed by the live smoke; Phase 1 probe: 48/48 fenced, 0 native markup
 
 **State.** Phase 0 is live: the 13:37 restart runs plugin 1.0.1. One `smolagents_run` smoke returned 6,292 tokens, a 2,842 ms wall, 1 action step, 4 memory steps and an artifact dir, with the six-tool plane, the inherited 12,169-char pack and `clamped:false`. The Phase 1 format probe is done: 6 sessions x 8 streaming turns gave 48/48 fenced replies, 0 native-markup replies, 0 transport errors; the reasoning echo returned 200 with and without `reasoning_effort:"max"`. Only the T-103 wiring smoke remains in Phase 1.
@@ -66,20 +82,4 @@ entry is prepended inside the markers below.
 **Blockers.** GUI restart (owner); Phase 1 spend (owner); T-97 package release (owner); T-99 suspended.
 
 **Artifacts.** `docs/reports/2026-12-10-phase0-bridge-implementation.md`, `E:/dsh-plugins/dsh-smolagents/test/phase0.test.mjs`, backup path above.
-
-## 2026-12-10T12:45:00+03:00 — bridge/package council: truthful ledger and bounded child first; ceiling deferred; T-99 suspended
-
-**State.** Council ruling and plan delivered. Answer: fix the instrument and the child's safety first, plugin-only (no package release); improve context and audit; defer the converter and the ceiling until cheap evidence; suspend T-99 until a child-attributed Task A pass and a provider usage channel exist.
-
-**Did.** Mode C Qiyas Council (5 seats, brief, revision, cross) under `.dsh/nativebench/2026-12-10/council/`; wrote the council report and the v1.1 plan (Phase 0 plugin-only, Phase 1 cheap evidence, Phase 2 ceiling minor, Phase 3 child-attributed gate, Phase 4 later); updated T-96/T-97/T-98/T-99/T-101, added T-102/T-103. Docs only; no code or benchmark change.
-
-**Verified.** Ceiling is a package constant (`packages/core/src/session/budget.ts:23-28,95-114`); bridge drops `providerOptions`/reasoning (`src/bridge/model.ts:120-145`); repair branch exists (`multi-step-agent.ts:1226-1245`); failure path zeroes usage and keeps no reply (`src/bridge/runner.ts:247-276`); child plane = parent minus `smolagents_run` (`src/bridge/tools.ts:38-49`); the approval README claim is contradicted by `core/tools/src/index.ts:1512-1519`; the parent pack is reachable as `agent-instructions` messages; the hidden test asserts a contract the prompt omits.
-
-**Unverified / open.** No live run; Phase 0 tests not implemented; the bundle was not reinstalled; owner gates unanswered (reinstall/restart, Phase 1 spend, Phase 2 release/ceiling, Phase 3 spend, one door).
-
-**Next.** Owner yes to Phase 0: rebuild and reinstall `E:/dsh-plugins/dsh-smolagents`, restart the GUI, run `npm test` there; then Phase 1.
-
-**Blockers.** T-99 suspended; T-96 frozen until G2; T-97 needs the package-release yes; T-101's converter needs the Phase 1 corpus.
-
-**Artifacts.** `docs/reports/2026-12-10-bridge-package-council.md`, `docs/plans/2026-12-10-bridge-package-v1-1-plan.md`, `.dsh/nativebench/2026-12-10/council/`.
 <!-- rotate:end -->

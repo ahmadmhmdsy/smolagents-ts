@@ -407,3 +407,13 @@ pnpm --filter @smolagents-ts/core run typecheck
   clean worktree, arms = fixed bridge child (six tools, pack, 1M) and DSH Standard, n=2/arm,
   alternating order, reject-only; it is a wiring check, not a format ruler.
 - **Evidence location:** `.dsh/prodbench/2026-12-10/phase1/{probe.json,probe-raw.jsonl,echo.json}`.
+
+### Phase 1 outcome (2026-12-10T14:50+03:00, after the first Z run)
+
+- Probe: 6 sessions x 8 turns, 48/48 fenced, 0/48 native markup, 125,558 processed, echo 200 with
+  and without `reasoning_effort`; see the probe report.
+- Z wiring smoke: **rejected**. The child made 69 tool calls and all 69 returned the harness's
+  PTC collapse error (`only run_code is callable directly`); the one-line defect stayed unfixed.
+  Root cause and fix are in the wiring report and T-104.
+- G1 is **not passed**: Phase 2 and T-97 stay blocked until the fix is live (owner restart) and the
+  same Z task is rerun unchanged. The Standard arm was not staged (no headless provider adapter).
