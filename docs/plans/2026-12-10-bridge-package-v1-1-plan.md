@@ -209,8 +209,11 @@ audio: false }` for a CodeAgent (it advertises no tool schemas, `multi-step-agen
 
 ### Phase 2 — the deployment ceiling, a package minor release (T-97)
 
-- **Status:** proposed; blocked by Phase 0 and G1; owner-gated: a decision record, a published minor,
-  a plugin dependency bump, reinstall and a restart.
+- **Status:** owner approved 2026-12-10T15:20; revised by the council ruling
+  (`docs/reports/2026-12-10-phase2-ceiling-council.md`) and decision 0050. Where the bullets below
+  name a 10M hard cap, two honoured fields or a 3M row, the revision after this section wins.
+  Implementation is complete and green (core typecheck, build and 72 files / 839 tests; plugin
+  `npm test` 23/23); the release, reinstall and live acceptance remain.
 - **Decision record (to be accepted first, numbered at writing time; nearest owner:
   `docs/09-decisions/0027-a-run-that-runs-out-of-room-throws.md` owns run endings, not ceilings):**
   "A deployment may override the run-limits ceiling explicitly." Contents: the option is
@@ -244,6 +247,45 @@ audio: false }` for a CodeAgent (it advertises no tool schemas, `multi-step-agen
 - **If the owner refuses the package change:** T-97 stays open, the ceiling stays 1M, T-99 stays
   suspended, and Phase 3 can still run as a 1M gate with the understanding that a cap stop is a
   limit result, not a delegation verdict.
+
+### Phase 2 revision — the council ruling (2026-12-10T15:45+03:00)
+
+The owner's constraint — no hardcode unless the process must, maximum configuration — changed the
+design. The executable ruling is `docs/reports/2026-12-10-phase2-ceiling-council.md`; the accepted
+record is `docs/09-decisions/0050-a-deployment-sets-the-run-limits-ceiling.md`.
+
+- **Package 0.3.0:** `resolveLimitsCeiling(overrides?): Required<RunLimits>` (field-wise over
+  `RUN_LIMITS_CEILING`, validated, `RangeError` naming the field); third `ceiling` argument on
+  `resolveBudget` and `createBudgetHandle`; `AgentOptions.limitsCeiling?: RunLimits` (all four
+  fields); a supplied handle is wrapped run-locally as `min(handle.max, ceiling)` with shared
+  counters and unmutated maxima; no `RUN_LIMITS_HARD_CEILING`; `RUN_LIMITS_CEILING` unchanged as the
+  default; `priceTable` untouched (T-105 forwards it in the plugin).
+- **Plugin 1.1.0:** enforce `RuntimeConfig.limitsCeiling`, delete the local constant clamp, echo the
+  resolved budget per field plus `costPricing` in the tool result and `run.json`; row
+  `maxSteps: 120`, `limitsCeiling: { maxTotalTokens: 4_000_000, maxTurns: 150, maxCostUsd: 100 }`,
+  wall 900000 kept; no per-call limits field; no refusal on an unpriced route (warn + echo unknown).
+- **Step Zero:** offline scripted model, ceiling 30, request 60, stops at 30 and echoes it; the
+  decision table is in the report. Live acceptance: one child run echoes 4M/150/120 without a
+  `limitTotalTokens` stop; installed core version + SHA recorded.
+- **Follow-up:** T-105 forwards a deployment price table so `maxCostUsd` becomes real.
+
+### Phase 2 implementation outcome (2026-12-10T16:05+03:00)
+
+- **Core:** `resolveLimitsCeiling` plus the third ceiling argument on `resolveBudget` and
+  `createBudgetHandle`; `AgentOptions.limitsCeiling`; a supplied handle is wrapped run-locally in
+  `MultiStepAgent.runBudget` (minima for maxima, accessors for counters, the handle is never
+  mutated). `pnpm --filter @smolagents-ts/core typecheck`, `build` and `vitest run --project core`
+  are green (72 files / 839 tests); `RUN_LIMITS_CEILING` is unchanged and no source writes it.
+- **Plugin:** `effectiveLimits` resolves the deployment ceiling before the child is built and the
+  child receives the same ceiling as `AgentOptions.limitsCeiling`; the echo carries every request,
+  the applied `limitsCeiling` and `costPricing`; the row is `maxSteps: 120` with
+  `limitsCeiling: {maxTotalTokens: 4_000_000, maxTurns: 150, maxCostUsd: 100}`; A13-A15 were added;
+  `npm test` 23/23. A request above the ceiling is clamped, an invalid ceiling is a `RangeError`
+  before the first model call.
+- **Cost:** the `opencode-go` route is not in the shipped price table, so the echo reports
+  `costPricing: unknown` and `maxCostUsd` cannot bind; T-105 forwards a deployment price table.
+- **Remaining:** add the changeset, publish 0.3.0, bump the plugin ranges, reinstall the bundle,
+  restart and run the live acceptance (one child run echoes 4M/150/120 without `limitTotalTokens`).
 
 ### Phase 3 — child-attributed forced Task A gate (T-99 decision input)
 
@@ -301,17 +343,45 @@ audio: false }` for a CodeAgent (it advertises no tool schemas, `multi-step-agen
   it to every harness preset the bundle copies.
 - **T-96 (delegated-arm rerun) and T-100 (Agent Teams):** unchanged; T-96 stays frozen until G2.
 
+### Phase 5 — native, configurable condensation (T-106/T-107)
+
+- **Status:** proposed 2026-12-10 at the owner's request: a native compaction path that makes runs
+  cheaper without hiding tokens, configurable rather than hardcoded. Research memo:
+  `.dsh/nativebench/2026-12-10/phase2-council/autocompact-research.md`. Neither the harness
+  `dsh-autocompact` plugin nor the Claude Code hooks publish aggregate cost figures, so no vendor
+  number is adopted as a default.
+- **Premise:** the package already has the seam — `AgentOptions.condensation` (`softLimit`,
+  `hardLimit`, `keepRecent`, `summarize`, `estimate`) and `maybeCondense()` in the loop — but the
+  bridge child is built without it, so the child's transcript grows until the token ceiling stops it.
+  The harness plugin is trigger/drop/summarize with its own thresholds; the Claude Code repository is
+  hook-based, not an engine.
+- **Design constraints:** every threshold comes from deployment config (no hardcoded ratio or turn
+  count); the summarizer is explicit (`deterministic` default, `model` opt-in); the summarizer's own
+  usage is measured and reported rather than invisible; a dropped tool result leaves a marker and the
+  artifact records what was dropped; condensation never fires on the step that is about to end the
+  run; the child's `run.json` echoes the condensation config actually applied; the estimate stays
+  deterministic so a gate is reproducible.
+- **Work:** T-106 writes the design appendix (config schema, accounting, a scripted-model Step Zero,
+  the cost gate) and takes the owner's yes on defaults; T-107 wires the bridge child, adds the
+  artifact fields and tests, and runs one A/B on the same task measuring processed tokens and wall
+  (child-attributed, never pooled).
+- **Non-goal:** changing the harness session's own context policy; that is `dsh-autocompact`'s
+  surface and a separate decision.
+
 ## Task map
 
-| task        | phase                                                               | owner gate                             | close when                                                                                                                     |
-| ----------- | ------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| T-98        | Phase 0                                                             | none                                   | the failure ledger test and the tool-result test are green; no zero header on a failed run                                     |
-| T-102 (new) | Phase 0                                                             | reinstall + restart                    | the plane/deny-list, depth, pack, limits echo, capabilities, step count, approval and preset tests are green; README corrected |
-| T-101       | Phase 0 (reasoning/forward) + Phase 1 (probe) + Phase 4 (converter) | Phase 1 spend                          | reasoning echo test green, probe pre-registered and run, corpus captured; converter is a Phase 4 decision                      |
-| T-103 (new) | Phase 1                                                             | probe/smoke spend                      | probe and Z smoke results recorded; G1 decision written                                                                        |
-| T-97        | Phase 2                                                             | decision + release + restart + ceiling | a run at 3M finishes without a cap stop and effective limits are reported                                                      |
-| T-99        | Phase 3 input                                                       | benchmark spend                        | child-attributed G2 result recorded; routing decision separately gated                                                         |
-| T-96        | after G2                                                            | owner                                  | frozen until G2 passes                                                                                                         |
+| task        | phase                                                               | owner gate                    | close when                                                                                                                     |
+| ----------- | ------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| T-98        | Phase 0                                                             | none                          | the failure ledger test and the tool-result test are green; no zero header on a failed run                                     |
+| T-102 (new) | Phase 0                                                             | reinstall + restart           | the plane/deny-list, depth, pack, limits echo, capabilities, step count, approval and preset tests are green; README corrected |
+| T-101       | Phase 0 (reasoning/forward) + Phase 1 (probe) + Phase 4 (converter) | Phase 1 spend                 | reasoning echo test green, probe pre-registered and run, corpus captured; converter is a Phase 4 decision                      |
+| T-103 (new) | Phase 1                                                             | probe/smoke spend             | probe and Z smoke results recorded; G1 decision written                                                                        |
+| T-97        | Phase 2                                                             | publish + reinstall + restart | a live child run echoes 4M/150/120 without a `limitTotalTokens` stop; installed core version + SHA recorded                    |
+| T-105       | Phase 2 follow-up                                                   | owner release                 | a deployment price table reaches the child, so `maxCostUsd` can stop a priced route                                            |
+| T-106       | Phase 5                                                             | owner config                  | the native condensation design is accepted, every threshold configurable, the cost gate defined                                |
+| T-107       | Phase 5                                                             | after T-106                   | the bridge child condenses on the configured thresholds and reports the summarizer's own usage                                 |
+| T-99        | Phase 3 input                                                       | benchmark spend               | child-attributed G2 result recorded; routing decision separately gated                                                         |
+| T-96        | after G2                                                            | owner                         | frozen until G2 passes                                                                                                         |
 
 ## Metrics and accounting (pinned for every phase)
 
@@ -344,7 +414,7 @@ audio: false }` for a CodeAgent (it advertises no tool schemas, `multi-step-agen
    row edit needs it). Nothing is published and nothing is spent.
 2. **Phase 1 spend?** ~30 probe requests plus up to four short runs, capped, pre-registered.
 3. **Phase 2 package?** Accept the ceiling decision record, a 0.3.0 release, a plugin dependency
-   bump, the 3M row value and one restart.
+   bump, the 4M/150/120 row value and one restart. Approved 2026-12-10T15:20; the release steps remain.
 4. **Phase 3 spend?** The pre-registered forced Task A after Phases 0–2; the estimate is reported
    before the first call.
 5. **One door?** Confirm the preset ships `smolagents_run` only (delegate row absent, provider row
