@@ -284,8 +284,10 @@ record is `docs/09-decisions/0050-a-deployment-sets-the-run-limits-ceiling.md`.
   before the first model call.
 - **Cost:** the `opencode-go` route is not in the shipped price table, so the echo reports
   `costPricing: unknown` and `maxCostUsd` cannot bind; T-105 forwards a deployment price table.
-- **Remaining:** add the changeset, publish 0.3.0, bump the plugin ranges, reinstall the bundle,
-  restart and run the live acceptance (one child run echoes 4M/150/120 without `limitTotalTokens`).
+- **Released:** 0.3.0 published 2026-12-10T16:25+03:00 from `7b980de` (all thirteen names; tags pushed);
+  the plugin is 1.1.0 on the published `@smolagents-ts/core@0.3.0` and the profile copy was reinstalled.
+- **Remaining:** the owner restart and the live acceptance (one child run echoes 4M/150/120 without
+  `limitTotalTokens`).
 
 ### Phase 3 — child-attributed forced Task A gate (T-99 decision input)
 

@@ -4,6 +4,22 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-10T14:20:00+03:00 — Phase 0 closed by the live smoke; Phase 1 probe: 48/48 fenced, 0 native markup
+
+**State.** Phase 0 is live: the 13:37 restart runs plugin 1.0.1. One `smolagents_run` smoke returned 6,292 tokens, a 2,842 ms wall, 1 action step, 4 memory steps and an artifact dir, with the six-tool plane, the inherited 12,169-char pack and `clamped:false`. The Phase 1 format probe is done: 6 sessions x 8 streaming turns gave 48/48 fenced replies, 0 native-markup replies, 0 transport errors; the reasoning echo returned 200 with and without `reasoning_effort:"max"`. Only the T-103 wiring smoke remains in Phase 1.
+
+**Did.** Exported `DEFAULT_INSTRUCTIONS`; appended the Phase 1 pre-registration; added `test/format-probe.mjs` (real CodeAgent prompt + six fake tools, resumable after the 120 s runner deadline killed the first attempt at turn 40); wrote the probe run under `.dsh/prodbench/2026-12-10/phase1/`; closed T-98/T-102.
+
+**Verified.** Smoke: answer "4", state success, 6,155 in + 137 out = 6,292, wall 2,842 ms, memorySteps 4, limits 60/900000, childPlane six, pack sources AGENTS.md+CLAUDE.md+packages/core/AGENTS.md sha256 87e05518…; run.json and trace.json carry the new fields. Probe: 118,820 input + 6,738 output = 125,558 processed, no cache; echo 1.43 s plain, 1.34 s effort-max.
+
+**Unverified / open.** The probe used the base child prompt (9,612 chars) without the 12 K parent pack, so it bounds the template+format-line tax only; n=6; one route/model; no file executed. The Z smoke has not run.
+
+**Next.** Run the T-103 Z wiring smoke (type repair at `bd26cb4`, n=2/arm, bridge child vs DSH Standard, reject-only); G1 then decides Phase 2.
+
+**Blockers.** T-103 spend (≤4 short runs) under the earlier yes; T-97 package release and T-99 stay owner/suspended.
+
+**Artifacts.** `docs/reports/2026-12-10-phase1-format-probe.md`, `.dsh/prodbench/2026-12-10/phase1/{probe.json,probe-raw.jsonl,echo.json}`, smoke dir `…/dsh-smolagents-runs/56735324-012b-4c0d-876e-7461f391d38f`.
+
 ## 2026-12-10T13:35:00+03:00 — Phase 0 bridge truth/safety implemented: 19 offline tests green; 1.0.1 reinstalled, GUI restart pending
 
 **State.** Phase 0 of the v1.1 plan is implemented in `E:/dsh-plugins/dsh-smolagents` at 1.0.1. A failed child now returns the tokens it spent, the measured wall, the error and its artifact directory; delegation doors are denied by name and a nested child is refused at depth 1; the parent's instruction pack is inherited after the format line; effective limits are echoed with `clamped`; `reasoningEffort` is forwarded; the patch carries the six-tool plane and an opt-in persona. All 19 offline tests pass. The profile was reinstalled with the new build, but the running GUI still has 0.1.0 in memory: one restart is the remaining gate.
