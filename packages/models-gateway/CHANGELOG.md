@@ -1,5 +1,14 @@
 # @smolagents-ts/models-gateway
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [23a1239]
+- Updated dependencies [1fd5c17]
+  - @smolagents-ts/core@0.3.0
+  - @smolagents-ts/models@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes

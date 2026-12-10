@@ -1,5 +1,21 @@
 # @smolagents-ts/core
 
+## 0.3.0
+
+### Minor Changes
+
+- 23a1239: A deployment can raise the run-limits ceiling explicitly. `resolveLimitsCeiling(overrides?)` merges any subset of `RunLimits` field-wise over `RUN_LIMITS_CEILING` and validates every value (`RangeError` naming the field). `resolveBudget` and `createBudgetHandle` take that resolved ceiling as their third argument, and `AgentOptions.limitsCeiling` applies it to every run of an agent; a caller-held budget handle is wrapped run-locally so its maxima can only tighten and its counters stay shared and unmutated. The exported default ceiling is unchanged, so an omitted option is byte-identical to today. Cost stays advisory: a route the shipped price table does not price reports `costPricing: unknown` and a dollar cap cannot bind it.
+
+### Patch Changes
+
+- 1fd5c17: Validate MCP structured content against the declared output schema and ship a per-run QuickJS executor factory.
+
+  `@smolagents-ts/mcp`: an adapted tool with `structuredOutput: true` and an output schema now validates the server's `structuredContent`; a mismatch throws `ToolOutputValidationError` carrying the tool name and the failing value. With no output schema, or with `structuredOutput: false`, the value passes through unchanged.
+
+  `@smolagents-ts/exec-quickjs`: `createQuickJSExecutorFactory(options)` builds a fresh `QuickJSExecutor` per call, and a disposed instance refuses reuse with an `AgentExecutionError` whose message points at the factory.
+
+  `@smolagents-ts/core`: `CodeAgent` accepts a per-run `CodeExecutorFactory` as its `executor`, builds one executor at the start of every run, and disposes it when the run ends.
+
 ## 0.2.0
 
 ### Minor Changes
