@@ -20,7 +20,7 @@ as `vitest --project mcp`; exit 0 = pass.
 |---|---|---|---|---|
 | **raw package** | `@smolagents-ts` `CodeAgent` (package loop) | 6 hand-written host tools in a ~180-line runner: `read`, `write`, `edit`, `pwsh`, `glob`, `grep`, worktree-contained | `OpenAICompatibleModel`, non-streaming `generate`, **no reasoning field in the adapter**; default capabilities claim tool calls/images/audio | package ceiling `RUN_LIMITS_CEILING.maxTotalTokens` = 1M (shipped) or 5M (diagnostic); `maxSteps` 60 |
 | **DSH native** | DSH `ReactLoopAgent` (streamed completion + native tool calls) | 94 tools (preset + host plane: MCP, Agent Teams, `smolagents_run`, …) | DSH route, `reasoningEffort: max`; streaming | no cumulative cap in DSH (the 2M pilot budget is the benchmark runner's) |
-| **DSH + bridge** | DSH parent loop `→` `smolagents_run` `→` package `CodeAgent` child | child: 4 bridged host tools (`read`, `write`, `edit`, `pwsh`); parent: 96 tools | child model = `HarnessModel`, streaming through `ctx.llm.stream`, **`reasoningEffort` not forwarded** | child: 1M ceiling, `maxSteps` 60, 180 s per action, 600 s wall; parent unforced |
+| **DSH + bridge** | DSH parent loop `→` `smolagents_run` `→` package `CodeAgent` child | child: the parent's whole plane minus `smolagents_run` (~93 bridged tools, 94 schemas; 4 exercised: `read`, `write`, `edit`, `pwsh`); parent: 96 tools | child model = `HarnessModel`, streaming through `ctx.llm.stream`, **`reasoningEffort` not forwarded** | child: 1M ceiling, `maxSteps` 60, 180 s per action, 600 s wall; parent unforced |
 
 The raw arm is `.dsh/nativebench/2026-12-10/runner.mjs`; it imports the built packages,
 gives the agent the bridge's own `DEFAULT_INSTRUCTIONS` text verbatim (so the *action format*
@@ -43,7 +43,7 @@ raw arm, `turn/start→turn/end` for DSH.
 |---|---|---|---|
 | model request / history | package loop: one completion per step, history in `agent.memory` | DSH loop: streamed request per step, history derived from the durable event log | DSH parent owns its history; the package child owns a separate in-memory history |
 | action format | fenced JavaScript → QuickJS guest → host tools; `CodeAgent` advertises **no tool schemas** | native tool calls in the response; the loop executes the batch through the tools pipeline | child: same as raw; parent: same as DSH |
-| tool plane | whatever the deployment passes in (here a hand-written 6-tool runner) | 94 tools, MCP mounted, Agent Teams, `smolagents_run` | child sees 4 bridged DSH tools; parent sees 96 |
+| tool plane | whatever the deployment passes in (here a hand-written 6-tool runner) | 94 tools, MCP mounted, Agent Teams, `smolagents_run` | child sees the parent's plane minus `smolagents_run` (~93 tools); parent sees 96 |
 | workspace instructions | none auto-loaded; the model must read `AGENTS.md`/READMEs itself | auto-loaded, ~48.4K chars of `AGENTS.md` + skill catalog injected as user-role context | child gets only the package system prompt + custom instructions — no instruction-file injection |
 | approvals / sandbox | none — the runner itself confines paths | approval pipeline + sandbox policy | the parent's gate is not on the child path (documented in the bundle README, not re-tested) |
 | budget | hard cumulative `RUN_LIMITS_CEILING` (1M) enforced in the loop | per-request `maxTokens` + compaction; cumulative cap is external | child inherits the 1M cumulative cap; parent has none |
@@ -164,11 +164,13 @@ already has that agent class.
 **F5 — The harness's context scaffolding is part of its advantage.** Standard started with
 ~48.4K chars of instruction files + 94 tool schemas; the raw arm started with a 11,095-char
 package prompt and had to discover the workspace by reading (12–31 `read`s per run). The
-child had only 4 tools and no instruction injection, yet reached its first edit after ~201K
-processed tokens, versus ~682K for the raw 5M run — so tool/instruction shape moves the
-"time to first correct edit" by ~3x. This is a config/scaffolding difference that a bridge
-can narrow (wider child tool set, instruction text in custom instructions), not a loop
-defect.
+child inherited the parent's ~93-tool plane (its first request was 17.5K fresh tokens of
+package prompt + tool descriptions) but got no instruction-file injection; the raw arm had 6
+tools and a 2.7K-token first request. The child reached its first edit after ~201K processed
+tokens, versus ~682K for the raw 5M run — but n=1 and the samples differ, so this is a
+hypothesis (tool-description breadth and model sampling both move it), not an attribution.
+The one asymmetry the bridge can close cheaply is instruction injection: the child sees the
+tools but not the workspace instruction pack.
 
 **F6 — The package loop is not intrinsically wasteful per step; the task is long.** Processed
 per model turn is *lower* than Standard's (32–57K vs 77K). The 3.08M total is 54 turns of an
@@ -213,8 +215,8 @@ The question was "wrap, bridge, or expand". On this evidence:
    - **Budget + accounting (F2, F7):** make the per-run ceiling a deployment option (T-97)
      and surface it in the child config; on failure, sum step usage and wall into the
      artifact (T-98) and let the bridge return child usage as structured data, not prose.
-   Optional fourth, cheap: widen the child tool set/instruction text (F5) — 4 tools and no
-   instruction injection is a handicap no loop should inherit.
+   Optional fourth, cheap: inject the workspace instruction pack into the child's custom
+   instructions (F5). It already has the full tool plane; it is the context that is missing.
 4. **Gates.** T-99 stays blocked until those three land and one forced delegation completes
    Task A without hitting a ceiling and passes the hidden test; that run should also carry
    the same instruction pack and tool plane as the raw arm, so the comparison is like-for-like.
