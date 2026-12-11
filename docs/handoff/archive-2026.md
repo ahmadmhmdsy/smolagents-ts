@@ -4,6 +4,22 @@ Rotated entries, newest first. Rotation moves; it never deletes.
 
 ---
 
+## 2026-12-10T16:35:00+03:00 — 0.3.0 is published and the profile copy is reinstalled; the restart and live echo remain
+
+**State.** `smolagents-ts@0.3.0` and its twelve scoped packages are on npm: the six fixed-group names at 0.3.0, `exec-pyodide`/`models-gateway`/`react-ui`/`retrieval` at 0.2.1, the CLI at 0.1.3, and `mcp`/`exec-remote` at 0.1.2. The release commit is `7b980de`, its tags are pushed, and CI on it was green. The plugin is 1.1.0 on `@smolagents-ts/core@0.3.0`; the web profile's installed copy carries the 4M/150/120 row and the new runner. The running GUI still holds 1.0.1 until the owner restarts.
+
+**Did.** Ran the full gate (green after moving two local scratch scripts out of lint scope), bumped and published 0.3.0, pushed tags, verified the registry from a clean consumer (facade VERSION 0.3.0, 147 exports; core VERSION 0.3.0 with `resolveLimitsCeiling`), reinstalled the plugin and the profile copy, and recorded the evidence.
+
+**Verified.** `pnpm gate` exit 0; `git push --follow-tags` pushed the release tags; `npm view` answered every expected version; plugin `npm test` 23/23 against the published 0.3.0; profile `dsh-smolagents` 1.1.0 with `core@0.3.0` and the ceiling row.
+
+**Unverified / open.** The live child run: it needs the owner's GUI restart, then one `smolagents_run` must echo effective 4M/150/120 without a `limitTotalTokens` stop. The `opencode-go` route stays unpriced (`costPricing: unknown`), so `maxCostUsd` is advisory until T-105.
+
+**Next.** Owner restarts the GUI; run the live acceptance and record the installed core version and SHA. Then Phase 3's pre-registration.
+
+**Blockers.** Owner restart; nothing else.
+
+**Artifacts.** `docs/reports/2026-12-10-0.3.0-release-note.md`, `docs/reports/2026-12-10-phase2-ceiling-council.md`, tag `smolagents-ts@0.3.0`, profile `C:/Users/AhmadMhmoud/.dsh/profiles/web`.
+
 ## 2026-12-10T16:10:00+03:00 — Phase 2 is implemented and green; the release, reinstall and restart remain
 
 **State.** The deployment-ceiling seam is in the package and the plugin: `resolveLimitsCeiling` plus the third ceiling argument, `AgentOptions.limitsCeiling`, a run-local handle view, the plugin echo (`limitsCeiling`, `costPricing`), and a 4M/150/120 row with `maxSteps: 120`. Core typecheck, build and 72 files / 839 tests pass; the plugin compiles and its 23 offline tests pass. Nothing is published or installed yet.

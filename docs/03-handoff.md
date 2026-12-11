@@ -35,6 +35,22 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-11T13:20:00+03:00 — T-97 and T-107 are closed; the measured condensation policy is off
+
+**State.** The child ceiling is live and configurable (4M in the profile; a 200M override was proved and removed), and plugin 1.2.0 wires condensation into the bridge child with a full echo in the tool result and `run.json`. The live A/B found no saving for the tested policy: off processed 125,079 tokens in 7 action steps, the configured arm processed 330,621 in 24, and the child re-read the same files; both answers were correct. The default stays off.
+
+**Did.** Added the serializable policy to the runner, the echo and its tool-schema mapping, and A17–A20 to the plugin tests; installed 1.2.0 into the web profile; ran the off arm, a 30k pilot that never triggered, the 5k/10k arm, and a restore smoke; removed the profile override; wrote the T-107 report, updated the plan, tasks and task archive, and added the plugin README measurement note.
+
+**Verified.** Plugin `npm test` 28/28; live child echo 4,000,000 tokens and no `limitTotalTokens` stop; 200,000,000 override echoed and removed; off 125,079 processed / 17.7 s / 6 calls; on 330,621 / 107.2 s / 28 calls / 21 hard compactions; both answers 720; restore smoke reports no condensation and a 4M ceiling; 9/9 installed dist hashes match.
+
+**Unverified / open.** Only one task, one route and one day; the route is unpriced so no dollar comparable; no threshold above the instruction-pack baseline has been measured on a task that does not depend on hidden steps; T-105 and T-96 remain.
+
+**Next.** Commit and push the docs; run prettier, the context validator and rotation check; no release is needed for the private plugin.
+
+**Blockers.** None for T-97/T-107. T-96 still needs an owner yes and G2.
+
+**Artifacts.** `docs/reports/2026-12-11-condensation-bridge-ab.md`; `.dsh/condensation-ab/`; `E:/dsh-plugins/dsh-smolagents` (1.2.0); profile `C:/Users/AhmadMhmoud/.dsh/profiles/web`.
+
 ## 2026-12-10T21:25:00+03:00 — 0.4.0 is published and installed; restart, T-97 echo and T-107 A/B remain
 
 **State.** 0.4.0 is on npm (13 names: six fixed plus the facade at 0.4.0, independents at 0.2.2/0.1.4/0.1.3); tags and the GitHub release are up. Plugin 1.1.1 runs on the published core 0.4.0 and is reinstalled in the web profile; the running GUI keeps the old modules until restarted. T-107 is unwired and T-97's live 4M echo is unrun.
@@ -82,20 +98,4 @@ entry is prepended inside the markers below.
 **Blockers.** Owner yes on defaults (T-106); a separate 0.4.0 release yes; T-97 GUI restart still open.
 
 **Artifacts.** `docs/reports/2026-12-10-condensation-comparison-council.md`, `.dsh/nativebench/2026-12-10/condensation-council/07-verdict.md`, `.../bench/results.json`.
-
-## 2026-12-10T16:35:00+03:00 — 0.3.0 is published and the profile copy is reinstalled; the restart and live echo remain
-
-**State.** `smolagents-ts@0.3.0` and its twelve scoped packages are on npm: the six fixed-group names at 0.3.0, `exec-pyodide`/`models-gateway`/`react-ui`/`retrieval` at 0.2.1, the CLI at 0.1.3, and `mcp`/`exec-remote` at 0.1.2. The release commit is `7b980de`, its tags are pushed, and CI on it was green. The plugin is 1.1.0 on `@smolagents-ts/core@0.3.0`; the web profile's installed copy carries the 4M/150/120 row and the new runner. The running GUI still holds 1.0.1 until the owner restarts.
-
-**Did.** Ran the full gate (green after moving two local scratch scripts out of lint scope), bumped and published 0.3.0, pushed tags, verified the registry from a clean consumer (facade VERSION 0.3.0, 147 exports; core VERSION 0.3.0 with `resolveLimitsCeiling`), reinstalled the plugin and the profile copy, and recorded the evidence.
-
-**Verified.** `pnpm gate` exit 0; `git push --follow-tags` pushed the release tags; `npm view` answered every expected version; plugin `npm test` 23/23 against the published 0.3.0; profile `dsh-smolagents` 1.1.0 with `core@0.3.0` and the ceiling row.
-
-**Unverified / open.** The live child run: it needs the owner's GUI restart, then one `smolagents_run` must echo effective 4M/150/120 without a `limitTotalTokens` stop. The `opencode-go` route stays unpriced (`costPricing: unknown`), so `maxCostUsd` is advisory until T-105.
-
-**Next.** Owner restarts the GUI; run the live acceptance and record the installed core version and SHA. Then Phase 3's pre-registration.
-
-**Blockers.** Owner restart; nothing else.
-
-**Artifacts.** `docs/reports/2026-12-10-0.3.0-release-note.md`, `docs/reports/2026-12-10-phase2-ceiling-council.md`, tag `smolagents-ts@0.3.0`, profile `C:/Users/AhmadMhmoud/.dsh/profiles/web`.
 <!-- rotate:end -->

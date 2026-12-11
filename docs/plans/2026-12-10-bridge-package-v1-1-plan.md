@@ -347,12 +347,15 @@ record is `docs/09-decisions/0050-a-deployment-sets-the-run-limits-ceiling.md`.
 
 ### Phase 5 — native, configurable condensation (T-106/T-107)
 
-- **Status:** the owner approved the seven defaults on 2026-12-10 and T-106 is delivered offline:
-  the 0.4.0 policy is implemented, the full core suite is green and Step Zero v2 measured it. It was
-  released on 2026-12-10 (`1108ed6`, all 13 names, tags pushed) and the plugin's web-profile copy was
-  reinstalled at 1.1.1 on core 0.4.0; any paid A/B still needs a separate yes. Report:
-  `docs/reports/2026-12-10-condensation-comparison-council.md`; implementation record:
-  `docs/reports/2026-12-10-condensation-0.4.0.md`; Maestro ruling:
+- **Status:** T-106 was delivered on 2026-12-10 and released in 0.4.0 (`1108ed6`). T-107 is
+  delivered in plugin 1.2.0: the child receives the serializable policy, the tool result and
+  `run.json` carry the echo, and the live off/on comparison has run. The comparison found no
+  saving for the tested policy and a clear regression when the threshold sat below the instruction
+  pack, so the shipped default stays off. There is no remaining Phase 5 code task; a different
+  policy needs a new, explicitly gated experiment. Reports:
+  `docs/reports/2026-12-10-condensation-comparison-council.md`,
+  `docs/reports/2026-12-10-condensation-0.4.0.md`,
+  `docs/reports/2026-12-11-condensation-bridge-ab.md`; Maestro ruling:
   `.dsh/nativebench/2026-12-10/condensation-council/07-verdict.md`; seat memos `01`–`06` there.
 - **Council answer:** native `condensation` is not the same result as either repository. It is the
   same design class as `dsh-autocompact` and the OpenHands condenser (engine-owned, non-destructive
@@ -385,10 +388,15 @@ record is `docs/09-decisions/0050-a-deployment-sets-the-run-limits-ceiling.md`.
   legacy 0.3.0 suite are green; Step Zero v2 (`bench/step-zero-v2.test.ts`, V1–V6, offline
   simulated) proves the accounting equality, the payoff refusal, ratio resolution, tail retention
   and unknown-spend rule. No provider call or release happened.
-- **Remaining (T-107, after the 0.4.0 release):** wire the plugin row and child
-  (`runner.ts:474-485`), echo the applied config, count, usage, cost/basis and per-compaction
-  sizes, and run one A/B on the same task measuring processed tokens, calls, wall and cost basis
-  (child-attributed, never pooled; n=1 is reported as a single result, not a rate).
+- **Delivered (T-107, 2026-12-11):** the plugin row accepts `condensation`, the runner forwards
+  it and a hard-failure path still keeps the evidence, the tool result and `run.json` carry the
+  policy and every compaction/skip, and A17–A20 pin the wiring offline. The child-attributed A/B
+  used one six-file reading task: with the policy off it processed 125,079 tokens in 7 action
+  steps; with a 5,000/10,000 policy it processed 330,621 in 24 steps and compacted at every hard
+  boundary, while both answers stayed correct. The limits were below the instruction-pack baseline,
+  which is why the trigger never softened; the report records the numbers and the caveats rather
+  than a rate. n=1, so this closes the wiring and the measurement, not the question of a good
+  deployment threshold.
 - **Deferred to 0.5.0:** tool-result splitting/pruning (tool-pair risk) and rolling/hierarchical
   summaries; the filesystem archive and recall tool are plugin/consumer work after the 0.4.0 seam.
 - **Non-goal:** changing the harness session's own context policy; that is `dsh-autocompact`'s
