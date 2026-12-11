@@ -35,6 +35,22 @@ entry is prepended inside the markers below.
 
 <!-- rotate:begin -->
 
+## 2026-12-11T14:58:00+03:00 — benchmark council: Stage 0 now, live stage gated
+
+**State.** Council ruled a broad live leaderboard would measure the model, not the framework; the defensible difference is a default in-process QuickJS sandbox, a browser/isomorphic loop, upstream code actions and a small install surface. Stage 0 is free; Stage 1a (30-run code-vs-tool) and 1b (45-run cross-framework) are gated.
+
+**Did.** Wrote `docs/reports/2026-12-11-competitor-benchmark-council.md` (Mode C, six roles, Qiyas, objections, verdict, kill criteria); wrote `.dsh/bench/2026-12-11-competitors/static-facts.json`; added T-108; measured registry/adoption, package surface and facade cold import. No model calls, no paid spend.
+
+**Verified.** `pack:smoke` exit 0: 13 tarballs 661.5 KiB, core 265.9 KiB raw/65.0 KiB gzip; facade cold import median 278.6 ms, 72.1 MiB RSS, 147 exports (5 runs). 2026-12-11 registry: 532 npm downloads/week, 0 stars; OpenAI JS 2.24M/week; LangGraph JS 5.66M/week; Mastra core 3.74M/week. Source check corrected two cells: `managedAgent()` and `createOtlpHttpExporter()` exist.
+
+**Unverified / open.** Stage 0 incomplete: peer install trees, peer cold start, quickstart LOC, browser reproduction, source-verified matrix, optional replay. No task-success or token result. Vendor-doc cells need source verification.
+
+**Next.** Run Stage 0a install-tree, cold-start, quickstart and browser measurements.
+
+**Blockers.** Stage 1a needs a 2-3M-token yes; Stage 1b needs an owner endpoint/key and 10M cap; no provider key in the process environment.
+
+**Artifacts.** `docs/reports/2026-12-11-competitor-benchmark-council.md`; `.dsh/bench/2026-12-11-competitors/static-facts.json`; `docs/04-tasks.md` T-108.
+
 ## 2026-12-11T13:20:00+03:00 — T-97 and T-107 are closed; the measured condensation policy is off
 
 **State.** The child ceiling is live and configurable (4M in the profile; a 200M override was proved and removed), and plugin 1.2.0 wires condensation into the bridge child with a full echo in the tool result and `run.json`. The live A/B found no saving for the tested policy: off processed 125,079 tokens in 7 action steps, the configured arm processed 330,621 in 24, and the child re-read the same files; both answers were correct. The default stays off.
@@ -82,20 +98,4 @@ entry is prepended inside the markers below.
 **Blockers.** 0.4.0 release needs a separate owner yes; T-107 waits on it; T-97 on the GUI restart.
 
 **Artifacts.** `docs/guides/condensation-budget.md`, `packages/core/test/condensation-policy.test.ts`, `docs/reports/2026-12-10-condensation-0.4.0.md`, `.dsh/nativebench/2026-12-10/condensation-council/bench/results-v2.json`.
-
-## 2026-12-10T18:45:00+03:00 — condensation council ruled: native is safer, not the same result; the 0.4.0 design awaits the owner's yes
-
-**State.** Six offline seats ruled native `condensation` is not the same result as `dsh-autocompact` or `auto-compact`. It is the same design class as dsh-autocompact (engine-owned, non-destructive), safer on the stored run, weaker on knowledge and cost; auto-compact is host-owned and not portable. Step Zero (simulated): E1 −58.6% total tokens, E2 loses a needed fact, E3 summarizer spend invisible (~48% under-report), E4 break-even 2 naive vs ~7 cache-aware, E5 ~3,205-token floor. No code changed; T-106 awaits the owner's yes on defaults.
-
-**Did.** Ran Step Zero (E1–E5, 5/5 pass), wrote `00-brief.md`–`07-verdict.md` under `.dsh/nativebench/2026-12-10/condensation-council/`, the comparison report, refined plan Phase 5 and T-106/T-107, and updated T-106's evidence.
-
-**Verified.** `bench/step-zero.test.ts` 5/5 green offline; `bench/results.json` written; no provider call or install; no package test run (no package file changed).
-
-**Unverified / open.** No provider-measured number; real summarizer fidelity; provider cache/TTL; DSH live config; commit-order crash window; the bridge builds the child without `condensation` (`runner.ts:474-485`).
-
-**Next.** Owner answers the report's seven default questions; then implement 0.4.0 offline (accounting first).
-
-**Blockers.** Owner yes on defaults (T-106); a separate 0.4.0 release yes; T-97 GUI restart still open.
-
-**Artifacts.** `docs/reports/2026-12-10-condensation-comparison-council.md`, `.dsh/nativebench/2026-12-10/condensation-council/07-verdict.md`, `.../bench/results.json`.
 <!-- rotate:end -->
