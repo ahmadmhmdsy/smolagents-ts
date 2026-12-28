@@ -1,5 +1,5 @@
 > **smolagents-ts is an unofficial TypeScript implementation of the smolagents approach,
-> independently developed. It is not affiliated with, sponsored by, or endorsed by Hugging Face.
+> an independent TypeScript reimplementation. It is not affiliated with, sponsored by, or endorsed by Hugging Face.
 > "smolagents" and the Hugging Face marks belong to Hugging Face.**
 
 # smolagents-ts
